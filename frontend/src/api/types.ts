@@ -1,0 +1,148 @@
+// Kiểu dữ liệu theo hợp đồng API của backend (docs/technical-design.md, "Hợp đồng API").
+// Điểm trong REST tính từ góc nhìn người dùng; WebSocket phân tích dùng góc nhìn Trắng.
+
+export type Platform = 'chesscom' | 'lichess' | 'local'
+export type Color = 'white' | 'black'
+export type MoveClass = 'best' | 'good' | 'inaccuracy' | 'mistake' | 'blunder'
+export type MistakeKind = 'inaccuracy' | 'mistake' | 'blunder' | 'missed_tactic'
+export type Phase = 'opening' | 'middlegame' | 'endgame'
+
+export interface Score {
+  cp: number | null
+  mate: number | null
+}
+
+export interface GameSummary {
+  id: number
+  platform: Platform
+  platform_game_id: string | null
+  source: 'sync' | 'import'
+  played_at: string
+  time_class: string
+  color: Color
+  result: 'win' | 'loss' | 'draw'
+  termination: string | null
+  eco: string | null
+  opening_name: string | null
+  white_name: string | null
+  black_name: string | null
+  user_elo: number | null
+  opp_elo: number | null
+  counts_for_metrics: boolean
+  left_theory_ply: number | null
+  analysis_status: 'pending' | 'running' | 'done' | 'failed'
+}
+
+export interface GameListItem extends GameSummary {
+  mistake_counts: Partial<Record<MistakeKind, number>>
+}
+
+export interface GameList {
+  total: number
+  items: GameListItem[]
+}
+
+export interface MoveInfo {
+  ply: number
+  uci: string
+  san: string
+  fen: string
+}
+
+export interface TopLine extends Score {
+  pv_uci: string[]
+  pv_san: string[]
+}
+
+export interface MoveAnalysis {
+  ply: number
+  is_user_move: boolean
+  phase: Phase
+  class: MoveClass
+  missed_tactic: boolean
+  wp_drop: number
+  best_uci: string
+  best_san: string
+  eval_after: Score
+  eval_best: Score
+  top_lines: TopLine[]
+  clock_ms: number | null
+  engine_version: string
+  depth: number
+}
+
+export interface CommentTemplate {
+  template: string
+  params: Record<string, string | number>
+}
+
+export interface Mistake {
+  id: number
+  ply: number
+  kind: MistakeKind
+  phase: Phase
+  comment: CommentTemplate
+}
+
+export interface GameDetail extends GameSummary {
+  headers: Record<string, string>
+  start_fen: string
+  moves: MoveInfo[]
+  analysis: MoveAnalysis[]
+  mistakes: Mistake[]
+}
+
+export interface ImportResult {
+  added: number[]
+  duplicates: number[]
+  errors: { index: number; code: string; message: string }[]
+}
+
+export interface Settings {
+  language: 'vi' | 'en'
+  chesscom_username: string | null
+  lichess_username: string | null
+  has_lichess_token: boolean
+  classification: { inaccuracy: number; mistake: number; blunder: number }
+}
+
+export interface SettingsUpdate {
+  language?: 'vi' | 'en'
+  chesscom_username?: string
+  lichess_username?: string
+  lichess_token?: string
+}
+
+export interface SyncStatus {
+  platforms: {
+    platform: 'chesscom' | 'lichess'
+    username: string
+    last_end_time: string | null
+    last_success_at: string | null
+    last_error: string | null
+  }[]
+  jobs: Record<string, Record<string, number>>
+  games_pending_analysis: number
+}
+
+export interface Health {
+  status: string
+  version: string
+  schema_version: number
+  openings: number
+  engine: { available: boolean; version: string | null; error: string | null }
+}
+
+// WebSocket /api/analysis/stream
+export interface LiveLine {
+  rank: number
+  cp: number | null // góc nhìn Trắng
+  mate: number | null
+  pv_uci: string[]
+  pv_san: string[]
+}
+
+export type LiveMessage =
+  | { type: 'lines'; fen: string; depth: number; lines: LiveLine[] }
+  | { type: 'game_over'; fen: string; result: string; reason: string }
+  | { type: 'error'; code: string; message: string }

@@ -52,10 +52,12 @@ chesscoach/
 
 **Chạy khi phát triển:**
 
-1. `uv sync` (hoặc `pip install -e .`) để cài backend; `npm install` trong `frontend/`.
-2. `npm run dev` chạy frontend ở chế độ hot reload; `python -m backend.app --dev` chạy backend với cổng cố định 8765 và mở cửa sổ trỏ vào Vite.
-3. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `python -m mcp_server.server`.
-4. `pytest` cho backend; `npm test` cho frontend.
+1. `uv sync` (hoặc `pip install -e .`) để cài backend; `npm install` trong `frontend/`; `python -m tools.fetch_assets` để tải Stockfish vào `assets/stockfish/`.
+2. Backend: `python -m backend.app --dev` (cổng cố định 8765, dữ liệu ở `.devdata/`). Đặt biến môi trường `CHESSCOACH_DEV_TOKEN` để token cố định giữa các lần chạy; ở chế độ `--dev` backend in ra đường dẫn `/auth?token=...`.
+3. Frontend: `npm run dev` trong `frontend/` (Vite, cổng 5173, chuyển `/api` kể cả WebSocket và `/auth` sang 8765). Mở `http://127.0.0.1:5173/auth?token=<token>` một lần để trình duyệt nhận cookie `cc_token`, sau đó dùng `http://127.0.0.1:5173/`.
+4. `npm run build` xuất giao diện vào `backend/ui/` (không commit); backend phục vụ thư mục này khi chạy không qua Vite và khi đóng gói.
+5. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `python -m mcp_server.server`.
+6. `pytest` cho backend; `npm test`, `npm run lint`, `npm run typecheck` cho frontend.
 
 ## Mô hình tiến trình và luồng
 

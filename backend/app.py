@@ -131,7 +131,8 @@ async def serve(dev: bool, port: int | None) -> None:
     write_runtime(ddir, RuntimeInfo(actual_port, ctx.token, os.getpid()))
     url = f"http://127.0.0.1:{actual_port}/auth?token={ctx.token}"
     log.info("server_started", extra={"port": actual_port, "data_dir": str(ddir)})
-    print(f"ChessCoach: mở {url}", file=sys.stderr)
+    if dev:  # chỉ khi phát triển; bản đóng gói tự mở cửa sổ, không in token
+        print(f"ChessCoach: mở {url}", file=sys.stderr)
     try:
         await server.serve(sockets=[sock])
     finally:

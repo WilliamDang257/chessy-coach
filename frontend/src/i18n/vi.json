@@ -1,0 +1,120 @@
+{
+  "app": {
+    "title": "ChessCoach",
+    "unauthorized": "Phiên đã hết hạn. Hãy mở lại ChessCoach từ menu Start (khi phát triển: mở đường dẫn /auth?token=... in ra lúc chạy backend).",
+    "engineMissing": "Không tìm thấy Stockfish: {{error}}. Phân tích ván tạm thời không chạy."
+  },
+  "nav": { "games": "Ván cờ", "settings": "Cài đặt" },
+  "common": {
+    "loading": "Đang tải…",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "error": "Lỗi: {{message}}",
+    "never": "chưa bao giờ"
+  },
+  "games": {
+    "title": "Ván cờ",
+    "empty": "Chưa có ván nào. Hãy nhập username Chess.com/Lichess trong Cài đặt hoặc nhập file PGN.",
+    "import": "Nhập PGN",
+    "syncNow": "Đồng bộ ngay",
+    "syncQueued": "Đã xếp lịch đồng bộ: {{platforms}}",
+    "syncRunning": "Đang đồng bộ",
+    "pendingAnalysis": "{{count}} ván đang chờ phân tích",
+    "vs": "với",
+    "colPlayed": "Ngày",
+    "colOpponent": "Đối thủ",
+    "colResult": "Kết quả",
+    "colOpening": "Khai cuộc",
+    "colMistakes": "Sai lầm",
+    "colStatus": "Phân tích",
+    "page": "Trang {{page}} / {{pages}}",
+    "prev": "Trước",
+    "next": "Sau"
+  },
+  "result": { "win": "Thắng", "loss": "Thua", "draw": "Hòa" },
+  "status": { "pending": "Chờ", "running": "Đang chạy", "done": "Xong", "failed": "Lỗi" },
+  "import": {
+    "title": "Nhập ván từ file PGN",
+    "hint": "Chọn file .pgn (một hoặc nhiều ván) hoặc dán nội dung PGN. Ván đã có sẽ không bị nhập trùng.",
+    "file": "Chọn file",
+    "paste": "Hoặc dán PGN",
+    "color": "Bạn cầm quân",
+    "colorAuto": "Tự nhận theo username",
+    "white": "Trắng",
+    "black": "Đen",
+    "submit": "Nhập",
+    "summary": "Đã thêm {{added}} ván, {{duplicates}} ván đã có",
+    "errorLine": "Ván {{index}}: {{message}}"
+  },
+  "game": {
+    "back": "← Danh sách",
+    "notAnalyzed": "Ván chưa được phân tích xong.",
+    "reanalyze": "Phân tích lại",
+    "flip": "Lật bàn cờ",
+    "start": "Đầu ván",
+    "end": "Cuối ván",
+    "prevMove": "Nước trước",
+    "nextMove": "Nước sau",
+    "mistakes": "Sai lầm của bạn",
+    "noMistakes": "Không có sai lầm nào được ghi nhận.",
+    "leftTheory": "Rời lý thuyết ở nước {{move}}",
+    "phase": { "opening": "khai cuộc", "middlegame": "trung cuộc", "endgame": "tàn cuộc" }
+  },
+  "class": {
+    "best": "best",
+    "good": "good",
+    "inaccuracy": "inaccuracy",
+    "mistake": "mistake",
+    "blunder": "blunder",
+    "missed_tactic": "missed tactic"
+  },
+  "comment": {
+    "inaccuracy": "Inaccuracy: {{played}} làm giảm {{wp_drop}}% xác suất thắng. Nước tốt hơn: {{best}} ({{best_eval}}).",
+    "mistake": "Mistake: {{played}} làm giảm {{wp_drop}}% xác suất thắng. Nước tốt hơn: {{best}} ({{best_eval}}).",
+    "blunder": "Blunder: {{played}} làm giảm {{wp_drop}}% xác suất thắng. Nước tốt hơn: {{best}} ({{best_eval}}).",
+    "missed_tactic": "Missed tactic: có nước {{best}} ({{best_eval}}) tốt hơn hẳn mọi nước khác, nhưng bạn đã đi {{played}}."
+  },
+  "retry": {
+    "button": "Thử lại",
+    "prompt": "Bạn sẽ đi nước nào ở đây? Kéo quân trên bàn cờ.",
+    "correct": "Chính xác! {{best}} là nước tốt nhất.",
+    "wrong": "{{move}} chưa phải nước tốt nhất. Thử lại nhé.",
+    "reveal": "Xem đáp án",
+    "exit": "Thoát chế độ thử lại"
+  },
+  "analysis": {
+    "title": "Phân tích",
+    "show": "Bật phân tích",
+    "hide": "Tắt phân tích",
+    "depth": "độ sâu {{depth}}",
+    "gameOver": "Ván đã kết thúc ({{result}})",
+    "engineError": "Engine lỗi: {{message}}",
+    "connecting": "Đang kết nối engine…"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "accounts": "Tài khoản cờ",
+    "chesscom": "Username Chess.com",
+    "lichess": "Username Lichess",
+    "lichessToken": "Token Lichess (không bắt buộc, giúp tải nhanh hơn)",
+    "tokenSaved": "Đã lưu token trong Windows Credential Manager",
+    "tokenRemove": "Xóa token",
+    "language": "Ngôn ngữ",
+    "sync": "Đồng bộ",
+    "lastSync": "Lần đồng bộ cuối: {{when}}",
+    "lastError": "Lỗi lần trước: {{error}}",
+    "thresholds": "Ngưỡng phân loại nước (mức giảm xác suất thắng)"
+  },
+  "errors": {
+    "user_color_unknown": "Không xác định được bạn cầm quân màu nào. Hãy chọn màu quân hoặc nhập username trong Cài đặt.",
+    "pgn_invalid": "PGN không hợp lệ",
+    "pgn_empty": "File không có ván cờ nào",
+    "pgn_no_moves": "Ván không có nước đi",
+    "game_unfinished": "Ván chưa có kết quả",
+    "variant_unsupported": "Chỉ hỗ trợ cờ tiêu chuẩn từ thế ban đầu",
+    "engine_unavailable": "Không có Stockfish",
+    "sync_not_configured": "Chưa nhập username cho nền tảng này"
+  }
+}

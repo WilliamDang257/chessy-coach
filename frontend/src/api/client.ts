@@ -1,0 +1,64 @@
+import type {
+  GameDetail,
+  GameList,
+  Health,
+  ImportResult,
+  Settings,
+  SettingsUpdate,
+  SyncStatus,
+} from './types'
+
+/** Lỗi theo định dạng chung của backend: {"error": {code, message, details}}. */
+export class ApiError extends Error {
+  readonly code: string
+  readonly status: number
+  readonly details?: unknown
+
+  constructor(code: string, message: string, status: number, details?: unknown) {
+    super(message)
+    this.code = code
+    this.status = status
+    this.details = details
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  // Xác thực bằng cookie HttpOnly cc_token (cửa sổ app nhận qua /auth?token=...).
+  const resp = await fetch(path, {
+    method,
+    credentials: 'same-origin',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  const text = await resp.text()
+  const data: unknown = text ? JSON.parse(text) : null
+  if (!resp.ok) {
+    const err = (data as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error
+    throw new ApiError(err?.code ?? `http_${resp.status}`, err?.message ?? resp.statusText, resp.status, err?.details)
+  }
+  return data as T
+}
+
+export const api = {
+  health: () => request<Health>('GET', '/api/health'),
+  games: (params: { limit?: number; offset?: number; platform?: string } = {}) => {
+    const q = new URLSearchParams()
+    for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v))
+    const qs = q.toString()
+    return request<GameList>('GET', `/api/games${qs ? `?${qs}` : ''}`)
+  },
+  game: (id: number) => request<GameDetail>('GET', `/api/games/${id}`),
+  importPgn: (pgn: string, color?: 'white' | 'black') =>
+    request<ImportResult>('POST', '/api/games/import', color ? { pgn, color } : { pgn }),
+  reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),
+  settings: () => request<Settings>('GET', '/api/settings'),
+  saveSettings: (update: SettingsUpdate) => request<Settings>('PUT', '/api/settings', update),
+  syncNow: (platform?: 'chesscom' | 'lichess') =>
+    request<{ queued: string[]; already_running: string[] }>(
+      'POST',
+      `/api/sync${platform ? `?platform=${platform}` : ''}`,
+    ),
+  syncStatus: () => request<SyncStatus>('GET', '/api/sync/status'),
+  setView: (view: { kind: 'game' | 'puzzle' | 'analysis'; ref_id?: string; ply?: number; fen: string }) =>
+    request<unknown>('PUT', '/api/view/current', view),
+}

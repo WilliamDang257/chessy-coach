@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ApiError, api } from './api/client'
+import type { Health } from './api/types'
+import { GameList } from './games/GameList'
+import { GameView } from './games/GameView'
+import { SettingsPage } from './settings/SettingsPage'
+
+export type Route = { page: 'games' } | { page: 'game'; id: number } | { page: 'settings' }
+
+export function parseRoute(hash: string): Route {
+  const game = /^#\/games\/(\d+)$/.exec(hash)
+  if (game) return { page: 'game', id: Number(game[1]) }
+  if (hash === '#/settings') return { page: 'settings' }
+  return { page: 'games' }
+}
+
+function useHashRoute(): Route {
+  const [route, setRoute] = useState(() => parseRoute(window.location.hash))
+  useEffect(() => {
+    const onChange = () => setRoute(parseRoute(window.location.hash))
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  return route
+}
+
+export default function App() {
+  const { t, i18n } = useTranslation()
+  const route = useHashRoute()
+  const [health, setHealth] = useState<Health | null>(null)
+  const [unauthorized, setUnauthorized] = useState(false)
+
+  useEffect(() => {
+    api.health().then(setHealth, () => {})
+    api.settings().then(
+      (s) => void i18n.changeLanguage(s.language),
+      (e: unknown) => {
+        if (e instanceof ApiError && e.status === 401) setUnauthorized(true)
+      },
+    )
+  }, [i18n])
+
+  return (
+    <div className="app">
+      <header>
+        <span className="brand">{t('app.title')}</span>
+        <nav>
+          <a href="#/games" className={route.page !== 'settings' ? 'active' : ''}>{t('nav.games')}</a>
+          <a href="#/settings" className={route.page === 'settings' ? 'active' : ''}>{t('nav.settings')}</a>
+        </nav>
+      </header>
+      {unauthorized && <p className="error banner">{t('app.unauthorized')}</p>}
+      {health && !health.engine.available && (
+        <p className="error banner">{t('app.engineMissing', { error: health.engine.error ?? '' })}</p>
+      )}
+      <main>
+        {route.page === 'games' && <GameList />}
+        {route.page === 'game' && <GameView key={route.id} id={route.id} />}
+        {route.page === 'settings' && <SettingsPage />}
+      </main>
+    </div>
+  )
+}

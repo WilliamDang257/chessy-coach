@@ -1,0 +1,120 @@
+{
+  "app": {
+    "title": "ChessCoach",
+    "unauthorized": "Your session has expired. Reopen ChessCoach from the Start menu (in development: open the /auth?token=... link printed by the backend).",
+    "engineMissing": "Stockfish not found: {{error}}. Game analysis is paused."
+  },
+  "nav": { "games": "Games", "settings": "Settings" },
+  "common": {
+    "loading": "Loading…",
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "close": "Close",
+    "error": "Error: {{message}}",
+    "never": "never"
+  },
+  "games": {
+    "title": "Games",
+    "empty": "No games yet. Enter your Chess.com/Lichess username in Settings or import a PGN file.",
+    "import": "Import PGN",
+    "syncNow": "Sync now",
+    "syncQueued": "Sync scheduled: {{platforms}}",
+    "syncRunning": "Syncing",
+    "pendingAnalysis": "{{count}} games waiting for analysis",
+    "vs": "vs",
+    "colPlayed": "Date",
+    "colOpponent": "Opponent",
+    "colResult": "Result",
+    "colOpening": "Opening",
+    "colMistakes": "Mistakes",
+    "colStatus": "Analysis",
+    "page": "Page {{page}} / {{pages}}",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "result": { "win": "Win", "loss": "Loss", "draw": "Draw" },
+  "status": { "pending": "Queued", "running": "Running", "done": "Done", "failed": "Failed" },
+  "import": {
+    "title": "Import games from PGN",
+    "hint": "Choose a .pgn file (one or more games) or paste PGN text. Games you already have are skipped.",
+    "file": "Choose file",
+    "paste": "Or paste PGN",
+    "color": "You played",
+    "colorAuto": "Detect from username",
+    "white": "White",
+    "black": "Black",
+    "submit": "Import",
+    "summary": "Added {{added}} games, {{duplicates}} already present",
+    "errorLine": "Game {{index}}: {{message}}"
+  },
+  "game": {
+    "back": "← Games",
+    "notAnalyzed": "This game has not been analysed yet.",
+    "reanalyze": "Analyse again",
+    "flip": "Flip board",
+    "start": "Start",
+    "end": "End",
+    "prevMove": "Previous move",
+    "nextMove": "Next move",
+    "mistakes": "Your mistakes",
+    "noMistakes": "No mistakes recorded.",
+    "leftTheory": "Left theory at move {{move}}",
+    "phase": { "opening": "opening", "middlegame": "middlegame", "endgame": "endgame" }
+  },
+  "class": {
+    "best": "best",
+    "good": "good",
+    "inaccuracy": "inaccuracy",
+    "mistake": "mistake",
+    "blunder": "blunder",
+    "missed_tactic": "missed tactic"
+  },
+  "comment": {
+    "inaccuracy": "Inaccuracy: {{played}} drops your winning chances by {{wp_drop}}%. Better was {{best}} ({{best_eval}}).",
+    "mistake": "Mistake: {{played}} drops your winning chances by {{wp_drop}}%. Better was {{best}} ({{best_eval}}).",
+    "blunder": "Blunder: {{played}} drops your winning chances by {{wp_drop}}%. Better was {{best}} ({{best_eval}}).",
+    "missed_tactic": "Missed tactic: {{best}} ({{best_eval}}) was much stronger than any other move, but you played {{played}}."
+  },
+  "retry": {
+    "button": "Try again",
+    "prompt": "What would you play here? Drag a piece on the board.",
+    "correct": "Correct! {{best}} is the best move.",
+    "wrong": "{{move}} is not the best move. Try again.",
+    "reveal": "Show answer",
+    "exit": "Leave retry mode"
+  },
+  "analysis": {
+    "title": "Analysis",
+    "show": "Show analysis",
+    "hide": "Hide analysis",
+    "depth": "depth {{depth}}",
+    "gameOver": "Game over ({{result}})",
+    "engineError": "Engine error: {{message}}",
+    "connecting": "Connecting to engine…"
+  },
+  "settings": {
+    "title": "Settings",
+    "accounts": "Chess accounts",
+    "chesscom": "Chess.com username",
+    "lichess": "Lichess username",
+    "lichessToken": "Lichess token (optional, makes downloads faster)",
+    "tokenSaved": "Token stored in Windows Credential Manager",
+    "tokenRemove": "Remove token",
+    "language": "Language",
+    "sync": "Sync",
+    "lastSync": "Last sync: {{when}}",
+    "lastError": "Last error: {{error}}",
+    "thresholds": "Move classification thresholds (drop in winning chances)"
+  },
+  "errors": {
+    "user_color_unknown": "Could not tell which side you played. Choose your colour or set your username in Settings.",
+    "pgn_invalid": "Invalid PGN",
+    "pgn_empty": "The file contains no games",
+    "pgn_no_moves": "The game has no moves",
+    "game_unfinished": "The game has no result",
+    "variant_unsupported": "Only standard chess from the initial position is supported",
+    "engine_unavailable": "Stockfish is not available",
+    "sync_not_configured": "No username set for this platform"
+  }
+}
