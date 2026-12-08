@@ -1,0 +1,637 @@
+# Thiết kế kỹ thuật
+
+Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô hình tiến trình, schema dữ liệu, hợp đồng API và cách kiểm thử. Kiến trúc tổng thể và lý do thiết kế nằm ở `docs/Chess_coach_app_description.md` (gọi tắt: tài liệu kiến trúc); quy tắc AI coach ở `docs/coach-rules.md`.
+
+**Thứ tự ưu tiên khi các tài liệu khác nhau:** với schema, tên cột, tên chỉ số, hợp đồng API và quy ước tính toán, tài liệu này là chuẩn; với phạm vi sản phẩm và lộ trình, tài liệu kiến trúc là chuẩn; với hành vi của AI coach, `coach-rules.md` là chuẩn. Phát hiện mâu thuẫn thì sửa tài liệu sai trong cùng commit.
+
+## Cấu trúc thư mục mã nguồn
+
+Một repo duy nhất (monorepo) gồm backend Python, MCP server, frontend React và công cụ phía nhà phát triển. Mỗi module M1–M12 là một package riêng; các package chỉ gọi nhau qua interface khai báo trong `service.py`, không truy cập bảng dữ liệu của nhau trực tiếp.
+
+```text
+chesscoach/
+├─ backend/                     # Python 3.15, một tiến trình
+│  ├─ app.py                     # khởi tạo FastAPI, pywebview, vòng đời
+│  ├─ api/                       # M2: router REST/WebSocket, auth token local
+│  ├─ core/                      # cấu hình, DB session, event bus, job queue, logging
+│  ├─ tools/                     # tool registry: 17 công cụ + ngân sách token + ghi tool_log
+│  │                              #   (dùng chung cho M3 qua POST /tools/{name} và cho M12)
+│  ├─ engine/                    # M4: pool Stockfish, phân tích, game digest
+│  ├─ openings/                  # M5: cây khai cuộc, repertoire, Explorer client,
+│  │                              #     profiles.py, compare.py, verify_line.py
+│  ├─ tactics/                   # M6: nhận diện motif, puzzle, nhận xét theo mẫu,
+│  │                              #     features.py (đặc trưng thế cờ), explain.py (5 tầng), mindset.py
+│  ├─ knowledge/                 # M7 + cổng lookup_knowledge + pipeline nạp
+│  ├─ sync/                      # M8: GameSource, adapter chesscom.py, lichess.py
+│  ├─ profile/                   # M9: hồ sơ, FSRS, ghi chú phiên
+│  ├─ endgame/                   # M10: client Lichess Tablebase
+│  ├─ goals/                     # M11: chỉ số, mức chuẩn, gap, kế hoạch, bài tập
+│  ├─ coach/                     # M12: LLMProvider + adapter anthropic/openai/gemini,
+│  │                              #      rules/ (coach_rules.*.md, project_instructions.*.md), validator.py
+│  ├─ db/
+│  │  ├─ schema.sql              # schema đầy đủ phiên bản hiện tại
+│  │  └─ migrations/             # 001_init.sql, 002_…sql
+│  └─ tests/
+├─ mcp_server/                  # M3: tiến trình riêng, stdio
+│  ├─ server.py                  # công bố schema công cụ + prompts (lấy từ GET /tools)
+│  └─ client.py                  # chuyển lời gọi tới POST /tools/{name}; không tự cắt kết quả
+├─ frontend/                    # M1: React + TypeScript, Vite
+│  └─ src/{board,analysis,games,goals,improve,openings,training,chat,settings,i18n}/
+├─ assets/                      # stockfish*.exe, chess-openings, benchmarks.sqlite
+├─ tools/
+│  └─ benchmark_builder/         # chạy phía nhà phát triển, tạo benchmarks.sqlite (mức chuẩn + hồ sơ khai cuộc)
+├─ docs/                        # Chess_coach_app_description.md, technical-design.md, coach-rules.md
+├─ packaging/                   # PyInstaller spec, Inno Setup script, file .mcpb
+├─ LICENSES/                    # GPLv3 (Stockfish, python-chess), CC0 (dữ liệu Lichess)
+└─ pyproject.toml
+```
+
+**Thư viện chính:** `fastapi`, `uvicorn`, `pywebview`, `chess` (python-chess), `httpx`, `py-fsrs`, `keyring`, `sqlite-vec`, `sentence-transformers`, `mcp` (Python MCP SDK), `anthropic`, `openai`, `google-genai` (chỉ nạp khi bật M12), `pytest`.
+
+**Phiên bản Python:** 3.15. Trước mỗi giai đoạn, kiểm tra các thư viện của giai đoạn đó đã có wheel cho 3.15 trên Windows (đặc biệt `pywebview`/`pythonnet`, PyInstaller, `sqlite-vec`, `sentence-transformers`/`torch` hoặc `fastembed`/`onnxruntime`). Thư viện nào chưa hỗ trợ thì ghi vào mục Rủi ro và chọn phương án thay thế (ví dụ `fastembed` thay `sentence-transformers`), không hạ phiên bản Python khi chưa thống nhất.
+
+**Chạy khi phát triển:**
+
+1. `uv sync` (hoặc `pip install -e .`) để cài backend; `npm install` trong `frontend/`.
+2. `npm run dev` chạy frontend ở chế độ hot reload; `python -m backend.app --dev` chạy backend với cổng cố định 8765 và mở cửa sổ trỏ vào Vite.
+3. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `python -m mcp_server.server`.
+4. `pytest` cho backend; `npm test` cho frontend.
+
+## Mô hình tiến trình và luồng
+
+&#91;embedded content: Mô hình tiến trình · 4 tiến trình, 1 file dữ liệu\]
+
+Mọi thao tác ghi dữ liệu đi qua tiến trình `ChessCoach.exe`; MCP server và UI đều là client của cùng một API, nên không có xung đột ghi.
+
+| Thành phần | Kiểu chạy | Ghi chú |
+| --- | --- | --- |
+| FastAPI + Uvicorn | Một vòng lặp asyncio trong tiến trình chính | Handler không chặn: gọi Stockfish qua `chess.engine` bản async, gọi mạng qua `httpx.AsyncClient`, truy vấn SQLite qua thread pool |
+| Stockfish A (trực tiếp) | Tiến trình con, giao thức UCI | Phục vụ bảng phân tích và câu hỏi từ Claude. Mỗi yêu cầu mới hủy phân tích đang chạy của thế cờ cũ; 2–4 luồng |
+| Stockfish B (nền) | Tiến trình con, giao thức UCI | Phân tích ván đã đồng bộ, tạo game digest. Tạm dừng khi Stockfish A bận hoặc máy chạy pin; số luồng = số nhân − 2 |
+| Job worker | Một task asyncio đọc hàng đợi `jobs` trong SQLite | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `puzzle_import`, `weekly_reminder`. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
+| Event bus | Trong tiến trình (pub/sub asyncio) | `game_synced` → xếp việc phân tích; `game_analyzed` → cập nhật chỉ số, hồ sơ, digest; `task_done` → cập nhật kế hoạch và Elo puzzle |
+| chesscoach-mcp.exe | Tiến trình do Claude Desktop khởi chạy, stdio | Proxy mỏng, không giữ dữ liệu: đọc `runtime.json` để lấy cổng và token, chuyển lời gọi tới `POST /tools/{name}`. Ngân sách token, cắt kết quả và ghi `tool_log` nằm ở tool registry trong backend, nên M3 và M12 luôn nhận kết quả giống hệt |
+
+**Vòng đời app:**
+
+1. Khởi động: mở DB, chạy migration còn thiếu, chọn cổng ngẫu nhiên, sinh token, ghi `runtime.json`, khởi động hai tiến trình Stockfish, mở cửa sổ WebView2.
+2. Khi đang chạy: xếp việc đồng bộ khi mở app và mỗi 6 giờ; job worker xử lý tuần tự theo độ ưu tiên.
+3. Khi tắt: dừng job worker sau việc đang làm (việc dở dang được đánh dấu chạy lại), gửi `quit` cho Stockfish, xóa `runtime.json`.
+4. Chỉ cho phép một phiên bản app chạy cùng lúc (khóa file); mở lần hai chỉ đưa cửa sổ đang có lên trước.
+
+## Schema SQLite chi tiết
+
+Một file `chesscoach.db` ở chế độ WAL (cho phép đọc trong lúc ghi), bật `foreign_keys`. Thời gian lưu dạng ISO 8601 UTC; FEN lưu dạng EPD (bỏ hai số đếm nước cuối) để so khớp vị trí. Bảng mức chuẩn nằm trong file riêng `benchmarks.sqlite` (chỉ đọc, đóng gói sẵn), gắn vào bằng `ATTACH`.
+
+### Quan hệ giữa các bảng chính
+
+```mermaid
+erDiagram
+  games ||--o{ move_analysis : "có"
+  games ||--o| game_digests : "có"
+  games ||--o{ mistakes : "có"
+  games ||--o{ session_notes : "có"
+  games ||--o{ chat_messages : "có"
+  mistakes ||--o| review_cards : "tạo"
+  repertoire ||--o| review_cards : "tạo"
+  goals ||--o{ plans : "có"
+  plans ||--o{ plan_focus : "gồm"
+  puzzles ||--o{ puzzle_theme : "gắn"
+  puzzles ||--o{ puzzle_attempts : "được giải"
+  puzzle_attempts }o--|| theme_ratings : "cập nhật"
+```
+
+`skill_snapshots` không thuộc riêng mục tiêu nào (chỉ số đo chung cho người dùng). Mục tiêu tham chiếu ảnh chụp ban đầu qua `goals.baseline_at` = `skill_snapshots.taken_at`.
+
+### DDL các bảng cốt lõi
+
+```sql
+CREATE TABLE games (
+  id               INTEGER PRIMARY KEY,
+  platform         TEXT NOT NULL CHECK (platform IN ('chesscom','lichess','local')),
+  platform_game_id TEXT,
+  source           TEXT NOT NULL CHECK (source IN ('sync','import')),
+  fingerprint      TEXT,                   -- sha1 cho PGN không có ID
+  pgn              TEXT NOT NULL,
+  played_at        TEXT NOT NULL,
+  time_class       TEXT NOT NULL,          -- bullet/blitz/rapid/classical/daily
+  color            TEXT NOT NULL CHECK (color IN ('white','black')),
+  result           TEXT NOT NULL CHECK (result IN ('win','loss','draw')),
+  termination      TEXT,                   -- checkmate/resign/timeout/agreement...
+  eco              TEXT,
+  user_elo         INTEGER,
+  opp_elo          INTEGER,
+  platform_eval    TEXT,                   -- JSON, chỉ tham khảo
+  counts_for_metrics INTEGER NOT NULL DEFAULT 1,  -- 0: bullet, daily, < 10 nước
+  left_theory_ply  INTEGER,
+  analysis_status  TEXT NOT NULL DEFAULT 'pending',
+  UNIQUE (platform, platform_game_id)
+);
+CREATE UNIQUE INDEX idx_games_fp ON games(fingerprint) WHERE fingerprint IS NOT NULL;
+CREATE INDEX idx_games_played ON games(played_at DESC);
+CREATE INDEX idx_games_eco ON games(eco);
+
+CREATE TABLE move_analysis (
+  game_id        INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  ply            INTEGER NOT NULL,
+  is_user_move   INTEGER NOT NULL,
+  phase          TEXT NOT NULL CHECK (phase IN ('opening','middlegame','endgame')),
+  epd_before     TEXT NOT NULL,
+  move_uci       TEXT NOT NULL,
+  best_uci       TEXT NOT NULL,
+  cp_best        INTEGER, mate_best INTEGER,      -- điểm nước tốt nhất (góc nhìn bên đi)
+  cp_second      INTEGER, mate_second INTEGER,    -- nước tốt thứ hai (MultiPV=2)
+  cp_played      INTEGER, mate_played INTEGER,    -- nước đã đi
+  wp_best        REAL NOT NULL,                   -- xác suất thắng 0..100
+  wp_second      REAL,
+  wp_played      REAL NOT NULL,
+  wp_drop        REAL NOT NULL,                   -- wp_best - wp_played
+  class          TEXT NOT NULL,                   -- best/good/inaccuracy/mistake/blunder
+  missed_tactic  INTEGER NOT NULL DEFAULT 0,
+  motifs         TEXT,                            -- JSON
+  top_lines      TEXT,                            -- JSON [{cp, mate, pv_san}] x3, chỉ cho nước sai
+  clock_ms       INTEGER,
+  engine_version TEXT NOT NULL,
+  depth          INTEGER NOT NULL,                -- độ sâu đo chỉ số (mặc định 16)
+  PRIMARY KEY (game_id, ply)
+);
+CREATE INDEX idx_ma_epd ON move_analysis(epd_before);
+
+CREATE TABLE mistakes (
+  id       INTEGER PRIMARY KEY,
+  game_id  INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  ply      INTEGER NOT NULL,
+  phase    TEXT NOT NULL,
+  eco      TEXT,
+  motif    TEXT,
+  kind     TEXT NOT NULL,                -- inaccuracy/mistake/blunder/missed_tactic
+  mindset  TEXT,                         -- nhãn tư duy: no_threat_check/no_blunder_check/no_cct/rushed/greedy/no_plan/let_go/time_panic/miscalculation
+  mindset_confidence TEXT,               -- high/medium
+  mindset_feedback   TEXT,               -- NULL / confirmed / rejected
+  mindset_user_label TEXT,               -- nhãn người dùng chọn lại (nếu có)
+  mindset_user_note  TEXT,
+  comment  TEXT,                         -- nhận xét theo mẫu, hiện ngay tại nước sai
+  UNIQUE (game_id, ply)
+);
+CREATE INDEX idx_mistakes_motif ON mistakes(motif);
+
+CREATE TABLE repertoire (
+  id          INTEGER PRIMARY KEY,
+  color       TEXT NOT NULL,
+  epd         TEXT NOT NULL,             -- thế cờ người dùng phải đi
+  move_uci    TEXT NOT NULL,             -- nước người dùng hay đi
+  times       INTEGER NOT NULL,
+  share       REAL NOT NULL,             -- tỷ lệ chọn nước này tại thế đó
+  score       REAL,                      -- điểm trung bình của người dùng
+  engine_ok   INTEGER,                   -- 0 nếu wp_drop vượt ngưỡng inaccuracy
+  origin      TEXT NOT NULL DEFAULT 'inferred' CHECK (origin IN ('inferred','user')),  -- user: thêm từ trang Khai cuộc
+  user_status TEXT CHECK (user_status IN ('pinned','removed')),  -- NULL: theo suy luận; job repertoire không ghi đè dòng có user_status
+  updated_at  TEXT NOT NULL,
+  UNIQUE (color, epd)
+);
+
+CREATE TABLE review_cards (
+  id            INTEGER PRIMARY KEY,
+  epd           TEXT NOT NULL,
+  answer_moves  TEXT NOT NULL,           -- JSON UCI
+  kind          TEXT NOT NULL CHECK (kind IN ('mistake','opening','puzzle')),
+  source        TEXT NOT NULL,           -- app / claude / coach
+  mistake_id    INTEGER REFERENCES mistakes(id) ON DELETE SET NULL,
+  repertoire_id INTEGER REFERENCES repertoire(id) ON DELETE SET NULL,
+  due           TEXT NOT NULL,
+  stability     REAL, difficulty REAL,
+  reps INTEGER NOT NULL DEFAULT 0, lapses INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_cards_due ON review_cards(due);
+
+CREATE TABLE goals (
+  id               INTEGER PRIMARY KEY,
+  target_elo       INTEGER NOT NULL,
+  platform         TEXT NOT NULL,
+  time_class       TEXT NOT NULL,
+  deadline         TEXT NOT NULL,
+  minutes_per_week INTEGER NOT NULL,
+  baseline_at      TEXT NOT NULL,        -- taken_at của ảnh chụp skill_snapshots lúc đặt mục tiêu
+  status           TEXT NOT NULL DEFAULT 'active',
+  created_via      TEXT NOT NULL,        -- app / claude
+  created_at       TEXT NOT NULL
+);
+
+CREATE TABLE plans (
+  id         INTEGER PRIMARY KEY,
+  goal_id    INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+  week_start TEXT NOT NULL,
+  author     TEXT NOT NULL,              -- rules / claude / coach
+  note       TEXT,
+  UNIQUE (goal_id, week_start)
+);
+CREATE TABLE plan_focus (                -- 1-3 trọng tâm mỗi tuần, không chia theo ngày
+  id               INTEGER PRIMARY KEY,
+  plan_id          INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+  rank             INTEGER NOT NULL,
+  metric           TEXT NOT NULL,
+  phase            TEXT,                 -- opening/middlegame/endgame hoặc NULL
+  puzzle_themes    TEXT NOT NULL,        -- JSON, ví dụ ["fork","middlegame"]
+  suggested_count  INTEGER NOT NULL,     -- số bài gợi ý cho cả tuần
+  done_count       INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE skill_snapshots (
+  taken_at     TEXT NOT NULL,
+  platform     TEXT NOT NULL,            -- chesscom/lichess/all
+  metric       TEXT NOT NULL,
+  phase        TEXT NOT NULL DEFAULT 'all',
+  value        REAL NOT NULL,
+  low          REAL, high REAL,
+  sample_games INTEGER NOT NULL,
+  PRIMARY KEY (taken_at, platform, metric, phase)
+);
+
+CREATE TABLE puzzles (
+  id            TEXT PRIMARY KEY,         -- PuzzleId của Lichess
+  fen           TEXT NOT NULL,
+  moves         TEXT NOT NULL,
+  rating        INTEGER NOT NULL,
+  rating_dev    INTEGER,
+  popularity    INTEGER,
+  nb_plays      INTEGER,
+  opening_tags  TEXT
+) WITHOUT ROWID;
+CREATE INDEX idx_puzzles_rating ON puzzles(rating, popularity);
+CREATE TABLE puzzle_theme (
+  puzzle_id TEXT NOT NULL REFERENCES puzzles(id),
+  theme     TEXT NOT NULL,
+  PRIMARY KEY (theme, puzzle_id)
+) WITHOUT ROWID;
+CREATE TABLE theme_ratings (             -- Glicko-2 theo nhóm chủ đề
+  theme_group TEXT PRIMARY KEY,          -- 'overall', 'fork', 'pin', 'endgame_rook'...
+  rating      REAL NOT NULL,
+  rd          REAL NOT NULL,
+  volatility  REAL NOT NULL,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  updated_at  TEXT NOT NULL
+);
+
+CREATE TABLE jobs (
+  id         INTEGER PRIMARY KEY,
+  kind       TEXT NOT NULL,              -- sync/analyze/metrics/digest/repertoire/puzzle_import/weekly_reminder
+  payload    TEXT NOT NULL,              -- JSON
+  dedupe_key TEXT,
+  priority   INTEGER NOT NULL DEFAULT 5,
+  status     TEXT NOT NULL DEFAULT 'queued',
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  run_after  TEXT,
+  last_error TEXT
+);
+CREATE INDEX idx_jobs_queue ON jobs(status, priority, id);
+CREATE UNIQUE INDEX idx_jobs_dedupe ON jobs(dedupe_key) WHERE status IN ('queued','running');
+
+-- Trong benchmarks.sqlite (chỉ đọc, đi kèm bộ cài):
+CREATE TABLE benchmarks (
+  source          TEXT NOT NULL,         -- 'lichess-db-YYYY-MM'
+  band            TEXT NOT NULL,         -- '1500-1600'
+  time_class      TEXT NOT NULL,         -- rapid / classical
+  metric          TEXT NOT NULL,         -- mã chỉ số, xem "Danh mục chỉ số"
+  phase           TEXT NOT NULL DEFAULT 'all',
+  p25 REAL, median REAL NOT NULL, p75 REAL,
+  n_games         INTEGER NOT NULL,
+  engine_version  TEXT NOT NULL,
+  depth           INTEGER NOT NULL,
+  metrics_version INTEGER NOT NULL,
+  PRIMARY KEY (band, time_class, metric, phase)
+);
+-- App chỉ dùng bảng mức chuẩn khi engine_version, depth, metrics_version khớp cấu hình hiện tại;
+-- không khớp thì gap analysis trả insufficient_data kèm lý do benchmark_mismatch.
+
+CREATE TABLE opening_profiles (
+  family        TEXT NOT NULL,           -- tên họ khai cuộc, ví dụ 'Caro-Kann Defense'
+  eco_range     TEXT NOT NULL,           -- ví dụ 'B10-B19'
+  band          TEXT NOT NULL,           -- dải Elo hoặc 'all'
+  games         INTEGER NOT NULL,
+  white_win REAL, draw REAL, black_win REAL,
+  structures    TEXT,                    -- JSON top 3 cấu trúc tốt ở nước 12 + tỷ lệ + kết quả
+  castling      TEXT,                    -- JSON tỷ lệ các kiểu nhập thành
+  pawn_breaks   TEXT,                    -- JSON nước phá tốt + tần suất
+  avg_length    REAL, early_finish REAL, endgame_rate REAL,
+  theory_branches_white INTEGER, theory_branches_black INTEGER,
+  mainline_eval_cp INTEGER,
+  PRIMARY KEY (family, band)
+);
+
+-- Trong chesscoach.db, tính từ kho puzzle sau khi nạp:
+CREATE TABLE opening_themes (
+  opening_tag TEXT NOT NULL,             -- từ cột OpeningTags của puzzle Lichess
+  rating_band TEXT NOT NULL,
+  theme       TEXT NOT NULL,
+  share       REAL NOT NULL,             -- tỷ lệ puzzle của khai cuộc này có chủ đề đó
+  PRIMARY KEY (opening_tag, rating_band, theme)
+) WITHOUT ROWID;
+```
+
+Các bảng còn lại (`rating_history`, `game_digests`, `session_notes`, `current_view`, `chat_messages`, `llm_usage`, `opening_nodes`, `knowledge_items`, `explorer_cache`, `tablebase_cache`, `tool_log`, `puzzle_attempts`, `curriculum`, `rating_map`, `settings`) theo cùng quy ước: khóa ngoại tới `games` hoặc `goals` khi có, JSON lưu dạng `TEXT`, chỉ mục theo cột dùng để lọc. Danh sách cột của các bảng này xem bảng “Các bảng SQLite chính” trong tài liệu kiến trúc; với các bảng đã có DDL ở trên, DDL là chuẩn. Riêng `session_notes` có thêm `asked_questions` (JSON id câu hỏi gợi ý đã hỏi) và `review_plies` (JSON).
+
+### Migration
+
+- Phiên bản schema lưu trong `PRAGMA user_version`.
+- Mỗi thay đổi là một file `db/migrations/NNN_ten.sql`, chạy tuần tự trong một transaction lúc khởi động; lỗi thì rollback và báo người dùng, không chạy tiếp.
+- Trước khi chạy migration, app sao lưu `chesscoach.db` thành `chesscoach.db.bak-<phiên bản>`.
+- Khi nâng cấp Stockfish: không đổi schema, chỉ xếp việc phân tích lại cho các dòng có `engine_version` cũ.
+
+## Quy ước tính chỉ số
+
+Một mã nguồn duy nhất (`goals/metrics.py`) tính mọi chỉ số, dùng chung cho nhận xét trong ván, trang Mục tiêu/Cải thiện và công cụ `tools/benchmark_builder`. Nhờ vậy số của người dùng và số của bảng mức chuẩn so được với nhau. Đổi bất kỳ quy ước nào dưới đây thì phải dựng lại bảng mức chuẩn và tăng `metrics_version`.
+
+### Đo đạc
+
+| Quy ước | Giá trị mặc định |
+| --- | --- |
+| Engine | Stockfish 19, cùng bản cho người dùng và bảng mức chuẩn |
+| Độ sâu đo | 16 cho mọi nước, `MultiPV=2` (cần nước tốt thứ hai để xét bỏ lỡ đòn). Độ sâu 18–22 chỉ dùng để hiển thị biến |
+| Xác suất thắng | `wp(cp) = 50 + 50 × (2 / (1 + e^(−0,00368208 × cp)) − 1)`, tính từ góc nhìn bên đi; chiếu hết cho bên đi = 100, bị chiếu hết = 0 (công thức của Lichess) |
+| Mức giảm | `wp_drop = wp(nước tốt nhất) − wp(nước đã đi)`, đơn vị điểm %, không âm |
+| Ván được tính | Ván thật từ Chess.com, Lichess hoặc PGN nhập tay; loại bullet, daily và ván dưới 10 nước (`counts_for_metrics = 0`) |
+| Cửa sổ | 30 ván gần nhất cùng thể thức mục tiêu; hiển thị khoảng tin cậy 80% bằng bootstrap theo ván |
+
+### Phân loại nước
+
+Một bộ ngưỡng, cấu hình được trong Cài đặt (đổi ngưỡng thì chỉ số và mức chuẩn được tính lại từ `move_analysis`, không cần chạy lại engine):
+
+| Loại | Điều kiện (mặc định) |
+| --- | --- |
+| best | nước đã đi trùng nước tốt nhất |
+| good | `wp_drop` < 5 |
+| inaccuracy | 5 ≤ `wp_drop` < 10 |
+| mistake | 10 ≤ `wp_drop` < 20 |
+| blunder | `wp_drop` ≥ 20 |
+| missed\_tactic (cờ riêng, có thể đi kèm loại trên) | `wp(tốt nhất) − wp(tốt thứ hai)` ≥ 30, nước tốt nhất không phải ăn lại quân ngay sau khi bị ăn, và người dùng không đi nước đó |
+
+Không phạt khi thế cờ đã quyết định: nếu `wp_best` ≥ 97 và `wp_played` ≥ 90 (vẫn thắng chắc), hoặc `wp_best` ≤ 3 (đã thua chắc), nước được xếp `good`.
+
+### Chia giai đoạn ván
+
+- **Tàn cuộc:** từ nước đầu tiên mà tổng giá trị quân không phải tốt và vua của cả hai bên ≤ 13 (H=9, X=5, T=M=3); đã vào tàn cuộc thì không quay lại.
+- **Khai cuộc:** các nước đến hết nước 12, trừ khi đã vào tàn cuộc sớm hơn.
+- **Trung cuộc:** phần còn lại.
+- Riêng `left_theory_ply` (ply đầu tiên ra khỏi cây `chess-openings`, xem `theory_depth`) được lưu để tính “độ sâu lý thuyết”, không dùng để chia giai đoạn, nên ranh giới giống nhau cho mọi trình độ. Việc rời repertoire của người dùng được tính riêng khi so ván với repertoire (trang Cải thiện, câu hỏi gợi ý), không ghi vào cột này.
+
+Mọi chỉ số nước đi được lưu cả bản tổng (`phase = 'all'`) và theo từng giai đoạn trong `skill_snapshots`, để trang Cải thiện nói được “bạn mất nhiều nhất ở trung cuộc”.
+
+### Danh mục chỉ số
+
+Mã chỉ số dưới đây là chuẩn cho `skill_snapshots.metric`, `benchmarks.metric`, `plan_focus.metric`, API và công cụ MCP. Cột “Mức chuẩn” cho biết chỉ số có tính được từ ván người khác (bảng `benchmarks`) hay mục tiêu phải lấy từ `curriculum`.
+
+| Mã | Kỹ năng | Định nghĩa | Theo giai đoạn | `dir` | Mức chuẩn |
+| --- | --- | --- | --- | --- | --- |
+| `blunders_per_game` | Chiến thuật | Số nước `class = blunder` của người dùng / số ván | Có | −1 | Có |
+| `missed_tactic_rate` | Chiến thuật | Số nước có `missed_tactic` mà người dùng không đi nước tốt nhất / số cơ hội `missed_tactic` | Có | −1 | Có |
+| `avg_wp_drop` | Mọi giai đoạn | Trung bình `wp_drop` trên nước của người dùng | Có | −1 | Có |
+| `theory_depth` | Khai cuộc | Số ply trung bình trước `left_theory_ply`, trong đó `left_theory_ply` = ply đầu tiên mà thế cờ sau nước đi không còn trong `opening_nodes` (cây `chess-openings`). Không dùng repertoire, để số của người dùng và của bảng mức chuẩn tính cùng một cách | Không | +1 | Có |
+| `wp_end_of_opening` | Khai cuộc | Xác suất thắng (góc nhìn người dùng) sau nước cuối của giai đoạn khai cuộc | Không | +1 | Có |
+| `conversion_rate` | Tàn cuộc / mọi giai đoạn | % ván từng có `wp` của người dùng ≥ 80 mà thắng | Không | +1 | Có |
+| `timeout_loss_rate` | Thời gian | % ván thua do hết giờ | Không | −1 | Có |
+| `low_time_blunder_rate` | Thời gian | Số blunder khi còn < 10% thời gian ban đầu / số nước đi khi còn < 10% thời gian | Không | −1 | Có (ván có `%clk`) |
+| `repertoire_recall` | Khai cuộc | % thẻ ôn `kind = opening` trả lời đúng trong cửa sổ 30 ngày | Không | +1 | Không (curriculum) |
+| `puzzle_rating:<group>` | Chiến thuật / tàn cuộc | Glicko-2 theo nhóm chủ đề (`theme_ratings`), ví dụ `puzzle_rating:fork`, `puzzle_rating:endgame_rook` | Không | +1 | Không (curriculum) |
+| `rating` | Kết quả | Elo trên nền tảng và thể thức của mục tiêu | Không | +1 | Không (chỉ để hiển thị) |
+
+Thêm, bỏ hoặc đổi định nghĩa một chỉ số có mức chuẩn thì tăng `metrics_version` và dựng lại `benchmarks.sqlite`.
+
+### Khoảng cách và độ ưu tiên
+
+- Mỗi chỉ số có chiều tốt `dir` = +1 (càng cao càng tốt) hoặc −1 (càng thấp càng tốt).
+- `gap = clamp(dir × (median_band − value) / (p75_band − p25_band), 0, 3)`; gap = 0 nghĩa là đã đạt trung vị dải mục tiêu.
+- `priority = gap × weight(metric, band)`; trọng số mặc định ưu tiên chiến thuật ở dải thấp và tăng dần tàn cuộc, khai cuộc ở dải cao. Chỉ số có dưới 10 ván mẫu bị đánh dấu “chưa đủ dữ liệu” và không xếp hạng.
+- Bảng ánh xạ chỉ số + giai đoạn → chủ đề puzzle (`curriculum`), ví dụ blunder trung cuộc có motif `fork` → \[`fork`, `middlegame`\]; tỷ lệ chuyển hóa thấp → \[`endgame`, `advantage`, `crushing`\]; motif được lấy từ các sai lầm thật của người dùng nên bộ puzzle bám sát điểm yếu.
+
+### Elo puzzle theo chủ đề
+
+- Glicko-2 riêng cho `overall` và cho từng nhóm chủ đề (khoảng 15 nhóm, gộp từ nhãn Lichess). Nhóm mới khởi đầu bằng rating `overall`, RD = 350.
+- Mỗi lượt giải là một “ván” với đối thủ có rating và RD của puzzle; cập nhật `overall` và mọi nhóm mà puzzle thuộc về. Giải sai nước đầu hoặc xem đáp án tính là thua.
+- Puzzle được chọn trong khoảng rating nhóm ±150 (mặc định, chỉnh được trong Cài đặt), lọc theo độ phổ biến tối thiểu 80 và số lượt giải tối thiểu 1.000, ưu tiên `popularity` cao, bỏ bài đã giải đúng trong 30 ngày.
+
+### Repertoire suy ra từ ván
+
+- Duyệt 12 nước đầu của mọi ván theo từng màu; tại thế cờ người dùng phải đi, một nước thuộc repertoire nếu được chơi từ 3 lần và chiếm từ 60% số lần gặp thế đó.
+- Mỗi nút ghi `score` và `engine_ok`; nút có nước yếu theo engine được nêu trên trang Cải thiện (“bạn hay đi X ở thế này, nước tốt hơn là Y”) và sinh thẻ ôn với đáp án là nước của engine.
+- Repertoire được tính lại bằng job `repertoire` sau mỗi lần đồng bộ; người dùng có thể ghim (`user_status = 'pinned'`) hoặc bỏ (`'removed'`) một nước, và job không ghi đè các dòng đó.
+
+### Đa ngôn ngữ
+
+- Giao diện dùng `react-i18next` với hai file `vi.json`, `en.json`; nhận xét theo mẫu của M6 cũng lấy từ file mẫu theo ngôn ngữ.
+- Thuật ngữ cờ (blunder, fork, pin, middlegame, tên khai cuộc, ký hiệu SAN) giữ nguyên tiếng Anh trong cả hai ngôn ngữ.
+- Ngôn ngữ được chọn ở bước đầu của wizard và truyền cho Claude qua Project instructions và trường `lang` trong kết quả `get_current_view`, để Claude trả lời cùng ngôn ngữ.
+
+## Đồng bộ ván đấu và chống trùng
+
+Đồng bộ theo cơ chế kéo (pull): M8 chủ động hỏi Chess.com và Lichess; không có webhook, không cần đăng ký ứng dụng hay đăng nhập, chỉ cần username (Lichess thêm token tùy chọn để tải nhanh hơn). Mỗi ván chỉ được lưu và phân tích đúng một lần nhờ 5 lớp chống trùng.
+
+### Thời điểm đồng bộ
+
+| Kích hoạt | Cách làm |
+| --- | --- |
+| Mở app | Xếp một job `sync` cho từng nền tảng đã cấu hình |
+| App đang mở | Mỗi 6 giờ (cấu hình trong `config.toml`) |
+| Người dùng | Nút “Đồng bộ ngay” (`POST /sync`); UI hiển thị “lần đồng bộ cuối” vì API có thể trễ so với ván vừa chơi |
+| Lần đầu cài | Wizard kéo toàn bộ lịch sử hoặc N tháng gần nhất |
+
+### Luồng đồng bộ theo nền tảng
+
+**Chess.com:**
+
+1. `GET /pub/player/{user}/games/archives` → danh sách URL theo tháng.
+2. Chỉ gọi các tháng từ tháng của `last_end_time` đến tháng hiện tại, kèm `If-None-Match: <etag đã lưu>`; 304 thì bỏ qua tháng đó.
+3. Với mỗi ván: bỏ ván không phải cờ tiêu chuẩn; lấy `uuid` làm `platform_game_id`; ghi theo quy tắc upsert bên dưới.
+4. `GET /pub/player/{user}/stats` → Elo hiện tại vào `rating_history` (lịch sử Elo dựng thêm từ cột Elo trong từng ván).
+5. Gọi tuần tự, gửi `User-Agent` có tên app và cách liên hệ; gặp 429 thì chờ theo `Retry-After`.
+
+**Lichess:**
+
+1. `GET /api/games/user/{user}?since=<last_end_time+1>&clocks=true&evals=true&opening=true` (ndjson, đọc từng dòng).
+2. Lấy `id` làm `platform_game_id`; ghi theo quy tắc upsert.
+3. `GET /api/user/{user}/rating-history` → `rating_history`.
+
+Sau mỗi lần thành công: cập nhật `sync_state.last_end_time` = thời điểm kết thúc của ván mới nhất đã lưu, `last_success_at` = bây giờ.
+
+### Năm lớp chống trùng
+
+| Lớp | Cách làm | Tác dụng |
+| --- | --- | --- |
+| 1. Mốc đồng bộ | `sync_state.last_end_time` cho từng nền tảng; Chess.com chỉ tải tháng từ mốc, Lichess dùng `since` | Giảm phần lớn dữ liệu tải lại |
+| 2. ETag theo tháng (Chess.com) | Lưu `etag` từng tháng trong `sync_archive`; tháng không đổi trả 304 | Tháng cũ gần như không tốn bang thông |
+| 3. Khóa duy nhất | `UNIQUE (platform, platform_game_id)` trên `games` | Lớp bảo đảm cuối: tải trùng cũng không lưu trùng |
+| 4. Một job sync mỗi nền tảng | Khi xem xếp job: đã có job `sync` cùng nền tảng ở trạng thái `queued`/`running` thì bỏ qua | Hai lần đồng bộ không chạy song song |
+| 5. Không phân tích lại | Chỉ xếp job `analyze` khi ván vừa được thêm mới hoặc `engine_version` đổi; job có khóa duy nhất `dedupe_key = 'analyze:<game_id>:<engine_version>'` | Không tốn CPU cho ván đã phân tích |
+
+**Quy tắc upsert:**
+
+```sql
+-- Trong một transaction cho mỗi ván:
+SELECT id FROM games WHERE platform = :platform AND platform_game_id = :pid;   -- có => ván cũ
+
+INSERT INTO games (platform, platform_game_id, source, pgn, played_at, time_class, color, result, termination,
+                   eco, user_elo, opp_elo, platform_eval, counts_for_metrics)
+VALUES (:platform, :pid, :source, :pgn, :played_at, :time_class, :color, :result, :termination,
+        :eco, :user_elo, :opp_elo, :platform_eval, :counts_for_metrics)
+ON CONFLICT (platform, platform_game_id) DO UPDATE SET
+  result   = excluded.result,     -- hiếm: kết quả bị điều chỉnh sau
+  user_elo = excluded.user_elo,
+  opp_elo  = excluded.opp_elo;
+```
+
+Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app phát sự kiện `game_synced` và xếp job phân tích. Ván cũ chỉ được cập nhật kết quả và Elo; nước đi và PGN không bao giờ bị ghi đè.
+
+**Ván nhập thủ công (PGN):** app tìm ID gốc trong tag `[Link]` hoặc `[Site]` (chess.com/game/…, lichess.org/…) để gán `platform` và `platform_game_id` đúng, nhờ đó lớp 3 hoạt động. Không có ID thì gán `platform = 'local'`, `platform_game_id = NULL` và tính dấu vân tay `fingerprint = sha1(ngày + hai người chơi + chuỗi nước UCI)`; trùng với ván đã có (chỉ mục duy nhất `idx_games_fp`) thì bỏ qua và báo “ván đã có” kèm liên kết tới ván cũ, không thêm bản thứ hai. Ván đồng bộ để `fingerprint = NULL`. Ván trên Chess.com và Lichess luôn là hai ván khác nhau nên không gộp chéo nền tảng.
+
+### Bảng hỗ trợ
+
+```sql
+CREATE TABLE sync_state (
+  platform        TEXT PRIMARY KEY,        -- chesscom / lichess
+  username        TEXT NOT NULL,
+  last_end_time   TEXT,                    -- thời điểm kết thúc ván mới nhất đã lưu
+  last_success_at TEXT,
+  last_error      TEXT
+);
+
+CREATE TABLE sync_archive (                -- chỉ Chess.com
+  month      TEXT PRIMARY KEY,             -- YYYY-MM
+  etag       TEXT,
+  fetched_at TEXT NOT NULL
+);
+```
+
+`games.fingerprint` (chỉ mục duy nhất `idx_games_fp`) và `jobs.dedupe_key` (chỉ mục duy nhất `idx_jobs_dedupe`) đã có trong DDL cốt lõi ở trên; `001_init.sql` tạo đủ các bảng này ngay từ đầu, không cần `ALTER`.
+
+Khi đổi username trên một nền tảng, app xóa `sync_state` và `sync_archive` của nền tảng đó rồi đồng bộ lại từ đầu; các ván cũ vẫn giữ nguyên.
+
+## Hợp đồng API
+
+Mọi endpoint dùng JSON UTF-8, nước đi trong request dùng UCI, nước đi trong response trả cả UCI và SAN, điểm tính bằng centipawn từ góc nhìn người dùng. Schema chi tiết sinh tự động từ Pydantic tại `/docs` (OpenAPI) khi chạy chế độ phát triển. Lời gọi từ MCP server phải có header `Authorization: Bearer <token trong runtime.json>`.
+
+**Định dạng lỗi chung:**
+
+```json
+{ "error": { "code": "plan_over_budget", "message": "Tổng 340 phút vượt quỹ 300 phút/tuần", "details": { "total": 340, "budget": 300 } } }
+```
+
+Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọi lại (ví dụ `plan_over_budget`, `game_not_found`, `app_not_running`, `invalid_fen`, `not_implemented`).
+
+**Công cụ (M3 và M12):** `GET /tools` trả schema 17 công cụ và các mẫu câu lệnh; `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
+
+- `presentation` (tùy công cụ): gợi ý trình bày ngắn, ví dụ `explain_move` trả `{"order": ["direct","tactical","positional","plan","principle"], "depth": "medium", "ask_before_diagnosis": true}`.
+- `insufficient_data`: khi thiếu dữ liệu, trả `{"insufficient_data": {"reason": "few_games", "have": 6, "need": 10}}` thay vì số liệu đoán.
+- Nhãn tư duy luôn kèm `confidence` (`high`/`medium`) và `phrasing` dạng giả thuyết.
+- `get_player_profile` trả `coach_prefs` và `rules_version`.
+- `truncated: true` khi kết quả bị cắt theo ngân sách.
+
+**`WS /analysis/stream`** (bảng phân tích top 3):
+
+```json
+// client → server
+{ "type": "analyze", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", "multipv": 3 }
+// server → client, gửi lặp lại khi độ sâu tăng (tối đa 4 lần/giây)
+{ "type": "lines", "depth": 22, "lines": [
+  { "rank": 1, "cp": 38, "mate": null, "pv_uci": ["f1b5","a7a6","b5a4"], "pv_san": ["Bb5","a6","Ba4"] },
+  { "rank": 2, "cp": 30, "mate": null, "pv_uci": ["f1c4","f8c5"], "pv_san": ["Bc4","Bc5"] },
+  { "rank": 3, "cp": 25, "mate": null, "pv_uci": ["d2d4","e5d4"], "pv_san": ["d4","exd4"] } ] }
+```
+
+**`POST /goals`** → **`GET /goals/{id}/gap`:**
+
+```json
+// POST /goals
+{ "target_elo": 1500, "platform": "chesscom", "time_class": "rapid", "deadline": "2027-06-08", "minutes_per_week": 300 }
+// 201
+{ "goal_id": 3, "current_elo": 1320, "target_band": "1500-1600", "baseline_at": "2026-12-08T07:50:00Z" }
+
+// GET /goals/3/gap
+{ "goal_id": 3, "band": "1500-1600", "sample_games": 30, "metrics": [
+  { "metric": "blunders_per_game", "value": 1.9, "low": 1.5, "high": 2.3, "band_median": 1.3, "band_p25": 0.9, "band_p75": 1.7, "priority": 0.82 },
+  { "metric": "conversion_rate", "phase": "all", "value": 0.52, "band_median": 0.68, "priority": 0.61 } ],
+  "top_weaknesses": [
+  { "metric": "blunders_per_game", "focus_topics": ["fork", "hangingPiece", "discoveredAttack"] } ] }
+```
+
+(Số liệu trong ví dụ chỉ minh họa định dạng.)
+
+**`GET /games/{id}/digest`** (nguồn cho công cụ `get_game`):
+
+```json
+{ "game_id": 142, "platform": "lichess", "result": "loss", "color": "black", "time_class": "rapid",
+  "opening": { "eco": "B23", "name": "Sicilian Defense: Closed", "left_theory_at_ply": 9 },
+  "eval_curve": [[10, 20], [20, -40], [23, -310], [40, -900]],
+  "turning_points": [ { "ply": 23, "san": "Nd4", "best_san": "Be7", "phase": "middlegame", "wp_drop": 31.5, "class": "blunder", "motif": "fork" } ],
+  "related_knowledge": [ { "source": "Ghi chú: Closed Sicilian", "snippet": "…" } ],
+  "suggested_questions": [
+    { "id": "overview", "ply": null, "text": "Ván này tôi thua vì điểm bước ngoặt nào?" },
+    { "id": "mistake", "ply": 23, "text": "Vì sao Nd4 ở nước 12 là sai, và Be7 tốt hơn thế nào?" },
+    { "id": "opening", "ply": 9, "text": "Trong Sicilian Defense: Closed, nước 5 người ta thường đi gì?" },
+    { "id": "repeat", "ply": 23, "text": "Lỗi fork này tôi có hay mắc không?" },
+    { "id": "training", "ply": null, "text": "Tôi nên luyện puzzle gì từ ván này?" } ] }
+```
+
+**Công cụ MCP `lookup_knowledge`:**
+
+```json
+// input
+{ "fen": "r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "parts": ["opening", "stats", "books"], "elo_band": "1400-1600" }
+// output (đã cắt theo ngân sách)
+{ "opening": { "eco": "B23", "name": "Sicilian Defense: Closed", "in_repertoire": true },
+  "stats": { "source": "lichess", "rating_band": "1400-1600", "moves": [
+    { "san": "g3", "games": 15230, "white": 0.48, "draw": 0.05, "black": 0.47 } ], "user": { "games": 6, "score": 0.33 } },
+  "books": [ { "source": "Tên sách, chương 3, tr. 41", "text": "… tối đa 250 từ …" } ],
+  "truncated": false }
+```
+
+**Công cụ MCP `save_plan`** (lỗi ràng buộc giúp Claude tự sửa):
+
+```json
+// input
+{ "goal_id": 3, "week_start": "2026-12-14", "focus": [
+  { "metric": "blunders_per_game", "phase": "middlegame", "puzzle_themes": ["fork", "middlegame"], "suggested_count": 120 },
+  { "metric": "conversion_rate", "phase": "endgame", "puzzle_themes": ["rookEndgame"], "suggested_count": 60 } ] }
+// output (số phút mỗi puzzle lấy từ settings, mặc định 2; quỹ = minutes_per_week của mục tiêu trừ thời gian ôn thẻ đến hạn ước tính)
+{ "error": { "code": "plan_over_budget", "message": "180 bài ≈ 360 phút, vượt quỹ 300 phút/tuần" } }
+```
+
+## Log, xử lý lỗi, cấu hình và test
+
+### Log
+
+- Thư viện `logging` của Python, định dạng JSON mỗi dòng, ghi vào `%LOCALAPPDATA%\ChessCoach\logs\app.log` (xoay vòng 5 file × 5 MB). MCP server ghi `mcp.log` riêng; Claude Desktop cũng giữ log stderr của nó tại `%APPDATA%\Claude\logs`.
+- Mỗi dòng có `ts`, `level`, `module`, `event`, `request_id`; lời gọi công cụ ghi thêm `tool`, `ms`, `est_tokens` (đồng thời vào bảng `tool_log`).
+- Không bao giờ ghi API key, token, nội dung sách vào log.
+- Trang Cài đặt có nút “Mở thư mục log” và “Xuất gói chẩn đoán” (log + phiên bản + cấu hình đã bỏ bí mật).
+
+### Xử lý lỗi
+
+| Tình huống | Cách xử lý |
+| --- | --- |
+| Stockfish treo hoặc thoát | Watchdog phát hiện qua timeout, khởi động lại tiến trình, chạy lại yêu cầu một lần; lỗi lặp lại thì báo trên UI |
+| API ngoài lỗi (Chess.com, Lichess) | Thử lại với giãn cách tăng dần (1, 2, 4, 8 giây, tối đa 5 lần); 429 thì tôn trọng `Retry-After`; job chuyển `failed` kèm `last_error`, tự xếp lại lần đồng bộ sau |
+| Job nền lỗi | Tăng `attempts`, đặt `run_after`; quá 3 lần thì dừng và hiển thị trong trang Trạng thái |
+| Công cụ MCP nhận tham số sai | Trả lỗi theo định dạng chung với mã rõ ràng để Claude tự sửa; không ném ngoại lệ thô |
+| App chưa mở khi Claude gọi | MCP server trả `app_not_running` kèm câu “Hãy mở ChessCoach” |
+| LLM API lỗi hoặc vượt chi phí (M12) | Hiển thị lỗi trong khung chat; vượt ngưỡng tháng thì tắt M12 và nhắc chuyển sang chế độ không dùng LLM |
+| Migration lỗi | Rollback, khôi phục từ bản sao lưu, báo lỗi rõ ràng trước khi mở UI |
+
+### Cấu hình
+
+| Nguồn | Nội dung |
+| --- | --- |
+| `settings` (SQLite) | Username Chess.com/Lichess, ngôn ngữ (vi/en), chế độ hỏi đáp, bộ lọc puzzle, ngưỡng phân loại nước, trọng số kỹ năng, số phút ước tính mỗi puzzle, giới hạn chi phí M12 |
+| Windows Credential Manager (`keyring`) | Token Lichess, API key của M12 |
+| `config.toml` cạnh file chạy | Giá trị kỹ thuật ít khi đổi: số luồng và Hash Stockfish, độ sâu đo chỉ số (phải trùng với bảng mức chuẩn), độ sâu biến hiển thị, ngân sách token của từng công cụ, chu kỳ đồng bộ |
+| `runtime.json` | Cổng và token hiện tại, do app ghi lúc khởi động, MCP server đọc |
+
+### Chiến lược test
+
+| Lớp | Kiểm tra gì | Cách làm |
+| --- | --- | --- |
+| Unit test | Nhận diện motif, trích đặc trưng thế cờ, gắn nhãn tư duy, phân loại nước, chia giai đoạn, tính chỉ số, FSRS, ràng buộc kế hoạch, cắt kết quả theo ngân sách | `pytest`; bộ thế cờ mẫu có đáp án (mỗi motif ít nhất 10 thế, lấy từ puzzle Lichess có nhãn tương ứng) |
+| Tích hợp engine | Phân tích, hủy phân tích, watchdog | Chạy Stockfish thật với độ sâu thấp để test nhanh |
+| Tích hợp API ngoài | Adapter Chess.com, Lichess | Ghi lại response mẫu (fixture), không gọi mạng trong CI |
+| Hợp đồng API | Request/response đúng schema | Test qua `httpx` với app FastAPI; so với schema OpenAPI |
+| Công cụ MCP | 17 công cụ trả đúng định dạng và đúng ngân sách token | MCP client trong test gọi qua stdio; kiểm tra kích thước kết quả |
+| Chất lượng lời giảng | Claude/M12 nêu đúng nước, không bịa biến | Bộ 20 thế cờ mẫu từ ván thật; chạy thủ công mỗi khi đổi hướng dẫn hoặc công cụ; kiểm tra tự động mọi nước SAN trong câu trả lời có hợp lệ và có trong kết quả công cụ |
+| Đóng gói | Bộ cài chạy trên máy sạch | Cài thử trên Windows 10 và Windows 11 (máy ảo), có và không có AVX2 |

@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Dữ liệu cục bộ khi phát triển
+*.db
+*.db-wal
+*.db-shm
+*.db.bak-*
+.devdata/
+config.local.toml
+
+# Binary lớn: tải bằng `python -m tools.fetch_assets`
+assets/stockfish/*.exe
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
