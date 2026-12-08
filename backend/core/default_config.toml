@@ -1,0 +1,57 @@
+# Cấu hình mặc định. Ghi đè bằng config.toml cạnh file chạy (hoặc config.local.toml khi phát triển).
+# Mọi ngưỡng và độ sâu đo chỉ số nằm ở đây, không hard-code trong mã (CLAUDE.md).
+
+[engine]
+path = "assets/stockfish/stockfish.exe"   # tương đối với thư mục gốc app
+threads_live = 2                          # Stockfish A: bảng phân tích, câu hỏi từ Claude
+threads_background = 0                    # Stockfish B: 0 = số nhân CPU - 2 (tối thiểu 1)
+hash_mb = 256
+metric_depth = 16                         # độ sâu đo chỉ số; phải trùng với benchmarks.sqlite
+metric_multipv = 2                        # cần nước tốt thứ hai để xét missed_tactic
+display_depth = 20                        # phân tích lại nước sai để hiển thị biến (18-22)
+display_multipv = 3
+live_multipv = 3
+live_max_updates_per_sec = 4
+request_timeout_s = 60                    # watchdog: quá thời gian thì khởi động lại engine
+
+[classification]
+# Ngưỡng theo mức giảm xác suất thắng (điểm %). Người dùng đổi được trong Cài đặt.
+inaccuracy = 5.0
+mistake = 10.0
+blunder = 20.0
+missed_tactic = 30.0                      # wp(tốt nhất) - wp(tốt thứ hai)
+decided_win_best = 97.0                   # wp_best >= x và wp_played >= decided_win_played => good
+decided_win_played = 90.0
+decided_loss_best = 3.0                   # wp_best <= x => good
+
+[winprob]
+# wp(cp) = 50 + 50 * (2 / (1 + exp(-k * cp)) - 1)  (công thức của Lichess)
+k = 0.00368208
+
+[phases]
+opening_last_move = 12                    # khai cuộc: đến hết nước 12
+endgame_material = 13                     # tổng giá trị quân (không tính tốt, vua) của hai bên <= 13
+piece_values = { queen = 9, rook = 5, bishop = 3, knight = 3 }
+
+[metrics]
+min_moves_for_metrics = 10                # ván dưới 10 nước không tính chỉ số
+excluded_time_classes = ["bullet", "daily", "ultrabullet"]
+window_games = 30
+low_time_fraction = 0.10                  # "thiếu giờ" = còn dưới 10% thời gian ban đầu
+conversion_wp = 80.0
+
+[time_class]
+# Lichess: thời lượng ước tính = base + 40 * increment (giây)
+estimated_moves = 40
+ultrabullet_below = 29
+bullet_below = 179
+blitz_below = 479
+rapid_below = 1499
+
+[sync]
+interval_hours = 6
+user_agent = "ChessCoach/0.1 (personal training app)"
+retry_delays_s = [1, 2, 4, 8, 16]
+
+[server]
+dev_port = 8765

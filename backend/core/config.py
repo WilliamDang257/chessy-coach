@@ -1,0 +1,127 @@
+"""Nạp cấu hình kỹ thuật từ TOML.
+
+Thứ tự: ``default_config.toml`` (đóng gói cùng mã) rồi ghi đè bằng ``config.toml`` cạnh file chạy
+và ``config.local.toml`` (khi phát triển). Các model không có giá trị mặc định: mọi con số
+phải đến từ file cấu hình, để ngưỡng và độ sâu không bị hard-code trong mã.
+"""
+
+from __future__ import annotations
+
+import os
+import tomllib
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict
+
+DEFAULT_CONFIG_PATH = Path(__file__).with_name("default_config.toml")
+APP_ROOT = Path(__file__).resolve().parents[2]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class EngineConfig(_Strict):
+    path: str
+    threads_live: int
+    threads_background: int
+    hash_mb: int
+    metric_depth: int
+    metric_multipv: int
+    display_depth: int
+    display_multipv: int
+    live_multipv: int
+    live_max_updates_per_sec: int
+    request_timeout_s: float
+
+    def resolved_path(self) -> Path:
+        p = Path(self.path)
+        return p if p.is_absolute() else APP_ROOT / p
+
+    def background_threads(self) -> int:
+        if self.threads_background > 0:
+            return self.threads_background
+        return max(1, (os.cpu_count() or 2) - 2)
+
+
+class ClassificationConfig(_Strict):
+    inaccuracy: float
+    mistake: float
+    blunder: float
+    missed_tactic: float
+    decided_win_best: float
+    decided_win_played: float
+    decided_loss_best: float
+
+
+class WinProbConfig(_Strict):
+    k: float
+
+
+class PhaseConfig(_Strict):
+    opening_last_move: int
+    endgame_material: int
+    piece_values: dict[str, int]
+
+
+class MetricsConfig(_Strict):
+    min_moves_for_metrics: int
+    excluded_time_classes: list[str]
+    window_games: int
+    low_time_fraction: float
+    conversion_wp: float
+
+
+class TimeClassConfig(_Strict):
+    estimated_moves: int
+    ultrabullet_below: int
+    bullet_below: int
+    blitz_below: int
+    rapid_below: int
+
+
+class SyncConfig(_Strict):
+    interval_hours: float
+    user_agent: str
+    retry_delays_s: list[float]
+
+
+class ServerConfig(_Strict):
+    dev_port: int
+
+
+class AppConfig(_Strict):
+    engine: EngineConfig
+    classification: ClassificationConfig
+    winprob: WinProbConfig
+    phases: PhaseConfig
+    metrics: MetricsConfig
+    time_class: TimeClassConfig
+    sync: SyncConfig
+    server: ServerConfig
+
+
+def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = _deep_merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
+def load_config(*overrides: Path) -> AppConfig:
+    """Đọc cấu hình mặc định rồi ghi đè lần lượt bằng các file tồn tại trong ``overrides``."""
+    data = tomllib.loads(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
+    for path in overrides:
+        if path.is_file():
+            data = _deep_merge(data, tomllib.loads(path.read_text(encoding="utf-8")))
+    return AppConfig.model_validate(data)
+
+
+@lru_cache(maxsize=1)
+def get_config() -> AppConfig:
+    return load_config(APP_ROOT / "config.toml", APP_ROOT / "config.local.toml")
