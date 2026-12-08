@@ -1,0 +1,85 @@
+"""M4: phân tích nền các ván (Stockfish B), nối với hàng đợi việc và event bus."""
+
+from __future__ import annotations
+
+import logging
+import sqlite3
+from typing import Any, Protocol
+
+import chess
+
+from backend.core.config import AppConfig
+from backend.core.events import EventBus
+from backend.core.jobs import JobQueue
+from backend.engine.analysis import analyse_game, parse_pgn
+from backend.engine.stockfish import Line
+from backend.engine.store import save_analysis
+
+log = logging.getLogger(__name__)
+
+ANALYZE_JOB = "analyze"
+ANALYZE_PRIORITY = 3
+
+
+class Engine(Protocol):
+    version: str
+
+    async def analyse(
+        self, board: chess.Board, *, depth: int, multipv: int, game_key: object | None = None
+    ) -> list[Line]: ...
+
+
+class AnalysisService:
+    def __init__(
+        self, conn: sqlite3.Connection, engine: Engine, queue: JobQueue, bus: EventBus, cfg: AppConfig
+    ) -> None:
+        self._conn = conn
+        self._engine = engine
+        self._queue = queue
+        self._bus = bus
+        self._cfg = cfg
+
+    def register(self, handlers: dict[str, Any]) -> None:
+        handlers[ANALYZE_JOB] = self.handle_job
+        self._bus.subscribe("game_synced", self.on_game_synced)
+
+    def dedupe_key(self, game_id: int) -> str:
+        return f"analyze:{game_id}:{self._engine.version}"
+
+    def enqueue(self, game_id: int, priority: int = ANALYZE_PRIORITY) -> int | None:
+        return self._queue.enqueue(
+            ANALYZE_JOB, {"game_id": game_id}, dedupe_key=self.dedupe_key(game_id), priority=priority
+        )
+
+    async def on_game_synced(self, data: dict[str, Any]) -> None:
+        self.enqueue(int(data["game_id"]))
+
+    async def handle_job(self, payload: dict[str, Any]) -> None:
+        await self.analyze(int(payload["game_id"]))
+
+    async def analyze(self, game_id: int) -> None:
+        row = self._conn.execute("SELECT pgn, color FROM games WHERE id = ?", (game_id,)).fetchone()
+        if row is None:
+            raise LookupError(f"game_not_found: {game_id}")
+        self._conn.execute("UPDATE games SET analysis_status = 'running' WHERE id = ?", (game_id,))
+        try:
+            parsed = parse_pgn(row["pgn"])
+            user_color = chess.WHITE if row["color"] == "white" else chess.BLACK
+            game_key = object()  # ván mới => Stockfish nhận ucinewgame
+
+            async def analyse(board: chess.Board, depth: int, multipv: int) -> list[Line]:
+                return await self._engine.analyse(board, depth=depth, multipv=multipv, game_key=game_key)
+
+            result = await analyse_game(
+                parsed,
+                user_color=user_color,
+                analyse=analyse,
+                engine_version=self._engine.version,
+                cfg=self._cfg,
+            )
+            save_analysis(self._conn, game_id, result)
+        except Exception:
+            self._conn.execute("UPDATE games SET analysis_status = 'failed' WHERE id = ?", (game_id,))
+            raise
+        log.info("game_analyzed", extra={"game_id": game_id})
+        await self._bus.publish("game_analyzed", {"game_id": game_id})
