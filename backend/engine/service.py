@@ -14,6 +14,7 @@ from backend.core.jobs import JobQueue
 from backend.engine.analysis import analyse_game, parse_pgn
 from backend.engine.stockfish import Line
 from backend.engine.store import save_analysis
+from backend.openings.book import OpeningBook, tag_game
 
 log = logging.getLogger(__name__)
 
@@ -31,13 +32,20 @@ class Engine(Protocol):
 
 class AnalysisService:
     def __init__(
-        self, conn: sqlite3.Connection, engine: Engine, queue: JobQueue, bus: EventBus, cfg: AppConfig
+        self,
+        conn: sqlite3.Connection,
+        engine: Engine,
+        queue: JobQueue,
+        bus: EventBus,
+        cfg: AppConfig,
+        book: OpeningBook | None = None,
     ) -> None:
         self._conn = conn
         self._engine = engine
         self._queue = queue
         self._bus = bus
         self._cfg = cfg
+        self._book = book
 
     def register(self, handlers: dict[str, Any]) -> None:
         handlers[ANALYZE_JOB] = self.handle_job
@@ -64,6 +72,8 @@ class AnalysisService:
         self._conn.execute("UPDATE games SET analysis_status = 'running' WHERE id = ?", (game_id,))
         try:
             parsed = parse_pgn(row["pgn"])
+            if self._book is not None:
+                tag_game(self._conn, self._book, game_id, parsed.moves)
             user_color = chess.WHITE if row["color"] == "white" else chess.BLACK
             game_key = object()  # ván mới => Stockfish nhận ucinewgame
 
