@@ -76,10 +76,10 @@ class MetricsConfig(_Strict):
 
 class TimeClassConfig(_Strict):
     estimated_moves: int
-    ultrabullet_below: int
-    bullet_below: int
-    blitz_below: int
-    rapid_below: int
+    ultrabullet_max: int
+    bullet_max: int
+    blitz_max: int
+    rapid_max: int
 
 
 class SyncConfig(_Strict):

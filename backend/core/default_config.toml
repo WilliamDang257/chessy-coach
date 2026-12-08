@@ -43,10 +43,10 @@ conversion_wp = 80.0
 [time_class]
 # Lichess: thời lượng ước tính = base + 40 * increment (giây)
 estimated_moves = 40
-ultrabullet_below = 29
-bullet_below = 179
-blitz_below = 479
-rapid_below = 1499
+ultrabullet_max = 29
+bullet_max = 179
+blitz_max = 479
+rapid_max = 1499
 
 [sync]
 interval_hours = 6
