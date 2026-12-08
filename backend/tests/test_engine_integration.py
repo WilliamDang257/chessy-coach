@@ -56,3 +56,23 @@ async def test_analyse_scholars_mate(engine, cfg) -> None:  # type: ignore[no-un
     assert nf6.best_san != "Nf6"
     assert nf6.top_lines and len(nf6.top_lines) == cfg.engine.display_multipv
     assert result.rows[6].move_class == "best"
+
+
+async def test_live_stream_updates_and_stops(engine) -> None:  # type: ignore[no-untyped-def]
+    from backend.engine.live import LiveAnalyzer
+
+    live = LiveAnalyzer(engine.protocol, max_updates_per_sec=20)
+    board = chess.Board()
+    updates = []
+    async for update in live.stream(board, multipv=3):
+        updates.append(update)
+        if len(updates) >= 3 and update.depth >= 8:
+            break  # bên gọi dừng lặp => phân tích được dừng
+    assert len(updates[-1].lines) == 3
+    assert [line.rank for line in updates[-1].lines] == [1, 2, 3]
+    assert all(line.pv_san for line in updates[-1].lines)
+    depths = [u.depth for u in updates]
+    assert depths == sorted(depths)
+    # engine vẫn dùng được sau khi dừng
+    lines = await engine.analyse(board, depth=4, multipv=1)
+    assert lines

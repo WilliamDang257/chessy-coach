@@ -123,8 +123,14 @@ class LichessSource:
         self._cfg = cfg
         self._sleep = sleep
         self._headers = {"User-Agent": cfg.sync.user_agent}
+        self.set_token(token)
+
+    def set_token(self, token: str | None) -> None:
+        """Đổi token khi người dùng cập nhật trong Cài đặt."""
         if token:
             self._headers["Authorization"] = f"Bearer {token}"
+        else:
+            self._headers.pop("Authorization", None)
 
     async def fetch(self, cursor: SyncCursor) -> FetchResult:
         user = cursor.username.lower()

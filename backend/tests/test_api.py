@@ -1,0 +1,169 @@
+"""Hợp đồng API qua TestClient (không có Stockfish: trỏ engine tới đường dẫn không tồn tại)."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from backend.app import create_app
+from backend.context import AppContext
+from backend.core.config import load_config
+from backend.core.paths import InstanceLock, RuntimeInfo, read_runtime, remove_runtime, write_runtime
+from backend.core.secrets_store import MemoryStore
+from backend.tests.test_pgn_import import LICHESS_GAME, LOCAL_GAME
+
+TOKEN = "test-token"
+
+
+@pytest.fixture
+def client(tmp_path: Path) -> Iterator[TestClient]:
+    override = tmp_path / "c.toml"
+    override.write_text('[engine]\npath = "C:/khong-co/stockfish.exe"\n', encoding="utf-8")
+    ctx = AppContext(cfg=load_config(override), data_dir=tmp_path, secrets=MemoryStore(), token=TOKEN)
+    app = create_app(ctx, run_background=False)
+    with TestClient(app, headers={"Authorization": f"Bearer {TOKEN}"}) as c:
+        yield c
+
+
+def test_requires_token(client: TestClient) -> None:
+    resp = client.get("/api/health", headers={"Authorization": "Bearer sai"})
+    assert resp.status_code == 401
+    assert resp.json()["error"]["code"] == "unauthorized"
+    assert client.get("/api/health").status_code == 200
+
+
+def test_auth_sets_cookie(client: TestClient) -> None:
+    anon = TestClient(client.app)
+    assert anon.get("/auth", params={"token": "sai"}).status_code == 401
+    resp = anon.get("/auth", params={"token": TOKEN}, follow_redirects=False)
+    assert resp.status_code == 303
+    assert "httponly" in resp.headers["set-cookie"].lower()
+    assert anon.get("/api/health").status_code == 200  # cookie được gửi kèm
+
+
+def test_rejects_foreign_host(client: TestClient) -> None:
+    assert client.get("/api/health", headers={"Host": "evil.example"}).status_code == 400
+
+
+def test_health_reports_missing_engine(client: TestClient) -> None:
+    body = client.get("/api/health").json()
+    assert body["engine"]["available"] is False
+    assert body["openings"] > 3000
+    assert body["schema_version"] >= 2
+
+
+def test_import_list_and_detail(client: TestClient) -> None:
+    client.put("/api/settings", json={"lichess_username": "willy"})
+    resp = client.post("/api/games/import", json={"pgn": LICHESS_GAME + "\n" + LOCAL_GAME})
+    body = resp.json()
+    assert resp.status_code == 200 and len(body["added"]) == 2 and body["errors"] == []
+
+    again = client.post("/api/games/import", json={"pgn": LOCAL_GAME}).json()
+    assert again["added"] == [] and len(again["duplicates"]) == 1
+
+    listing = client.get("/api/games", params={"limit": 1}).json()
+    assert listing["total"] == 2 and len(listing["items"]) == 1
+    assert listing["items"][0]["played_at"] == "2026-12-01T10:00:00Z"  # mới nhất trước
+
+    detail = client.get(f"/api/games/{body['added'][0]}").json()
+    assert detail["platform"] == "lichess" and detail["color"] == "white"
+    assert len(detail["moves"]) == 20
+    assert detail["moves"][0] == {
+        "ply": 1,
+        "uci": "e2e4",
+        "san": "e4",
+        "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    }
+    assert detail["analysis"] == [] and detail["analysis_status"] == "pending"
+
+
+def test_import_errors_are_reported(client: TestClient) -> None:
+    body = client.post("/api/games/import", json={"pgn": LOCAL_GAME}).json()
+    assert body["added"] == [] and body["errors"][0]["code"] == "user_color_unknown"
+    resp = client.post("/api/games/import", json={"pgn": ""})
+    assert resp.status_code == 422 and resp.json()["error"]["code"] == "invalid_request"
+
+
+def test_game_not_found_and_reanalyze_without_engine(client: TestClient) -> None:
+    resp = client.get("/api/games/999")
+    assert resp.status_code == 404 and resp.json()["error"]["code"] == "game_not_found"
+    client.post("/api/games/import", json={"pgn": LOCAL_GAME, "color": "black"})
+    resp = client.post("/api/games/1/analyze")
+    assert resp.status_code == 503 and resp.json()["error"]["code"] == "engine_unavailable"
+
+
+def test_settings_roundtrip_never_returns_token(client: TestClient) -> None:
+    body = client.put(
+        "/api/settings",
+        json={"language": "en", "chesscom_username": "Willy", "lichess_token": "lip_secret"},
+    ).json()
+    assert body["language"] == "en" and body["chesscom_username"] == "Willy"
+    assert body["has_lichess_token"] is True
+    assert "lip_secret" not in str(body)
+    assert client.put("/api/settings", json={"lichess_token": ""}).json()["has_lichess_token"] is False
+    assert client.put("/api/settings", json={"language": "fr"}).status_code == 422
+
+
+def test_sync_endpoints(client: TestClient) -> None:
+    resp = client.post("/api/sync", params={"platform": "lichess"})
+    assert resp.status_code == 400 and resp.json()["error"]["code"] == "sync_not_configured"
+    client.put("/api/settings", json={"lichess_username": "willy"})  # tự xếp job sync
+    again = client.post("/api/sync", params={"platform": "lichess"}).json()
+    assert again == {"queued": [], "already_running": ["lichess"]}
+    status = client.get("/api/sync/status").json()
+    assert status["platforms"][0]["username"] == "willy"
+    assert status["jobs"]["sync"]["queued"] == 1
+
+
+def test_current_view(client: TestClient) -> None:
+    assert client.get("/api/view/current").json() is None
+    fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+    resp = client.put("/api/view/current", json={"kind": "game", "ref_id": "1", "ply": 1, "fen": fen})
+    assert resp.status_code == 200
+    assert client.get("/api/view/current").json()["fen"] == fen
+    bad = client.put("/api/view/current", json={"kind": "game", "fen": "khong phai fen"})
+    assert bad.status_code == 400 and bad.json()["error"]["code"] == "invalid_fen"
+
+
+def test_ws_requires_token(client: TestClient) -> None:
+    anon = TestClient(client.app)
+    with pytest.raises(WebSocketDisconnect) as exc, anon.websocket_connect("/api/analysis/stream"):
+        pass
+    assert exc.value.code == 4401
+
+
+def test_ws_rejects_bad_messages(client: TestClient) -> None:
+    with client.websocket_connect("/api/analysis/stream") as ws:
+        ws.send_json({"type": "analyze", "fen": "sai"})
+        assert ws.receive_json()["code"] == "invalid_fen"
+        ws.send_json({"type": "foo"})
+        assert ws.receive_json()["code"] == "bad_message"
+        ws.send_json({"type": "analyze", "fen": "8/8/8/8/8/8/8/K6k w - - 0 1"})
+        over = ws.receive_json()
+        assert (over["type"], over["result"], over["reason"]) == (
+            "game_over",
+            "1/2-1/2",
+            "insufficient_material",
+        )
+        ws.send_json({"type": "analyze", "fen": "8/8/8/8/8/8/1Q6/K6k w - - 0 1"})
+        assert ws.receive_json()["code"] == "engine_unavailable"
+
+
+def test_runtime_file_and_instance_lock(tmp_path: Path) -> None:
+    write_runtime(tmp_path, RuntimeInfo(port=1234, token="t", pid=1))
+    assert read_runtime(tmp_path) == RuntimeInfo(1234, "t", 1)
+    remove_runtime(tmp_path)
+    assert read_runtime(tmp_path) is None
+
+    first = InstanceLock(tmp_path)
+    first.acquire()
+    from backend.core.paths import AlreadyRunning
+
+    with pytest.raises(AlreadyRunning):
+        InstanceLock(tmp_path).acquire()
+    first.release()
+    second = InstanceLock(tmp_path)
+    second.acquire()
+    second.release()

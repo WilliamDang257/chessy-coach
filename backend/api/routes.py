@@ -1,0 +1,232 @@
+"""Router REST của M2 cho giai đoạn 1 (tiền tố ``/api``)."""
+
+from __future__ import annotations
+
+import json
+from typing import Annotated, Any, Literal
+
+import chess
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
+
+from backend import __version__
+from backend.api.common import AppError, get_ctx, require_token
+from backend.api.games_query import game_detail, list_games
+from backend.context import AppContext
+from backend.db.database import schema_version, utcnow
+from backend.sync.service import import_pgn
+
+router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
+Ctx = Annotated[AppContext, Depends(get_ctx)]
+Platform = Literal["chesscom", "lichess"]
+MAX_PGN_CHARS = 20_000_000
+
+
+# --- hệ thống -----------------------------------------------------------------------
+
+
+@router.get("/health")
+async def health(ctx: Ctx) -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "version": __version__,
+        "schema_version": schema_version(ctx.conn),
+        "openings": len(ctx.book),
+        "engine": {
+            "available": ctx.engine_error is None,
+            "version": ctx.engine_bg.version or None,
+            "error": ctx.engine_error,
+        },
+    }
+
+
+# --- ván cờ -------------------------------------------------------------------------
+
+
+@router.get("/games")
+async def games(
+    ctx: Ctx,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    platform: Literal["chesscom", "lichess", "local"] | None = None,
+) -> dict[str, Any]:
+    return list_games(ctx.conn, limit=limit, offset=offset, platform=platform)
+
+
+@router.get("/games/{game_id}")
+async def game(ctx: Ctx, game_id: int) -> dict[str, Any]:
+    detail = game_detail(ctx.conn, game_id)
+    if detail is None:
+        raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
+    return detail
+
+
+@router.get("/games/{game_id}/mistakes")
+async def game_mistakes(ctx: Ctx, game_id: int) -> list[dict[str, Any]]:
+    detail = await game(ctx, game_id)
+    mistakes: list[dict[str, Any]] = detail["mistakes"]
+    return mistakes
+
+
+class ImportBody(BaseModel):
+    pgn: str = Field(min_length=1, max_length=MAX_PGN_CHARS)
+    color: Literal["white", "black"] | None = None
+
+
+@router.post("/games/import")
+async def import_games(ctx: Ctx, body: ImportBody) -> dict[str, Any]:
+    summary = await import_pgn(
+        ctx.conn, ctx.bus, body.pgn, usernames=ctx.sync.usernames(), color=body.color, cfg=ctx.cfg
+    )
+    return {"added": summary.added, "duplicates": summary.duplicates, "errors": summary.errors}
+
+
+@router.post("/games/{game_id}/analyze")
+async def reanalyze(ctx: Ctx, game_id: int) -> dict[str, Any]:
+    if ctx.conn.execute("SELECT 1 FROM games WHERE id = ?", (game_id,)).fetchone() is None:
+        raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
+    if ctx.engine_error:
+        raise AppError("engine_unavailable", ctx.engine_error, status=503)
+    job_id = ctx.analysis.enqueue(game_id, priority=1)
+    return {"queued": job_id is not None}
+
+
+# --- đồng bộ, Elo -------------------------------------------------------------------
+
+
+@router.post("/sync")
+async def sync_now(ctx: Ctx, platform: Platform | None = None) -> dict[str, Any]:
+    configured = ctx.sync.configured_platforms()
+    targets = [platform] if platform else configured
+    missing = [p for p in targets if p not in configured]
+    if missing:
+        raise AppError(
+            "sync_not_configured", "Chưa nhập username cho nền tảng này", details={"platforms": missing}
+        )
+    queued = [p for p in targets if ctx.sync.enqueue(p) is not None]
+    return {"queued": queued, "already_running": [p for p in targets if p not in queued]}
+
+
+@router.get("/sync/status")
+async def sync_status(ctx: Ctx) -> dict[str, Any]:
+    states = [
+        dict(r)
+        for r in ctx.conn.execute(
+            "SELECT platform, username, last_end_time, last_success_at, last_error"
+            " FROM sync_state ORDER BY platform"
+        )
+    ]
+    jobs: dict[str, dict[str, int]] = {}
+    for r in ctx.conn.execute(
+        "SELECT kind, status, COUNT(*) AS n FROM jobs WHERE status != 'done' GROUP BY kind, status"
+    ):
+        jobs.setdefault(r["kind"], {})[r["status"]] = r["n"]
+    pending = ctx.conn.execute(
+        "SELECT COUNT(*) FROM games WHERE analysis_status IN ('pending','running')"
+    ).fetchone()[0]
+    return {"platforms": states, "jobs": jobs, "games_pending_analysis": pending}
+
+
+@router.get("/ratings")
+async def ratings(
+    ctx: Ctx, platform: Platform | None = None, time_class: str | None = None
+) -> list[dict[str, Any]]:
+    sql = "SELECT platform, time_class, date, rating FROM rating_history WHERE 1 = 1"
+    params: list[Any] = []
+    if platform:
+        sql += " AND platform = ?"
+        params.append(platform)
+    if time_class:
+        sql += " AND time_class = ?"
+        params.append(time_class)
+    return [dict(r) for r in ctx.conn.execute(sql + " ORDER BY date", params)]
+
+
+# --- thế cờ đang xem ------------------------------------------------------------------
+
+
+class CurrentView(BaseModel):
+    kind: Literal["game", "puzzle", "analysis"]
+    ref_id: str | None = None
+    ply: int | None = Field(default=None, ge=0)
+    fen: str
+
+
+@router.get("/view/current")
+async def get_view(ctx: Ctx) -> dict[str, Any] | None:
+    row = ctx.conn.execute(
+        "SELECT kind, ref_id, ply, fen, updated_at FROM current_view WHERE id = 1"
+    ).fetchone()
+    return dict(row) if row else None
+
+
+@router.put("/view/current")
+async def put_view(ctx: Ctx, body: CurrentView) -> dict[str, Any]:
+    try:
+        chess.Board(body.fen)
+    except ValueError as exc:
+        raise AppError("invalid_fen", f"FEN không hợp lệ: {exc}") from exc
+    now = utcnow()
+    ctx.conn.execute(
+        "INSERT INTO current_view (id, kind, ref_id, ply, fen, updated_at) VALUES (1, ?, ?, ?, ?, ?)"
+        " ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, ref_id = excluded.ref_id, ply = excluded.ply,"
+        " fen = excluded.fen, updated_at = excluded.updated_at",
+        (body.kind, body.ref_id, body.ply, body.fen, now),
+    )
+    return {**body.model_dump(), "updated_at": now}
+
+
+# --- cài đặt ------------------------------------------------------------------------
+
+
+class SettingsBody(BaseModel):
+    language: Literal["vi", "en"] | None = None
+    chesscom_username: str | None = Field(default=None, max_length=50)
+    lichess_username: str | None = Field(default=None, max_length=50)
+    lichess_token: str | None = Field(default=None, max_length=200)  # "" = xóa
+
+
+def _setting(ctx: AppContext, key: str, default: Any) -> Any:
+    row = ctx.conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return json.loads(row["value"]) if row else default
+
+
+def _set_setting(ctx: AppContext, key: str, value: Any) -> None:
+    ctx.conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?, ?)"
+        " ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+        (key, json.dumps(value)),
+    )
+
+
+def _settings_view(ctx: AppContext) -> dict[str, Any]:
+    users = {
+        r["platform"]: r["username"] for r in ctx.conn.execute("SELECT platform, username FROM sync_state")
+    }
+    c = ctx.cfg.classification
+    return {
+        "language": _setting(ctx, "language", "vi"),
+        "chesscom_username": users.get("chesscom"),
+        "lichess_username": users.get("lichess"),
+        "has_lichess_token": ctx.has_lichess_token(),
+        "classification": {"inaccuracy": c.inaccuracy, "mistake": c.mistake, "blunder": c.blunder},
+    }
+
+
+@router.get("/settings")
+async def get_settings(ctx: Ctx) -> dict[str, Any]:
+    return _settings_view(ctx)
+
+
+@router.put("/settings")
+async def put_settings(ctx: Ctx, body: SettingsBody) -> dict[str, Any]:
+    if body.language is not None:
+        _set_setting(ctx, "language", body.language)
+    for platform, value in (("chesscom", body.chesscom_username), ("lichess", body.lichess_username)):
+        if value is not None:
+            ctx.sync.set_username(platform, value)
+            if value.strip():
+                ctx.sync.enqueue(platform)  # trùng job đang chờ thì tự bỏ qua
+    if body.lichess_token is not None:
+        ctx.set_lichess_token(body.lichess_token.strip() or None)
+    return _settings_view(ctx)

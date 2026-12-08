@@ -17,6 +17,7 @@ import logging
 import sqlite3
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import chess
@@ -92,6 +93,13 @@ def _files_digest(files: Sequence[Path]) -> str:
     return h.hexdigest()
 
 
+@lru_cache(maxsize=2)
+def _parsed(digest: str, files: tuple[Path, ...]) -> dict[str, OpeningNode]:
+    """Đọc và gộp các file TSV; cache theo SHA1 dữ liệu (đọc chậm vài giây)."""
+    del digest  # chỉ dùng làm khóa cache
+    return merge_nodes(n for f in files for n in parse_tsv(f.read_text(encoding="utf-8")))
+
+
 def load_into_db(conn: sqlite3.Connection, directory: Path = DEFAULT_DIR, *, force: bool = False) -> int:
     """Nạp (hoặc nạp lại khi dữ liệu đổi) cây khai cuộc; trả về số nút đã ghi (0 nếu không cần)."""
     files = sorted(directory.glob("*.tsv"))
@@ -101,7 +109,7 @@ def load_into_db(conn: sqlite3.Connection, directory: Path = DEFAULT_DIR, *, for
     row = conn.execute("SELECT value FROM settings WHERE key = ?", (SETTINGS_KEY,)).fetchone()
     if not force and row is not None and json.loads(row["value"]) == digest:
         return 0
-    merged = merge_nodes(n for f in files for n in parse_tsv(f.read_text(encoding="utf-8")))
+    merged = _parsed(digest, tuple(files))
     conn.execute("BEGIN")
     try:
         conn.execute("DELETE FROM opening_nodes WHERE source = ?", (SOURCE,))

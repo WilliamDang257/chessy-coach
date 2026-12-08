@@ -1,0 +1,137 @@
+"""Vòng đời app: khởi tạo và tắt mọi thành phần của backend.
+
+Khởi động: mở DB (migration), nạp cây khai cuộc, khôi phục job dở dang, khởi động Stockfish B,
+chạy job worker và lịch đồng bộ (khi mở app và mỗi ``sync.interval_hours``).
+Tắt: dừng worker sau việc đang làm, dừng hai tiến trình Stockfish, đóng DB.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import sqlite3
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from backend.core.config import AppConfig
+from backend.core.events import EventBus
+from backend.core.jobs import JobQueue, JobWorker
+from backend.core.secrets_store import SecretStore
+from backend.db.database import open_database
+from backend.engine.live import LiveAnalyzer
+from backend.engine.service import AnalysisService
+from backend.engine.stockfish import EngineUnavailable, StockfishProcess
+from backend.openings.book import OpeningBook, load_into_db
+from backend.sync.chesscom import ChessComSource
+from backend.sync.lichess import LichessSource
+from backend.sync.sync_service import SyncService
+
+log = logging.getLogger(__name__)
+
+LICHESS_TOKEN = "lichess_token"
+
+
+@dataclass
+class AppContext:
+    cfg: AppConfig
+    data_dir: Path
+    secrets: SecretStore
+    token: str
+    conn: sqlite3.Connection = field(init=False)
+    bus: EventBus = field(init=False)
+    queue: JobQueue = field(init=False)
+    handlers: dict[str, Any] = field(init=False)
+    book: OpeningBook = field(init=False)
+    engine_bg: StockfishProcess = field(init=False)
+    engine_live: StockfishProcess = field(init=False)
+    live: LiveAnalyzer = field(init=False)
+    analysis: AnalysisService = field(init=False)
+    sync: SyncService = field(init=False)
+    lichess: LichessSource = field(init=False)
+    http: httpx.AsyncClient = field(init=False)
+    worker: JobWorker = field(init=False)
+    engine_error: str | None = None
+    _tasks: list[asyncio.Task[None]] = field(default_factory=list)
+
+    async def start(self, *, run_background: bool = True) -> None:
+        cfg = self.cfg
+        self.conn = open_database(self.data_dir / "chesscoach.db")
+        load_into_db(self.conn)
+        self.book = OpeningBook.from_db(self.conn)
+        self.bus = EventBus()
+        self.queue = JobQueue(self.conn, retry_delays_s=cfg.sync.retry_delays_s)
+        self.queue.recover_interrupted()
+        self.handlers = {}
+
+        exe = cfg.engine.resolved_path()
+        self.engine_bg = StockfishProcess(
+            exe,
+            threads=cfg.engine.background_threads(),
+            hash_mb=cfg.engine.hash_mb,
+            timeout_s=cfg.engine.request_timeout_s,
+            name="background",
+        )
+        self.engine_live = StockfishProcess(
+            exe,
+            threads=cfg.engine.threads_live,
+            hash_mb=cfg.engine.hash_mb,
+            timeout_s=cfg.engine.request_timeout_s,
+            name="live",
+        )
+        try:
+            await self.engine_bg.start()
+        except (EngineUnavailable, OSError) as exc:
+            self.engine_error = str(exc)
+            log.error("engine_unavailable", extra={"error": str(exc)})
+        self.live = LiveAnalyzer(
+            self.engine_live.protocol, max_updates_per_sec=cfg.engine.live_max_updates_per_sec
+        )
+
+        self.analysis = AnalysisService(self.conn, self.engine_bg, self.queue, self.bus, cfg, self.book)
+        self.analysis.register(self.handlers)
+        self.http = httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0))
+        self.lichess = LichessSource(self.http, cfg, token=self.secrets.get(LICHESS_TOKEN))
+        self.sync = SyncService(
+            self.conn,
+            self.bus,
+            self.queue,
+            {"chesscom": ChessComSource(self.http, cfg), "lichess": self.lichess},
+        )
+        self.sync.register(self.handlers)
+        self.worker = JobWorker(self.queue, self.handlers)
+        if run_background:
+            self._tasks.append(asyncio.create_task(self.worker.run_forever(), name="job-worker"))
+            self._tasks.append(asyncio.create_task(self._sync_scheduler(), name="sync-scheduler"))
+
+    async def _sync_scheduler(self) -> None:
+        while True:
+            self.sync.enqueue_all()
+            await asyncio.sleep(self.cfg.sync.interval_hours * 3600)
+
+    def set_lichess_token(self, token: str | None) -> None:
+        self.secrets.set(LICHESS_TOKEN, token)
+        self.lichess.set_token(token)
+
+    def has_lichess_token(self) -> bool:
+        return bool(self.secrets.get(LICHESS_TOKEN))
+
+    async def stop(self) -> None:
+        if hasattr(self, "worker"):
+            self.worker.stop()
+        for task in self._tasks:
+            task.cancel()
+        for task in self._tasks:
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await task
+        self._tasks.clear()
+        for name in ("engine_live", "engine_bg"):
+            if hasattr(self, name):
+                await getattr(self, name).stop()
+        if hasattr(self, "http"):
+            await self.http.aclose()
+        if hasattr(self, "conn"):
+            self.conn.close()

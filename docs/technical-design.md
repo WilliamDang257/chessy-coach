@@ -506,7 +506,9 @@ Khi đổi username trên một nền tảng, app xóa `sync_state` và `sync_ar
 
 ## Hợp đồng API
 
-Mọi endpoint dùng JSON UTF-8, nước đi trong request dùng UCI, nước đi trong response trả cả UCI và SAN, điểm tính bằng centipawn từ góc nhìn người dùng. Schema chi tiết sinh tự động từ Pydantic tại `/docs` (OpenAPI) khi chạy chế độ phát triển. Lời gọi từ MCP server phải có header `Authorization: Bearer <token trong runtime.json>`.
+Mọi endpoint REST nằm dưới tiền tố `/api` (ví dụ `/goals` trong bảng REST của tài liệu kiến trúc là `/api/goals`), dùng JSON UTF-8, nước đi trong request dùng UCI, nước đi trong response trả cả UCI và SAN, điểm tính bằng centipawn từ góc nhìn người dùng (riêng `WS /api/analysis/stream` dùng góc nhìn Trắng cho thanh đánh giá). Schema chi tiết sinh tự động từ Pydantic tại `/api/docs` (OpenAPI).
+
+**Xác thực:** mọi lời gọi `/api` cần token của phiên (sinh lúc khởi động, ghi trong `runtime.json`): header `Authorization: Bearer <token>` (MCP server) hoặc cookie HttpOnly `cc_token` mà cửa sổ app nhận khi mở `/auth?token=...`. Backend chỉ nhận Host `127.0.0.1`/`localhost`. Token trong query string bị che khi ghi log.
 
 **Định dạng lỗi chung:**
 
@@ -524,7 +526,7 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
 - `get_player_profile` trả `coach_prefs` và `rules_version`.
 - `truncated: true` khi kết quả bị cắt theo ngân sách.
 
-**`WS /analysis/stream`** (bảng phân tích top 3):
+**`WS /api/analysis/stream`** (bảng phân tích top 3; điểm theo góc nhìn Trắng; thế cờ đã kết thúc trả `{"type": "game_over", "fen", "result", "reason"}` ngay, không chạy engine; lỗi trả `{"type": "error", "code", "message"}`):
 
 ```json
 // client → server

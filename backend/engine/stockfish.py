@@ -84,6 +84,14 @@ class StockfishProcess:
                 log.warning("engine_quit_failed", extra={"engine": self._name})
             self._engine = None
 
+    async def protocol(self) -> chess.engine.UciProtocol:
+        """Tiến trình UCI để phân tích trực tiếp (khởi động nếu chưa chạy hoặc đã chết)."""
+        if self._engine is None or self._engine.returncode.done():
+            self._engine = None
+            await self.start()
+        assert self._engine is not None
+        return self._engine
+
     async def _restart(self) -> None:
         log.warning("engine_restart", extra={"engine": self._name})
         await self.stop()

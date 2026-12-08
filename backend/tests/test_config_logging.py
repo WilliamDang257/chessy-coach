@@ -55,3 +55,9 @@ def test_json_formatter_redacts_extra_fields() -> None:
     assert line["event"] == "gọi API"
     assert line["module"] == "sync"
     assert line["token"] == "***"
+
+
+def test_redact_query_string_tokens() -> None:
+    line = '127.0.0.1:5 - "GET /auth?token=abc123&x=1 HTTP/1.1" 303'
+    assert redact(line) == '127.0.0.1:5 - "GET /auth?token=***&x=1 HTTP/1.1" 303'
+    assert redact("/api/analysis/stream?token=zzz") == "/api/analysis/stream?token=***"
