@@ -440,7 +440,7 @@ Thêm, bỏ hoặc đổi định nghĩa một chỉ số có mức chuẩn thì
 
 1. `GET /pub/player/{user}/games/archives` → danh sách URL theo tháng.
 2. Chỉ gọi các tháng từ tháng của `last_end_time` đến tháng hiện tại, kèm `If-None-Match: <etag đã lưu>`; 304 thì bỏ qua tháng đó.
-3. Với mỗi ván: bỏ ván không phải cờ tiêu chuẩn; lấy `uuid` làm `platform_game_id`; ghi theo quy tắc upsert bên dưới.
+3. Với mỗi ván: bỏ ván không phải cờ tiêu chuẩn; lấy ID số trong `url` của ván (ví dụ `.../game/live/123456789` → `123456789`) làm `platform_game_id`, vì đây cũng là ID trong tag `[Link]` của PGN tải từ Chess.com nên ván nhập tay được nhận ra là trùng (không dùng `uuid`, PGN không có trường này); ghi theo quy tắc upsert bên dưới.
 4. `GET /pub/player/{user}/stats` → Elo hiện tại vào `rating_history` (lịch sử Elo dựng thêm từ cột Elo trong từng ván).
 5. Gọi tuần tự, gửi `User-Agent` có tên app và cách liên hệ; gặp 429 thì chờ theo `Retry-After`.
 
