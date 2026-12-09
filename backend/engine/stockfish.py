@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import chess
 import chess.engine
@@ -17,6 +20,10 @@ import chess.engine
 from backend.goals.metrics import Score
 
 log = logging.getLogger(__name__)
+# Bản đóng gói là app cửa sổ: không để Stockfish (ứng dụng console) bật cửa sổ đen.
+_POPEN_FLAGS: dict[str, Any] = (
+    {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
+)
 
 
 class EngineUnavailable(RuntimeError):
@@ -70,7 +77,7 @@ class StockfishProcess:
     async def start(self) -> None:
         if not self._path.is_file():
             raise EngineUnavailable(f"Không tìm thấy Stockfish tại {self._path}")
-        _, engine = await chess.engine.popen_uci(str(self._path))
+        _, engine = await chess.engine.popen_uci(str(self._path), **_POPEN_FLAGS)
         await engine.configure({"Threads": self._threads, "Hash": self._hash_mb})
         self._engine = engine
         self.version = str(engine.id.get("name", "stockfish"))

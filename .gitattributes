@@ -2,3 +2,7 @@
 *.exe binary
 *.zip binary
 *.png binary
+*.ico binary
+
+# file .ps1 giữ BOM UTF-8 ngay trong nội dung (PowerShell 5.1 cần BOM)
+*.ps1 text eol=crlf

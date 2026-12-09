@@ -12,7 +12,7 @@ import logging
 import os
 import socket
 import sys
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -33,6 +33,7 @@ from backend.core.paths import (
     RuntimeInfo,
     data_dir,
     new_token,
+    read_runtime,
     remove_runtime,
     write_runtime,
 )
@@ -111,7 +112,12 @@ def _bind(port: int) -> socket.socket:
     return sock
 
 
-async def serve(dev: bool, port: int | None) -> None:
+ReadyCallback = Callable[[str, uvicorn.Server | None], None]
+
+
+async def serve(dev: bool, port: int | None, on_ready: ReadyCallback | None = None) -> None:
+    """Chạy server tới khi dừng. ``on_ready(url, server)`` được gọi trước khi phục vụ (``server`` là
+    ``None`` nếu đã có phiên bản khác đang chạy: khi đó ``url`` trỏ tới phiên bản đó, nếu đọc được)."""
     cfg = get_config()
     ddir = data_dir(dev)
     setup_logging(ddir / "logs")
@@ -119,8 +125,12 @@ async def serve(dev: bool, port: int | None) -> None:
     try:
         lock.acquire()
     except AlreadyRunning:
-        log.error("already_running")
-        print("ChessCoach đang chạy.", file=sys.stderr)
+        log.info("already_running")
+        info = read_runtime(ddir)
+        if on_ready is not None:
+            on_ready(f"http://127.0.0.1:{info.port}/auth?token={info.token}" if info else "", None)
+        else:
+            print("ChessCoach đang chạy.", file=sys.stderr)
         return
     token = os.environ.get("CHESSCOACH_DEV_TOKEN") if dev else None
     ctx = AppContext(cfg=cfg, data_dir=ddir, secrets=KeyringStore(), token=token or new_token())
@@ -133,6 +143,8 @@ async def serve(dev: bool, port: int | None) -> None:
     log.info("server_started", extra={"port": actual_port, "data_dir": str(ddir)})
     if dev:  # chỉ khi phát triển; bản đóng gói tự mở cửa sổ, không in token
         print(f"ChessCoach: mở {url}", file=sys.stderr)
+    if on_ready is not None:
+        on_ready(url, server)
     try:
         await server.serve(sockets=[sock])
     finally:

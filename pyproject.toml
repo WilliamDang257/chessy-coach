@@ -16,7 +16,11 @@ dependencies = [
   "pydantic>=2.14",
   "websockets>=15",
   "keyring>=25",
+  "pywebview>=6.2",  # cửa sổ app (WebView2 qua pythonnet)
 ]
+
+[project.scripts]
+chesscoach = "backend.desktop:main"
 
 [project.optional-dependencies]
 dev = [
@@ -24,6 +28,9 @@ dev = [
   "pytest-asyncio>=1.5",
   "ruff>=0.17",
   "mypy>=2.4",
+]
+package = [
+  "pyinstaller>=6.22",
 ]
 
 [tool.setuptools.packages.find]
@@ -55,5 +62,5 @@ packages = ["backend", "tools"]
 exclude = ["backend/tests/"]
 
 [[tool.mypy.overrides]]
-module = ["chess", "chess.*"]
+module = ["chess", "chess.*", "webview", "webview.*"]
 ignore_missing_imports = true
