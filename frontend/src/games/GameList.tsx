@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { GameList as GameListData, GameListItem } from '../api/types'
+import type { GameList as GameListData, GameListItem, SyncStatus } from '../api/types'
 import { errorText } from '../lib/errors'
 import { ImportDialog } from './ImportDialog'
 
@@ -18,24 +18,27 @@ export function GameList() {
   const [data, setData] = useState<GameListData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [pending, setPending] = useState(0)
+  const [sync, setSync] = useState<SyncStatus | null>(null)
   const [importing, setImporting] = useState(false)
 
   const load = useCallback(() => {
     api.games({ limit: PAGE, offset: page * PAGE }).then(setData, (e: unknown) => setError(errorText(t, e)))
-    api.syncStatus().then((s) => setPending(s.games_pending_analysis), () => {})
+    api.syncStatus().then(setSync, () => {})
   }, [page, t])
 
+  // Đang đồng bộ: làm mới dày hơn để thấy ván hiện dần; bình thường 10 s (đồng bộ nền / phân tích xong).
+  const syncing = (sync?.progress.length ?? 0) > 0
   useEffect(() => {
     load()
-    const timer = window.setInterval(load, 10000) // ván mới từ đồng bộ nền / phân tích xong
+    const timer = window.setInterval(load, syncing ? 3000 : 10000)
     return () => window.clearInterval(timer)
-  }, [load])
+  }, [load, syncing])
 
   const syncNow = async () => {
     try {
       const r = await api.syncNow()
       setNotice(t('games.syncQueued', { platforms: [...r.queued, ...r.already_running].join(', ') }))
+      load()
     } catch (e) {
       setNotice(errorText(t, e))
     }
@@ -49,9 +52,18 @@ export function GameList() {
         <h2>{t('games.title')}</h2>
         <button onClick={() => setImporting(true)}>{t('games.import')}</button>
         <button onClick={() => void syncNow()}>{t('games.syncNow')}</button>
-        {pending > 0 && <span className="muted">{t('games.pendingAnalysis', { count: pending })}</span>}
+        {!!sync?.games_pending_analysis && (
+          <span className="muted">{t('games.pendingAnalysis', { count: sync.games_pending_analysis })}</span>
+        )}
       </div>
-      {notice && <p className="notice">{notice}</p>}
+      {sync?.progress.map((p) => (
+        <p key={p.platform} className="notice" role="status">
+          {p.total !== null
+            ? t('games.syncProgressMonths', { platform: p.platform, done: p.done, total: p.total, added: p.added })
+            : t('games.syncProgressGames', { platform: p.platform, done: p.done, added: p.added })}
+        </p>
+      ))}
+      {notice && !syncing && <p className="notice">{notice}</p>}
       {error && <p className="error">{error}</p>}
       {data && data.total === 0 && <p className="muted">{t('games.empty')}</p>}
       {data && data.total > 0 && (

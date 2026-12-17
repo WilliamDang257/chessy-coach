@@ -93,6 +93,8 @@ class AppContext:
 
         self.analysis = AnalysisService(self.conn, self.engine_bg, self.queue, self.bus, cfg, self.book)
         self.analysis.register(self.handlers)
+        if self.engine_error is None:
+            self.analysis.enqueue_recent()
         self.http = httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0))
         self.lichess = LichessSource(self.http, cfg, token=self.secrets.get(LICHESS_TOKEN))
         self.sync = SyncService(

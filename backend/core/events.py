@@ -1,6 +1,7 @@
 """Event bus trong tiến trình (pub/sub asyncio).
 
-Sự kiện: ``game_synced`` → xếp việc phân tích; ``game_analyzed`` → cập nhật chỉ số, hồ sơ, digest;
+Sự kiện: ``game_synced`` (ván nhập tay → xếp việc phân tích), ``sync_finished`` → xếp phân tích các
+ván gần nhất; ``game_analyzed`` → cập nhật chỉ số, hồ sơ, digest;
 ``task_done`` → cập nhật kế hoạch và Elo puzzle. Lỗi của một subscriber không chặn các subscriber khác.
 """
 

@@ -36,6 +36,7 @@ class Line:
 
     score: Score
     pv: tuple[chess.Move, ...]
+    depth: int | None = None  # độ sâu thực đạt được (có thể thấp hơn yêu cầu khi bị giới hạn thời gian)
 
     @property
     def move(self) -> chess.Move | None:
@@ -59,7 +60,8 @@ def lines_from_infos(infos: list[chess.engine.InfoDict]) -> list[Line]:
         pv = info.get("pv")
         if pov is None or not pv:
             continue
-        out.append(Line(score=_to_score(pov), pv=tuple(pv)))
+        depth = info.get("depth")
+        out.append(Line(score=_to_score(pov), pv=tuple(pv), depth=int(depth) if depth is not None else None))
     return out
 
 
@@ -105,9 +107,16 @@ class StockfishProcess:
         await self.start()
 
     async def analyse(
-        self, board: chess.Board, *, depth: int, multipv: int, game_key: object | None = None
+        self,
+        board: chess.Board,
+        *,
+        depth: int,
+        multipv: int,
+        game_key: object | None = None,
+        time_limit: float | None = None,
     ) -> list[Line]:
-        """Phân tích tới ``depth``; treo hoặc chết thì khởi động lại và thử lại đúng một lần."""
+        """Phân tích tới ``depth`` (hoặc tới ``time_limit`` giây nếu đến trước: trả về kết quả ở độ sâu đã
+        đạt); treo hoặc chết thì khởi động lại và thử lại đúng một lần."""
         async with self._lock:
             for attempt in (1, 2):
                 if self._engine is None:
@@ -116,7 +125,10 @@ class StockfishProcess:
                 try:
                     infos = await asyncio.wait_for(
                         self._engine.analyse(
-                            board, chess.engine.Limit(depth=depth), multipv=multipv, game=game_key
+                            board,
+                            chess.engine.Limit(depth=depth, time=time_limit),
+                            multipv=multipv,
+                            game=game_key,
                         ),
                         timeout=self._timeout_s,
                     )

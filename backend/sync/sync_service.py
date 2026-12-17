@@ -40,6 +40,7 @@ class SyncService:
         self._bus = bus
         self._queue = queue
         self._sources = sources
+        self._progress: dict[str, dict[str, Any]] = {}  # nền tảng đang đồng bộ -> tiến độ (cho UI)
 
     def register(self, handlers: dict[str, Any]) -> None:
         handlers[SYNC_JOB] = self.handle_job
@@ -96,23 +97,42 @@ class SyncService:
         cursor = SyncCursor(
             state["username"], state["last_end_time"], etags if platform == "chesscom" else {}
         )
+        progress: dict[str, Any] = {"platform": platform, "done": 0, "total": None, "added": 0}
+        self._progress[platform] = progress
+        added = updated = 0
+
+        async def on_batch(chunk: FetchResult) -> None:
+            # Ghi ngay từng phần: ván hiện dần trên UI, và lỗi giữa chừng không mất phần đã tải.
+            nonlocal added, updated
+            new, old = await store_games(self._conn, self._bus, chunk.games)
+            added, updated = added + len(new), updated + len(old)
+            self._save_progress(platform, chunk, finished=False)
+            progress.update(done=chunk.progress_done, total=chunk.progress_total, added=added)
+
         try:
-            result = await source.fetch(cursor)
-            added, updated = await store_games(self._conn, self._bus, result.games)
-            self._save_progress(platform, result)
+            result = await source.fetch(cursor, on_batch)
+            await on_batch(result)  # phần còn lại (Elo hiện tại)
+            self._save_progress(platform, result, finished=True)
         except Exception as exc:
             self._conn.execute(
                 "UPDATE sync_state SET last_error = ? WHERE platform = ?",
                 (f"{type(exc).__name__}: {exc}", platform),
             )
             raise
-        summary = SyncSummary(platform, len(added), len(updated), result.skipped, result.last_end_time)
+        finally:
+            self._progress.pop(platform, None)
+        summary = SyncSummary(platform, added, updated, result.skipped, result.last_end_time)
         log.info(
             "sync_done", extra={"platform": platform, "added": summary.added, "updated": summary.updated}
         )
+        await self._bus.publish("sync_finished", {"platform": platform, "added": added})
         return summary
 
-    def _save_progress(self, platform: str, result: FetchResult) -> None:
+    def progress(self) -> list[dict[str, Any]]:
+        """Tiến độ các lần đồng bộ đang chạy: ``done``/``total`` (tháng với Chess.com, ván với Lichess)."""
+        return [dict(p) for p in self._progress.values()]
+
+    def _save_progress(self, platform: str, result: FetchResult, *, finished: bool) -> None:
         now = utcnow()
         self._conn.execute("BEGIN")
         try:
@@ -124,11 +144,17 @@ class SyncService:
                     " fetched_at = excluded.fetched_at",
                     (month, etag, now),
                 )
-            self._conn.execute(
-                "UPDATE sync_state SET last_end_time = ?, last_success_at = ?, last_error = NULL"
-                " WHERE platform = ?",
-                (result.last_end_time, now, platform),
-            )
+            if result.last_end_time is not None:  # mốc chỉ tiến lên
+                self._conn.execute(
+                    "UPDATE sync_state SET last_end_time = ? WHERE platform = ?"
+                    " AND (last_end_time IS NULL OR last_end_time < ?)",
+                    (result.last_end_time, platform, result.last_end_time),
+                )
+            if finished:
+                self._conn.execute(
+                    "UPDATE sync_state SET last_success_at = ?, last_error = NULL WHERE platform = ?",
+                    (now, platform),
+                )
             self._conn.execute("COMMIT")
         except BaseException:
             self._conn.execute("ROLLBACK")

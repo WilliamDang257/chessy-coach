@@ -35,7 +35,7 @@ async def store_games(
             raise
         (added if res.is_new else existing).append(res.game_id)
         if res.is_new:
-            await bus.publish("game_synced", {"game_id": res.game_id})
+            await bus.publish("game_synced", {"game_id": res.game_id, "source": record.source})
     return added, existing
 
 

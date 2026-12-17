@@ -16,7 +16,10 @@ import chess.pgn
 GAME_FIELDS = (
     "id, platform, platform_game_id, source, played_at, time_class, color, result, termination, eco,"
     " opening_name, white_name, black_name, user_elo, opp_elo, counts_for_metrics, left_theory_ply,"
-    " analysis_status"
+    # 'none': chưa phân tích và không có việc nào đang chờ (ván đồng bộ cũ ngoài N ván gần nhất).
+    " CASE WHEN analysis_status = 'pending' AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.kind = 'analyze'"
+    " AND j.status IN ('queued', 'running') AND json_extract(j.payload, '$.game_id') = games.id)"
+    " THEN 'none' ELSE analysis_status END AS analysis_status"
 )
 
 

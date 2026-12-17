@@ -4,7 +4,10 @@
     "unauthorized": "Phiên đã hết hạn. Hãy mở lại ChessCoach từ menu Start (khi phát triển: mở đường dẫn /auth?token=... in ra lúc chạy backend).",
     "engineMissing": "Không tìm thấy Stockfish: {{error}}. Phân tích ván tạm thời không chạy."
   },
-  "nav": { "games": "Ván cờ", "settings": "Cài đặt" },
+  "nav": {
+    "games": "Ván cờ",
+    "settings": "Cài đặt"
+  },
   "common": {
     "loading": "Đang tải…",
     "save": "Lưu",
@@ -31,10 +34,22 @@
     "colStatus": "Phân tích",
     "page": "Trang {{page}} / {{pages}}",
     "prev": "Trước",
-    "next": "Sau"
+    "next": "Sau",
+    "syncProgressMonths": "Đang đồng bộ {{platform}}: {{done}}/{{total}} tháng, đã thêm {{added}} ván",
+    "syncProgressGames": "Đang đồng bộ {{platform}}: đã đọc {{done}} ván, đã thêm {{added}} ván"
   },
-  "result": { "win": "Thắng", "loss": "Thua", "draw": "Hòa" },
-  "status": { "pending": "Chờ", "running": "Đang chạy", "done": "Xong", "failed": "Lỗi" },
+  "result": {
+    "win": "Thắng",
+    "loss": "Thua",
+    "draw": "Hòa"
+  },
+  "status": {
+    "none": "Chưa phân tích",
+    "pending": "Chờ",
+    "running": "Đang chạy",
+    "done": "Xong",
+    "failed": "Lỗi"
+  },
   "import": {
     "title": "Nhập ván từ file PGN",
     "hint": "Chọn file .pgn (một hoặc nhiều ván) hoặc dán nội dung PGN. Ván đã có sẽ không bị nhập trùng.",
@@ -60,7 +75,12 @@
     "mistakes": "Sai lầm của bạn",
     "noMistakes": "Không có sai lầm nào được ghi nhận.",
     "leftTheory": "Rời lý thuyết ở nước {{move}}",
-    "phase": { "opening": "khai cuộc", "middlegame": "trung cuộc", "endgame": "tàn cuộc" }
+    "phase": {
+      "opening": "khai cuộc",
+      "middlegame": "trung cuộc",
+      "endgame": "tàn cuộc"
+    },
+    "queuing": "Đang xếp phân tích ván này…"
   },
   "class": {
     "best": "best",

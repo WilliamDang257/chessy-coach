@@ -27,7 +27,25 @@ export function GameView({ id }: { id: number }) {
   const load = useCallback(() => {
     api.game(id).then(setGame, (e: unknown) => setError(errorText(t, e)))
   }, [id, t])
-  useEffect(load, [load])
+
+  // Mở ván chưa phân tích (hoặc đang xếp hàng sau nhiều ván khác): xếp phân tích với ưu tiên của người dùng.
+  useEffect(() => {
+    let cancelled = false
+    api.game(id).then(
+      async (g) => {
+        if (cancelled) return
+        setGame(g)
+        if (g.analysis_status === 'none' || g.analysis_status === 'pending') {
+          await api.reanalyze(id).catch(() => {})
+          if (!cancelled) load()
+        }
+      },
+      (e: unknown) => !cancelled && setError(errorText(t, e)),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [id, t, load])
 
   // Ván đang chờ/đang phân tích: hỏi lại định kỳ cho tới khi xong.
   const waiting = game !== null && (game.analysis_status === 'pending' || game.analysis_status === 'running')
@@ -153,7 +171,12 @@ export function GameView({ id }: { id: number }) {
         </div>
 
         <div className="side-col">
-          {game.analysis_status !== 'done' && <p className="muted">{t('game.notAnalyzed')} ({t(`status.${game.analysis_status}`)})</p>}
+          {game.analysis_status === 'none' && <p className="muted">{t('game.queuing')}</p>}
+          {game.analysis_status !== 'done' && game.analysis_status !== 'none' && (
+            <p className="muted">
+              {t('game.notAnalyzed')} ({t(`status.${game.analysis_status}`)})
+            </p>
+          )}
           {game.opening_name && (
             <p className="opening">
               {game.eco} {game.opening_name}

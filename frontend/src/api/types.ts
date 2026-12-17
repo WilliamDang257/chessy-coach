@@ -30,7 +30,8 @@ export interface GameSummary {
   opp_elo: number | null
   counts_for_metrics: boolean
   left_theory_ply: number | null
-  analysis_status: 'pending' | 'running' | 'done' | 'failed'
+  // 'none': chưa phân tích và chưa xếp hàng (ván đồng bộ cũ ngoài N ván gần nhất); mở ván sẽ xếp phân tích
+  analysis_status: 'none' | 'pending' | 'running' | 'done' | 'failed'
 }
 
 export interface GameListItem extends GameSummary {
@@ -123,6 +124,8 @@ export interface SyncStatus {
   }[]
   jobs: Record<string, Record<string, number>>
   games_pending_analysis: number
+  /** Đồng bộ đang chạy: Chess.com đếm theo tháng (total biết trước), Lichess đếm theo ván (total null). */
+  progress: { platform: 'chesscom' | 'lichess'; done: number; total: number | null; added: number }[]
 }
 
 export interface Health {

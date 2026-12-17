@@ -60,7 +60,8 @@ class JobQueue:
         dedupe_key: str | None = None,
         priority: int = 5,
     ) -> int | None:
-        """Xếp việc; trả về id, hoặc None nếu đã có việc cùng ``dedupe_key`` đang chờ/chạy."""
+        """Xếp việc; trả về id, hoặc None nếu đã có việc cùng ``dedupe_key`` đang chờ/chạy (khi đó việc đang
+        chờ được nâng lên ``priority`` nếu ưu tiên hơn, ví dụ người dùng mở một ván đang xếp hàng)."""
         now = utcnow()
         try:
             cur = self._conn.execute(
@@ -69,6 +70,12 @@ class JobQueue:
                 (kind, json.dumps(payload), dedupe_key, priority, now, now),
             )
         except sqlite3.IntegrityError:
+            if dedupe_key is not None:
+                self._conn.execute(
+                    "UPDATE jobs SET priority = ?, updated_at = ?"
+                    " WHERE dedupe_key = ? AND status = 'queued' AND priority > ?",
+                    (priority, now, dedupe_key, priority),
+                )
             return None
         self.wakeup.set()
         return cur.lastrowid

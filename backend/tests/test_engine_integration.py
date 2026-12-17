@@ -16,7 +16,9 @@ pytestmark = pytest.mark.engine
 def cfg(tmp_path: Path):  # type: ignore[no-untyped-def]
     override = tmp_path / "c.toml"
     override.write_text(
-        "[engine]\nmetric_depth = 8\ndisplay_depth = 10\nrequest_timeout_s = 20\n", encoding="utf-8"
+        "[engine]\nmetric_depth = 8\ndisplay_depth = 10\n"
+        "request_timeout_s = 20\nmax_time_per_position_s = 10\n",
+        encoding="utf-8",
     )
     c = load_config(override)
     if not c.engine.resolved_path().is_file():
@@ -76,3 +78,29 @@ async def test_live_stream_updates_and_stops(engine) -> None:  # type: ignore[no
     # engine vẫn dùng được sau khi dừng
     lines = await engine.analyse(board, depth=4, multipv=1)
     assert lines
+
+
+async def test_time_limit_stops_at_reached_depth(engine) -> None:  # type: ignore[no-untyped-def]
+    """Máy chậm: hết thời gian thì trả kết quả ở độ sâu đã đạt, không treo tới watchdog."""
+    import time
+
+    board = chess.Board("r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P4/2PBPN2/PP1N1PPP/R2QK2R w KQ - 0 8")
+    start = time.monotonic()
+    lines = await engine.analyse(board, depth=60, multipv=2, time_limit=0.5)
+    assert time.monotonic() - start < 5
+    assert lines and lines[0].depth is not None and 1 <= lines[0].depth < 60
+
+
+async def test_analysis_records_lowest_depth_reached(cfg) -> None:  # type: ignore[no-untyped-def]
+    from backend.engine.stockfish import Line
+    from backend.goals.metrics import Score
+
+    parsed = parse_pgn("1. e4 e5 2. Nf3 Nc6 1/2-1/2")
+
+    async def shallow(board: chess.Board, depth: int, multipv: int):  # type: ignore[no-untyped-def]
+        moves = list(board.legal_moves)[:multipv]
+        reached = 5 if board.fullmove_number == 2 else depth
+        return [Line(score=Score(cp=0, mate=None), pv=(m,), depth=reached) for m in moves]
+
+    result = await analyse_game(parsed, user_color=chess.WHITE, analyse=shallow, engine_version="x", cfg=cfg)
+    assert result.depth == 5

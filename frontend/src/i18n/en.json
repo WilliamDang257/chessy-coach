@@ -4,7 +4,10 @@
     "unauthorized": "Your session has expired. Reopen ChessCoach from the Start menu (in development: open the /auth?token=... link printed by the backend).",
     "engineMissing": "Stockfish not found: {{error}}. Game analysis is paused."
   },
-  "nav": { "games": "Games", "settings": "Settings" },
+  "nav": {
+    "games": "Games",
+    "settings": "Settings"
+  },
   "common": {
     "loading": "Loading…",
     "save": "Save",
@@ -31,10 +34,22 @@
     "colStatus": "Analysis",
     "page": "Page {{page}} / {{pages}}",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "syncProgressMonths": "Syncing {{platform}}: {{done}}/{{total}} months, {{added}} games added",
+    "syncProgressGames": "Syncing {{platform}}: {{done}} games read, {{added}} added"
   },
-  "result": { "win": "Win", "loss": "Loss", "draw": "Draw" },
-  "status": { "pending": "Queued", "running": "Running", "done": "Done", "failed": "Failed" },
+  "result": {
+    "win": "Win",
+    "loss": "Loss",
+    "draw": "Draw"
+  },
+  "status": {
+    "none": "Not analysed",
+    "pending": "Queued",
+    "running": "Running",
+    "done": "Done",
+    "failed": "Failed"
+  },
   "import": {
     "title": "Import games from PGN",
     "hint": "Choose a .pgn file (one or more games) or paste PGN text. Games you already have are skipped.",
@@ -60,7 +75,12 @@
     "mistakes": "Your mistakes",
     "noMistakes": "No mistakes recorded.",
     "leftTheory": "Left theory at move {{move}}",
-    "phase": { "opening": "opening", "middlegame": "middlegame", "endgame": "endgame" }
+    "phase": {
+      "opening": "opening",
+      "middlegame": "middlegame",
+      "endgame": "endgame"
+    },
+    "queuing": "Queuing this game for analysis…"
   },
   "class": {
     "best": "best",

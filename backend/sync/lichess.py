@@ -21,9 +21,11 @@ from backend.sync.games_repo import GameRecord
 from backend.sync.http import ApiError, Sleep, get_with_retry
 from backend.sync.sources import (
     FetchResult,
+    OnBatch,
     RatingPoint,
     SyncCursor,
     count_full_moves,
+    emit,
     epoch_from_iso,
     iso_from_epoch,
 )
@@ -31,6 +33,7 @@ from backend.sync.sources import (
 log = logging.getLogger(__name__)
 
 BASE = "https://lichess.org"
+BATCH_SIZE = 200  # ghi và báo tiến độ sau mỗi lô ván
 SKIP_STATUS = frozenset({"aborted", "noStart", "created", "started"})
 TERMINATION = {
     "mate": "checkmate",
@@ -132,7 +135,7 @@ class LichessSource:
         else:
             self._headers.pop("Authorization", None)
 
-    async def fetch(self, cursor: SyncCursor) -> FetchResult:
+    async def fetch(self, cursor: SyncCursor, on_batch: OnBatch | None = None) -> FetchResult:
         user = cursor.username.lower()
         out = FetchResult(last_end_time=cursor.last_end_time)
         params = {
@@ -150,18 +153,25 @@ class LichessSource:
         ) as resp:
             if resp.status_code != 200:
                 raise ApiError(f"Lichess trả HTTP {resp.status_code}", resp.status_code)
+            seen = 0
+            chunk = FetchResult()
             async for line in resp.aiter_lines():
                 if not line.strip():
                     continue
                 raw = json.loads(line)
+                seen += 1
                 record = parse_game(raw, cursor.username, self._cfg)
                 if record is None:
-                    out.skipped += 1
-                    continue
-                out.games.append(record)
-                end_iso = iso_from_epoch(raw.get("lastMoveAt", raw.get("createdAt", 0)) / 1000)
-                if out.last_end_time is None or end_iso > out.last_end_time:
-                    out.last_end_time = end_iso
+                    chunk.skipped += 1
+                else:
+                    chunk.games.append(record)
+                    chunk.note_end_time(iso_from_epoch(raw.get("lastMoveAt", raw.get("createdAt", 0)) / 1000))
+                if seen % BATCH_SIZE == 0:
+                    chunk.progress_done = seen
+                    await emit(out, chunk, on_batch)
+                    chunk = FetchResult()
+            chunk.progress_done = seen
+            await emit(out, chunk, on_batch)
 
         kwargs: dict[str, Any] = {"delays": self._cfg.sync.retry_delays_s, "headers": self._headers}
         if self._sleep is not None:

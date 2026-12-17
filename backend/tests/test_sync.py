@@ -243,3 +243,53 @@ def test_lichess_rating_history_months_zero_based() -> None:
         ("rapid", "2026-11-01", 1580),
         ("rapid", "2026-12-03", 1600),
     ]
+
+
+async def test_chesscom_saves_each_month_so_a_failure_keeps_earlier_months(conn) -> None:  # type: ignore[no-untyped-def]
+    server = ChessComServer()
+    server.months["2026/12"] = ({}, "")  # tháng 12 lỗi
+    base = server.handler
+
+    def failing(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/games/2026/12"):
+            return httpx.Response(500)
+        return base(request)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(failing)) as client:
+        svc = SyncService(
+            conn, EventBus(), JobQueue(conn), {"chesscom": ChessComSource(client, CFG, sleep=no_sleep)}
+        )
+        svc.set_username("chesscom", "willy")
+        with pytest.raises(ApiError):
+            await svc.sync("chesscom")
+    state = conn.execute("SELECT last_end_time, last_success_at, last_error FROM sync_state").fetchone()
+    assert conn.execute("SELECT COUNT(*) FROM games").fetchone()[0] >= 1  # ván tháng 11 đã lưu
+    assert state["last_end_time"] is not None and state["last_end_time"].startswith("2026-11")
+    assert state["last_success_at"] is None and "ApiError" in state["last_error"]
+    assert [r[0] for r in conn.execute("SELECT month FROM sync_archive")] == ["2026-11"]
+
+
+async def test_sync_reports_progress_and_announces_finish(conn) -> None:  # type: ignore[no-untyped-def]
+    server = ChessComServer()
+    bus = EventBus()
+    seen_progress: list[list[dict]] = []  # type: ignore[type-arg]
+    finished: list[dict] = []  # type: ignore[type-arg]
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(server.handler)) as client:
+        svc = SyncService(conn, bus, JobQueue(conn), {"chesscom": ChessComSource(client, CFG)})
+
+        async def on_synced(_data: dict) -> None:  # type: ignore[type-arg]
+            seen_progress.append(svc.progress())
+
+        async def on_finished(data: dict) -> None:  # type: ignore[type-arg]
+            finished.append(data)
+
+        bus.subscribe("game_synced", on_synced)
+        bus.subscribe("sync_finished", on_finished)
+        svc.set_username("chesscom", "willy")
+        await svc.sync("chesscom")
+        assert svc.progress() == []  # xong thì không còn tiến độ
+
+    assert seen_progress and all(p[0]["platform"] == "chesscom" for p in seen_progress)
+    assert seen_progress[-1][0]["total"] == 2  # hai tháng
+    assert finished == [{"platform": "chesscom", "added": 3}]

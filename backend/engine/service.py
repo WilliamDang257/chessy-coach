@@ -19,14 +19,21 @@ from backend.openings.book import OpeningBook, tag_game
 log = logging.getLogger(__name__)
 
 ANALYZE_JOB = "analyze"
-ANALYZE_PRIORITY = 3
+ANALYZE_PRIORITY = 3  # tự động (sau đồng bộ, nhập PGN)
+USER_PRIORITY = 1  # người dùng mở ván / bấm phân tích lại: trước cả đồng bộ (2)
 
 
 class Engine(Protocol):
     version: str
 
     async def analyse(
-        self, board: chess.Board, *, depth: int, multipv: int, game_key: object | None = None
+        self,
+        board: chess.Board,
+        *,
+        depth: int,
+        multipv: int,
+        game_key: object | None = None,
+        time_limit: float | None = None,
     ) -> list[Line]: ...
 
 
@@ -50,6 +57,7 @@ class AnalysisService:
     def register(self, handlers: dict[str, Any]) -> None:
         handlers[ANALYZE_JOB] = self.handle_job
         self._bus.subscribe("game_synced", self.on_game_synced)
+        self._bus.subscribe("sync_finished", self.on_sync_finished)
 
     def dedupe_key(self, game_id: int) -> str:
         return f"analyze:{game_id}:{self._engine.version}"
@@ -60,7 +68,29 @@ class AnalysisService:
         )
 
     async def on_game_synced(self, data: dict[str, Any]) -> None:
-        self.enqueue(int(data["game_id"]))
+        # Ván nhập tay: người dùng chủ động đưa vào nên phân tích luôn. Ván đồng bộ có thể là hàng nghìn ván
+        # lịch sử: chỉ phân tích các ván gần nhất khi đồng bộ xong (enqueue_recent).
+        if data.get("source") == "import":
+            self.enqueue(int(data["game_id"]))
+
+    async def on_sync_finished(self, _data: dict[str, Any]) -> None:
+        self.enqueue_recent()
+
+    def enqueue_recent(self) -> int:
+        """Xếp phân tích ``analysis.auto_recent_games`` ván được tính chỉ số gần nhất chưa phân tích,
+        mới nhất trước. Ván lỗi không tự xếp lại (tránh lặp); ván trùng job đang chờ được bỏ qua."""
+        rows = self._conn.execute(
+            "SELECT id, analysis_status FROM games WHERE counts_for_metrics = 1"
+            " ORDER BY played_at DESC, id DESC LIMIT ?",
+            (self._cfg.analysis.auto_recent_games,),
+        ).fetchall()
+        queued = 0
+        for row in rows:
+            if row["analysis_status"] == "pending" and self.enqueue(int(row["id"])) is not None:
+                queued += 1
+        if queued:
+            log.info("analysis_auto_queued", extra={"count": queued})
+        return queued
 
     async def handle_job(self, payload: dict[str, Any]) -> None:
         await self.analyze(int(payload["game_id"]))
@@ -78,7 +108,13 @@ class AnalysisService:
             game_key = object()  # ván mới => Stockfish nhận ucinewgame
 
             async def analyse(board: chess.Board, depth: int, multipv: int) -> list[Line]:
-                return await self._engine.analyse(board, depth=depth, multipv=multipv, game_key=game_key)
+                return await self._engine.analyse(
+                    board,
+                    depth=depth,
+                    multipv=multipv,
+                    game_key=game_key,
+                    time_limit=self._cfg.engine.max_time_per_position_s,
+                )
 
             result = await analyse_game(
                 parsed,

@@ -243,6 +243,7 @@ async def analyse_game(
     board = parsed.start.copy()
     evals: list[PositionEval | Score] = []
     positions: list[chess.Board] = []
+    reached = ecfg.metric_depth  # độ sâu thấp nhất thực đạt (giới hạn thời gian trên máy chậm)
     for move in [*parsed.moves, None]:
         positions.append(board.copy(stack=True))
         terminal = terminal_score(board)
@@ -254,6 +255,8 @@ async def analyse_game(
             lines = await analyse(board, ecfg.metric_depth, ecfg.metric_multipv)
             if not lines:
                 raise RuntimeError("Engine không trả về biến nào")
+            if lines[0].depth is not None:
+                reached = min(reached, lines[0].depth)
             evals.append(PositionEval(best=lines[0], second=lines[1] if len(lines) > 1 else None))
         if move is not None:
             board.push(move)
@@ -274,7 +277,7 @@ async def analyse_game(
 
     last = evals[-1]
     final = last if isinstance(last, Score) else last.best.score
-    return GameAnalysis(rows=rows, engine_version=engine_version, depth=ecfg.metric_depth, final_score=final)
+    return GameAnalysis(rows=rows, engine_version=engine_version, depth=reached, final_score=final)
 
 
 def mistake_comment(row: MoveRow) -> dict[str, Any]:

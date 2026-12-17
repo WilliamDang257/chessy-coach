@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 DEFAULT_CONFIG_PATH = Path(__file__).with_name("default_config.toml")
 APP_ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +35,13 @@ class EngineConfig(_Strict):
     live_multipv: int
     live_max_updates_per_sec: int
     request_timeout_s: float
+    max_time_per_position_s: float
+
+    @model_validator(mode="after")
+    def _time_cap_below_watchdog(self) -> EngineConfig:
+        if not 0 < self.max_time_per_position_s < self.request_timeout_s:
+            raise ValueError("engine.max_time_per_position_s phải > 0 và < engine.request_timeout_s")
+        return self
 
     def resolved_path(self) -> Path:
         p = Path(self.path)
@@ -44,6 +51,10 @@ class EngineConfig(_Strict):
         if self.threads_background > 0:
             return self.threads_background
         return max(1, (os.cpu_count() or 2) - 2)
+
+
+class AnalysisConfig(_Strict):
+    auto_recent_games: int
 
 
 class ClassificationConfig(_Strict):
@@ -94,6 +105,7 @@ class ServerConfig(_Strict):
 
 class AppConfig(_Strict):
     engine: EngineConfig
+    analysis: AnalysisConfig
     classification: ClassificationConfig
     winprob: WinProbConfig
     phases: PhaseConfig

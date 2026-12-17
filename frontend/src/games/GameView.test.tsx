@@ -39,4 +39,19 @@ describe('GameView', () => {
       expect(api.setView).toHaveBeenCalledWith({ kind: 'game', ref_id: '7', ply: 0, fen: GAME.start_fen }),
     )
   })
+
+  it('queues an unanalysed game when it is opened', async () => {
+    vi.mocked(api.game).mockResolvedValue({ ...GAME, analysis_status: 'none', analysis: [], mistakes: [] })
+    const reanalyze = vi.spyOn(api, 'reanalyze').mockResolvedValue({ queued: true })
+    render(<GameView id={7} />)
+    expect(await screen.findByText('Queuing this game for analysis…')).toBeInTheDocument()
+    await waitFor(() => expect(reanalyze).toHaveBeenCalledWith(7))
+  })
+
+  it('does not requeue an analysed game', async () => {
+    const reanalyze = vi.spyOn(api, 'reanalyze').mockResolvedValue({ queued: true })
+    render(<GameView id={7} />)
+    await screen.findByText(/King's Pawn Game/)
+    expect(reanalyze).not.toHaveBeenCalled()
+  })
 })

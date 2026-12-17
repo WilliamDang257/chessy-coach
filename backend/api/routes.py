@@ -14,6 +14,7 @@ from backend.api.common import AppError, get_ctx, require_token
 from backend.api.games_query import game_detail, list_games
 from backend.context import AppContext
 from backend.db.database import schema_version, utcnow
+from backend.engine.service import USER_PRIORITY
 from backend.sync.service import import_pgn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
@@ -87,7 +88,7 @@ async def reanalyze(ctx: Ctx, game_id: int) -> dict[str, Any]:
         raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
     if ctx.engine_error:
         raise AppError("engine_unavailable", ctx.engine_error, status=503)
-    job_id = ctx.analysis.enqueue(game_id, priority=1)
+    job_id = ctx.analysis.enqueue(game_id, priority=USER_PRIORITY)
     return {"queued": job_id is not None}
 
 
@@ -121,10 +122,14 @@ async def sync_status(ctx: Ctx) -> dict[str, Any]:
         "SELECT kind, status, COUNT(*) AS n FROM jobs WHERE status != 'done' GROUP BY kind, status"
     ):
         jobs.setdefault(r["kind"], {})[r["status"]] = r["n"]
-    pending = ctx.conn.execute(
-        "SELECT COUNT(*) FROM games WHERE analysis_status IN ('pending','running')"
-    ).fetchone()[0]
-    return {"platforms": states, "jobs": jobs, "games_pending_analysis": pending}
+    analysis_jobs = jobs.get("analyze", {})
+    pending = analysis_jobs.get("queued", 0) + analysis_jobs.get("running", 0)
+    return {
+        "platforms": states,
+        "jobs": jobs,
+        "games_pending_analysis": pending,
+        "progress": ctx.sync.progress(),
+    }
 
 
 @router.get("/ratings")

@@ -13,6 +13,13 @@ display_multipv = 3
 live_multipv = 3
 live_max_updates_per_sec = 4
 request_timeout_s = 60                    # watchdog: quá thời gian thì khởi động lại engine
+max_time_per_position_s = 20.0           # phân tích nền: dừng ở độ sâu đạt được sau x giây (máy chậm,
+                                         # chạy pin); phải nhỏ hơn request_timeout_s
+
+[analysis]
+# Tự phân tích nền sau đồng bộ: chỉ N ván gần nhất được tính chỉ số (counts_for_metrics), mới nhất trước.
+# Các ván khác được phân tích khi người dùng mở ván.
+auto_recent_games = 100
 
 [classification]
 # Ngưỡng theo mức giảm xác suất thắng (điểm %). Người dùng đổi được trong Cài đặt.

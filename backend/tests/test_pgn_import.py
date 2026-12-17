@@ -109,7 +109,13 @@ class FakeEngine:
     version = "fake-1"
 
     async def analyse(
-        self, board: chess.Board, *, depth: int, multipv: int, game_key: object = None
+        self,
+        board: chess.Board,
+        *,
+        depth: int,
+        multipv: int,
+        game_key: object = None,
+        time_limit: float | None = None,
     ) -> list[Line]:
         moves = list(board.legal_moves)[:multipv]
         return [Line(score=Score(cp=0 - 10 * i), pv=(m,)) for i, m in enumerate(moves)]

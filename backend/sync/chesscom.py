@@ -22,9 +22,11 @@ from backend.sync.games_repo import GameRecord
 from backend.sync.http import Sleep, get_with_retry
 from backend.sync.sources import (
     FetchResult,
+    OnBatch,
     RatingPoint,
     SyncCursor,
     count_full_moves,
+    emit,
     epoch_from_iso,
     iso_from_epoch,
     pgn_headers,
@@ -125,42 +127,42 @@ class ChessComSource:
             kwargs["sleep"] = self._sleep
         return await get_with_retry(self._client, url, **kwargs)
 
-    async def fetch(self, cursor: SyncCursor) -> FetchResult:
+    async def fetch(self, cursor: SyncCursor, on_batch: OnBatch | None = None) -> FetchResult:
         user = cursor.username.lower()
         out = FetchResult(last_end_time=cursor.last_end_time)
         archives = (await self._get(f"{BASE}/player/{user}/games/archives")).json().get("archives", [])
         since_month = _month_of(cursor.last_end_time) if cursor.last_end_time else ""
         since_epoch = epoch_from_iso(cursor.last_end_time) if cursor.last_end_time else 0.0
 
+        todo: list[tuple[str, str]] = []
         for url in archives:  # Chess.com trả theo thứ tự tháng tăng dần
             mm = ARCHIVE_MONTH.search(url)
-            if mm is None:
-                continue
-            month = f"{mm.group(1)}-{mm.group(2)}"
-            if month < since_month:
-                continue
+            if mm is not None and (month := f"{mm.group(1)}-{mm.group(2)}") >= since_month:
+                todo.append((month, url))
+
+        for index, (month, url) in enumerate(todo, start=1):
+            chunk = FetchResult(progress_done=index, progress_total=len(todo))
             extra = {}
             if etag := cursor.archive_etags.get(month):
                 extra["If-None-Match"] = etag
             resp = await self._get(url, extra)
-            if resp.status_code == 304:
-                continue
-            for raw in resp.json().get("games", []):
-                end_time = float(raw.get("end_time", 0))
-                if end_time <= since_epoch:
-                    continue
-                record = parse_game(raw, cursor.username, self._cfg)
-                if record is None:
-                    out.skipped += 1
-                    continue
-                out.games.append(record)
-                end_iso = iso_from_epoch(end_time)
-                if out.last_end_time is None or end_iso > out.last_end_time:
-                    out.last_end_time = end_iso
-                if record.user_elo:
-                    out.ratings.append(RatingPoint(record.time_class, end_iso[:10], record.user_elo))
-            if new_etag := resp.headers.get("ETag"):
-                out.archive_etags[month] = new_etag
+            if resp.status_code != 304:
+                for raw in resp.json().get("games", []):
+                    end_time = float(raw.get("end_time", 0))
+                    if end_time <= since_epoch:
+                        continue
+                    record = parse_game(raw, cursor.username, self._cfg)
+                    if record is None:
+                        chunk.skipped += 1
+                        continue
+                    chunk.games.append(record)
+                    end_iso = iso_from_epoch(end_time)
+                    chunk.note_end_time(end_iso)
+                    if record.user_elo:
+                        chunk.ratings.append(RatingPoint(record.time_class, end_iso[:10], record.user_elo))
+                if new_etag := resp.headers.get("ETag"):
+                    chunk.archive_etags[month] = new_etag
+            await emit(out, chunk, on_batch)
 
         stats = (await self._get(f"{BASE}/player/{user}/stats")).json()
         for key, time_class in STATS_KEYS.items():

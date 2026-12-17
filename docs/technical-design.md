@@ -72,7 +72,7 @@ Mọi thao tác ghi dữ liệu đi qua tiến trình `ChessCoach.exe`; MCP serv
 | Stockfish A (trực tiếp) | Tiến trình con, giao thức UCI | Phục vụ bảng phân tích và câu hỏi từ Claude. Mỗi yêu cầu mới hủy phân tích đang chạy của thế cờ cũ; 2–4 luồng |
 | Stockfish B (nền) | Tiến trình con, giao thức UCI | Phân tích ván đã đồng bộ, tạo game digest. Tạm dừng khi Stockfish A bận hoặc máy chạy pin; số luồng = số nhân − 2 |
 | Job worker | Một task asyncio đọc hàng đợi `jobs` trong SQLite | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `puzzle_import`, `weekly_reminder`. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
-| Event bus | Trong tiến trình (pub/sub asyncio) | `game_synced` → xếp việc phân tích; `game_analyzed` → cập nhật chỉ số, hồ sơ, digest; `task_done` → cập nhật kế hoạch và Elo puzzle |
+| Event bus | Trong tiến trình (pub/sub asyncio) | `game_synced` (ván nhập tay) → xếp việc phân tích; `sync_finished` → xếp phân tích N ván gần nhất; `game_analyzed` → cập nhật chỉ số, hồ sơ, digest; `task_done` → cập nhật kế hoạch và Elo puzzle |
 | chesscoach-mcp.exe | Tiến trình do Claude Desktop khởi chạy, stdio | Proxy mỏng, không giữ dữ liệu: đọc `runtime.json` để lấy cổng và token, chuyển lời gọi tới `POST /tools/{name}`. Ngân sách token, cắt kết quả và ghi `tool_log` nằm ở tool registry trong backend, nên M3 và M12 luôn nhận kết quả giống hệt |
 
 **Vòng đời app:**
@@ -453,7 +453,7 @@ Thêm, bỏ hoặc đổi định nghĩa một chỉ số có mức chuẩn thì
 2. Lấy `id` làm `platform_game_id`; ghi theo quy tắc upsert.
 3. `GET /api/user/{user}/rating-history` → `rating_history`.
 
-Sau mỗi lần thành công: cập nhật `sync_state.last_end_time` = thời điểm kết thúc của ván mới nhất đã lưu, `last_success_at` = bây giờ.
+Ghi theo từng phần (Chess.com: mỗi tháng; Lichess: mỗi 200 ván): lưu ván, ETag của tháng và đẩy `sync_state.last_end_time` lên thời điểm kết thúc của ván mới nhất đã lưu (chỉ tiến, không lùi). Nhờ vậy ván hiện dần trên UI trong lần đồng bộ đầu (có thể hàng chục nghìn ván) và lỗi giữa chừng không mất phần đã tải. Khi xong: `last_success_at` = bây giờ, `last_error = NULL`, phát `sync_finished`. Tiến độ lần đồng bộ đang chạy trả trong `GET /sync/status` (`progress`: `done`/`total` tháng với Chess.com, số ván đã đọc với Lichess, `added`).
 
 ### Năm lớp chống trùng
 
@@ -463,7 +463,7 @@ Sau mỗi lần thành công: cập nhật `sync_state.last_end_time` = thời �
 | 2. ETag theo tháng (Chess.com) | Lưu `etag` từng tháng trong `sync_archive`; tháng không đổi trả 304 | Tháng cũ gần như không tốn bang thông |
 | 3. Khóa duy nhất | `UNIQUE (platform, platform_game_id)` trên `games` | Lớp bảo đảm cuối: tải trùng cũng không lưu trùng |
 | 4. Một job sync mỗi nền tảng | Khi xem xếp job: đã có job `sync` cùng nền tảng ở trạng thái `queued`/`running` thì bỏ qua | Hai lần đồng bộ không chạy song song |
-| 5. Không phân tích lại | Chỉ xếp job `analyze` khi ván vừa được thêm mới hoặc `engine_version` đổi; job có khóa duy nhất `dedupe_key = 'analyze:<game_id>:<engine_version>'` | Không tốn CPU cho ván đã phân tích |
+| 5. Không phân tích lại | Chỉ xếp job `analyze` theo chính sách phân tích bên dưới hoặc khi `engine_version` đổi; job có khóa duy nhất `dedupe_key = 'analyze:<game_id>:<engine_version>'` | Không tốn CPU cho ván đã phân tích |
 
 **Quy tắc upsert:**
 
@@ -481,7 +481,19 @@ ON CONFLICT (platform, platform_game_id) DO UPDATE SET
   opp_elo  = excluded.opp_elo;
 ```
 
-Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app phát sự kiện `game_synced` và xếp job phân tích. Ván cũ chỉ được cập nhật kết quả và Elo; nước đi và PGN không bao giờ bị ghi đè.
+Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app phát sự kiện `game_synced`. Ván cũ chỉ được cập nhật kết quả và Elo; nước đi và PGN không bao giờ bị ghi đè.
+
+**Chính sách phân tích:** lịch sử đồng bộ có thể tới hàng chục nghìn ván (đa số bullet) nên không phân tích hết.
+
+| Ván | Khi nào phân tích | Ưu tiên job |
+| --- | --- | --- |
+| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 100) ván có `counts_for_metrics = 1` gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
+| Nhập PGN | Ngay khi nhập (người dùng chủ động đưa vào) | 3 |
+| Người dùng mở ván / bấm “Phân tích lại” | Ngay; ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
+
+API trả `analysis_status = 'none'` cho ván `pending` không có job `analyze` đang chờ/chạy (suy ra lúc đọc, không lưu); `games_pending_analysis` trong `GET /sync/status` đếm job `analyze` đang chờ/chạy.
+
+**Giới hạn thời gian mỗi thế cờ:** phân tích nền dùng `Limit(depth, time = engine.max_time_per_position_s)` (mặc định 20 s, phải nhỏ hơn watchdog `request_timeout_s`). Máy chậm (chạy pin, CPU bị hạ xung) thì dừng ở độ sâu đã đạt thay vì quá thời hạn watchdog và làm hỏng cả ván; `move_analysis.depth` ghi độ sâu thấp nhất thực đạt trong lượt đo.
 
 **Ván nhập thủ công (PGN):** app tìm ID gốc trong tag `[Link]` hoặc `[Site]` (chess.com/game/…, lichess.org/…) để gán `platform` và `platform_game_id` đúng, nhờ đó lớp 3 hoạt động. Không có ID thì gán `platform = 'local'`, `platform_game_id = NULL` và tính dấu vân tay `fingerprint = sha1(ngày + hai người chơi + chuỗi nước UCI)`; trùng với ván đã có (chỉ mục duy nhất `idx_games_fp`) thì bỏ qua và báo “ván đã có” kèm liên kết tới ván cũ, không thêm bản thứ hai. Ván đồng bộ để `fingerprint = NULL`. Ván trên Chess.com và Lichess luôn là hai ván khác nhau nên không gộp chéo nền tảng.
 
