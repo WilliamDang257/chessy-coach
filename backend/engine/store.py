@@ -48,7 +48,7 @@ def save_analysis(conn: sqlite3.Connection, game_id: int, analysis: GameAnalysis
                     round(r.wp_drop, 2),
                     r.move_class,
                     int(r.missed_tactic),
-                    None,
+                    json.dumps(r.motifs) if r.motifs is not None else None,
                     json.dumps(r.top_lines) if r.top_lines is not None else None,
                     r.clock_ms,
                     analysis.engine_version,
@@ -58,9 +58,9 @@ def save_analysis(conn: sqlite3.Connection, game_id: int, analysis: GameAnalysis
             kind = r.mistake_kind
             if kind is not None:
                 conn.execute(
-                    "INSERT INTO mistakes (game_id, ply, phase, eco, kind, comment)"
-                    " VALUES (?, ?, ?, ?, ?, ?)",
-                    (game_id, r.ply, r.phase, eco, kind, comment_json(r)),
+                    "INSERT INTO mistakes (game_id, ply, phase, eco, motif, kind, comment)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (game_id, r.ply, r.phase, eco, r.motif, kind, comment_json(r)),
                 )
         conn.execute("UPDATE games SET analysis_status = 'done' WHERE id = ?", (game_id,))
         conn.execute("COMMIT")

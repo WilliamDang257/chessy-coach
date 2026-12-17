@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { GameDetail, Mistake, MoveAnalysis, Score } from '../api/types'
 import { AnalysisPanel } from '../analysis/AnalysisPanel'
+import { ExplainPanel } from '../analysis/ExplainPanel'
 import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
 import { EvalBar } from '../board/EvalBar'
 import { toWhite } from '../lib/evaluation'
@@ -202,6 +203,8 @@ export function GameView({ id }: { id: number }) {
             )
           )}
 
+          {!retry && ply > 0 && <ExplainPanel gameId={game.id} ply={ply} />}
+
           <ol className="move-list">
             {game.moves.map((m) => {
               const a = byPly.get(m.ply)
@@ -232,6 +235,7 @@ export function GameView({ id }: { id: number }) {
                   <li key={m.id}>
                     <button className={`link badge-${m.kind}`} onClick={() => { setRetry(null); setPly(m.ply) }}>
                       {moveNumberLabel(m.ply)} {game.moves[m.ply - 1]?.san} — {t(`class.${m.kind}`)} ({t(`game.phase.${m.phase}`)})
+                      {m.motif && <span className="motif"> · {t(`motif.${m.motif}`)}</span>}
                     </button>
                   </li>
                 ))}

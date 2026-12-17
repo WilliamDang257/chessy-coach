@@ -21,6 +21,10 @@ max_time_per_position_s = 20.0           # phân tích nền: dừng ở độ s
 # Các ván khác được phân tích khi người dùng mở ván.
 auto_recent_games = 100
 
+[explain]
+mobility_delta = 5                        # tầng 3: chỉ nêu thay đổi độ linh hoạt từ x nước trở lên
+line_plies = 6                            # tầng 2: độ dài biến phạt/biến tốt nhất (nửa nước)
+
 [classification]
 # Ngưỡng theo mức giảm xác suất thắng (điểm %). Người dùng đổi được trong Cài đặt.
 inaccuracy = 5.0

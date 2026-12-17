@@ -136,5 +136,73 @@
     "variant_unsupported": "Only standard chess from the initial position is supported",
     "engine_unavailable": "Stockfish is not available",
     "sync_not_configured": "No username set for this platform"
+  },
+  "explain": {
+    "title": "Explanation",
+    "depth": {
+      "short": "Short",
+      "medium": "Medium",
+      "deep": "Deep"
+    },
+    "layer": {
+      "direct": "Direct",
+      "direct_best": "Direct — best move",
+      "tactical": "Tactical",
+      "positional": "Positional",
+      "positional_best": "Positional — best move"
+    },
+    "noFacts": "Nothing notable at these layers.",
+    "notAnalyzed": "This move has not been analysed by Stockfish yet, so there is no tactical layer.",
+    "you": "You",
+    "opponent": "Opponent",
+    "mover": "The mover",
+    "fact": {
+      "check": "{{piece}} gives check.",
+      "checkmate": "{{piece}} delivers checkmate.",
+      "capture_gain": "{{piece}} takes {{captured}}, winning about {{n}} points of material.",
+      "capture_even": "{{piece}} takes {{captured}}, an even trade.",
+      "capture_loss": "{{piece}} takes {{captured}} but the exchange loses about {{n}} points.",
+      "moves_into_attack": "{{piece}} moves to a square where it can be won (about {{n}} points).",
+      "attacks": "{{piece}} attacks {{target}}.",
+      "leaves_hanging": "After this move {{target}} is left hanging.",
+      "defends": "{{piece}} defends the hanging {{target}}.",
+      "saves_piece": "{{piece}} steps out of an attack.",
+      "refutation_line": "The opponent punishes with: {{line}}",
+      "best_line": "Best line: {{line}}",
+      "isolated_pawns_gained": "{{who}}: new isolated pawns on {{squares}}.",
+      "isolated_pawns_lost": "{{who}}: no longer isolated on {{squares}}.",
+      "doubled_pawns_gained": "{{who}}: new doubled pawns on {{squares}}.",
+      "doubled_pawns_lost": "{{who}}: doubled pawns resolved on {{squares}}.",
+      "passed_pawns_gained": "{{who}}: new passed pawns on {{squares}}.",
+      "passed_pawns_lost": "{{who}}: passed pawns lost on {{squares}}.",
+      "king_open_files_gained": "File {{squares}} next to {{who}} king is opened.",
+      "king_open_files_lost": "File {{squares}} next to {{who}} king is closed.",
+      "outposts_gained": "{{who}}: outpost on {{squares}}.",
+      "outposts_lost": "{{who}}: outpost lost on {{squares}}.",
+      "king_shield_weakened": "Pawn shield of {{who}} king drops from {{before}} to {{after}}.",
+      "castled": "{{who}} castled.",
+      "bishop_pair_lost": "{{who}}: bishop pair lost.",
+      "pawn_islands_increased": "Pawn islands of {{who}}: {{before}} → {{after}}.",
+      "mobility_up": "Mobility of {{who}}: {{before}} → {{after}} moves.",
+      "mobility_down": "Mobility of {{who}}: {{before}} → {{after}} moves.",
+      "file_opened": "File {{files}} opened."
+    }
+  },
+  "motif": {
+    "mate": "mate",
+    "backRankMate": "back-rank mate",
+    "smotheredMate": "smothered mate",
+    "doubleCheck": "double check",
+    "fork": "fork",
+    "skewer": "skewer",
+    "pin": "pin",
+    "discoveredAttack": "discovered attack",
+    "capturingDefender": "capturing the defender",
+    "hangingPiece": "hanging piece",
+    "promotion": "promotion",
+    "mateIn1": "mate in 1",
+    "mateIn2": "mate in 2",
+    "mateIn3": "mate in 3",
+    "mateIn4": "mate in 4"
   }
 }

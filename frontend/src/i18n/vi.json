@@ -136,5 +136,73 @@
     "variant_unsupported": "Chỉ hỗ trợ cờ tiêu chuẩn từ thế ban đầu",
     "engine_unavailable": "Không có Stockfish",
     "sync_not_configured": "Chưa nhập username cho nền tảng này"
+  },
+  "explain": {
+    "title": "Giải thích",
+    "depth": {
+      "short": "Ngắn",
+      "medium": "Vừa",
+      "deep": "Sâu"
+    },
+    "layer": {
+      "direct": "Trực tiếp",
+      "direct_best": "Trực tiếp — nước tốt nhất",
+      "tactical": "Chiến thuật",
+      "positional": "Thế cờ",
+      "positional_best": "Thế cờ — nước tốt nhất"
+    },
+    "noFacts": "Không có sự kiện đáng chú ý ở các tầng này.",
+    "notAnalyzed": "Nước này chưa được phân tích bằng Stockfish nên chưa có tầng chiến thuật.",
+    "you": "Bạn",
+    "opponent": "Đối thủ",
+    "mover": "Bên đi",
+    "fact": {
+      "check": "{{piece}} chiếu vua.",
+      "checkmate": "{{piece}} chiếu hết.",
+      "capture_gain": "{{piece}} ăn {{captured}}, trao đổi có lợi khoảng {{n}} điểm quân.",
+      "capture_even": "{{piece}} ăn {{captured}}, trao đổi ngang.",
+      "capture_loss": "{{piece}} ăn {{captured}} nhưng trao đổi thiệt khoảng {{n}} điểm quân.",
+      "moves_into_attack": "{{piece}} đi vào ô đối phương ăn được có lợi (thiệt khoảng {{n}} điểm quân).",
+      "attacks": "{{piece}} tấn công {{target}}.",
+      "leaves_hanging": "Sau nước này {{target}} bị bỏ treo.",
+      "defends": "{{piece}} bảo vệ {{target}} đang bị treo.",
+      "saves_piece": "{{piece}} rời khỏi ô đang bị đe dọa.",
+      "refutation_line": "Đối thủ trừng phạt bằng: {{line}}",
+      "best_line": "Biến tốt nhất: {{line}}",
+      "isolated_pawns_gained": "{{who}} có thêm tốt cô lập: {{squares}}.",
+      "isolated_pawns_lost": "{{who}} hết tốt cô lập: {{squares}}.",
+      "doubled_pawns_gained": "{{who}} có thêm tốt chồng: {{squares}}.",
+      "doubled_pawns_lost": "{{who}} hết tốt chồng: {{squares}}.",
+      "passed_pawns_gained": "{{who}} có thêm tốt thông: {{squares}}.",
+      "passed_pawns_lost": "{{who}} mất tốt thông: {{squares}}.",
+      "king_open_files_gained": "Cột {{squares}} cạnh vua {{who}} bị mở.",
+      "king_open_files_lost": "Cột {{squares}} cạnh vua {{who}} được đóng lại.",
+      "outposts_gained": "{{who}} có tiền đồn ở {{squares}}.",
+      "outposts_lost": "{{who}} mất tiền đồn ở {{squares}}.",
+      "king_shield_weakened": "Lá chắn tốt trước vua {{who}} giảm từ {{before}} xuống {{after}}.",
+      "castled": "{{who}} nhập thành.",
+      "bishop_pair_lost": "{{who}} mất cặp tượng.",
+      "pawn_islands_increased": "Đảo tốt của {{who}} tăng từ {{before}} lên {{after}}.",
+      "mobility_up": "Độ linh hoạt của {{who}} tăng từ {{before}} lên {{after}} nước.",
+      "mobility_down": "Độ linh hoạt của {{who}} giảm từ {{before}} xuống {{after}} nước.",
+      "file_opened": "Cột {{files}} được mở."
+    }
+  },
+  "motif": {
+    "mate": "mate",
+    "backRankMate": "back-rank mate",
+    "smotheredMate": "smothered mate",
+    "doubleCheck": "double check",
+    "fork": "fork",
+    "skewer": "skewer",
+    "pin": "pin",
+    "discoveredAttack": "discovered attack",
+    "capturingDefender": "capturing the defender",
+    "hangingPiece": "hanging piece",
+    "promotion": "promotion",
+    "mateIn1": "mate in 1",
+    "mateIn2": "mate in 2",
+    "mateIn3": "mate in 3",
+    "mateIn4": "mate in 4"
   }
 }

@@ -28,6 +28,7 @@ from backend.goals.metrics import (
     win_probability,
     wp_drop,
 )
+from backend.tactics.explain import primary_motif, tactical_annotation
 
 MistakeKind = Literal["inaccuracy", "mistake", "blunder", "missed_tactic"]
 ERROR_CLASSES: frozenset[str] = frozenset({"inaccuracy", "mistake", "blunder"})
@@ -64,6 +65,11 @@ class MoveRow:
     missed_tactic: bool
     clock_ms: int | None
     top_lines: list[dict[str, Any]] | None = None
+    motifs: dict[str, Any] | None = None  # {"best": {pv, motifs}, "refutation": {pv, motifs} | None}
+
+    @property
+    def motif(self) -> str | None:
+        return primary_motif(self.motifs, self.mistake_kind)
 
     @property
     def mistake_kind(self) -> MistakeKind | None:
@@ -274,6 +280,14 @@ async def analyse_game(
             pos = positions[row.ply - 1]
             lines = await analyse(pos, ecfg.display_depth, ecfg.display_multipv)
             row.top_lines = lines_to_json(pos, lines)
+            after = evals[row.ply]  # thế cờ sau nước đã đi: biến tốt nhất của đối phương là biến phạt
+            row.motifs = tactical_annotation(
+                pos,
+                row.move,
+                best_pv=lines[0].pv if lines else (row.best,),
+                refutation_pv=after.best.pv if isinstance(after, PositionEval) else (),
+                max_plies=cfg.explain.line_plies,
+            )
 
     last = evals[-1]
     final = last if isinstance(last, Score) else last.best.score
@@ -294,6 +308,7 @@ def mistake_comment(row: MoveRow) -> dict[str, Any]:
             "best_eval": score_to_text(row.score_best),
             "played_eval": score_to_text(row.score_played),
             "wp_drop": round(row.wp_drop, 1),
+            **({"motif": row.motif} if row.motif else {}),
         },
     }
 

@@ -58,6 +58,10 @@ async def test_analyse_scholars_mate(engine, cfg) -> None:  # type: ignore[no-un
     assert nf6.best_san != "Nf6"
     assert nf6.top_lines and len(nf6.top_lines) == cfg.engine.display_multipv
     assert result.rows[6].move_class == "best"
+    # Biến phạt của Nf6 là Qxf7#: motif chính của blunder là mate, lưu kèm cả biến tốt nhất
+    assert nf6.motifs is not None and nf6.motifs["refutation"]["pv_san"][0] == "Qxf7#"
+    assert nf6.motif == "mate"
+    assert nf6.motifs["best"]["pv_san"][0] == nf6.best_san
 
 
 async def test_live_stream_updates_and_stops(engine) -> None:  # type: ignore[no-untyped-def]

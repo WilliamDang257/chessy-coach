@@ -56,6 +56,7 @@ export const GAME: GameDetail = {
       ply: 6,
       kind: 'blunder',
       phase: 'opening',
+      motif: 'mate',
       comment: {
         template: 'comment.blunder',
         params: { played: 'Nf6', best: 'Qe7', best_eval: '-0.3', played_eval: '#-1', wp_drop: 49.87 },

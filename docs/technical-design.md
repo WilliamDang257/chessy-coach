@@ -151,7 +151,8 @@ CREATE TABLE move_analysis (
   wp_drop        REAL NOT NULL,                   -- wp_best - wp_played
   class          TEXT NOT NULL,                   -- best/good/inaccuracy/mistake/blunder
   missed_tactic  INTEGER NOT NULL DEFAULT 0,
-  motifs         TEXT,                            -- JSON
+  motifs         TEXT,                            -- JSON, chỉ cho nước sai: {best: {pv_uci, pv_san, motifs},
+                                                  --   refutation: {pv_uci, pv_san, motifs} | null}
   top_lines      TEXT,                            -- JSON [{cp, mate, pv_san}] x3, chỉ cho nước sai
   clock_ms       INTEGER,
   engine_version TEXT NOT NULL,
@@ -552,6 +553,22 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
   { "rank": 2, "cp": 30, "mate": null, "pv_uci": ["f1c4","f8c5"], "pv_san": ["Bc4","Bc5"] },
   { "rank": 3, "cp": 25, "mate": null, "pv_uci": ["d2d4","e5d4"], "pv_san": ["d4","exd4"] } ] }
 ```
+
+**`GET /games/{id}/explain?ply=<n>&depth=short|medium|deep`** (nguồn cho công cụ `explain_move`): sự kiện theo tầng, tính từ python-chess (tầng 1, 3) và biến Stockfish đã lưu khi phân tích ván (tầng 2: biến phạt = biến tốt nhất của đối phương sau nước đã đi, biến tốt nhất = biến đầu khi phân tích lại nước sai; motif theo tên chủ đề puzzle Lichess). Không gọi engine lúc hỏi. `deep` thêm `direct_best`, `positional_best` để so với nước tốt nhất. Tầng `plan`, `principle` trả `{"error": "not_implemented"}` tới giai đoạn 4. Nước chưa phân tích: `analyzed: false`, tầng 2 rỗng.
+
+```json
+{ "game_id": 7, "ply": 6, "is_user_move": true, "analyzed": true, "class": "blunder", "wp_drop": 49.9,
+  "move": { "uci": "g8f6", "san": "Nf6" }, "best": { "uci": "g7g6", "san": "g6" },
+  "layers": {
+    "direct": [ { "type": "attacks", "piece": "n", "from": "g8", "to": "f6", "target": { "piece": "Q", "square": "h5" } } ],
+    "tactical": [ { "type": "refutation_line", "pv_uci": ["h5f7"], "pv_san": ["Qxf7#"], "motifs": ["mate", "mateIn1"] },
+                  { "type": "best_line", "pv_uci": ["g7g6", "h5f3"], "pv_san": ["g6", "Qf3"], "motifs": [] } ],
+    "positional": [ { "type": "mobility_up", "side": "own", "before": 20, "after": 26 } ],
+    "plan": { "error": "not_implemented" } },
+  "presentation": { "order": ["direct", "tactical", "positional", "plan"], "depth": "medium", "ask_before_diagnosis": true } }
+```
+
+Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/features.py`, `explain.py`) và tham số; UI và Claude diễn đạt theo mẫu, không thêm sự kiện ngoài danh sách (coach-rules mục 4). `side` là `own` (bên đi nước đang giải thích) hoặc `opponent`. `mistakes.motif` là motif chính: biến tốt nhất với `missed_tactic`, còn lại ưu tiên biến phạt.
 
 **`POST /goals`** → **`GET /goals/{id}/gap`:**
 

@@ -13,6 +13,8 @@ from typing import Any
 import chess
 import chess.pgn
 
+from backend.tactics.explain import Depth, explain_move
+
 GAME_FIELDS = (
     "id, platform, platform_game_id, source, played_at, time_class, color, result, termination, eco,"
     " opening_name, white_name, black_name, user_elo, opp_elo, counts_for_metrics, left_theory_ply,"
@@ -112,10 +114,12 @@ def game_detail(conn: sqlite3.Connection, game_id: int) -> dict[str, Any] | None
             "ply": m["ply"],
             "kind": m["kind"],
             "phase": m["phase"],
+            "motif": m["motif"],
             "comment": json.loads(m["comment"]),
         }
         for m in conn.execute(
-            "SELECT id, ply, kind, phase, comment FROM mistakes WHERE game_id = ? ORDER BY ply", (game_id,)
+            "SELECT id, ply, kind, phase, motif, comment FROM mistakes WHERE game_id = ? ORDER BY ply",
+            (game_id,),
         )
     ]
     detail = _game_summary(row)
@@ -128,3 +132,44 @@ def game_detail(conn: sqlite3.Connection, game_id: int) -> dict[str, Any] | None
         "analysis": analysis,
         "mistakes": mistakes,
     }
+
+
+def game_explain(
+    conn: sqlite3.Connection, game_id: int, ply: int, *, depth: Depth, mobility_delta: int
+) -> dict[str, Any] | None:
+    """``explain_move`` cho nước thứ ``ply`` của ván; dùng biến đã lưu khi phân tích (không gọi engine).
+
+    Trả None nếu không có ván; ném ValueError nếu ``ply`` ngoài ván.
+    """
+    row = conn.execute("SELECT pgn, color FROM games WHERE id = ?", (game_id,)).fetchone()
+    if row is None:
+        return None
+    game = chess.pgn.read_game(io.StringIO(row["pgn"]))
+    assert game is not None
+    board = game.board()
+    moves = list(game.mainline_moves())
+    if not 1 <= ply <= len(moves):
+        raise ValueError(f"ply ngoài ván (1..{len(moves)})")
+    for move in moves[: ply - 1]:
+        board.push(move)
+    analysis = conn.execute(
+        "SELECT motifs, class, missed_tactic, wp_drop FROM move_analysis WHERE game_id = ? AND ply = ?",
+        (game_id, ply),
+    ).fetchone()
+    annotation = json.loads(analysis["motifs"]) if analysis and analysis["motifs"] else None
+    result = explain_move(
+        board, moves[ply - 1], annotation=annotation, depth=depth, mobility_delta=mobility_delta
+    )
+    user_color = "white" if board.turn == chess.WHITE else "black"
+    result.update(
+        {
+            "game_id": game_id,
+            "ply": ply,
+            "is_user_move": user_color == row["color"],
+            "analyzed": analysis is not None,
+            "class": analysis["class"] if analysis else None,
+            "missed_tactic": bool(analysis["missed_tactic"]) if analysis else None,
+            "wp_drop": analysis["wp_drop"] if analysis else None,
+        }
+    )
+    return result

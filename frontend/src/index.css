@@ -73,3 +73,11 @@ tr.clickable:hover { background: #f3f4f6; }
 .dialog { background: #fff; padding: 16px 20px; border-radius: 8px; width: min(640px, 95vw); max-height: 90vh; overflow-y: auto; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .settings section { background: #fff; border: 1px solid #eaeef2; padding: 8px 16px; margin-bottom: 12px; max-width: 640px; }
+.explain { background: #fff; border: 1px solid #eaeef2; padding: 8px 12px; margin-bottom: 12px; }
+.explain-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.explain-head h3 { margin: 0; font-size: 15px; }
+.explain-head button { padding: 2px 8px; font-size: 13px; }
+.explain-head button.active { background: #ddf4ff; border-color: #54aeff; }
+.explain .layer h4 { margin: 8px 0 2px; font-size: 13px; color: #656d76; text-transform: uppercase; letter-spacing: 0.03em; }
+.explain .layer ul { margin: 0; padding-left: 18px; }
+.motif { color: #656d76; }

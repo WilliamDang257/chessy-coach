@@ -167,3 +167,16 @@ def test_runtime_file_and_instance_lock(tmp_path: Path) -> None:
     second = InstanceLock(tmp_path)
     second.acquire()
     second.release()
+
+
+def test_explain_endpoint(client: TestClient) -> None:
+    client.post("/api/games/import", json={"pgn": LOCAL_GAME, "color": "black"})
+    body = client.get("/api/games/1/explain", params={"ply": 1, "depth": "short"}).json()
+    assert body["move"]["uci"] and body["analyzed"] is False and body["is_user_move"] is False
+    assert set(body["layers"]) == {"direct", "tactical"}
+    assert body["presentation"]["order"] == ["direct", "tactical"]
+
+    resp = client.get("/api/games/1/explain", params={"ply": 9999})
+    assert resp.status_code == 400 and resp.json()["error"]["code"] == "invalid_ply"
+    assert client.get("/api/games/1/explain", params={"ply": 0}).status_code == 422
+    assert client.get("/api/games/77/explain", params={"ply": 1}).status_code == 404

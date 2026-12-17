@@ -11,6 +11,7 @@ describe('GameView', () => {
     await i18n.changeLanguage('en')
     vi.spyOn(api, 'game').mockResolvedValue(GAME)
     vi.spyOn(api, 'setView').mockResolvedValue({})
+    vi.spyOn(api, 'explain').mockRejectedValue(new Error('not needed'))
   })
   afterEach(() => vi.restoreAllMocks())
 

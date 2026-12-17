@@ -1,5 +1,7 @@
 import type {
   GameDetail,
+  Explanation,
+  ExplainDepth,
   GameList,
   Health,
   ImportResult,
@@ -50,6 +52,8 @@ export const api = {
   game: (id: number) => request<GameDetail>('GET', `/api/games/${id}`),
   importPgn: (pgn: string, color?: 'white' | 'black') =>
     request<ImportResult>('POST', '/api/games/import', color ? { pgn, color } : { pgn }),
+  explain: (id: number, ply: number, depth: ExplainDepth) =>
+    request<Explanation>('GET', `/api/games/${id}/explain?ply=${ply}&depth=${depth}`),
   reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),
   settings: () => request<Settings>('GET', '/api/settings'),
   saveSettings: (update: SettingsUpdate) => request<Settings>('PUT', '/api/settings', update),

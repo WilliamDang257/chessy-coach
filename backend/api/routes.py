@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from backend import __version__
 from backend.api.common import AppError, get_ctx, require_token
-from backend.api.games_query import game_detail, list_games
+from backend.api.games_query import game_detail, game_explain, list_games
 from backend.context import AppContext
 from backend.db.database import schema_version, utcnow
 from backend.engine.service import USER_PRIORITY
@@ -60,6 +60,25 @@ async def game(ctx: Ctx, game_id: int) -> dict[str, Any]:
     if detail is None:
         raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
     return detail
+
+
+@router.get("/games/{game_id}/explain")
+async def explain(
+    ctx: Ctx,
+    game_id: int,
+    ply: Annotated[int, Query(ge=1)],
+    depth: Literal["short", "medium", "deep"] = "medium",
+) -> dict[str, Any]:
+    """Giải thích nước thứ ``ply`` theo tầng (explain_move). Sự kiện có cấu trúc; UI/Claude diễn đạt."""
+    try:
+        result = game_explain(
+            ctx.conn, game_id, ply, depth=depth, mobility_delta=ctx.cfg.explain.mobility_delta
+        )
+    except ValueError as exc:
+        raise AppError("invalid_ply", str(exc)) from exc
+    if result is None:
+        raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
+    return result
 
 
 @router.get("/games/{game_id}/mistakes")

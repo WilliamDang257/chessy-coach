@@ -82,6 +82,7 @@ export interface Mistake {
   ply: number
   kind: MistakeKind
   phase: Phase
+  motif: string | null
   comment: CommentTemplate
 }
 
@@ -134,6 +135,29 @@ export interface Health {
   schema_version: number
   openings: number
   engine: { available: boolean; version: string | null; error: string | null }
+}
+
+// GET /api/games/{id}/explain — sự kiện có cấu trúc theo tầng (backend/tactics/explain.py)
+export type ExplainDepth = 'short' | 'medium' | 'deep'
+export type PieceRef = { piece: string; square: string }
+export type Fact = { type: string; [key: string]: unknown }
+export interface ExplainLine {
+  pv_uci: string[]
+  pv_san: string[]
+  motifs: string[]
+}
+export interface Explanation {
+  game_id: number
+  ply: number
+  is_user_move: boolean
+  analyzed: boolean
+  class: MoveClass | null
+  wp_drop: number | null
+  move: { uci: string; san: string }
+  best: { uci: string; san: string } | null
+  layers: Partial<Record<'direct' | 'direct_best' | 'tactical' | 'positional' | 'positional_best', Fact[]>> &
+    Partial<Record<'plan' | 'principle', { error: string }>>
+  presentation: { order: string[]; depth: ExplainDepth; ask_before_diagnosis: boolean }
 }
 
 // WebSocket /api/analysis/stream

@@ -57,6 +57,11 @@ class AnalysisConfig(_Strict):
     auto_recent_games: int
 
 
+class ExplainConfig(_Strict):
+    mobility_delta: int
+    line_plies: int
+
+
 class ClassificationConfig(_Strict):
     inaccuracy: float
     mistake: float
@@ -106,6 +111,7 @@ class ServerConfig(_Strict):
 class AppConfig(_Strict):
     engine: EngineConfig
     analysis: AnalysisConfig
+    explain: ExplainConfig
     classification: ClassificationConfig
     winprob: WinProbConfig
     phases: PhaseConfig
