@@ -6,7 +6,8 @@
   },
   "nav": {
     "games": "Ván cờ",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "tips": "Mẹo & thuật ngữ"
   },
   "common": {
     "loading": "Đang tải…",
@@ -221,5 +222,279 @@
     "let_go": "bạn đã buông lỏng khi đang thắng, để đối thủ phản công",
     "time_panic": "bạn đã hoảng vì thiếu giờ",
     "miscalculation": "bạn đã thấy đe dọa nhưng tính sai cách chống"
+  },
+  "tips": {
+    "title": "Mẹo & thuật ngữ",
+    "intro": "Giải thích các thuật ngữ và con số trong app. Các ngưỡng lấy từ cấu hình đang dùng.",
+    "search": "Tìm thuật ngữ…",
+    "noMatch": "Không có thuật ngữ nào khớp.",
+    "sections": {
+      "engine": "Đánh giá và engine",
+      "classes": "Phân loại nước đi",
+      "games": "Ván cờ và phân tích",
+      "explain": "Bảng Giải thích",
+      "positional": "Thuật ngữ thế cờ",
+      "motifs": "Motif chiến thuật (tags)",
+      "mindset": "Nhãn tư duy",
+      "howto": "Mẹo sử dụng"
+    },
+    "terms": {
+      "eval": {
+        "name": "Điểm đánh giá (eval)",
+        "desc": "Lợi thế theo đơn vị tốt, từ góc nhìn Trắng: +1.2 là Trắng hơn khoảng 1,2 tốt, -0.4 là Đen hơn nhẹ. #3 nghĩa là Trắng chiếu hết trong 3 nước, #-2 là Đen chiếu hết trong 2 nước. Mọi điểm đều do Stockfish tính."
+      },
+      "winprob": {
+        "name": "Xác suất thắng",
+        "desc": "Điểm đánh giá đổi sang khả năng thắng từ 0 đến 100% theo công thức của Lichess. Hơn 1 tốt ở thế cân bằng quan trọng hơn nhiều so với hơn 1 tốt khi đã hơn 8 tốt, nên app chấm nước đi theo mức giảm xác suất thắng chứ không theo điểm."
+      },
+      "wp_drop": {
+        "name": "Mức giảm xác suất thắng",
+        "desc": "Xác suất thắng nếu đi nước tốt nhất trừ xác suất thắng sau nước đã đi. Đây là con số trong nhận xét, ví dụ “làm giảm 25% xác suất thắng”."
+      },
+      "depth": {
+        "name": "Độ sâu (depth)",
+        "desc": "Số nửa nước Stockfish tính trước. Sâu hơn thì chính xác hơn nhưng chậm hơn. App đo chỉ số ở độ sâu {{metric_depth}} cho mọi nước, phân tích lại các nước sai ở độ sâu {{display_depth}} để lấy biến hiển thị. Bảng phân tích trực tiếp tăng độ sâu dần khi bạn đứng ở một thế cờ. Máy chậm (chạy pin) thì mỗi thế cờ dừng sau {{max_time_per_position_s}} giây ở độ sâu đã đạt."
+      },
+      "line": {
+        "name": "Biến (line, PV)",
+        "desc": "Chuỗi nước Stockfish cho là tốt nhất cho cả hai bên từ một thế cờ (principal variation). Bảng phân tích hiện {{display_multipv}} biến tốt nhất, xếp theo điểm."
+      },
+      "evalbar": {
+        "name": "Thanh đánh giá",
+        "desc": "Thanh dọc cạnh bàn cờ: phần trắng càng cao thì Trắng càng có lợi. Thanh theo điểm của nước đang xem."
+      },
+      "best": {
+        "name": "best",
+        "desc": "Nước đã đi trùng nước tốt nhất của Stockfish."
+      },
+      "good": {
+        "name": "good",
+        "desc": "Mất dưới {{inaccuracy}}% xác suất thắng: không đáng kể."
+      },
+      "inaccuracy": {
+        "name": "inaccuracy",
+        "desc": "Mất từ {{inaccuracy}}% đến dưới {{mistake}}% xác suất thắng: chưa chính xác, thường là chọn kế hoạch kém hơn."
+      },
+      "mistake": {
+        "name": "mistake",
+        "desc": "Mất từ {{mistake}}% đến dưới {{blunder}}% xác suất thắng: sai lầm làm thay đổi thế cờ rõ rệt."
+      },
+      "blunder": {
+        "name": "blunder",
+        "desc": "Mất từ {{blunder}}% xác suất thắng trở lên: lỗi nặng, thường mất quân hoặc bị chiếu hết."
+      },
+      "missed_tactic": {
+        "name": "missed tactic",
+        "desc": "Có một nước tốt hơn hẳn mọi nước khác (hơn nước tốt thứ hai từ {{missed_tactic}}% xác suất thắng) mà bạn không đi. Không tính khi nước đó chỉ là ăn lại quân vừa bị ăn. Có thể đi kèm loại trên."
+      },
+      "decided": {
+        "name": "Thế cờ đã quyết định",
+        "desc": "Không phạt khi thắng chắc (tốt nhất ≥ {{decided_win_best}}% và sau nước đi vẫn ≥ {{decided_win_played}}%) hoặc đã thua chắc (tốt nhất ≤ {{decided_loss_best}}%): nước đó được xếp good."
+      },
+      "thresholds": {
+        "name": "Đổi ngưỡng",
+        "desc": "Các ngưỡng trên đổi được trong Cài đặt; chỉ số được tính lại, không cần chạy lại Stockfish."
+      },
+      "phases": {
+        "name": "Giai đoạn: opening, middlegame, endgame",
+        "desc": "Khai cuộc (opening) tính đến hết nước {{opening_last_move}}. Tàn cuộc (endgame) khi tổng giá trị quân của hai bên, không tính tốt và vua, còn ≤ {{endgame_material}} (Hậu 9, Xe 5, Tượng và Mã 3). Ở giữa là trung cuộc (middlegame)."
+      },
+      "eco": {
+        "name": "ECO và tên khai cuộc",
+        "desc": "Mã phân loại khai cuộc (A00–E99) và tên lấy từ cơ sở dữ liệu khai cuộc mở chess-openings."
+      },
+      "left_theory": {
+        "name": "Rời lý thuyết",
+        "desc": "Nước đầu tiên đưa ván ra khỏi các biến khai cuộc có tên. Từ đó trở đi bạn tự chơi chứ không theo sách."
+      },
+      "time_class": {
+        "name": "Thể loại thời gian: bullet, blitz, rapid, daily",
+        "desc": "Xếp theo thời lượng ước tính = thời gian ban đầu + {{estimated_moves}} × increment (giây): bullet đến {{bullet_max}} s, blitz đến {{blitz_max}} s, rapid đến {{rapid_max}} s, dài hơn là classical. Daily là cờ theo ngày."
+      },
+      "counts": {
+        "name": "Ván được tính chỉ số",
+        "desc": "Chỉ số chỉ dùng ván không phải bullet hay daily và có ít nhất {{min_moves_for_metrics}} nước. Chỉ số tính trên {{window_games}} ván gần nhất."
+      },
+      "auto_analysis": {
+        "name": "Phân tích tự động",
+        "desc": "Sau khi đồng bộ và khi mở app, app tự phân tích tối đa {{auto_recent_games}} ván gần nhất được tính chỉ số, chơi trong {{auto_max_age_days}} ngày qua, mỗi bên từ {{auto_min_base_min}} phút. Ván khác được phân tích khi bạn mở ván, và được ưu tiên trước."
+      },
+      "status": {
+        "name": "Trạng thái phân tích",
+        "desc": "Chưa phân tích: chưa xếp hàng (mở ván để phân tích). Chờ: đang trong hàng đợi. Đang chạy: Stockfish đang phân tích, kèm tiến độ từng thế cờ rồi từng nước sai. Xong. Lỗi: bấm Phân tích lại để thử lại."
+      },
+      "layers": {
+        "name": "Các tầng giải thích",
+        "desc": "Mỗi nước được giải thích theo tầng: Trực tiếp (nước này làm gì ngay), Chiến thuật (biến Stockfish và đòn trong đó), Thế cờ (thay đổi lâu dài). Ngắn = 2 tầng đầu, Vừa = thêm tầng Thế cờ, Sâu = thêm so sánh với nước tốt nhất. Các tầng Kế hoạch và Nguyên tắc sẽ có ở bản sau."
+      },
+      "refutation": {
+        "name": "Biến phạt (refutation)",
+        "desc": "Cách đối thủ trừng phạt nước sai: biến tốt nhất của đối thủ ngay sau nước đã đi, dài tối đa {{line_plies}} nửa nước."
+      },
+      "material_points": {
+        "name": "Điểm quân và trao đổi",
+        "desc": "Tốt 1, Mã 3, Tượng 3, Xe 5, Hậu 9. “Trao đổi có lợi 2 điểm quân” nghĩa là sau chuỗi ăn qua ăn lại tốt nhất trên ô đó (static exchange), bạn hơn 2 điểm."
+      },
+      "hanging": {
+        "name": "Quân bị treo (hanging)",
+        "desc": "Quân bị tấn công mà không được bảo vệ đủ, hoặc bị quân rẻ hơn tấn công: đối thủ ăn được có lợi."
+      },
+      "threat": {
+        "name": "Đe dọa (threat)",
+        "desc": "Điều đối thủ sẽ làm nếu bạn bỏ lượt. App tìm bằng cách cho Stockfish phân tích thế cờ như thể bạn không đi; nếu bỏ lượt mất từ {{threat_wp}}% xác suất thắng thì coi là có đe dọa."
+      },
+      "pieces": {
+        "name": "Ký hiệu quân",
+        "desc": "♔♕♖♗♘♙ là quân Trắng, ♚♛♜♝♞♟ là quân Đen, kèm ô cờ, ví dụ ♘f3. Nước đi viết theo ký hiệu đại số chuẩn (SAN) tiếng Anh: K, Q, R, B, N; x là ăn quân, + chiếu, # chiếu hết."
+      },
+      "mobility": {
+        "name": "Độ linh hoạt (mobility)",
+        "desc": "Số nước đi hợp lệ của một bên. Nhiều nước đi = quân hoạt động tốt, ít = quân bị bó. Bảng Giải thích chỉ nêu khi thay đổi từ {{mobility_delta}} nước trở lên."
+      },
+      "isolated": {
+        "name": "Tốt cô lập (isolated pawn)",
+        "desc": "Tốt không có tốt cùng màu ở hai cột bên cạnh, nên không tốt nào bảo vệ được nó. Thường là điểm yếu lâu dài."
+      },
+      "doubled": {
+        "name": "Tốt chồng (doubled pawns)",
+        "desc": "Hai tốt cùng màu trên một cột. Khó tiến, khó bảo vệ nhau."
+      },
+      "passed": {
+        "name": "Tốt thông (passed pawn)",
+        "desc": "Tốt không bị tốt đối phương nào chặn hoặc kiểm soát trên đường phong cấp. Rất mạnh trong tàn cuộc."
+      },
+      "islands": {
+        "name": "Đảo tốt (pawn islands)",
+        "desc": "Nhóm tốt liền cột nhau. Càng nhiều đảo thì cấu trúc tốt càng rời rạc, càng nhiều điểm yếu."
+      },
+      "outpost": {
+        "name": "Tiền đồn (outpost)",
+        "desc": "Ô ở phần sân đối phương được tốt mình bảo vệ và không tốt đối phương nào đuổi được. Mã đứng ở tiền đồn thường rất mạnh."
+      },
+      "king_shield": {
+        "name": "Lá chắn tốt trước vua",
+        "desc": "Số tốt đứng ngay trước vua (ba cột quanh vua). Đẩy các tốt này làm vua dễ bị tấn công."
+      },
+      "open_file": {
+        "name": "Cột mở, cột mở cạnh vua",
+        "desc": "Cột không còn tốt nào: Xe và Hậu đi lại dễ dàng. Cột mở ngay cạnh vua là đường để đối phương tấn công vua."
+      },
+      "bishop_pair": {
+        "name": "Cặp tượng (bishop pair)",
+        "desc": "Còn cả hai Tượng. Thường là lợi thế nhỏ, nhất là ở thế mở."
+      },
+      "castled": {
+        "name": "Nhập thành (castling)",
+        "desc": "Đưa vua vào nơi an toàn và đưa Xe ra. Ở khai cuộc, chưa nhập thành mà mở cột trước vua thường nguy hiểm."
+      },
+      "m_mate": {
+        "name": "mate, mate in N",
+        "desc": "Biến dẫn tới chiếu hết; mate in N là chiếu hết trong N nước."
+      },
+      "m_backRankMate": {
+        "name": "back-rank mate",
+        "desc": "Chiếu hết ở hàng cuối khi vua bị chính tốt của mình chặn đường thoát."
+      },
+      "m_smotheredMate": {
+        "name": "smothered mate",
+        "desc": "Mã chiếu hết vua bị chính quân của mình vây kín."
+      },
+      "m_doubleCheck": {
+        "name": "double check",
+        "desc": "Hai quân cùng chiếu một lúc; vua buộc phải chạy."
+      },
+      "m_fork": {
+        "name": "fork",
+        "desc": "Một quân tấn công cùng lúc hai quân trở lên của đối phương."
+      },
+      "m_pin": {
+        "name": "pin",
+        "desc": "Quân bị ghim: nếu nó rời đi thì quân giá trị hơn phía sau (thường là vua) bị ăn."
+      },
+      "m_skewer": {
+        "name": "skewer",
+        "desc": "Ngược với pin: quân giá trị hơn ở phía trước bị tấn công, phải tránh đi và để lộ quân phía sau."
+      },
+      "m_discoveredAttack": {
+        "name": "discovered attack",
+        "desc": "Một quân di chuyển, mở đường cho quân phía sau tấn công."
+      },
+      "m_capturingDefender": {
+        "name": "capturing the defender",
+        "desc": "Ăn quân đang bảo vệ, khiến quân được bảo vệ bị treo."
+      },
+      "m_hangingPiece": {
+        "name": "hanging piece",
+        "desc": "Đòn đơn giản nhất: ăn một quân không được bảo vệ."
+      },
+      "m_promotion": {
+        "name": "promotion",
+        "desc": "Tốt lên hàng cuối và phong thành quân khác, thường là Hậu."
+      },
+      "m_source": {
+        "name": "Motif lấy từ đâu",
+        "desc": "App tìm motif trong biến của Stockfish bằng quy tắc, đặt tên theo chủ đề puzzle của Lichess, và chỉ ghi khi biến thật sự thắng quân hoặc chiếu hết. Motif chính của một nước sai lấy từ biến phạt (hoặc biến tốt nhất nếu là missed tactic)."
+      },
+      "mindset_about": {
+        "name": "Nhãn tư duy là gì",
+        "desc": "Đoán xem bước nào trong quy trình suy nghĩ đã bị bỏ qua ở một nước sai, suy ra từ dữ liệu engine và đồng hồ. Đây là giả thuyết: dữ liệu cho biết bạn bỏ lỡ điều gì, không cho biết bạn đã nghĩ gì. “high” khi mọi điều kiện rõ; “medium” (chưa chắc) khi điều kiện chỉ vừa đạt hoặc nhiều nhãn cùng khớp."
+      },
+      "l_no_threat_check": {
+        "name": "Không hỏi “đối thủ muốn gì?”",
+        "desc": "Đối thủ đang có đe dọa và bạn để họ thực hiện đúng đe dọa đó. Thói quen cần có: sau mỗi nước của đối thủ, tìm chiếu, ăn quân, đe dọa của họ trước."
+      },
+      "l_no_blunder_check": {
+        "name": "Không kiểm tra an toàn",
+        "desc": "Nước đi để đối thủ có đòn trong vài nước hoặc để treo quân. Trước khi đi: “sau nước này đối thủ có chiếu, ăn, đe dọa gì?”"
+      },
+      "l_no_cct": {
+        "name": "Không quét đòn của mình (CCT)",
+        "desc": "Có missed tactic và nước tốt nhất là chiếu hoặc ăn quân. CCT = checks, captures, threats: liệt kê chúng ở mỗi nước trước khi nghĩ kế hoạch."
+      },
+      "l_rushed": {
+        "name": "Đi vội ở thế then chốt",
+        "desc": "Thế cờ chỉ có một nước tốt (hơn nước thứ hai từ {{only_move_gap}}% xác suất thắng) nhưng bạn nghĩ chưa tới {{rushed_pct}}% thời gian nghĩ trung bình của mình trong ván."
+      },
+      "l_greedy": {
+        "name": "Tham quân",
+        "desc": "Blunder là nước ăn quân. Trước khi ăn, tự hỏi “vì sao đối thủ để quân này?”"
+      },
+      "l_no_plan": {
+        "name": "Đi không có kế hoạch",
+        "desc": "{{no_plan_streak}} inaccuracy liên tiếp ở trung cuộc mà không có đòn chiến thuật nào. Chọn một kế hoạch (quân kém nhất, ô yếu, đột phá tốt) rồi đi theo."
+      },
+      "l_let_go": {
+        "name": "Buông khi đang thắng",
+        "desc": "Mistake hoặc blunder khi xác suất thắng đã từ {{let_go_wp}}%. Khi thắng: chặn phản công trước, đổi quân, đơn giản hóa."
+      },
+      "l_time_panic": {
+        "name": "Hoảng khi thiếu giờ",
+        "desc": "Blunder khi còn dưới {{low_time_pct}}% thời gian ban đầu. Giữ thời gian dự phòng; khi thiếu giờ, chọn nước an toàn."
+      },
+      "l_miscalculation": {
+        "name": "Tính sai",
+        "desc": "Bạn có phản ứng với đe dọa của đối thủ nhưng cách chống vẫn sai. Luôn ở mức chưa chắc."
+      },
+      "h_navigate": {
+        "name": "Đi lại trong ván",
+        "desc": "Dùng phím ← → hoặc các nút dưới bàn cờ. Bấm vào một nước trong danh sách để nhảy tới đó."
+      },
+      "h_mistakes": {
+        "name": "Xem lại sai lầm",
+        "desc": "Danh sách “Sai lầm của bạn” liệt kê từng nước sai kèm motif và nhãn tư duy; bấm vào để tới thế cờ đó và đọc bảng Giải thích."
+      },
+      "h_retry": {
+        "name": "Thử lại",
+        "desc": "Ở một nước sai, bấm “Thử lại” để tự tìm nước tốt nhất bằng cách kéo quân trên bàn cờ, trước khi xem đáp án. Đây là cách luyện hiệu quả hơn đọc lời giải."
+      },
+      "h_live": {
+        "name": "Phân tích trực tiếp",
+        "desc": "Bật phân tích để xem {{display_multipv}} biến tốt nhất của thế cờ đang xem; độ sâu tăng dần theo thời gian."
+      },
+      "h_sync": {
+        "name": "Đồng bộ và nhập ván",
+        "desc": "Nhập username Chess.com hoặc Lichess trong Cài đặt rồi bấm Đồng bộ ngay; ván mới cũng được tải tự động định kỳ. Có thể nhập file PGN cho ván chơi ngoài hai nền tảng này."
+      }
+    }
   }
 }

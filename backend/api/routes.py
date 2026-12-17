@@ -41,6 +41,45 @@ async def health(ctx: Ctx) -> dict[str, Any]:
     }
 
 
+@router.get("/tips/params")
+async def tips_params(ctx: Ctx) -> dict[str, Any]:
+    """Các ngưỡng đang dùng, để trang Mẹo & thuật ngữ giải thích bằng số thật (không ghi cứng ở UI)."""
+    cfg = ctx.cfg
+    c, m, a = cfg.classification, cfg.mindset, cfg.analysis
+    return {
+        "metric_depth": cfg.engine.metric_depth,
+        "display_depth": cfg.engine.display_depth,
+        "display_multipv": cfg.engine.display_multipv,
+        "max_time_per_position_s": cfg.engine.max_time_per_position_s,
+        "inaccuracy": c.inaccuracy,
+        "mistake": c.mistake,
+        "blunder": c.blunder,
+        "missed_tactic": c.missed_tactic,
+        "decided_win_best": c.decided_win_best,
+        "decided_win_played": c.decided_win_played,
+        "decided_loss_best": c.decided_loss_best,
+        "opening_last_move": cfg.phases.opening_last_move,
+        "endgame_material": cfg.phases.endgame_material,
+        "min_moves_for_metrics": cfg.metrics.min_moves_for_metrics,
+        "window_games": cfg.metrics.window_games,
+        "low_time_pct": round(cfg.metrics.low_time_fraction * 100),
+        "estimated_moves": cfg.time_class.estimated_moves,
+        "bullet_max": cfg.time_class.bullet_max,
+        "blitz_max": cfg.time_class.blitz_max,
+        "rapid_max": cfg.time_class.rapid_max,
+        "mobility_delta": cfg.explain.mobility_delta,
+        "line_plies": cfg.explain.line_plies,
+        "threat_wp": m.threat_wp,
+        "only_move_gap": m.only_move_gap,
+        "rushed_pct": round(m.rushed_ratio * 100),
+        "let_go_wp": m.let_go_wp,
+        "no_plan_streak": m.no_plan_streak,
+        "auto_recent_games": a.auto_recent_games,
+        "auto_min_base_min": a.auto_min_base_s / 60,
+        "auto_max_age_days": a.auto_max_age_days,
+    }
+
+
 # --- ván cờ -------------------------------------------------------------------------
 
 

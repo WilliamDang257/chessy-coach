@@ -370,6 +370,7 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `POST` | `/training/{card_id}/answer` | Ghi kết quả ôn tập FSRS |
 | `GET` | `/profile` | Hồ sơ người chơi |
 | `GET/PUT` | `/settings` | Username Chess.com và Lichess, token, ngôn ngữ (vi/en), ngưỡng phân loại nước, trọng số kỹ năng, coach\_prefs (độ sâu giải thích, phong cách luyện, giọng), bộ lọc puzzle |
+| `GET` | `/tips/params` | Các ngưỡng đang dùng (độ sâu, ngưỡng phân loại, giai đoạn, nhãn tư duy…) để trang “Mẹo & thuật ngữ” giải thích bằng số thật |
 
 ## Dữ liệu và lưu trữ
 

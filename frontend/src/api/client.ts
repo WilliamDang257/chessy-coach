@@ -1,13 +1,14 @@
 import type {
-  GameDetail,
-  Explanation,
   ExplainDepth,
+  Explanation,
+  GameDetail,
   GameList,
   Health,
   ImportResult,
   Settings,
   SettingsUpdate,
   SyncStatus,
+  TipsParams,
 } from './types'
 
 /** Lỗi theo định dạng chung của backend: {"error": {code, message, details}}. */
@@ -56,6 +57,7 @@ export const api = {
     request<Explanation>('GET', `/api/games/${id}/explain?ply=${ply}&depth=${depth}`),
   reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),
   settings: () => request<Settings>('GET', '/api/settings'),
+  tipsParams: () => request<TipsParams>('GET', '/api/tips/params'),
   saveSettings: (update: SettingsUpdate) => request<Settings>('PUT', '/api/settings', update),
   syncNow: (platform?: 'chesscom' | 'lichess') =>
     request<{ queued: string[]; already_running: string[] }>(

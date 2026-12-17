@@ -5,13 +5,15 @@ import type { Health } from './api/types'
 import { GameList } from './games/GameList'
 import { GameView } from './games/GameView'
 import { SettingsPage } from './settings/SettingsPage'
+import { TipsPage } from './tips/TipsPage'
 
-export type Route = { page: 'games' } | { page: 'game'; id: number } | { page: 'settings' }
+export type Route = { page: 'games' } | { page: 'game'; id: number } | { page: 'settings' } | { page: 'tips' }
 
 export function parseRoute(hash: string): Route {
   const game = /^#\/games\/(\d+)$/.exec(hash)
   if (game) return { page: 'game', id: Number(game[1]) }
   if (hash === '#/settings') return { page: 'settings' }
+  if (hash === '#/tips') return { page: 'tips' }
   return { page: 'games' }
 }
 
@@ -46,7 +48,10 @@ export default function App() {
       <header>
         <span className="brand">{t('app.title')}</span>
         <nav>
-          <a href="#/games" className={route.page !== 'settings' ? 'active' : ''}>{t('nav.games')}</a>
+          <a href="#/games" className={route.page === 'games' || route.page === 'game' ? 'active' : ''}>
+            {t('nav.games')}
+          </a>
+          <a href="#/tips" className={route.page === 'tips' ? 'active' : ''}>{t('nav.tips')}</a>
           <a href="#/settings" className={route.page === 'settings' ? 'active' : ''}>{t('nav.settings')}</a>
         </nav>
       </header>
@@ -58,6 +63,7 @@ export default function App() {
         {route.page === 'games' && <GameList />}
         {route.page === 'game' && <GameView key={route.id} id={route.id} />}
         {route.page === 'settings' && <SettingsPage />}
+        {route.page === 'tips' && <TipsPage />}
       </main>
     </div>
   )

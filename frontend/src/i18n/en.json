@@ -6,7 +6,8 @@
   },
   "nav": {
     "games": "Games",
-    "settings": "Settings"
+    "settings": "Settings",
+    "tips": "Tips & glossary"
   },
   "common": {
     "loading": "Loading…",
@@ -221,5 +222,279 @@
     "let_go": "relaxed while winning and allowed counterplay",
     "time_panic": "panicked in time trouble",
     "miscalculation": "seen the threat but defended it the wrong way"
+  },
+  "tips": {
+    "title": "Tips & glossary",
+    "intro": "What the terms and numbers in the app mean. Thresholds reflect the current configuration.",
+    "search": "Search terms…",
+    "noMatch": "No matching terms.",
+    "sections": {
+      "engine": "Evaluation and engine",
+      "classes": "Move classification",
+      "games": "Games and analysis",
+      "explain": "The Explain panel",
+      "positional": "Positional terms",
+      "motifs": "Tactical motifs (tags)",
+      "mindset": "Mindset labels",
+      "howto": "How to use the app"
+    },
+    "terms": {
+      "eval": {
+        "name": "Evaluation (eval)",
+        "desc": "Advantage in pawn units from White's point of view: +1.2 means White is about 1.2 pawns better, -0.4 means Black is slightly better. #3 means White mates in 3, #-2 means Black mates in 2. All evaluations come from Stockfish."
+      },
+      "winprob": {
+        "name": "Win probability",
+        "desc": "The evaluation converted to a 0–100% chance of winning, using Lichess's formula. Being a pawn up matters far more in a level position than when already 8 pawns up, so moves are graded by how much win probability they lose, not by raw evaluation."
+      },
+      "wp_drop": {
+        "name": "Win probability drop",
+        "desc": "Win probability after the best move minus win probability after the move played. This is the number in comments such as “drops your winning chances by 25%”."
+      },
+      "depth": {
+        "name": "Depth",
+        "desc": "How many half-moves Stockfish looks ahead. Deeper is more accurate but slower. Metrics use depth {{metric_depth}} for every move; mistakes are re-analysed at depth {{display_depth}} for the lines shown. The live analysis panel keeps deepening while you stay on a position. On a slow machine (on battery) each position stops after {{max_time_per_position_s}} seconds at the depth reached."
+      },
+      "line": {
+        "name": "Line (PV)",
+        "desc": "The sequence of best moves for both sides that Stockfish expects from a position (principal variation). The analysis panel shows the top {{display_multipv}} lines, ranked by evaluation."
+      },
+      "evalbar": {
+        "name": "Evaluation bar",
+        "desc": "The vertical bar next to the board: the more white it shows, the better White stands. It follows the position being viewed."
+      },
+      "best": {
+        "name": "best",
+        "desc": "The move played is Stockfish's top move."
+      },
+      "good": {
+        "name": "good",
+        "desc": "Loses less than {{inaccuracy}}% win probability: negligible."
+      },
+      "inaccuracy": {
+        "name": "inaccuracy",
+        "desc": "Loses {{inaccuracy}}% to under {{mistake}}% win probability: imprecise, usually a weaker plan."
+      },
+      "mistake": {
+        "name": "mistake",
+        "desc": "Loses {{mistake}}% to under {{blunder}}% win probability: a clear change in the position."
+      },
+      "blunder": {
+        "name": "blunder",
+        "desc": "Loses {{blunder}}% win probability or more: a serious error, usually losing material or getting mated."
+      },
+      "missed_tactic": {
+        "name": "missed tactic",
+        "desc": "One move was far better than any other (at least {{missed_tactic}}% win probability above the second-best) and you didn't play it. Simple recaptures don't count. Can come together with the classes above."
+      },
+      "decided": {
+        "name": "Decided positions",
+        "desc": "No penalty when the game is already won (best ≥ {{decided_win_best}}% and still ≥ {{decided_win_played}}% after the move) or already lost (best ≤ {{decided_loss_best}}%): the move counts as good."
+      },
+      "thresholds": {
+        "name": "Changing thresholds",
+        "desc": "These thresholds can be changed in Settings; metrics are recomputed without re-running Stockfish."
+      },
+      "phases": {
+        "name": "Phases: opening, middlegame, endgame",
+        "desc": "The opening lasts through move {{opening_last_move}}. The endgame starts when both sides' material, excluding pawns and kings, totals ≤ {{endgame_material}} (queen 9, rook 5, bishop and knight 3). In between is the middlegame."
+      },
+      "eco": {
+        "name": "ECO and opening name",
+        "desc": "The opening code (A00–E99) and name from the open chess-openings database."
+      },
+      "left_theory": {
+        "name": "Left theory",
+        "desc": "The first move that leaves the named opening lines. From there on you are playing on your own rather than from the book."
+      },
+      "time_class": {
+        "name": "Time classes: bullet, blitz, rapid, daily",
+        "desc": "Based on estimated duration = base time + {{estimated_moves}} × increment (seconds): bullet up to {{bullet_max}} s, blitz up to {{blitz_max}} s, rapid up to {{rapid_max}} s, longer is classical. Daily is correspondence chess."
+      },
+      "counts": {
+        "name": "Games that count for metrics",
+        "desc": "Metrics only use games that are not bullet or daily and have at least {{min_moves_for_metrics}} moves. They are computed over the last {{window_games}} games."
+      },
+      "auto_analysis": {
+        "name": "Automatic analysis",
+        "desc": "After syncing and when the app starts, it analyses at most {{auto_recent_games}} recent games that count for metrics, played in the last {{auto_max_age_days}} days, with at least {{auto_min_base_min}} minutes per side. Any other game is analysed when you open it, ahead of the queue."
+      },
+      "status": {
+        "name": "Analysis status",
+        "desc": "Not analysed: not queued yet (open the game to analyse it). Queued: waiting in the queue. Running: Stockfish is working, with progress per position and then per mistake. Done. Failed: press Analyse again to retry."
+      },
+      "layers": {
+        "name": "Explanation layers",
+        "desc": "Each move is explained in layers: Direct (what the move does right away), Tactical (Stockfish's lines and the tactics in them), Positional (long-term changes). Short = first two layers, Medium adds Positional, Deep also compares with the best move. Plan and Principle layers come in a later version."
+      },
+      "refutation": {
+        "name": "Refutation line",
+        "desc": "How the opponent punishes the mistake: their best line right after the move played, up to {{line_plies}} half-moves."
+      },
+      "material_points": {
+        "name": "Material points and exchanges",
+        "desc": "Pawn 1, knight 3, bishop 3, rook 5, queen 9. “Wins about 2 points” means that after the best sequence of captures on that square (static exchange) you come out 2 points ahead."
+      },
+      "hanging": {
+        "name": "Hanging piece",
+        "desc": "A piece that is attacked and not adequately defended, or attacked by a cheaper piece: the opponent can win it."
+      },
+      "threat": {
+        "name": "Threat",
+        "desc": "What the opponent would do if you passed. The app finds it by letting Stockfish analyse the position as if you skipped your move; if passing loses {{threat_wp}}% win probability or more, there is a threat."
+      },
+      "pieces": {
+        "name": "Piece symbols",
+        "desc": "♔♕♖♗♘♙ are White pieces, ♚♛♜♝♞♟ are Black pieces, followed by the square, e.g. ♘f3. Moves use standard algebraic notation (SAN): K, Q, R, B, N; x captures, + check, # mate."
+      },
+      "mobility": {
+        "name": "Mobility",
+        "desc": "The number of legal moves a side has. More moves = active pieces, fewer = cramped. The Explain panel only mentions changes of {{mobility_delta}} moves or more."
+      },
+      "isolated": {
+        "name": "Isolated pawn",
+        "desc": "A pawn with no friendly pawns on the neighbouring files, so no pawn can defend it. Usually a long-term weakness."
+      },
+      "doubled": {
+        "name": "Doubled pawns",
+        "desc": "Two pawns of the same colour on one file. They block each other and can't defend each other."
+      },
+      "passed": {
+        "name": "Passed pawn",
+        "desc": "A pawn with no enemy pawn blocking or guarding its path to promotion. Very strong in endgames."
+      },
+      "islands": {
+        "name": "Pawn islands",
+        "desc": "Groups of pawns on adjacent files. More islands means a looser pawn structure with more weaknesses."
+      },
+      "outpost": {
+        "name": "Outpost",
+        "desc": "A square in the opponent's half protected by your pawn that no enemy pawn can attack. A knight on an outpost is often very strong."
+      },
+      "king_shield": {
+        "name": "King pawn shield",
+        "desc": "The number of pawns directly in front of the king (on the three files around it). Pushing them exposes the king."
+      },
+      "open_file": {
+        "name": "Open file, open file near the king",
+        "desc": "A file with no pawns: rooks and queens move along it freely. An open file next to a king is a highway for an attack."
+      },
+      "bishop_pair": {
+        "name": "Bishop pair",
+        "desc": "Keeping both bishops. Usually a small advantage, especially in open positions."
+      },
+      "castled": {
+        "name": "Castling",
+        "desc": "Moves the king to safety and brings a rook into play. In the opening, opening lines in front of an uncastled king is usually dangerous."
+      },
+      "m_mate": {
+        "name": "mate, mate in N",
+        "desc": "The line ends in checkmate; mate in N means mate in N moves."
+      },
+      "m_backRankMate": {
+        "name": "back-rank mate",
+        "desc": "Mate on the back rank when the king is boxed in by its own pawns."
+      },
+      "m_smotheredMate": {
+        "name": "smothered mate",
+        "desc": "A knight mates a king surrounded by its own pieces."
+      },
+      "m_doubleCheck": {
+        "name": "double check",
+        "desc": "Two pieces give check at once; the king must move."
+      },
+      "m_fork": {
+        "name": "fork",
+        "desc": "One piece attacks two or more enemy pieces at once."
+      },
+      "m_pin": {
+        "name": "pin",
+        "desc": "A pinned piece can't move without exposing a more valuable piece behind it (often the king)."
+      },
+      "m_skewer": {
+        "name": "skewer",
+        "desc": "The reverse of a pin: the more valuable piece in front is attacked and must move, exposing the one behind."
+      },
+      "m_discoveredAttack": {
+        "name": "discovered attack",
+        "desc": "A piece moves away and uncovers an attack by the piece behind it."
+      },
+      "m_capturingDefender": {
+        "name": "capturing the defender",
+        "desc": "Capture the piece that defends another, leaving that one hanging."
+      },
+      "m_hangingPiece": {
+        "name": "hanging piece",
+        "desc": "The simplest tactic: take an undefended piece."
+      },
+      "m_promotion": {
+        "name": "promotion",
+        "desc": "A pawn reaches the last rank and becomes another piece, usually a queen."
+      },
+      "m_source": {
+        "name": "Where motifs come from",
+        "desc": "The app finds motifs in Stockfish's lines using rules, names them after Lichess puzzle themes, and only keeps them when the line actually wins material or mates. A mistake's main motif comes from the refutation line (or the best line for a missed tactic)."
+      },
+      "mindset_about": {
+        "name": "What mindset labels are",
+        "desc": "A guess at which step of the thinking process was skipped on a mistake, inferred from engine data and the clock. It's a hypothesis: the data shows what you missed, not what you thought. “high” when every condition is clear; “medium” (not sure) when a condition only just holds or several labels match."
+      },
+      "l_no_threat_check": {
+        "name": "Didn't ask “what does my opponent want?”",
+        "desc": "The opponent had a threat and you let them carry it out. Habit: after every opponent move, look for their checks, captures and threats first."
+      },
+      "l_no_blunder_check": {
+        "name": "Skipped the safety check",
+        "desc": "The move allowed a tactic within a few moves or left a piece hanging. Before moving: “after this, what checks, captures and threats does my opponent have?”"
+      },
+      "l_no_cct": {
+        "name": "Didn't scan your own CCT",
+        "desc": "A missed tactic where the best move was a check or capture. CCT = checks, captures, threats: list them every move before thinking about plans."
+      },
+      "l_rushed": {
+        "name": "Rushed a critical moment",
+        "desc": "Only one good move existed (at least {{only_move_gap}}% better than the second) but you used less than {{rushed_pct}}% of your average thinking time in that game."
+      },
+      "l_greedy": {
+        "name": "Greedy",
+        "desc": "The blunder was a capture. Before taking, ask “why did my opponent allow this?”"
+      },
+      "l_no_plan": {
+        "name": "No plan",
+        "desc": "{{no_plan_streak}} inaccuracies in a row in the middlegame with no tactics involved. Pick a plan (worst piece, weak square, pawn break) and follow it."
+      },
+      "l_let_go": {
+        "name": "Let it slip while winning",
+        "desc": "A mistake or blunder when your win probability was already {{let_go_wp}}% or more. When winning: stop counterplay first, trade pieces, simplify."
+      },
+      "l_time_panic": {
+        "name": "Time panic",
+        "desc": "A blunder with less than {{low_time_pct}}% of the starting time left. Keep a time reserve; when short on time, choose safe moves."
+      },
+      "l_miscalculation": {
+        "name": "Miscalculation",
+        "desc": "You reacted to the opponent's threat but defended it the wrong way. Always marked as not sure."
+      },
+      "h_navigate": {
+        "name": "Moving through a game",
+        "desc": "Use the ← → keys or the buttons under the board. Click a move in the list to jump to it."
+      },
+      "h_mistakes": {
+        "name": "Reviewing mistakes",
+        "desc": "The “Your mistakes” list shows each mistake with its motif and mindset label; click one to go to that position and read the Explain panel."
+      },
+      "h_retry": {
+        "name": "Try again",
+        "desc": "At a mistake, press “Try again” and find the best move yourself by dragging a piece, before revealing the answer. This trains you far better than reading the solution."
+      },
+      "h_live": {
+        "name": "Live analysis",
+        "desc": "Turn on analysis to see the top {{display_multipv}} lines for the current position; depth increases over time."
+      },
+      "h_sync": {
+        "name": "Syncing and importing",
+        "desc": "Enter your Chess.com or Lichess username in Settings and press Sync now; new games are also fetched periodically. You can import PGN files for games played elsewhere."
+      }
+    }
   }
 }

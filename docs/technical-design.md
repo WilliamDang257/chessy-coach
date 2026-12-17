@@ -36,7 +36,7 @@ chesscoach/
 │  ├─ server.py                  # công bố schema công cụ + prompts (lấy từ GET /tools)
 │  └─ client.py                  # chuyển lời gọi tới POST /tools/{name}; không tự cắt kết quả
 ├─ frontend/                    # M1: React + TypeScript, Vite
-│  └─ src/{board,analysis,games,goals,improve,openings,training,chat,settings,i18n}/
+│  └─ src/{board,analysis,games,goals,improve,openings,training,chat,settings,tips,i18n}/
 ├─ assets/                      # stockfish*.exe, chess-openings, benchmarks.sqlite
 ├─ tools/
 │  └─ benchmark_builder/         # chạy phía nhà phát triển, tạo benchmarks.sqlite (mức chuẩn + hồ sơ khai cuộc)
@@ -447,6 +447,7 @@ Thêm, bỏ hoặc đổi định nghĩa một chỉ số có mức chuẩn thì
 
 - Giao diện dùng `react-i18next` với hai file `vi.json`, `en.json`; nhận xét theo mẫu của M6 cũng lấy từ file mẫu theo ngôn ngữ.
 - Thuật ngữ cờ (blunder, fork, pin, middlegame, tên khai cuộc, ký hiệu SAN) giữ nguyên tiếng Anh trong cả hai ngôn ngữ.
+- Trang “Mẹo & thuật ngữ” (`#/tips`): danh sách nhóm và mục ở `frontend/src/tips/sections.ts`, nội dung ở `tips.*` trong file i18n; mọi con số là tham số `{{...}}` lấy từ `GET /api/tips/params` (test kiểm tra mọi tham số đều có), nên đổi config thì trang tự đúng theo.
 - Ngôn ngữ được chọn ở bước đầu của wizard và truyền cho Claude qua Project instructions và trường `lang` trong kết quả `get_current_view`, để Claude trả lời cùng ngôn ngữ.
 
 ## Đồng bộ ván đấu và chống trùng

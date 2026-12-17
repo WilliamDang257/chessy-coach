@@ -196,3 +196,26 @@ def test_analysis_progress_for_running_game(client: TestClient) -> None:
     ctx.analysis.progress.clear()
     ctx.conn.execute("UPDATE games SET analysis_status = 'done' WHERE id = ?", (game_id,))
     assert client.get(f"/api/games/{game_id}").json()["analysis_progress"] is None
+
+
+def test_tips_params_come_from_config(client: TestClient) -> None:
+    body = client.get("/api/tips/params").json()
+    ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
+    assert body["metric_depth"] == ctx.cfg.engine.metric_depth
+    assert body["blunder"] == ctx.cfg.classification.blunder
+    assert body["mobility_delta"] == ctx.cfg.explain.mobility_delta
+    assert all(isinstance(v, int | float) for v in body.values())
+
+
+def test_tips_placeholders_are_all_provided(client: TestClient) -> None:
+    """Mọi {{tham số}} trong nội dung trang Mẹo & thuật ngữ (vi, en) đều có trong /api/tips/params."""
+    import json
+    import re
+
+    params = client.get("/api/tips/params").json()
+    i18n_dir = Path(__file__).resolve().parents[2] / "frontend" / "src" / "i18n"
+    for lang in ("vi", "en"):
+        terms = json.loads((i18n_dir / f"{lang}.json").read_text(encoding="utf-8"))["tips"]["terms"]
+        used = {m for term in terms.values() for m in re.findall(r"\{\{(\w+)\}\}", term["desc"])}
+        assert used, lang
+        assert used <= set(params), (lang, sorted(used - set(params)))

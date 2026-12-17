@@ -150,6 +150,9 @@ export interface SyncStatus {
   progress: { platform: 'chesscom' | 'lichess'; done: number; total: number | null; added: number }[]
 }
 
+// GET /api/tips/params — ngưỡng đang dùng, để trang Mẹo & thuật ngữ hiện số thật
+export type TipsParams = Record<string, number>
+
 export interface Health {
   status: string
   version: string
