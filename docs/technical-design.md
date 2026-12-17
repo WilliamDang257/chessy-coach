@@ -244,15 +244,16 @@ CREATE TABLE plan_focus (                -- 1-3 trọng tâm mỗi tuần, khôn
   done_count       INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE skill_snapshots (
+CREATE TABLE skill_snapshots (           -- migration 004
   taken_at     TEXT NOT NULL,
   platform     TEXT NOT NULL,            -- chesscom/lichess/all
+  time_class   TEXT NOT NULL,            -- blitz/rapid/classical: cửa sổ chỉ số tính riêng từng thể thức
   metric       TEXT NOT NULL,
   phase        TEXT NOT NULL DEFAULT 'all',
   value        REAL NOT NULL,
-  low          REAL, high REAL,
+  low          REAL, high REAL,          -- khoảng tin cậy 80% (bootstrap theo ván)
   sample_games INTEGER NOT NULL,
-  PRIMARY KEY (taken_at, platform, metric, phase)
+  PRIMARY KEY (taken_at, platform, time_class, metric, phase)
 );
 
 CREATE TABLE puzzles (
@@ -423,6 +424,17 @@ Mã chỉ số dưới đây là chuẩn cho `skill_snapshots.metric`, `benchmar
 | `rating` | Kết quả | Elo trên nền tảng và thể thức của mục tiêu | Không | +1 | Không (chỉ để hiển thị) |
 
 Thêm, bỏ hoặc đổi định nghĩa một chỉ số có mức chuẩn thì tăng `metrics_version` và dựng lại `benchmarks.sqlite`.
+
+Chi tiết cách tính (`goals/metrics.py`: `game_stats` cho từng ván từ góc nhìn một người chơi, `window_metrics` cho cửa sổ ván):
+
+- Tỷ lệ là phân số 0–1 (`conversion_rate = 0.52`); `avg_wp_drop`, `wp_end_of_opening` theo điểm %.
+- `blunders_per_game` theo giai đoạn chia cho số ván người chơi có nước ở giai đoạn đó (không phải mọi ván đều vào tàn cuộc).
+- `missed_tactic_rate`: cơ hội = thế cờ của người chơi có `wp_best − wp_second` ≥ ngưỡng `missed_tactic` và nước tốt nhất không phải ăn lại quân, kể cả khi người chơi đi đúng.
+- `theory_depth` = `left_theory_ply − 1`; ván không rời cây khai cuộc thì lấy số ply của ván. `wp_end_of_opening` bỏ qua ván kết thúc ngay trong khai cuộc. `timeout_loss_rate` chia cho mọi ván trong cửa sổ.
+- Chỉ số có mẫu số 0 (ví dụ không có cơ hội đòn nào) thì không có giá trị, không coi là 0.
+- Khoảng tin cậy 80% của người dùng: bootstrap theo ván (`metrics.bootstrap_draws` lần), phân vị 10 và 90.
+- Phân vị của bảng mức chuẩn tính trên **cửa sổ 30 ván** lấy ngẫu nhiên có hoàn lại từ ván của dải (cùng `bootstrap`), không phải trên từng ván lẻ, để cùng thang với chỉ số của người dùng (vốn là trung bình 30 ván). Hạn chế: ván của nhiều người trong dải bị trộn nên p25–p75 hẹp hơn độ chênh thật giữa các người chơi.
+- `SkillService` chụp `skill_snapshots` (nền tảng của ván và `all`, thể thức của ván) sau mỗi sự kiện `game_analyzed`, trong thread riêng với kết nối DB riêng.
 
 ### Khoảng cách và độ ưu tiên
 

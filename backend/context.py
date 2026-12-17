@@ -25,6 +25,7 @@ from backend.db.database import open_database
 from backend.engine.live import LiveAnalyzer
 from backend.engine.service import AnalysisService
 from backend.engine.stockfish import EngineUnavailable, StockfishProcess
+from backend.goals.skills import SkillService
 from backend.openings.book import OpeningBook, load_into_db
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
@@ -50,6 +51,7 @@ class AppContext:
     engine_live: StockfishProcess = field(init=False)
     live: LiveAnalyzer = field(init=False)
     analysis: AnalysisService = field(init=False)
+    skills: SkillService = field(init=False)
     sync: SyncService = field(init=False)
     lichess: LichessSource = field(init=False)
     http: httpx.AsyncClient = field(init=False)
@@ -93,6 +95,7 @@ class AppContext:
 
         self.analysis = AnalysisService(self.conn, self.engine_bg, self.queue, self.bus, cfg, self.book)
         self.analysis.register(self.handlers)
+        self.skills = SkillService(self.data_dir / "chesscoach.db", self.bus, cfg)
         if self.engine_error is None:
             self.analysis.enqueue_recent()
         self.http = httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0))

@@ -67,6 +67,7 @@ excluded_time_classes = ["bullet", "daily", "ultrabullet"]
 window_games = 30
 low_time_fraction = 0.10                  # "thiếu giờ" = còn dưới 10% thời gian ban đầu
 conversion_wp = 80.0
+bootstrap_draws = 1000                    # số lần lấy mẫu lại cho khoảng tin cậy và phân vị mức chuẩn
 
 [time_class]
 # Lichess: thời lượng ước tính = base + 40 * increment (giây)

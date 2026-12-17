@@ -115,6 +115,7 @@ class MetricsConfig(_Strict):
     window_games: int
     low_time_fraction: float
     conversion_wp: float
+    bootstrap_draws: int
 
 
 class TimeClassConfig(_Strict):
