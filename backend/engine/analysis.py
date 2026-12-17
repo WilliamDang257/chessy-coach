@@ -23,12 +23,16 @@ from backend.goals.metrics import (
     PhaseTracker,
     Score,
     classify_move,
+    increment_ms,
+    initial_time_ms,
     is_missed_tactic,
     is_recapture,
     win_probability,
     wp_drop,
 )
 from backend.tactics.explain import primary_motif, tactical_annotation
+from backend.tactics.mindset import MindsetInput, MindsetResult, Threat, label_mistake, think_times
+from backend.tactics.motifs import detect_motifs
 
 MistakeKind = Literal["inaccuracy", "mistake", "blunder", "missed_tactic"]
 ERROR_CLASSES: frozenset[str] = frozenset({"inaccuracy", "mistake", "blunder"})
@@ -65,7 +69,9 @@ class MoveRow:
     missed_tactic: bool
     clock_ms: int | None
     top_lines: list[dict[str, Any]] | None = None
-    motifs: dict[str, Any] | None = None  # {"best": {pv, motifs}, "refutation": {pv, motifs} | None}
+    motifs: dict[str, Any] | None = None  # {"best", "refutation", "threat"}: {pv_uci, pv_san, motifs}
+    think_ms: int | None = None
+    mindset: MindsetResult | None = None
 
     @property
     def motif(self) -> str | None:
@@ -289,9 +295,108 @@ async def analyse_game(
                 max_plies=cfg.explain.line_plies,
             )
 
+    for row in rows:
+        if row.mistake_kind is not None and row.motifs is not None:
+            pos = positions[row.ply - 1]
+            threat = await _threat(pos, row.wp_best, analyse, cfg)
+            if threat is not None:
+                row.motifs["threat"] = threat
+    assign_mindsets(rows, positions, parsed.headers.get("TimeControl"), cfg)
+
     last = evals[-1]
     final = last if isinstance(last, Score) else last.best.score
     return GameAnalysis(rows=rows, engine_version=engine_version, depth=reached, final_score=final)
+
+
+def null_move_board(board: chess.Board) -> chess.Board | None:
+    """Thế cờ như thể bên đi bỏ lượt; None nếu đang bị chiếu (bỏ lượt không hợp lệ)."""
+    if board.is_check():
+        return None
+    null = chess.Board(board.fen())  # không giữ lịch sử: Stockfish không nhận nước rỗng
+    null.turn = not null.turn
+    null.ep_square = None
+    return null if null.is_valid() else None
+
+
+async def _threat(
+    board: chess.Board, wp_best: float, analyse: Analyse, cfg: AppConfig
+) -> dict[str, Any] | None:
+    """Đe dọa của đối thủ ở thế cờ trước nước sai: phân tích thế bỏ lượt ở độ sâu đo."""
+    null = null_move_board(board)
+    if null is None:
+        return None
+    lines = await analyse(null, cfg.engine.metric_depth, 1)
+    if not lines or not lines[0].pv:
+        return None
+    wp_if_pass = 100.0 - win_probability(lines[0].score, cfg.winprob)
+    pv = list(lines[0].pv[: cfg.explain.line_plies])
+    san: list[str] = []
+    b = null.copy()
+    for mv in pv:
+        san.append(b.san(mv))
+        b.push(mv)
+    return {
+        "wp_loss": round(max(0.0, wp_best - wp_if_pass), 2),
+        "pv_uci": [m.uci() for m in pv],
+        "pv_san": san,
+        "motifs": detect_motifs(null, pv, max_plies=cfg.explain.line_plies),
+    }
+
+
+def assign_mindsets(
+    rows: Sequence[MoveRow], positions: Sequence[chess.Board], time_control: str | None, cfg: AppConfig
+) -> None:
+    """Gắn thời gian nghĩ và nhãn tư duy cho các nước sai của người dùng (cần ``row.motifs``)."""
+    initial = initial_time_ms(time_control)
+    thinks = think_times(
+        [r.clock_ms for r in rows], initial_ms=initial, increment_ms=increment_ms(time_control)
+    )
+    for row, think in zip(rows, thinks, strict=True):
+        row.think_ms = think
+    samples = [r.think_ms for r in rows if r.is_user_move and r.phase != "opening" and r.think_ms is not None]
+    avg = sum(samples) / len(samples) if len(samples) >= cfg.mindset.min_think_samples else None
+    low_time = initial * cfg.metrics.low_time_fraction if initial else None
+
+    streak = 0
+    for row in rows:
+        if not row.is_user_move:
+            continue
+        if row.move_class == "inaccuracy" and row.phase == "middlegame" and not row.missed_tactic:
+            streak += 1
+        else:
+            streak = 0
+        if row.mistake_kind is None:
+            continue
+        ann = row.motifs or {}
+        refutation = ann.get("refutation") or {}
+        threat = ann.get("threat")
+        ref_uci = refutation.get("pv_uci") or []
+        row.mindset = label_mistake(
+            MindsetInput(
+                board=positions[row.ply - 1],
+                move=row.move,
+                best=row.best,
+                kind=row.mistake_kind,
+                move_class=row.move_class,
+                phase=row.phase,
+                missed_tactic=row.missed_tactic,
+                wp_best=row.wp_best,
+                wp_second=row.wp_second,
+                refutation_first=chess.Move.from_uci(ref_uci[0]) if ref_uci else None,
+                refutation_motifs=tuple(refutation.get("motifs") or ()),
+                threat=(
+                    Threat(wp_loss=threat["wp_loss"], move=chess.Move.from_uci(threat["pv_uci"][0]))
+                    if threat and threat.get("pv_uci")
+                    else None
+                ),
+                think_ms=row.think_ms,
+                avg_think_ms=avg,
+                clock_ms=row.clock_ms,
+                low_time_ms=low_time,
+                inaccuracy_streak=streak,
+            ),
+            cfg.mindset,
+        )
 
 
 def mistake_comment(row: MoveRow) -> dict[str, Any]:

@@ -25,6 +25,20 @@ auto_recent_games = 100
 mobility_delta = 5                        # tầng 3: chỉ nêu thay đổi độ linh hoạt từ x nước trở lên
 line_plies = 6                            # tầng 2: độ dài biến phạt/biến tốt nhất (nửa nước)
 
+[mindset]
+# Nhãn tư duy (backend/tactics/mindset.py). Nhãn chính = quy tắc khớp đầu tiên theo priority.
+priority = ["time_panic", "no_threat_check", "miscalculation", "greedy", "no_blunder_check",
+            "no_cct", "let_go", "rushed", "no_plan"]
+disabled = []                             # quy tắc đúng < 70% khi kiểm tra bằng nhãn tay: tắt
+medium_only = []                          # ... hoặc chỉ cho mức medium
+marginal = 0.25                           # giá trị trong khoảng 25% quanh ngưỡng => medium
+threat_wp = 20.0                          # bỏ lượt mất >= x điểm % => đối thủ đang có đe dọa
+only_move_gap = 20.0                      # wp(tốt nhất) - wp(tốt thứ hai) >= x => thế then chốt
+rushed_ratio = 0.33                       # nghĩ < x * thời gian nghĩ trung bình của người dùng
+min_think_samples = 5                     # cần ít nhất x nước có đồng hồ để tính trung bình
+let_go_wp = 80.0                          # đang thắng: wp trước nước sai >= x
+no_plan_streak = 3                        # x inaccuracy liên tiếp ở trung cuộc
+
 [classification]
 # Ngưỡng theo mức giảm xác suất thắng (điểm %). Người dùng đổi được trong Cài đặt.
 inaccuracy = 5.0

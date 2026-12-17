@@ -237,6 +237,12 @@ export function GameView({ id }: { id: number }) {
                       {moveNumberLabel(m.ply)} {game.moves[m.ply - 1]?.san} — {t(`class.${m.kind}`)} ({t(`game.phase.${m.phase}`)})
                       {m.motif && <span className="motif"> · {t(`motif.${m.motif}`)}</span>}
                     </button>
+                    {m.mindset && (
+                      <div className="mindset">
+                        {t('mindset.hint', { text: t(`mindset.${m.mindset}`) })}
+                        {m.mindset_confidence === 'medium' && <span className="muted"> {t('mindset.unsure')}</span>}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

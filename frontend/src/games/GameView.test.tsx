@@ -20,6 +20,10 @@ describe('GameView', () => {
     render(<GameView id={7} />)
     expect(await screen.findByText(/King's Pawn Game/)).toBeInTheDocument()
     expect(screen.getByText(/Left theory at move 2\./)).toBeInTheDocument()
+    expect(
+      screen.getByText(/You may have not asked “what does my opponent want\?” after their last move\./),
+    ).toBeInTheDocument()
+    expect(screen.getByText('(not sure)')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /3\.\.\. Nf6 — blunder/ }))
     expect(

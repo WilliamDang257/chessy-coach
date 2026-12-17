@@ -152,7 +152,9 @@ CREATE TABLE move_analysis (
   class          TEXT NOT NULL,                   -- best/good/inaccuracy/mistake/blunder
   missed_tactic  INTEGER NOT NULL DEFAULT 0,
   motifs         TEXT,                            -- JSON, chỉ cho nước sai: {best: {pv_uci, pv_san, motifs},
-                                                  --   refutation: {pv_uci, pv_san, motifs} | null}
+                                                  --   refutation: {pv_uci, pv_san, motifs} | null,
+                                                  --   threat?: {wp_loss, pv_uci, pv_san, motifs}} (đe dọa
+                                                  --   của đối thủ: thế bỏ lượt; không có khi đang bị chiếu)
   top_lines      TEXT,                            -- JSON [{cp, mate, pv_san}] x3, chỉ cho nước sai
   clock_ms       INTEGER,
   engine_version TEXT NOT NULL,
@@ -370,6 +372,24 @@ Một bộ ngưỡng, cấu hình được trong Cài đặt (đổi ngưỡng t
 | missed\_tactic (cờ riêng, có thể đi kèm loại trên) | `wp(tốt nhất) − wp(tốt thứ hai)` ≥ 30, nước tốt nhất không phải ăn lại quân ngay sau khi bị ăn, và người dùng không đi nước đó |
 
 Không phạt khi thế cờ đã quyết định: nếu `wp_best` ≥ 97 và `wp_played` ≥ 90 (vẫn thắng chắc), hoặc `wp_best` ≤ 3 (đã thua chắc), nước được xếp `good`.
+
+### Nhãn tư duy
+
+`backend/tactics/mindset.py` gắn nhãn cho mỗi nước sai của người dùng lúc phân tích ván; ngưỡng ở mục `[mindset]` của config. Với mỗi nước sai, engine phân tích thêm một thế: thế trước nước sai nhưng như thể người dùng bỏ lượt (độ sâu đo, MultiPV 1), để tìm đe dọa của đối thủ (`motifs.threat`). Thời gian nghĩ = đồng hồ sau nước trước của cùng bên − đồng hồ sau nước này + increment; trung bình tính trên các nước của người dùng ngoài khai cuộc trong cùng ván (cần ít nhất `min_think_samples` nước).
+
+| Nhãn | Quy tắc (mặc định) |
+| --- | --- |
+| time\_panic | blunder, đồng hồ sau nước < `metrics.low_time_fraction` × thời gian ban đầu |
+| no\_threat\_check | bỏ lượt mất ≥ `threat_wp` (20) điểm %, và nước đầu biến phạt trùng nước đe dọa (cùng ô đích: medium) |
+| miscalculation | có đe dọa như trên, biến phạt khác đe dọa (đã phản ứng nhưng chống sai), mistake/blunder; luôn medium |
+| greedy | blunder là nước ăn quân |
+| no\_blunder\_check | mistake/blunder, biến phạt có motif hoặc nước đi để treo quân |
+| no\_cct | `missed_tactic`, nước tốt nhất là chiếu hoặc ăn quân |
+| let\_go | mistake/blunder khi `wp_best` ≥ `let_go_wp` (80) |
+| rushed | `wp_best − wp_second` ≥ `only_move_gap` (20) và thời gian nghĩ ≤ `rushed_ratio` (0,33) × trung bình |
+| no\_plan | inaccuracy thứ `no_plan_streak` (3) liên tiếp ở trung cuộc, không có `missed_tactic`, biến phạt không có motif |
+
+Nhãn chính là quy tắc khớp đầu tiên theo `priority`. Độ tin cậy `high` khi chỉ một quy tắc khớp và giá trị vượt ngưỡng rõ (ngoài khoảng `marginal` = 25% quanh ngưỡng); còn lại `medium`. `disabled` và `medium_only` dùng sau khi kiểm tra quy tắc bằng nhãn tay (đúng < 70%: tắt hoặc hạ mức). Chưa xét điều kiện "đe dọa do chính nước trước của đối thủ tạo ra" (cần thêm một lần gọi engine). Lưu ở `mistakes.mindset`, `mindset_confidence`; `GET /games/{id}` trả kèm trong `mistakes[]`.
 
 ### Chia giai đoạn ván
 

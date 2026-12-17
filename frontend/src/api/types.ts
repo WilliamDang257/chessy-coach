@@ -77,12 +77,25 @@ export interface CommentTemplate {
   params: Record<string, string | number>
 }
 
+export type MindsetLabel =
+  | 'no_threat_check'
+  | 'no_blunder_check'
+  | 'no_cct'
+  | 'rushed'
+  | 'greedy'
+  | 'no_plan'
+  | 'let_go'
+  | 'time_panic'
+  | 'miscalculation'
+
 export interface Mistake {
   id: number
   ply: number
   kind: MistakeKind
   phase: Phase
   motif: string | null
+  mindset: MindsetLabel | null
+  mindset_confidence: 'high' | 'medium' | null
   comment: CommentTemplate
 }
 

@@ -57,6 +57,8 @@ export const GAME: GameDetail = {
       kind: 'blunder',
       phase: 'opening',
       motif: 'mate',
+      mindset: 'no_threat_check',
+      mindset_confidence: 'medium',
       comment: {
         template: 'comment.blunder',
         params: { played: 'Nf6', best: 'Qe7', best_eval: '-0.3', played_eval: '#-1', wp_drop: 49.87 },

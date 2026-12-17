@@ -57,10 +57,21 @@ def save_analysis(conn: sqlite3.Connection, game_id: int, analysis: GameAnalysis
             )
             kind = r.mistake_kind
             if kind is not None:
+                ms = r.mindset
                 conn.execute(
-                    "INSERT INTO mistakes (game_id, ply, phase, eco, motif, kind, comment)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (game_id, r.ply, r.phase, eco, r.motif, kind, comment_json(r)),
+                    "INSERT INTO mistakes (game_id, ply, phase, eco, motif, kind, mindset,"
+                    " mindset_confidence, comment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        game_id,
+                        r.ply,
+                        r.phase,
+                        eco,
+                        r.motif,
+                        kind,
+                        ms.label if ms else None,
+                        ms.confidence if ms else None,
+                        comment_json(r),
+                    ),
                 )
         conn.execute("UPDATE games SET analysis_status = 'done' WHERE id = ?", (game_id,))
         conn.execute("COMMIT")

@@ -149,8 +149,13 @@ async def test_analyse_game_with_fake_engine() -> None:
         epd_to_eval[b.epd()] = evals[k]
         b.push(m)
 
+    # Thế bỏ lượt trước 3...Nf6: Trắng đe dọa Qxf7#.
+    null_epd = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq -"
+
     async def fake(board: chess.Board, depth: int, multipv: int) -> list[Line]:
         calls.append((board.epd(), depth))
+        if board.epd() == null_epd:
+            return [line("h5f7", mate=1)]
         ev = epd_to_eval[board.epd()]
         assert isinstance(ev, PositionEval)
         return [ev.best] + ([ev.second] if ev.second else [])
@@ -159,10 +164,19 @@ async def test_analyse_game_with_fake_engine() -> None:
     assert result.final_score == Score(mate=0)
     metric_calls = [c for c in calls if c[1] == CFG.engine.metric_depth]
     display_calls = [c for c in calls if c[1] == CFG.engine.display_depth]
-    assert len(metric_calls) == 7  # thế cuối là chiếu hết, không gọi engine
+    # 7 thế cờ (thế cuối là chiếu hết, không gọi engine) + 1 thế bỏ lượt để tìm đe dọa trước Nf6
+    assert len(metric_calls) == 8
     assert len(display_calls) == 1  # chỉ nước sai của người dùng (Nf6)
-    assert result.rows[5].top_lines is not None
-    assert result.rows[5].top_lines[0]["pv_san"] == ["g6"]
+    nf6 = result.rows[5]
+    assert nf6.top_lines is not None
+    assert nf6.top_lines[0]["pv_san"] == ["g6"]
+    assert nf6.motifs is not None
+    assert nf6.motifs["threat"]["pv_san"] == ["Qxf7#"]
+    assert nf6.motifs["threat"]["wp_loss"] > 40  # wp trước nước ~46%, bỏ lượt => bị chiếu hết
+    assert nf6.mindset is not None
+    assert nf6.mindset.label == "no_threat_check"
+    assert "no_blunder_check" in nf6.mindset.matched
+    assert nf6.mindset.confidence == "medium"  # nhiều nhãn cùng khớp
 
 
 def test_save_analysis_roundtrip(tmp_path: Path) -> None:

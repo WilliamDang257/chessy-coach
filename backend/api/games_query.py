@@ -115,10 +115,13 @@ def game_detail(conn: sqlite3.Connection, game_id: int) -> dict[str, Any] | None
             "kind": m["kind"],
             "phase": m["phase"],
             "motif": m["motif"],
+            "mindset": m["mindset"],
+            "mindset_confidence": m["mindset_confidence"],
             "comment": json.loads(m["comment"]),
         }
         for m in conn.execute(
-            "SELECT id, ply, kind, phase, motif, comment FROM mistakes WHERE game_id = ? ORDER BY ply",
+            "SELECT id, ply, kind, phase, motif, mindset, mindset_confidence, comment"
+            " FROM mistakes WHERE game_id = ? ORDER BY ply",
             (game_id,),
         )
     ]

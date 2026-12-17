@@ -204,5 +204,18 @@
     "mateIn2": "mate in 2",
     "mateIn3": "mate in 3",
     "mateIn4": "mate in 4"
+  },
+  "mindset": {
+    "hint": "Có thể {{text}}.",
+    "unsure": "(chưa chắc)",
+    "no_threat_check": "bạn chưa hỏi “đối thủ muốn gì?” sau nước trước của họ",
+    "no_blunder_check": "bạn chưa kiểm tra an toàn trước khi đi: sau nước này đối thủ có chiếu, ăn quân, đe dọa gì?",
+    "no_cct": "bạn chưa quét checks, captures, threats của mình",
+    "rushed": "bạn đã đi vội ở thế then chốt (chỉ có một nước tốt)",
+    "greedy": "bạn đã tham quân: nên tự hỏi vì sao đối thủ để quân đó",
+    "no_plan": "bạn đang đi mà chưa có kế hoạch rõ ràng",
+    "let_go": "bạn đã buông lỏng khi đang thắng, để đối thủ phản công",
+    "time_panic": "bạn đã hoảng vì thiếu giờ",
+    "miscalculation": "bạn đã thấy đe dọa nhưng tính sai cách chống"
   }
 }

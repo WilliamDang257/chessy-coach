@@ -189,6 +189,16 @@ def initial_time_ms(time_control: str | None) -> int | None:
         return None
 
 
+def increment_ms(time_control: str | None) -> int:
+    """Thời gian cộng thêm mỗi nước (ms) từ ``TimeControl``; 0 nếu không có."""
+    if not time_control or "+" not in time_control:
+        return 0
+    try:
+        return int(time_control.partition("+")[2]) * 1000
+    except ValueError:
+        return 0
+
+
 def counts_for_metrics(time_class: str | None, full_moves: int, cfg: MetricsConfig) -> bool:
     """Ván có được tính vào chỉ số không: loại bullet, daily và ván quá ngắn."""
     if time_class is None or time_class in cfg.excluded_time_classes:

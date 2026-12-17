@@ -62,6 +62,31 @@ class ExplainConfig(_Strict):
     line_plies: int
 
 
+class MindsetConfig(_Strict):
+    priority: list[str]
+    disabled: list[str]
+    medium_only: list[str]
+    marginal: float
+    threat_wp: float
+    only_move_gap: float
+    rushed_ratio: float
+    min_think_samples: int
+    let_go_wp: float
+    no_plan_streak: int
+
+    @model_validator(mode="after")
+    def _known_labels(self) -> MindsetConfig:
+        from backend.tactics.mindset import LABELS
+
+        names = [*self.priority, *self.disabled, *self.medium_only]
+        unknown = sorted(set(names) - set(LABELS))
+        if unknown:
+            raise ValueError(f"mindset: nhãn không hợp lệ {unknown}")
+        if sorted(self.priority) != sorted(LABELS):
+            raise ValueError("mindset.priority phải liệt kê đủ mỗi nhãn đúng một lần")
+        return self
+
+
 class ClassificationConfig(_Strict):
     inaccuracy: float
     mistake: float
@@ -112,6 +137,7 @@ class AppConfig(_Strict):
     engine: EngineConfig
     analysis: AnalysisConfig
     explain: ExplainConfig
+    mindset: MindsetConfig
     classification: ClassificationConfig
     winprob: WinProbConfig
     phases: PhaseConfig

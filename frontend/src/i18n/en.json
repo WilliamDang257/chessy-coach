@@ -204,5 +204,18 @@
     "mateIn2": "mate in 2",
     "mateIn3": "mate in 3",
     "mateIn4": "mate in 4"
+  },
+  "mindset": {
+    "hint": "You may have {{text}}.",
+    "unsure": "(not sure)",
+    "no_threat_check": "not asked “what does my opponent want?” after their last move",
+    "no_blunder_check": "skipped the safety check: after this move, what checks, captures and threats does your opponent have?",
+    "no_cct": "not scanned your own checks, captures and threats",
+    "rushed": "moved too quickly at a critical moment (only one good move)",
+    "greedy": "grabbed material without asking why it was offered",
+    "no_plan": "been playing without a clear plan",
+    "let_go": "relaxed while winning and allowed counterplay",
+    "time_panic": "panicked in time trouble",
+    "miscalculation": "seen the threat but defended it the wrong way"
   }
 }
