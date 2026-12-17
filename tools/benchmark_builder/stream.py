@@ -38,12 +38,25 @@ def text_chunks(source: str, user_agent: str) -> Iterator[str]:
     from compression.zstd import ZstdDecompressor
 
     zst = source.split("?")[0].endswith(".zst")
-    decomp = ZstdDecompressor() if zst else None
     decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    if not zst:
+        for raw in _raw_chunks(source, user_agent):
+            yield decoder.decode(raw)
+        yield decoder.decode(b"", final=True)
+        return
+    # File của Lichess gồm nhiều frame zstd nối tiếp: hết một frame thì mở bộ giải nén mới cho phần còn lại.
+    decomp = ZstdDecompressor()
     for raw in _raw_chunks(source, user_agent):
-        data = decomp.decompress(raw) if decomp is not None else raw
-        if data:
-            yield decoder.decode(data)
+        data = raw
+        while data:
+            out = decomp.decompress(data)
+            if out:
+                yield decoder.decode(out)
+            if decomp.eof:
+                data = decomp.unused_data
+                decomp = ZstdDecompressor()
+            else:
+                data = b""
     yield decoder.decode(b"", final=True)
 
 

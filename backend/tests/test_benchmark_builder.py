@@ -44,7 +44,9 @@ def test_text_chunks_reads_zstd(tmp_path: Path) -> None:
 
     text = lichess_game("https://lichess.org/z") + "\n\n" + lichess_game("https://lichess.org/y")
     path = tmp_path / "lichess_db_standard_rated_2025-01.pgn.zst"
-    path.write_bytes(compress(text.encode()))
+    # Nhiều frame nối tiếp như file của Lichess
+    half = len(text) // 2
+    path.write_bytes(compress(text[:half].encode()) + compress(text[half:].encode()))
     games = list(iter_games(text_chunks(str(path), "test")))
     assert len(games) == 2
     assert source_label(str(path)) == "lichess-db-2025-01"
