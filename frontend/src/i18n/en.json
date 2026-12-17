@@ -6,6 +6,7 @@
   },
   "nav": {
     "games": "Games",
+    "goals": "Goals",
     "settings": "Settings",
     "tips": "Tips & glossary"
   },
@@ -496,5 +497,48 @@
         "desc": "Enter your Chess.com or Lichess username in Settings and press Sync now; new games are also fetched periodically. You can import PGN files for games played elsewhere."
       }
     }
+  },
+  "goals": {
+    "title": "Goals",
+    "intro": "Set a rating goal and compare your skill metrics (last games, Stockfish analysis) with Lichess players at the target level.",
+    "newTitle": "New goal",
+    "targetElo": "Target rating",
+    "platform": "Platform",
+    "timeClass": "Time control",
+    "deadline": "Deadline",
+    "minutesPerWeek": "Training minutes per week",
+    "create": "Set goal",
+    "summary": "Goal: {{elo}} {{timeClass}} on {{platform}} by {{deadline}}",
+    "current": "Current rating: {{elo}}",
+    "band": "Compared with Lichess band {{band}} (≈ {{lichess}} Lichess)",
+    "converted": "— Chess.com → Lichess conversion is approximate.",
+    "window": "Based on your last {{n}} analysed games ({{from}} – {{to}}).",
+    "noGames": "No analysed games for this time control yet.",
+    "weaknesses": "Top areas to work on",
+    "focus": "practice",
+    "colMetric": "Metric",
+    "colYou": "You (80% range)",
+    "colBand": "Band {{band}}: median (p25–p75)",
+    "colGap": "Gap",
+    "reached": "at level",
+    "legend": "↑ higher is better, ↓ lower is better. Gap is measured in interquartile ranges of the target band; 0 means you are already at the band median.",
+    "abandon": "Abandon goal",
+    "abandonConfirm": "Abandon this goal?",
+    "insufficient": {
+      "few_games": "Only {{have}} analysed games; at least {{need}} are needed for reliable numbers.",
+      "no_benchmark_for_time_class": "No benchmark for {{time_class}} yet (benchmarks cover rapid and classical).",
+      "missing": "The benchmark table has not been built yet, so only your own numbers are shown.",
+      "benchmark_mismatch": "The benchmark table was built with a different engine or depth than your analyses, so it is not compared."
+    }
+  },
+  "metric": {
+    "blunders_per_game": "Blunders per game",
+    "missed_tactic_rate": "Missed tactics",
+    "avg_wp_drop": "Average win-% loss per move",
+    "conversion_rate": "Converting winning positions",
+    "timeout_loss_rate": "Losses on time",
+    "low_time_blunder_rate": "Blunders in time trouble",
+    "theory_depth": "Theory depth (plies)",
+    "wp_end_of_opening": "Win % after the opening"
   }
 }

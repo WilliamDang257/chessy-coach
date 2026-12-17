@@ -6,6 +6,7 @@
   },
   "nav": {
     "games": "Ván cờ",
+    "goals": "Mục tiêu",
     "settings": "Cài đặt",
     "tips": "Mẹo & thuật ngữ"
   },
@@ -496,5 +497,48 @@
         "desc": "Nhập username Chess.com hoặc Lichess trong Cài đặt rồi bấm Đồng bộ ngay; ván mới cũng được tải tự động định kỳ. Có thể nhập file PGN cho ván chơi ngoài hai nền tảng này."
       }
     }
+  },
+  "goals": {
+    "title": "Mục tiêu",
+    "intro": "Đặt mục tiêu rating và so chỉ số kỹ năng của bạn (các ván gần nhất, phân tích bằng Stockfish) với người chơi Lichess ở mức mục tiêu.",
+    "newTitle": "Mục tiêu mới",
+    "targetElo": "Rating mục tiêu",
+    "platform": "Nền tảng",
+    "timeClass": "Thể loại thời gian",
+    "deadline": "Hạn chót",
+    "minutesPerWeek": "Số phút luyện mỗi tuần",
+    "create": "Đặt mục tiêu",
+    "summary": "Mục tiêu: {{elo}} {{timeClass}} trên {{platform}} trước {{deadline}}",
+    "current": "Rating hiện tại: {{elo}}",
+    "band": "So với nhóm Lichess {{band}} (≈ {{lichess}} Lichess)",
+    "converted": "— quy đổi Chess.com → Lichess chỉ là ước lượng.",
+    "window": "Dựa trên {{n}} ván đã phân tích gần nhất ({{from}} – {{to}}).",
+    "noGames": "Chưa có ván nào được phân tích ở thể loại này.",
+    "weaknesses": "Điểm cần cải thiện nhất",
+    "focus": "luyện",
+    "colMetric": "Chỉ số",
+    "colYou": "Bạn (khoảng 80%)",
+    "colBand": "Nhóm {{band}}: trung vị (p25–p75)",
+    "colGap": "Khoảng cách",
+    "reached": "đạt mức",
+    "legend": "↑ càng cao càng tốt, ↓ càng thấp càng tốt. Khoảng cách tính theo số lần khoảng tứ phân vị của nhóm mục tiêu; 0 nghĩa là bạn đã bằng trung vị của nhóm.",
+    "abandon": "Bỏ mục tiêu",
+    "abandonConfirm": "Bỏ mục tiêu này?",
+    "insufficient": {
+      "few_games": "Mới có {{have}} ván đã phân tích; cần ít nhất {{need}} ván để số liệu đáng tin.",
+      "no_benchmark_for_time_class": "Chưa có bảng mức chuẩn cho {{time_class}} (bảng chỉ có rapid và classical).",
+      "missing": "Bảng mức chuẩn chưa được dựng, nên chỉ hiện số liệu của bạn.",
+      "benchmark_mismatch": "Bảng mức chuẩn được dựng bằng engine hoặc độ sâu khác với phân tích của bạn, nên không so sánh."
+    }
+  },
+  "metric": {
+    "blunders_per_game": "Số blunder mỗi ván",
+    "missed_tactic_rate": "Tỉ lệ bỏ lỡ tactic",
+    "avg_wp_drop": "Mức mất win % trung bình mỗi nước",
+    "conversion_rate": "Tỉ lệ thắng thế cờ thắng",
+    "timeout_loss_rate": "Tỉ lệ thua do hết giờ",
+    "low_time_blunder_rate": "Tỉ lệ blunder khi thiếu giờ",
+    "theory_depth": "Độ sâu lý thuyết (ply)",
+    "wp_end_of_opening": "Win % khi hết khai cuộc"
   }
 }

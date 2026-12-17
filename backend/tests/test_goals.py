@@ -46,8 +46,8 @@ def write_benchmarks(path: Path, *, engine: str = "Stockfish 19", depth: int | N
     db = sqlite3.connect(path)
     db.executescript(BENCH_SCHEMA)
     db.execute(
-        "INSERT INTO benchmarks VALUES ('lichess-db-2026-11', '1600-1700', 'rapid', 'blunders_per_game', 'all',"
-        " 0.4, 0.6, 0.8, 300, ?, ?, ?)",
+        "INSERT INTO benchmarks VALUES ('lichess-db-2026-11', '1600-1700', 'rapid',"
+        " 'blunders_per_game', 'all', 0.4, 0.6, 0.8, 300, ?, ?, ?)",
         (engine, depth or CFG.engine.metric_depth, METRICS_VERSION),
     )
     db.commit()
@@ -62,7 +62,8 @@ def test_benchmarks_status(tmp_path: Path) -> None:
     assert ok.status == "ok" and ok.get("1600-1700", "rapid", "blunders_per_game", "all") is not None
     assert ok.bands("rapid") == ["1600-1700"]
     other = Benchmarks(path, engine_version="Stockfish 18", depth=CFG.engine.metric_depth)
-    assert other.status == "benchmark_mismatch" and other.get("1600-1700", "rapid", "blunders_per_game", "all") is None
+    assert other.status == "benchmark_mismatch"
+    assert other.get("1600-1700", "rapid", "blunders_per_game", "all") is None
 
 
 async def test_gap_analysis_with_db(tmp_path: Path) -> None:
@@ -88,7 +89,8 @@ async def test_gap_analysis_with_db(tmp_path: Path) -> None:
     blunders = next(m for m in gap["metrics"] if m["metric"] == "blunders_per_game" and m["phase"] == "all")
     assert blunders["band_median"] == 0.6 and blunders["gap"] == pytest.approx((1.0 - 0.6) / 0.4)
     assert blunders["priority"] is None  # dưới 10 ván: không xếp hạng
-    assert gap["insufficient_data"] == [{"reason": "few_games", "have": 1, "need": CFG.goals.min_sample_games}]
+    need = CFG.goals.min_sample_games
+    assert gap["insufficient_data"] == [{"reason": "few_games", "have": 1, "need": need}]
     assert gap["top_weaknesses"] == []
 
     blitz = gap_analysis(conn, CFG, bench, platform="lichess", time_class="blitz", target_elo=1650)

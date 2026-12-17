@@ -469,6 +469,7 @@ Chạy phía nhà phát triển, ghi vào file làm việc `.devdata/benchmark_w
 
 - Giao diện dùng `react-i18next` với hai file `vi.json`, `en.json`; nhận xét theo mẫu của M6 cũng lấy từ file mẫu theo ngôn ngữ.
 - Thuật ngữ cờ (blunder, fork, pin, middlegame, tên khai cuộc, ký hiệu SAN) giữ nguyên tiếng Anh trong cả hai ngôn ngữ.
+- Trang “Mục tiêu” (`#/goals`, `frontend/src/goals/GoalsPage.tsx`): chưa có mục tiêu active thì hiện form tạo (`POST /api/goals`); có thì hiện rating hiện tại, nhóm Lichess quy đổi (ghi chú quy đổi là ước lượng), khoảng ngày của cửa sổ ván, cảnh báo `insufficient_data` theo từng lý do, top điểm yếu kèm motif gợi ý luyện, và bảng từng chỉ số: giá trị của bạn (khoảng 80%), trung vị nhóm (p25–p75), gap. Định dạng theo đơn vị ở `frontend/src/lib/metrics.ts` (tỉ lệ → %, win % → %, blunder/ván → 2 chữ số).
 - Trang “Mẹo & thuật ngữ” (`#/tips`): danh sách nhóm và mục ở `frontend/src/tips/sections.ts`, nội dung ở `tips.*` trong file i18n; mọi con số là tham số `{{...}}` lấy từ `GET /api/tips/params` (test kiểm tra mọi tham số đều có), nên đổi config thì trang tự đúng theo.
 - Ngôn ngữ được chọn ở bước đầu của wizard và truyền cho Claude qua Project instructions và trường `lang` trong kết quả `get_current_view`, để Claude trả lời cùng ngôn ngữ.
 

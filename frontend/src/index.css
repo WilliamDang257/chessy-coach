@@ -91,3 +91,15 @@ tr.clickable:hover { background: #f3f4f6; }
 .tips .tip { margin: 10px 0; }
 .tips dt { font-weight: 600; }
 .tips dd { margin: 2px 0 0 0; line-height: 1.5; color: #24292f; }
+
+.goals { max-width: 900px; }
+.goal-form { display: grid; grid-template-columns: max-content 220px; gap: 8px 12px; align-items: center; max-width: 480px; }
+.goal-form h3, .goal-form button, .goal-form .error { grid-column: 1 / -1; }
+.goal-form label { display: contents; }
+.goal table.metrics { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.goal table.metrics th, .goal table.metrics td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #d0d7de; }
+.gap-cell { display: inline-flex; align-items: center; gap: 6px; }
+.gap-bar { display: inline-block; width: 80px; height: 8px; background: #eaeef2; border-radius: 4px; overflow: hidden; }
+.gap-bar > span { display: block; height: 100%; background: var(--blunder); }
+.ok { color: var(--ok); }
+.small { font-size: 0.85em; }

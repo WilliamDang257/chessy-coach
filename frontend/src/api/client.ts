@@ -3,6 +3,9 @@ import type {
   Explanation,
   GameDetail,
   GameList,
+  GapAnalysis,
+  Goal,
+  GoalInput,
   Health,
   ImportResult,
   Settings,
@@ -58,6 +61,10 @@ export const api = {
   reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),
   settings: () => request<Settings>('GET', '/api/settings'),
   tipsParams: () => request<TipsParams>('GET', '/api/tips/params'),
+  goals: () => request<Goal[]>('GET', '/api/goals'),
+  createGoal: (goal: GoalInput) => request<Goal>('POST', '/api/goals', goal),
+  goalGap: (id: number) => request<GapAnalysis>('GET', `/api/goals/${id}/gap`),
+  abandonGoal: (id: number) => request<unknown>('DELETE', `/api/goals/${id}`),
   saveSettings: (update: SettingsUpdate) => request<Settings>('PUT', '/api/settings', update),
   syncNow: (platform?: 'chesscom' | 'lichess') =>
     request<{ queued: string[]; already_running: string[] }>(

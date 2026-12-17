@@ -150,6 +150,56 @@ export interface SyncStatus {
   progress: { platform: 'chesscom' | 'lichess'; done: number; total: number | null; added: number }[]
 }
 
+// M11: mục tiêu và gap analysis (docs/technical-design.md, POST /goals, GET /goals/{id}/gap)
+export type GoalPlatform = 'chesscom' | 'lichess'
+export type GoalTimeClass = 'blitz' | 'rapid' | 'classical'
+export interface GoalInput {
+  target_elo: number
+  platform: GoalPlatform
+  time_class: GoalTimeClass
+  deadline: string
+  minutes_per_week: number
+}
+export interface Goal extends GoalInput {
+  goal_id: number
+  baseline_at: string
+  status: 'active' | 'achieved' | 'abandoned'
+  created_at: string
+  current_elo: number | null
+  target_lichess_elo: number
+  target_band: string
+}
+export interface GapMetric {
+  metric: string
+  phase: 'all' | Phase
+  value: number
+  low: number | null
+  high: number | null
+  sample_games: number
+  dir: 1 | -1
+  band_median?: number
+  band_p25?: number | null
+  band_p75?: number | null
+  band_games?: number
+  gap?: number
+  priority?: number | null
+}
+export interface InsufficientData {
+  reason: 'few_games' | 'no_benchmark_for_time_class' | 'missing' | 'benchmark_mismatch'
+  [key: string]: unknown
+}
+export interface GapAnalysis {
+  goal_id: number
+  band: string
+  target_elo: number
+  target_lichess_elo: number
+  sample_games: number
+  window: { from: string | null; to: string | null }
+  metrics: GapMetric[]
+  top_weaknesses: { metric: string; phase: 'all' | Phase; priority: number; focus_topics: string[] }[]
+  insufficient_data?: InsufficientData[]
+}
+
 // GET /api/tips/params — ngưỡng đang dùng, để trang Mẹo & thuật ngữ hiện số thật
 export type TipsParams = Record<string, number>
 
