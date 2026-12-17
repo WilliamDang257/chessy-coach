@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import sqlite3
 from typing import Any, Protocol
 
@@ -14,6 +15,7 @@ from backend.core.jobs import JobQueue
 from backend.engine.analysis import analyse_game, parse_pgn
 from backend.engine.stockfish import Line
 from backend.engine.store import save_analysis
+from backend.goals.metrics import initial_time_ms
 from backend.openings.book import OpeningBook, tag_game
 
 log = logging.getLogger(__name__)
@@ -35,6 +37,15 @@ class Engine(Protocol):
         game_key: object | None = None,
         time_limit: float | None = None,
     ) -> list[Line]: ...
+
+
+_TIME_CONTROL = re.compile(r'^\[TimeControl "([^"]*)"\]', re.MULTILINE)
+
+
+def pgn_time_control(pgn: str) -> str | None:
+    """Giá trị header ``TimeControl`` của PGN (đọc nhanh, không parse cả ván)."""
+    m = _TIME_CONTROL.search(pgn)
+    return m.group(1) if m else None
 
 
 class AnalysisService:
@@ -82,13 +93,26 @@ class AnalysisService:
         """Xếp phân tích ``analysis.auto_recent_games`` ván được tính chỉ số gần nhất chưa phân tích,
         mới nhất trước. Ván lỗi không tự xếp lại (tránh lặp); ván trùng job đang chờ được bỏ qua.
 
+        Chỉ xét ván có thời gian ban đầu mỗi bên >= ``analysis.auto_min_base_s`` (theo ``TimeControl``
+        trong PGN; ván không rõ thời gian bị bỏ qua khi có lọc).
+
         Job tự động đang chờ của ván đồng bộ nằm ngoài N ván đó (ví dụ sau khi giảm N) bị gỡ khỏi hàng đợi;
         job người dùng yêu cầu (ưu tiên cao hơn) và ván nhập PGN được giữ."""
-        rows = self._conn.execute(
-            "SELECT id, analysis_status FROM games WHERE counts_for_metrics = 1"
-            " ORDER BY played_at DESC, id DESC LIMIT ?",
-            (self._cfg.analysis.auto_recent_games,),
-        ).fetchall()
+        acfg = self._cfg.analysis
+        rows: list[sqlite3.Row] = []
+        cursor = self._conn.execute(
+            "SELECT id, analysis_status, pgn FROM games WHERE counts_for_metrics = 1"
+            " ORDER BY played_at DESC, id DESC"
+        )
+        for row in cursor:
+            if len(rows) >= acfg.auto_recent_games:
+                break
+            if acfg.auto_min_base_s > 0:
+                base = initial_time_ms(pgn_time_control(row["pgn"]))
+                if base is None or base < acfg.auto_min_base_s * 1000:
+                    continue
+            rows.append(row)
+        cursor.close()
         keep = [int(r["id"]) for r in rows]
         dropped = self._conn.execute(
             "DELETE FROM jobs WHERE kind = ? AND status = 'queued' AND priority >= ?"

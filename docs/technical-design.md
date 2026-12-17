@@ -512,7 +512,7 @@ Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app 
 
 | Ván | Khi nào phân tích | Ưu tiên job |
 | --- | --- | --- |
-| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1` gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
+| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1` và thời gian ban đầu mỗi bên ≥ `analysis.auto_min_base_s` (mặc định 180 s, đọc từ `TimeControl`, không tính increment; ván không rõ thời gian bị bỏ qua) gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
 | Nhập PGN | Ngay khi nhập (người dùng chủ động đưa vào) | 3 |
 | Người dùng mở ván / bấm “Phân tích lại” | Ngay; ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
 

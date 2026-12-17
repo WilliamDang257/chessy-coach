@@ -20,7 +20,7 @@ from backend.engine.stockfish import Line
 from backend.sync.games_repo import GameRecord
 from backend.sync.service import store_games
 
-PGN = '[Event "x"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0\n'
+PGN = '[Event "x"]\n[TimeControl "600"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0\n'
 
 
 class NoEngine:
@@ -30,12 +30,12 @@ class NoEngine:
         raise AssertionError("không được gọi")
 
 
-def record(n: int, *, counts: bool = True, source: str = "sync") -> GameRecord:
+def record(n: int, *, counts: bool = True, source: str = "sync", tc: str = "600") -> GameRecord:
     return GameRecord(
         platform="chesscom" if source == "sync" else "local",
         platform_game_id=str(n) if source == "sync" else None,
         source=source,  # type: ignore[arg-type]
-        pgn=PGN.replace('[Event "x"]', f'[Event "g{n}"]'),
+        pgn=PGN.replace('[Event "x"]', f'[Event "g{n}"]').replace('"600"', f'"{tc}"'),
         played_at=f"2026-01-{n:02d}T10:00:00Z",
         time_class="rapid" if counts else "bullet",
         color="white",
@@ -134,3 +134,12 @@ async def test_lowering_n_drops_old_auto_jobs_but_keeps_user_and_import_jobs(set
     svc.enqueue(added[0], priority=USER_PRIORITY)
     svc.enqueue_recent()  # N = 3: ván nhập (mới nhất, ván 7), 6, 5
     assert sorted(queued_game_ids(conn)) == sorted([added[0], added[5], added[4], imported[0]])
+
+
+async def test_auto_analysis_skips_games_under_min_base_time(setup) -> None:  # type: ignore[no-untyped-def]
+    conn, bus, _queue, svc = setup
+    # 3+0 đạt ngưỡng 180 s; 2+2 (blitz theo ước tính nhưng ban đầu 2 phút), không rõ thời gian, 1+0 bị bỏ.
+    controls = {1: "180", 2: "120+2", 3: "-", 4: "900+10", 5: "60", 6: "300+3"}
+    added, _ = await store_games(conn, bus, [record(n, tc=tc) for n, tc in controls.items()])
+    assert svc.enqueue_recent() == 3
+    assert queued_game_ids(conn) == [added[5], added[3], added[0]]  # ván 6, 4, 1
