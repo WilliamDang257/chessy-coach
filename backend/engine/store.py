@@ -60,7 +60,7 @@ def save_analysis(conn: sqlite3.Connection, game_id: int, analysis: GameAnalysis
                 ms = r.mindset
                 conn.execute(
                     "INSERT INTO mistakes (game_id, ply, phase, eco, motif, kind, mindset,"
-                    " mindset_confidence, comment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    " mindset_confidence, mindset_matched, comment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         game_id,
                         r.ply,
@@ -70,6 +70,7 @@ def save_analysis(conn: sqlite3.Connection, game_id: int, analysis: GameAnalysis
                         kind,
                         ms.label if ms else None,
                         ms.confidence if ms else None,
+                        json.dumps(ms.matched) if ms else None,
                         comment_json(r),
                     ),
                 )

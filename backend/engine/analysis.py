@@ -298,9 +298,8 @@ async def analyse_game(
     for row in rows:
         if row.mistake_kind is not None and row.motifs is not None:
             pos = positions[row.ply - 1]
-            threat = await _threat(pos, row.wp_best, analyse, cfg)
-            if threat is not None:
-                row.motifs["threat"] = threat
+            # Luôn có khóa "threat" (None khi đang bị chiếu): phân biệt với kết quả phân tích bản cũ.
+            row.motifs["threat"] = await _threat(pos, row.wp_best, analyse, cfg)
     assign_mindsets(rows, positions, parsed.headers.get("TimeControl"), cfg)
 
     last = evals[-1]

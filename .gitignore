@@ -32,3 +32,6 @@ Thumbs.db
 
 # Bản build frontend (npm run build) — tạo lại khi đóng gói
 backend/ui/
+
+# Báo cáo kiểm tra trên dữ liệu thật của người dùng (cá nhân)
+reports/

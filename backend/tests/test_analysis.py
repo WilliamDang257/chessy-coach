@@ -139,27 +139,33 @@ def test_comment_template() -> None:
     assert c["params"]["best"] == "g6"
 
 
-async def test_analyse_game_with_fake_engine() -> None:
+def scholar_fake_engine(calls: list[tuple[str, int]] | None = None):  # type: ignore[no-untyped-def]
+    """Engine giả cho Scholar's mate: tra đánh giá theo EPD; thế bỏ lượt trước 3...Nf6 đe dọa Qxf7#."""
     evals = scholar_evals()
     parsed = parse_pgn(SCHOLAR)
-    calls: list[tuple[str, int]] = []
     epd_to_eval = {}
     b = chess.Board()
     for k, m in enumerate(parsed.moves):
         epd_to_eval[b.epd()] = evals[k]
         b.push(m)
-
-    # Thế bỏ lượt trước 3...Nf6: Trắng đe dọa Qxf7#.
     null_epd = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq -"
 
     async def fake(board: chess.Board, depth: int, multipv: int) -> list[Line]:
-        calls.append((board.epd(), depth))
+        if calls is not None:
+            calls.append((board.epd(), depth))
         if board.epd() == null_epd:
             return [line("h5f7", mate=1)]
         ev = epd_to_eval[board.epd()]
         assert isinstance(ev, PositionEval)
         return [ev.best] + ([ev.second] if ev.second else [])
 
+    return fake
+
+
+async def test_analyse_game_with_fake_engine() -> None:
+    parsed = parse_pgn(SCHOLAR)
+    calls: list[tuple[str, int]] = []
+    fake = scholar_fake_engine(calls)
     result = await analyse_game(parsed, user_color=chess.BLACK, analyse=fake, engine_version="fake", cfg=CFG)
     assert result.final_score == Score(mate=0)
     metric_calls = [c for c in calls if c[1] == CFG.engine.metric_depth]

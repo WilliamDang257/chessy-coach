@@ -153,8 +153,9 @@ CREATE TABLE move_analysis (
   missed_tactic  INTEGER NOT NULL DEFAULT 0,
   motifs         TEXT,                            -- JSON, chỉ cho nước sai: {best: {pv_uci, pv_san, motifs},
                                                   --   refutation: {pv_uci, pv_san, motifs} | null,
-                                                  --   threat?: {wp_loss, pv_uci, pv_san, motifs}} (đe dọa
-                                                  --   của đối thủ: thế bỏ lượt; không có khi đang bị chiếu)
+                                                  --   threat: {wp_loss, pv_uci, pv_san, motifs} | null} (đe
+                                                  --   dọa của đối thủ: thế bỏ lượt; null khi đang bị chiếu;
+                                                  --   thiếu khóa = phân tích bằng bản trước nhãn tư duy)
   top_lines      TEXT,                            -- JSON [{cp, mate, pv_san}] x3, chỉ cho nước sai
   clock_ms       INTEGER,
   engine_version TEXT NOT NULL,
@@ -173,6 +174,7 @@ CREATE TABLE mistakes (
   kind     TEXT NOT NULL,                -- inaccuracy/mistake/blunder/missed_tactic
   mindset  TEXT,                         -- nhãn tư duy: no_threat_check/no_blunder_check/no_cct/rushed/greedy/no_plan/let_go/time_panic/miscalculation
   mindset_confidence TEXT,               -- high/medium
+  mindset_matched    TEXT,               -- JSON {nhãn: high/medium}: mọi quy tắc khớp (migration 003)
   mindset_feedback   TEXT,               -- NULL / confirmed / rejected
   mindset_user_label TEXT,               -- nhãn người dùng chọn lại (nếu có)
   mindset_user_note  TEXT,
@@ -390,6 +392,8 @@ Không phạt khi thế cờ đã quyết định: nếu `wp_best` ≥ 97 và `w
 | no\_plan | inaccuracy thứ `no_plan_streak` (3) liên tiếp ở trung cuộc, không có `missed_tactic`, biến phạt không có motif |
 
 Nhãn chính là quy tắc khớp đầu tiên theo `priority`. Độ tin cậy `high` khi chỉ một quy tắc khớp và giá trị vượt ngưỡng rõ (ngoài khoảng `marginal` = 25% quanh ngưỡng); còn lại `medium`. `disabled` và `medium_only` dùng sau khi kiểm tra quy tắc bằng nhãn tay (đúng < 70%: tắt hoặc hạ mức). Chưa xét điều kiện "đe dọa do chính nước trước của đối thủ tạo ra" (cần thêm một lần gọi engine). Lưu ở `mistakes.mindset`, `mindset_confidence`; `GET /games/{id}` trả kèm trong `mistakes[]`.
+
+Kiểm tra quy tắc trên ván thật (cổng quyết định của giai đoạn 2): `python -m backend.tools.mindset_eval report` phân tích lại các ván gần nhất chưa có nhãn tư duy, ghi `reports/m6/mindset_report.md` (20 blunder gần nhất: tầng 1–3 và nhãn, câu theo mẫu i18n của UI) và `reports/m6/mindset_sheet.csv` (50 nước sai, cột `human_label` để gắn tay: một nhãn trong danh sách trên hoặc `none`). `python -m backend.tools.mindset_eval score reports/m6/mindset_sheet.csv` tính tỷ lệ đúng của từng nhãn chính (cần ≥ 5 mẫu) và gợi ý `disabled` (< 50%) hoặc `medium_only` (50–70%). `reports/` chứa dữ liệu cá nhân, không đưa vào git.
 
 ### Chia giai đoạn ván
 
