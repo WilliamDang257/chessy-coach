@@ -619,21 +619,32 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
 
 Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/features.py`, `explain.py`) và tham số; UI và Claude diễn đạt theo mẫu, không thêm sự kiện ngoài danh sách (coach-rules mục 4). `side` là `own` (bên đi nước đang giải thích) hoặc `opponent`. `mistakes.motif` là motif chính: biến tốt nhất với `missed_tactic`, còn lại ưu tiên biến phạt.
 
-**`POST /goals`** → **`GET /goals/{id}/gap`:**
+**`POST /goals`** → **`GET /goals/{id}/gap`** (`GET /goals` liệt kê mục tiêu đang theo; `DELETE /goals/{id}` chuyển sang `abandoned`):
 
 ```json
-// POST /goals
-{ "target_elo": 1500, "platform": "chesscom", "time_class": "rapid", "deadline": "2027-06-08", "minutes_per_week": 300 }
+// POST /goals  (thời hạn phải ở tương lai, nếu không trả 400 invalid_deadline)
+{ "target_elo": 1900, "platform": "chesscom", "time_class": "rapid", "deadline": "2027-06-08", "minutes_per_week": 300 }
 // 201
-{ "goal_id": 3, "current_elo": 1320, "target_band": "1500-1600", "baseline_at": "2026-12-08T07:50:00Z" }
+{ "goal_id": 3, "target_elo": 1900, "platform": "chesscom", "time_class": "rapid", "current_elo": 1720,
+  "target_lichess_elo": 1980, "target_band": "1900-2000", "baseline_at": "2026-12-08T07:50:00Z", "status": "active", … }
 
 // GET /goals/3/gap
-{ "goal_id": 3, "band": "1500-1600", "sample_games": 30, "metrics": [
-  { "metric": "blunders_per_game", "value": 1.9, "low": 1.5, "high": 2.3, "band_median": 1.3, "band_p25": 0.9, "band_p75": 1.7, "priority": 0.82 },
-  { "metric": "conversion_rate", "phase": "all", "value": 0.52, "band_median": 0.68, "priority": 0.61 } ],
+{ "goal_id": 3, "band": "1900-2000", "target_elo": 1900, "target_lichess_elo": 1980, "sample_games": 30,
+  "window": { "from": "2023-01-04T10:00:00Z", "to": "2026-02-18T09:12:00Z" },
+  "metrics": [
+    { "metric": "blunders_per_game", "phase": "all", "value": 1.9, "low": 1.5, "high": 2.3, "sample_games": 30, "dir": -1,
+      "band_median": 1.3, "band_p25": 0.9, "band_p75": 1.7, "band_games": 300, "gap": 0.75, "priority": 0.82 },
+    { "metric": "conversion_rate", "phase": "all", "value": 0.52, "dir": 1, "band_median": 0.68, "gap": 1.6, "priority": 1.7, … } ],
   "top_weaknesses": [
-  { "metric": "blunders_per_game", "focus_topics": ["fork", "hangingPiece", "discoveredAttack"] } ] }
+    { "metric": "conversion_rate", "phase": "all", "priority": 1.7, "focus_topics": [] },
+    { "metric": "blunders_per_game", "phase": "middlegame", "priority": 0.9, "focus_topics": ["fork", "hangingPiece"] } ],
+  "insufficient_data": [ { "reason": "few_games", "have": 6, "need": 10 } ] }
 ```
+
+- Elo mục tiêu được quy đổi sang thang Lichess (`rating_map` trong config, bảng gần đúng, nội suy tuyến tính) rồi lấy dải chứa nó; ngoài phạm vi bảng thì lấy dải gần nhất.
+- `gap` theo công thức ở mục “Khoảng cách và độ ưu tiên”, chặn ở `goals.max_gap`; p25 = p75 mà có thiếu hụt thì gap tối đa. `priority = gap × weight`, trọng số nội suy theo dải từ `goals.weights`. Dưới `goals.min_sample_games` ván thì `priority = null` và không có `top_weaknesses`.
+- `insufficient_data` (có thể nhiều lý do): `few_games`; `no_benchmark_for_time_class` (bảng mức chuẩn chỉ có rapid, classical); `missing` (chưa có `assets/benchmarks.sqlite`); `benchmark_mismatch` (kèm `built_with`, `current` = [engine_version, depth, metrics_version]).
+- `focus_topics` (tạm thời, tới khi có `curriculum` ở giai đoạn 5): motif hay gặp nhất trong sai lầm của người dùng ở cửa sổ ván, chỉ cho chỉ số chiến thuật.
 
 (Số liệu trong ví dụ chỉ minh họa định dạng.)
 

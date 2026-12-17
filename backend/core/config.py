@@ -96,6 +96,28 @@ class BenchmarkConfig(_Strict):
     games_per_band: int
 
 
+class GoalsConfig(_Strict):
+    min_sample_games: int
+    max_gap: float
+    top_weaknesses: int
+    weights: dict[str, tuple[float, float]]
+
+    @model_validator(mode="after")
+    def _known_metrics(self) -> GoalsConfig:
+        from backend.goals.metrics import METRIC_DIR
+
+        unknown = sorted(set(self.weights) - set(METRIC_DIR))
+        if unknown:
+            raise ValueError(f"goals.weights: chỉ số không hợp lệ {unknown}")
+        return self
+
+
+class RatingMapConfig(_Strict):
+    chesscom_rapid: list[tuple[int, int]]
+    chesscom_classical: list[tuple[int, int]]
+    chesscom_blitz: list[tuple[int, int]]
+
+
 class ClassificationConfig(_Strict):
     inaccuracy: float
     mistake: float
@@ -149,6 +171,8 @@ class AppConfig(_Strict):
     explain: ExplainConfig
     mindset: MindsetConfig
     benchmark: BenchmarkConfig
+    goals: GoalsConfig
+    rating_map: RatingMapConfig
     classification: ClassificationConfig
     winprob: WinProbConfig
     phases: PhaseConfig

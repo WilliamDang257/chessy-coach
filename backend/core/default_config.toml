@@ -49,6 +49,29 @@ band_max = 2200
 band_width = 100
 games_per_band = 300                      # số ván mẫu mỗi dải và mỗi thể thức (rapid/classical)
 
+[goals]
+min_sample_games = 10                     # chỉ số có ít hơn x ván mẫu: "chưa đủ dữ liệu", không xếp hạng
+max_gap = 3.0                             # gap = clamp(dir * (median - value) / (p75 - p25), 0, max_gap)
+top_weaknesses = 3
+# Trọng số độ ưu tiên theo chỉ số: [trọng số ở band_min, trọng số ở band_max], nội suy tuyến tính theo dải.
+# Mặc định ưu tiên chiến thuật ở dải thấp, tăng dần khai cuộc và tàn cuộc ở dải cao.
+weights.blunders_per_game = [1.5, 1.0]
+weights.missed_tactic_rate = [1.3, 1.0]
+weights.avg_wp_drop = [1.0, 1.0]
+weights.theory_depth = [0.4, 0.9]
+weights.wp_end_of_opening = [0.6, 1.1]
+weights.conversion_rate = [0.8, 1.2]
+weights.timeout_loss_rate = [0.8, 0.8]
+weights.low_time_blunder_rate = [0.8, 0.8]
+
+[rating_map]
+# Quy đổi Elo Chess.com -> thang Lichess của bảng mức chuẩn: các cặp [chesscom, lichess], nội suy tuyến tính.
+# GẦN ĐÚNG: Lichess thường cao hơn, chênh khoảng 300-400 ở trình thấp và gần 0 quanh 2500 (khảo sát
+# ChessGoals, blog lucb3 trên Lichess). Hãy chỉnh theo Elo thật của bạn trên cả hai nền tảng nếu có.
+chesscom_rapid = [[400, 800], [800, 1150], [1200, 1500], [1600, 1800], [2000, 2100], [2500, 2500]]
+chesscom_classical = [[400, 800], [800, 1150], [1200, 1500], [1600, 1800], [2000, 2100], [2500, 2500]]
+chesscom_blitz = [[400, 800], [800, 1150], [1200, 1450], [1600, 1750], [2000, 2050], [2500, 2450]]
+
 [classification]
 # Ngưỡng theo mức giảm xác suất thắng (điểm %). Người dùng đổi được trong Cài đặt.
 inaccuracy = 5.0

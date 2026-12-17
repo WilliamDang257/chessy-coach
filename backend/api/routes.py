@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 
 import chess
@@ -15,6 +16,8 @@ from backend.api.games_query import game_detail, game_explain, list_games
 from backend.context import AppContext
 from backend.db.database import schema_version, utcnow
 from backend.engine.service import USER_PRIORITY
+from backend.goals.gap import BENCHMARKS_PATH, Benchmarks, band_for, gap_analysis, to_lichess
+from backend.goals.skills import take_snapshot
 from backend.sync.service import import_pgn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
@@ -302,3 +305,98 @@ async def put_settings(ctx: Ctx, body: SettingsBody) -> dict[str, Any]:
     if body.lichess_token is not None:
         ctx.set_lichess_token(body.lichess_token.strip() or None)
     return _settings_view(ctx)
+
+
+# --- mục tiêu (M11) -----------------------------------------------------------------------------
+
+
+class GoalBody(BaseModel):
+    target_elo: int = Field(ge=100, le=3500)
+    platform: Literal["chesscom", "lichess"]
+    time_class: Literal["blitz", "rapid", "classical"]
+    deadline: date
+    minutes_per_week: int = Field(ge=10, le=10080)
+
+
+def _current_elo(ctx: AppContext, platform: str, time_class: str) -> int | None:
+    row = ctx.conn.execute(
+        "SELECT rating FROM rating_history WHERE platform = ? AND time_class = ? ORDER BY date DESC LIMIT 1",
+        (platform, time_class),
+    ).fetchone()
+    return int(row["rating"]) if row else None
+
+
+def _goal_view(ctx: AppContext, row: Any) -> dict[str, Any]:
+    target_lichess = to_lichess(row["target_elo"], row["platform"], row["time_class"], ctx.cfg)
+    return {
+        "goal_id": row["id"],
+        "target_elo": row["target_elo"],
+        "platform": row["platform"],
+        "time_class": row["time_class"],
+        "deadline": row["deadline"],
+        "minutes_per_week": row["minutes_per_week"],
+        "baseline_at": row["baseline_at"],
+        "status": row["status"],
+        "created_at": row["created_at"],
+        "current_elo": _current_elo(ctx, row["platform"], row["time_class"]),
+        "target_lichess_elo": target_lichess,
+        "target_band": band_for(target_lichess, ctx.cfg),
+    }
+
+
+def _benchmarks(ctx: AppContext) -> Benchmarks:
+    return Benchmarks(
+        BENCHMARKS_PATH, engine_version=ctx.engine_bg.version or None, depth=ctx.cfg.engine.metric_depth
+    )
+
+
+@router.get("/goals")
+async def list_goals(ctx: Ctx) -> list[dict[str, Any]]:
+    rows = ctx.conn.execute("SELECT * FROM goals WHERE status = 'active' ORDER BY id DESC").fetchall()
+    return [_goal_view(ctx, r) for r in rows]
+
+
+@router.post("/goals", status_code=201)
+async def create_goal(ctx: Ctx, body: GoalBody) -> dict[str, Any]:
+    if body.deadline <= datetime.now(UTC).date():
+        raise AppError("invalid_deadline", "Thời hạn phải ở tương lai", status=400)
+    # Ảnh chụp chỉ số ban đầu (không có ván nào thì mốc là lúc đặt mục tiêu).
+    baseline = (
+        take_snapshot(ctx.conn, ctx.cfg, platform=body.platform, time_class=body.time_class) or utcnow()
+    )
+    cur = ctx.conn.execute(
+        "INSERT INTO goals (target_elo, platform, time_class, deadline, minutes_per_week, baseline_at,"
+        " created_via, created_at) VALUES (?, ?, ?, ?, ?, ?, 'app', ?)",
+        (body.target_elo, body.platform, body.time_class, body.deadline.isoformat(), body.minutes_per_week,
+         baseline, utcnow()),
+    )  # fmt: skip
+    row = ctx.conn.execute("SELECT * FROM goals WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return _goal_view(ctx, row)
+
+
+def _goal_row(ctx: AppContext, goal_id: int) -> Any:
+    row = ctx.conn.execute("SELECT * FROM goals WHERE id = ?", (goal_id,)).fetchone()
+    if row is None:
+        raise AppError("goal_not_found", f"Không có mục tiêu #{goal_id}", status=404)
+    return row
+
+
+@router.get("/goals/{goal_id}/gap")
+async def goal_gap(ctx: Ctx, goal_id: int) -> dict[str, Any]:
+    row = _goal_row(ctx, goal_id)
+    result = gap_analysis(
+        ctx.conn,
+        ctx.cfg,
+        _benchmarks(ctx),
+        platform=row["platform"],
+        time_class=row["time_class"],
+        target_elo=row["target_elo"],
+    )
+    return {"goal_id": goal_id, **result}
+
+
+@router.delete("/goals/{goal_id}")
+async def abandon_goal(ctx: Ctx, goal_id: int) -> dict[str, Any]:
+    _goal_row(ctx, goal_id)
+    ctx.conn.execute("UPDATE goals SET status = 'abandoned' WHERE id = ?", (goal_id,))
+    return {"goal_id": goal_id, "status": "abandoned"}
