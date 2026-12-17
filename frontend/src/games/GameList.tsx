@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { GameList as GameListData, GameListItem, SyncStatus } from '../api/types'
 import { errorText } from '../lib/errors'
+import { analysisStatusText } from '../lib/status'
 import { ImportDialog } from './ImportDialog'
 
 const PAGE = 50
@@ -26,13 +27,15 @@ export function GameList() {
     api.syncStatus().then(setSync, () => {})
   }, [page, t])
 
-  // Đang đồng bộ: làm mới dày hơn để thấy ván hiện dần; bình thường 10 s (đồng bộ nền / phân tích xong).
+  // Đang đồng bộ hoặc có ván đang phân tích trên trang: làm mới dày hơn để thấy tiến độ; bình thường 10 s.
   const syncing = (sync?.progress.length ?? 0) > 0
+  const analysing = data?.items.some((g) => g.analysis_status === 'running') ?? false
+  const busy = syncing || analysing
   useEffect(() => {
     load()
-    const timer = window.setInterval(load, syncing ? 3000 : 10000)
+    const timer = window.setInterval(load, busy ? 3000 : 10000)
     return () => window.clearInterval(timer)
-  }, [load, syncing])
+  }, [load, busy])
 
   const syncNow = async () => {
     try {
@@ -99,7 +102,7 @@ export function GameList() {
                       ) : null,
                     )}
                   </td>
-                  <td>{t(`status.${g.analysis_status}`)}</td>
+                  <td>{analysisStatusText(t, g)}</td>
                 </tr>
               ))}
             </tbody>

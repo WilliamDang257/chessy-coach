@@ -51,7 +51,15 @@ async def games(
     offset: Annotated[int, Query(ge=0)] = 0,
     platform: Literal["chesscom", "lichess", "local"] | None = None,
 ) -> dict[str, Any]:
-    return list_games(ctx.conn, limit=limit, offset=offset, platform=platform)
+    result = list_games(ctx.conn, limit=limit, offset=offset, platform=platform)
+    for g in result["items"]:
+        g["analysis_progress"] = _progress(ctx, g)
+    return result
+
+
+def _progress(ctx: AppContext, g: dict[str, Any]) -> dict[str, Any] | None:
+    """Tiến độ ván đang phân tích: {stage: positions|mistakes, done, total}; None khi không chạy."""
+    return ctx.analysis.progress.get(g["id"]) if g["analysis_status"] == "running" else None
 
 
 @router.get("/games/{game_id}")
@@ -59,6 +67,7 @@ async def game(ctx: Ctx, game_id: int) -> dict[str, Any]:
     detail = game_detail(ctx.conn, game_id)
     if detail is None:
         raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
+    detail["analysis_progress"] = _progress(ctx, detail)
     return detail
 
 

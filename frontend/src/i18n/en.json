@@ -48,7 +48,11 @@
     "pending": "Queued",
     "running": "Running",
     "done": "Done",
-    "failed": "Failed"
+    "failed": "Failed",
+    "progress": {
+      "positions": "Analysing {{done}}/{{total}} positions",
+      "mistakes": "Checking mistakes {{done}}/{{total}}"
+    }
   },
   "import": {
     "title": "Import games from PGN",

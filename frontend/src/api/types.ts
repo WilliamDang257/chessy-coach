@@ -32,6 +32,14 @@ export interface GameSummary {
   left_theory_ply: number | null
   // 'none': chưa phân tích và chưa xếp hàng (ván đồng bộ cũ ngoài N ván gần nhất); mở ván sẽ xếp phân tích
   analysis_status: 'none' | 'pending' | 'running' | 'done' | 'failed'
+  // Chỉ khi đang phân tích trong app: positions = thế cờ ở độ sâu đo, mistakes = phân tích thêm nước sai
+  analysis_progress?: AnalysisProgress | null
+}
+
+export interface AnalysisProgress {
+  stage: 'positions' | 'mistakes'
+  done: number
+  total: number
 }
 
 export interface GameListItem extends GameSummary {

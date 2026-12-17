@@ -19,7 +19,7 @@ max_time_per_position_s = 20.0           # phân tích nền: dừng ở độ s
 [analysis]
 # Tự phân tích nền sau đồng bộ: chỉ N ván gần nhất được tính chỉ số (counts_for_metrics), mới nhất trước.
 # Các ván khác được phân tích khi người dùng mở ván.
-auto_recent_games = 100
+auto_recent_games = 30                    # bằng metrics.window_games: đủ cho chỉ số và mức chuẩn
 
 [explain]
 mobility_delta = 5                        # tầng 3: chỉ nêu thay đổi độ linh hoạt từ x nước trở lên

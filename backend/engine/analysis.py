@@ -41,6 +41,9 @@ MAX_PV_PLIES = 8
 Analyse = Callable[[chess.Board, int, int], Awaitable[list[Line]]]
 """(board, depth, multipv) -> các biến, điểm từ góc nhìn bên đi."""
 
+OnProgress = Callable[[str, int, int], None]
+"""(giai đoạn, đã xong, tổng): ``positions`` = thế cờ ở độ sâu đo, ``mistakes`` = phân tích thêm nước sai."""
+
 
 @dataclass(frozen=True)
 class PositionEval:
@@ -249,9 +252,17 @@ async def analyse_game(
     analyse: Analyse,
     engine_version: str,
     cfg: AppConfig,
+    on_progress: OnProgress | None = None,
 ) -> GameAnalysis:
     """Phân tích cả ván: một lần mỗi thế cờ ở độ sâu đo, rồi phân tích lại các nước sai."""
+
+    def progress(stage: str, done: int, total: int) -> None:
+        if on_progress is not None:
+            on_progress(stage, done, total)
+
     ecfg = cfg.engine
+    n_positions = len(parsed.moves) + 1
+    progress("positions", 0, n_positions)
     board = parsed.start.copy()
     evals: list[PositionEval | Score] = []
     positions: list[chess.Board] = []
@@ -272,6 +283,7 @@ async def analyse_game(
             evals.append(PositionEval(best=lines[0], second=lines[1] if len(lines) > 1 else None))
         if move is not None:
             board.push(move)
+        progress("positions", len(positions), n_positions)
 
     rows = build_rows(
         parsed.moves,
@@ -281,25 +293,23 @@ async def analyse_game(
         cfg=cfg,
         start=parsed.start,
     )
-    for row in rows:
-        if row.mistake_kind is not None:
-            pos = positions[row.ply - 1]
-            lines = await analyse(pos, ecfg.display_depth, ecfg.display_multipv)
-            row.top_lines = lines_to_json(pos, lines)
-            after = evals[row.ply]  # thế cờ sau nước đã đi: biến tốt nhất của đối phương là biến phạt
-            row.motifs = tactical_annotation(
-                pos,
-                row.move,
-                best_pv=lines[0].pv if lines else (row.best,),
-                refutation_pv=after.best.pv if isinstance(after, PositionEval) else (),
-                max_plies=cfg.explain.line_plies,
-            )
-
-    for row in rows:
-        if row.mistake_kind is not None and row.motifs is not None:
-            pos = positions[row.ply - 1]
-            # Luôn có khóa "threat" (None khi đang bị chiếu): phân biệt với kết quả phân tích bản cũ.
-            row.motifs["threat"] = await _threat(pos, row.wp_best, analyse, cfg)
+    to_check = [row for row in rows if row.mistake_kind is not None]
+    progress("mistakes", 0, len(to_check))
+    for done, row in enumerate(to_check, 1):
+        pos = positions[row.ply - 1]
+        lines = await analyse(pos, ecfg.display_depth, ecfg.display_multipv)
+        row.top_lines = lines_to_json(pos, lines)
+        after = evals[row.ply]  # thế cờ sau nước đã đi: biến tốt nhất của đối phương là biến phạt
+        row.motifs = tactical_annotation(
+            pos,
+            row.move,
+            best_pv=lines[0].pv if lines else (row.best,),
+            refutation_pv=after.best.pv if isinstance(after, PositionEval) else (),
+            max_plies=cfg.explain.line_plies,
+        )
+        # Luôn có khóa "threat" (None khi đang bị chiếu): phân biệt với kết quả phân tích bản cũ.
+        row.motifs["threat"] = await _threat(pos, row.wp_best, analyse, cfg)
+        progress("mistakes", done, len(to_check))
     assign_mindsets(rows, positions, parsed.headers.get("TimeControl"), cfg)
 
     last = evals[-1]

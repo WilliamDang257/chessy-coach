@@ -512,11 +512,13 @@ Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app 
 
 | Ván | Khi nào phân tích | Ưu tiên job |
 | --- | --- | --- |
-| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 100) ván có `counts_for_metrics = 1` gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
+| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1` gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
 | Nhập PGN | Ngay khi nhập (người dùng chủ động đưa vào) | 3 |
 | Người dùng mở ván / bấm “Phân tích lại” | Ngay; ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
 
 API trả `analysis_status = 'none'` cho ván `pending` không có job `analyze` đang chờ/chạy (suy ra lúc đọc, không lưu); `games_pending_analysis` trong `GET /sync/status` đếm job `analyze` đang chờ/chạy.
+
+Ván đang chạy có `analysis_progress` trong `GET /games` và `GET /games/{id}`: `{"stage": "positions", "done": 30, "total": 64}` khi phân tích từng thế cờ ở độ sâu đo, rồi `{"stage": "mistakes", "done": 1, "total": 3}` khi phân tích thêm các nước sai (độ sâu hiển thị và thế bỏ lượt); `null` khi không chạy. Tiến độ chỉ giữ trong bộ nhớ tiến trình app. UI làm mới mỗi 3 giây khi có ván đang chạy. `enqueue_recent` còn gỡ job tự động đang chờ (ưu tiên 3) của ván đồng bộ nằm ngoài N ván gần nhất, ví dụ sau khi giảm `auto_recent_games`.
 
 **Giới hạn thời gian mỗi thế cờ:** phân tích nền dùng `Limit(depth, time = engine.max_time_per_position_s)` (mặc định 20 s, phải nhỏ hơn watchdog `request_timeout_s`). Máy chậm (chạy pin, CPU bị hạ xung) thì dừng ở độ sâu đã đạt thay vì quá thời hạn watchdog và làm hỏng cả ván; `move_analysis.depth` ghi độ sâu thấp nhất thực đạt trong lượt đo.
 

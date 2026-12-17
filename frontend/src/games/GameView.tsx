@@ -10,6 +10,7 @@ import { EvalBar } from '../board/EvalBar'
 import { toWhite } from '../lib/evaluation'
 import { checkRetryMove, commentParams, fenAt, moveNumberLabel, uciSquares } from '../lib/game'
 import { errorText } from '../lib/errors'
+import { analysisStatusText } from '../lib/status'
 
 type Arrow = { startSquare: string; endSquare: string; color: string }
 type Retry = { ply: number; feedback: { kind: 'correct' | 'wrong'; san: string } | null; revealed: boolean }
@@ -50,11 +51,12 @@ export function GameView({ id }: { id: number }) {
 
   // Ván đang chờ/đang phân tích: hỏi lại định kỳ cho tới khi xong.
   const waiting = game !== null && (game.analysis_status === 'pending' || game.analysis_status === 'running')
+  const running = game?.analysis_status === 'running'
   useEffect(() => {
     if (!waiting) return
-    const timer = window.setInterval(load, 5000)
+    const timer = window.setInterval(load, running ? 3000 : 5000)
     return () => window.clearInterval(timer)
-  }, [waiting, load])
+  }, [waiting, running, load])
 
   const total = game?.moves.length ?? 0
   const byPly = useMemo(() => new Map((game?.analysis ?? []).map((a) => [a.ply, a])), [game])
@@ -175,7 +177,7 @@ export function GameView({ id }: { id: number }) {
           {game.analysis_status === 'none' && <p className="muted">{t('game.queuing')}</p>}
           {game.analysis_status !== 'done' && game.analysis_status !== 'none' && (
             <p className="muted">
-              {t('game.notAnalyzed')} ({t(`status.${game.analysis_status}`)})
+              {t('game.notAnalyzed')} ({analysisStatusText(t, game)})
             </p>
           )}
           {game.opening_name && (

@@ -166,7 +166,17 @@ async def test_analyse_game_with_fake_engine() -> None:
     parsed = parse_pgn(SCHOLAR)
     calls: list[tuple[str, int]] = []
     fake = scholar_fake_engine(calls)
-    result = await analyse_game(parsed, user_color=chess.BLACK, analyse=fake, engine_version="fake", cfg=CFG)
+    steps: list[tuple[str, int, int]] = []
+    result = await analyse_game(
+        parsed,
+        user_color=chess.BLACK,
+        analyse=fake,
+        engine_version="fake",
+        cfg=CFG,
+        on_progress=lambda stage, done, total: steps.append((stage, done, total)),
+    )
+    assert steps[0] == ("positions", 0, 8) and ("positions", 8, 8) in steps
+    assert steps[-2:] == [("mistakes", 0, 1), ("mistakes", 1, 1)]
     assert result.final_score == Score(mate=0)
     metric_calls = [c for c in calls if c[1] == CFG.engine.metric_depth]
     display_calls = [c for c in calls if c[1] == CFG.engine.display_depth]

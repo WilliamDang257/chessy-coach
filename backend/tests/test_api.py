@@ -180,3 +180,19 @@ def test_explain_endpoint(client: TestClient) -> None:
     assert resp.status_code == 400 and resp.json()["error"]["code"] == "invalid_ply"
     assert client.get("/api/games/1/explain", params={"ply": 0}).status_code == 422
     assert client.get("/api/games/77/explain", params={"ply": 1}).status_code == 404
+
+
+def test_analysis_progress_for_running_game(client: TestClient) -> None:
+    client.put("/api/settings", json={"lichess_username": "willy"})
+    game_id = client.post("/api/games/import", json={"pgn": LICHESS_GAME}).json()["added"][0]
+    ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
+    ctx.conn.execute("UPDATE games SET analysis_status = 'running' WHERE id = ?", (game_id,))
+    ctx.analysis.progress[game_id] = {"stage": "positions", "done": 7, "total": 21}
+
+    item = client.get("/api/games").json()["items"][0]
+    assert item["analysis_progress"] == {"stage": "positions", "done": 7, "total": 21}
+    assert client.get(f"/api/games/{game_id}").json()["analysis_progress"]["done"] == 7
+
+    ctx.analysis.progress.clear()
+    ctx.conn.execute("UPDATE games SET analysis_status = 'done' WHERE id = ?", (game_id,))
+    assert client.get(f"/api/games/{game_id}").json()["analysis_progress"] is None

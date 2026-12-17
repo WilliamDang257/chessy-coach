@@ -48,7 +48,11 @@
     "pending": "Chờ",
     "running": "Đang chạy",
     "done": "Xong",
-    "failed": "Lỗi"
+    "failed": "Lỗi",
+    "progress": {
+      "positions": "Đang phân tích {{done}}/{{total}} thế cờ",
+      "mistakes": "Kiểm tra nước sai {{done}}/{{total}}"
+    }
   },
   "import": {
     "title": "Nhập ván từ file PGN",

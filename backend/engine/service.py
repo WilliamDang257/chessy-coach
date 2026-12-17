@@ -53,6 +53,8 @@ class AnalysisService:
         self._bus = bus
         self._cfg = cfg
         self._book = book
+        # Tiến độ các ván đang phân tích (chỉ trong bộ nhớ): game_id -> {stage, done, total}
+        self.progress: dict[int, dict[str, Any]] = {}
 
     def register(self, handlers: dict[str, Any]) -> None:
         handlers[ANALYZE_JOB] = self.handle_job
@@ -78,12 +80,24 @@ class AnalysisService:
 
     def enqueue_recent(self) -> int:
         """Xếp phân tích ``analysis.auto_recent_games`` ván được tính chỉ số gần nhất chưa phân tích,
-        mới nhất trước. Ván lỗi không tự xếp lại (tránh lặp); ván trùng job đang chờ được bỏ qua."""
+        mới nhất trước. Ván lỗi không tự xếp lại (tránh lặp); ván trùng job đang chờ được bỏ qua.
+
+        Job tự động đang chờ của ván đồng bộ nằm ngoài N ván đó (ví dụ sau khi giảm N) bị gỡ khỏi hàng đợi;
+        job người dùng yêu cầu (ưu tiên cao hơn) và ván nhập PGN được giữ."""
         rows = self._conn.execute(
             "SELECT id, analysis_status FROM games WHERE counts_for_metrics = 1"
             " ORDER BY played_at DESC, id DESC LIMIT ?",
             (self._cfg.analysis.auto_recent_games,),
         ).fetchall()
+        keep = [int(r["id"]) for r in rows]
+        dropped = self._conn.execute(
+            "DELETE FROM jobs WHERE kind = ? AND status = 'queued' AND priority >= ?"
+            " AND json_extract(payload, '$.game_id') IN (SELECT id FROM games WHERE source = 'sync')"
+            f" AND json_extract(payload, '$.game_id') NOT IN ({','.join('?' * len(keep)) or 'NULL'})",
+            (ANALYZE_JOB, ANALYZE_PRIORITY, *keep),
+        ).rowcount
+        if dropped:
+            log.info("analysis_auto_dequeued", extra={"count": dropped})
         queued = 0
         for row in rows:
             if row["analysis_status"] == "pending" and self.enqueue(int(row["id"])) is not None:
@@ -122,10 +136,15 @@ class AnalysisService:
                 analyse=analyse,
                 engine_version=self._engine.version,
                 cfg=self._cfg,
+                on_progress=lambda stage, done, total: self.progress.__setitem__(
+                    game_id, {"stage": stage, "done": done, "total": total}
+                ),
             )
             save_analysis(self._conn, game_id, result)
         except Exception:
             self._conn.execute("UPDATE games SET analysis_status = 'failed' WHERE id = ?", (game_id,))
             raise
+        finally:
+            self.progress.pop(game_id, None)
         log.info("game_analyzed", extra={"game_id": game_id})
         await self._bus.publish("game_analyzed", {"game_id": game_id})

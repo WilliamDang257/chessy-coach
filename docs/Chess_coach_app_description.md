@@ -570,7 +570,7 @@ Lưu ý: các gói trả phí dành cho người dùng (Claude Pro, ChatGPT Pro,
 
 1. Nhập username Chess.com và Lichess, thêm token Lichess (bắt buộc cho Opening Explorer) (lưu trong Windows Credential Manager qua `keyring`).
 2. Tải và nạp kho puzzle đầy đủ (vài phút); mô hình embedding chỉ tải khi bật kho sách; tên khai cuộc và bảng mức chuẩn đã có sẵn trong bộ cài.
-3. Đồng bộ ván và lịch sử Elo từ Chess.com và Lichess, phân tích nền 50–100 ván gần nhất để dựng hồ sơ ban đầu.
+3. Đồng bộ ván và lịch sử Elo từ Chess.com và Lichess, phân tích nền 30 ván gần nhất (đủ cho cửa sổ chỉ số) để dựng hồ sơ ban đầu; ván cũ hơn được phân tích khi người dùng mở.
 4. **Chọn chế độ hỏi đáp:** Claude Desktop, chat trong app (nhập API key và giới hạn chi phí tháng) hoặc không dùng LLM. Với Claude Desktop, wizard kiểm tra Claude Desktop đã cài chưa, ghi cấu hình MCP (hoặc mở file extension), rồi nhắc người dùng khởi động lại Claude Desktop và kiểm tra `chess-coach` xuất hiện trong mục Connectors.
 5. **Tạo Project “Huấn luyện cờ” trong Claude:** wizard hiện sẵn đoạn hướng dẫn dưới đây để người dùng chép vào phần instructions của Project.
 
@@ -606,7 +606,7 @@ Một laptop văn phòng 4 nhân, 8 GB RAM là đủ dùng; không cần GPU vì
 | GPU | Không cần | Không cần | Claude chạy trên đám mây nên không cần GPU |
 | Mạng | Kết nối bình thường | — | Mỗi lần hỏi LLM chỉ gửi vài KB; lần đầu tải dữ liệu mở vài trăm MB |
 
-**Thời gian phân tích ván cũ (ước tính):** với CPU 4 nhân, độ sâu đo 16 cho mọi nước cộng phân tích lại ở độ sâu 18–22 cho các nước sai, một ván 40 nước mất khoảng 1–3 phút. Phân tích ban đầu 100 ván nên chạy nền trong vài giờ; sau đó mỗi ngày chỉ phân tích vài ván mới.
+**Thời gian phân tích ván cũ (ước tính):** với CPU 4 nhân, độ sâu đo 16 cho mọi nước cộng phân tích lại ở độ sâu 18–22 cho các nước sai, một ván 40 nước mất khoảng 1–4 phút (đo trên laptop i5 di động: 3–4 phút, gồm cả phân tích thêm cho nhãn tư duy). Phân tích ban đầu 30 ván chạy nền khoảng 1–2 giờ, app hiển thị tiến độ từng ván; sau đó mỗi ngày chỉ phân tích vài ván mới.
 
 **Tải CPU khi dùng bảng phân tích:** Stockfish phân tích liên tục sẽ dùng hết các luồng được cấp. Nên giới hạn 2–4 luồng cho bảng phân tích, và tạm dừng phân tích nền khi bảng đang mở hoặc máy chạy pin.
 

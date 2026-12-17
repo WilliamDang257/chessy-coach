@@ -122,3 +122,15 @@ async def test_api_status_none_when_not_queued(setup) -> None:  # type: ignore[n
     svc.enqueue(added[0], priority=USER_PRIORITY)
     detail = game_detail(conn, added[0])
     assert detail is not None and detail["analysis_status"] == "pending"
+
+
+async def test_lowering_n_drops_old_auto_jobs_but_keeps_user_and_import_jobs(setup) -> None:  # type: ignore[no-untyped-def]
+    conn, bus, _queue, svc = setup
+    added, _ = await store_games(conn, bus, [record(n) for n in range(1, 7)])
+    imported, _ = await store_games(conn, bus, [record(7, source="import")])
+    # Hàng đợi từ bản cũ (N lớn hơn): mọi ván đồng bộ đều có job tự động; ván 1 do người dùng mở.
+    for gid in added:
+        svc.enqueue(gid)
+    svc.enqueue(added[0], priority=USER_PRIORITY)
+    svc.enqueue_recent()  # N = 3: ván nhập (mới nhất, ván 7), 6, 5
+    assert sorted(queued_game_ids(conn)) == sorted([added[0], added[5], added[4], imported[0]])
