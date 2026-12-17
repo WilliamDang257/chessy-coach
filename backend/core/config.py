@@ -56,6 +56,7 @@ class EngineConfig(_Strict):
 class AnalysisConfig(_Strict):
     auto_recent_games: int
     auto_min_base_s: int
+    auto_max_age_days: int
 
 
 class ExplainConfig(_Strict):

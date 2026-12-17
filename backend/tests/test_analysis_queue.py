@@ -4,6 +4,8 @@ ván nhập tay phân tích ngay; người dùng mở ván thì được ưu ti�
 from __future__ import annotations
 
 import json
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +58,7 @@ def record(n: int, *, counts: bool = True, source: str = "sync", tc: str = "600"
 @pytest.fixture
 def setup(tmp_path: Path):  # type: ignore[no-untyped-def]
     override = tmp_path / "c.toml"
-    override.write_text("[analysis]\nauto_recent_games = 3\n", encoding="utf-8")
+    override.write_text("[analysis]\nauto_recent_games = 3\nauto_max_age_days = 0\n", encoding="utf-8")
     cfg = load_config(override)
     conn = open_database(tmp_path / "c.db")
     bus = EventBus()
@@ -143,3 +145,17 @@ async def test_auto_analysis_skips_games_under_min_base_time(setup) -> None:  # 
     added, _ = await store_games(conn, bus, [record(n, tc=tc) for n, tc in controls.items()])
     assert svc.enqueue_recent() == 3
     assert queued_game_ids(conn) == [added[5], added[3], added[0]]  # ván 6, 4, 1
+
+
+async def test_auto_analysis_skips_old_games(tmp_path: Path) -> None:
+    override = tmp_path / "c.toml"
+    override.write_text("[analysis]\nauto_recent_games = 10\nauto_max_age_days = 90\n", encoding="utf-8")
+    conn = open_database(tmp_path / "c.db")
+    bus = EventBus()
+    svc = AnalysisService(conn, NoEngine(), JobQueue(conn), bus, load_config(override))
+    recent = replace(
+        record(1), played_at=(datetime.now(UTC) - timedelta(days=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+    added, _ = await store_games(conn, bus, [record(2), recent])  # record(2): tháng 1/2026, quá 90 ngày
+    assert svc.enqueue_recent() == 1
+    assert queued_game_ids(conn) == [added[1]]

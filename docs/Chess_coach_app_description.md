@@ -570,7 +570,7 @@ Lưu ý: các gói trả phí dành cho người dùng (Claude Pro, ChatGPT Pro,
 
 1. Nhập username Chess.com và Lichess, thêm token Lichess (bắt buộc cho Opening Explorer) (lưu trong Windows Credential Manager qua `keyring`).
 2. Tải và nạp kho puzzle đầy đủ (vài phút); mô hình embedding chỉ tải khi bật kho sách; tên khai cuộc và bảng mức chuẩn đã có sẵn trong bộ cài.
-3. Đồng bộ ván và lịch sử Elo từ Chess.com và Lichess, phân tích nền 30 ván gần nhất (đủ cho cửa sổ chỉ số) để dựng hồ sơ ban đầu; ván cũ hơn được phân tích khi người dùng mở.
+3. Đồng bộ ván và lịch sử Elo từ Chess.com và Lichess, phân tích nền tối đa 30 ván gần nhất trong 90 ngày, mỗi bên từ 3 phút (đủ cho cửa sổ chỉ số) để dựng hồ sơ ban đầu; ván cũ hơn được phân tích khi người dùng mở.
 4. **Chọn chế độ hỏi đáp:** Claude Desktop, chat trong app (nhập API key và giới hạn chi phí tháng) hoặc không dùng LLM. Với Claude Desktop, wizard kiểm tra Claude Desktop đã cài chưa, ghi cấu hình MCP (hoặc mở file extension), rồi nhắc người dùng khởi động lại Claude Desktop và kiểm tra `chess-coach` xuất hiện trong mục Connectors.
 5. **Tạo Project “Huấn luyện cờ” trong Claude:** wizard hiện sẵn đoạn hướng dẫn dưới đây để người dùng chép vào phần instructions của Project.
 

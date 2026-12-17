@@ -179,7 +179,7 @@ WHERE m.game_id = ? ORDER BY m.ply DESC
 
 
 async def collect(conn: sqlite3.Connection, cfg: AppConfig, *, blunders: int, sheet_size: int,
-                  max_games: int, log: Any) -> Collected:  # fmt: skip
+                  max_games: int, log: Any, analysed_only: bool = False) -> Collected:  # fmt: skip
     engine: StockfishProcess | None = None
     service: AnalysisService | None = None
     out = Collected(blunders=[], sheet=[], games_seen=0, games_analysed=0)
@@ -191,8 +191,11 @@ async def collect(conn: sqlite3.Connection, cfg: AppConfig, *, blunders: int, sh
         for game in games:
             if len(out.blunders) >= blunders and len(out.sheet) >= sheet_size:
                 break
+            stale = needs_analysis(conn, game["id"], game["analysis_status"])
+            if stale and analysed_only:
+                continue  # chỉ dùng ván đã phân tích bằng bản có nhãn tư duy
             out.games_seen += 1
-            if needs_analysis(conn, game["id"], game["analysis_status"]):
+            if stale:
                 if service is None:
                     engine = StockfishProcess(
                         cfg.engine.resolved_path(),
@@ -424,6 +427,9 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("--sheet-size", type=int, default=50)
     rep.add_argument("--max-games", type=int, default=60)
     rep.add_argument("--lang", choices=["vi", "en"], default="vi")
+    rep.add_argument(
+        "--analysed-only", action="store_true", help="không chạy Stockfish: chỉ dùng ván đã có nhãn tư duy"
+    )
     sc = sub.add_parser("score", help="chấm bảng nhãn tay đã điền")
     sc.add_argument("sheet", type=Path)
     args = parser.parse_args(argv)
@@ -445,6 +451,7 @@ def main(argv: list[str] | None = None) -> int:
             sheet_size=args.sheet_size,
             max_games=args.max_games,
             log=lambda msg: print(msg, flush=True),
+            analysed_only=args.analysed_only,
         )
     )
     tr = I18n(args.lang)

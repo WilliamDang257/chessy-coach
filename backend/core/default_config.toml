@@ -22,6 +22,7 @@ max_time_per_position_s = 20.0           # phân tích nền: dừng ở độ s
 auto_recent_games = 30                    # bằng metrics.window_games: đủ cho chỉ số và mức chuẩn
 auto_min_base_s = 180                     # chỉ tự phân tích ván có thời gian ban đầu mỗi bên >= x giây
                                           # (theo TimeControl, không tính increment); 0 = không lọc
+auto_max_age_days = 90                    # không tự phân tích ván cũ hơn x ngày; 0 = không giới hạn
 
 [explain]
 mobility_delta = 5                        # tầng 3: chỉ nêu thay đổi độ linh hoạt từ x nước trở lên

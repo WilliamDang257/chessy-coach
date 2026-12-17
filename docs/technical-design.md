@@ -393,7 +393,7 @@ Không phạt khi thế cờ đã quyết định: nếu `wp_best` ≥ 97 và `w
 
 Nhãn chính là quy tắc khớp đầu tiên theo `priority`. Độ tin cậy `high` khi chỉ một quy tắc khớp và giá trị vượt ngưỡng rõ (ngoài khoảng `marginal` = 25% quanh ngưỡng); còn lại `medium`. `disabled` và `medium_only` dùng sau khi kiểm tra quy tắc bằng nhãn tay (đúng < 70%: tắt hoặc hạ mức). Chưa xét điều kiện "đe dọa do chính nước trước của đối thủ tạo ra" (cần thêm một lần gọi engine). Lưu ở `mistakes.mindset`, `mindset_confidence`; `GET /games/{id}` trả kèm trong `mistakes[]`.
 
-Kiểm tra quy tắc trên ván thật (cổng quyết định của giai đoạn 2): `python -m backend.tools.mindset_eval report` phân tích lại các ván gần nhất chưa có nhãn tư duy, ghi `reports/m6/mindset_report.md` (20 blunder gần nhất: tầng 1–3 và nhãn, câu theo mẫu i18n của UI) và `reports/m6/mindset_sheet.csv` (50 nước sai, cột `human_label` để gắn tay: một nhãn trong danh sách trên hoặc `none`). `python -m backend.tools.mindset_eval score reports/m6/mindset_sheet.csv` tính tỷ lệ đúng của từng nhãn chính (cần ≥ 5 mẫu) và gợi ý `disabled` (< 50%) hoặc `medium_only` (50–70%). `reports/` chứa dữ liệu cá nhân, không đưa vào git.
+Kiểm tra quy tắc trên ván thật (cổng quyết định của giai đoạn 2): `python -m backend.tools.mindset_eval report` phân tích lại các ván gần nhất chưa có nhãn tư duy, ghi `reports/m6/mindset_report.md` (20 blunder gần nhất: tầng 1–3 và nhãn, câu theo mẫu i18n của UI) và `reports/m6/mindset_sheet.csv` (50 nước sai, cột `human_label` để gắn tay: một nhãn trong danh sách trên hoặc `none`). `python -m backend.tools.mindset_eval score reports/m6/mindset_sheet.csv` tính tỷ lệ đúng của từng nhãn chính (cần ≥ 5 mẫu) và gợi ý `disabled` (< 50%) hoặc `medium_only` (50–70%). `--analysed-only`: không chạy Stockfish, chỉ dùng ván đã có nhãn tư duy. `reports/` chứa dữ liệu cá nhân, không đưa vào git.
 
 ### Chia giai đoạn ván
 
@@ -512,7 +512,7 @@ Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app 
 
 | Ván | Khi nào phân tích | Ưu tiên job |
 | --- | --- | --- |
-| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1` và thời gian ban đầu mỗi bên ≥ `analysis.auto_min_base_s` (mặc định 180 s, đọc từ `TimeControl`, không tính increment; ván không rõ thời gian bị bỏ qua) gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
+| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1`, chơi trong `analysis.auto_max_age_days` ngày gần đây (mặc định 90), thời gian ban đầu mỗi bên ≥ `analysis.auto_min_base_s` (mặc định 180 s, đọc từ `TimeControl`, không tính increment; ván không rõ thời gian bị bỏ qua) gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
 | Nhập PGN | Ngay khi nhập (người dùng chủ động đưa vào) | 3 |
 | Người dùng mở ván / bấm “Phân tích lại” | Ngay; ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
 

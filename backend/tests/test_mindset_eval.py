@@ -72,7 +72,7 @@ async def test_report_and_sheet(tmp_path: Path) -> None:
     assert "no_blunder_check (high)" in rows[0]["matched"]
 
 
-def test_old_analysis_needs_rerun(tmp_path: Path) -> None:
+async def test_old_analysis_needs_rerun(tmp_path: Path) -> None:
     conn = open_database(tmp_path / "c.db")
     conn.execute(
         "INSERT INTO games (platform, source, pgn, played_at, time_class, color, result, created_at)"
@@ -87,6 +87,10 @@ def test_old_analysis_needs_rerun(tmp_path: Path) -> None:
     )
     assert needs_analysis(conn, 1, "done")  # bản cũ: thiếu khóa "threat"
     assert needs_analysis(conn, 1, "pending")
+
+    # --analysed-only: bỏ qua ván cũ, không khởi động Stockfish
+    col = await collect(conn, CFG, blunders=20, sheet_size=50, max_games=10, log=print, analysed_only=True)
+    assert col.games_seen == 0 and col.games_analysed == 0 and col.blunders == []
 
 
 def test_render_fact_matches_ui_templates() -> None:

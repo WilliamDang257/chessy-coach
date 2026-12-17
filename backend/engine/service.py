@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 import chess
@@ -93,16 +94,23 @@ class AnalysisService:
         """Xếp phân tích ``analysis.auto_recent_games`` ván được tính chỉ số gần nhất chưa phân tích,
         mới nhất trước. Ván lỗi không tự xếp lại (tránh lặp); ván trùng job đang chờ được bỏ qua.
 
-        Chỉ xét ván có thời gian ban đầu mỗi bên >= ``analysis.auto_min_base_s`` (theo ``TimeControl``
-        trong PGN; ván không rõ thời gian bị bỏ qua khi có lọc).
+        Chỉ xét ván chơi trong ``analysis.auto_max_age_days`` ngày gần đây và có thời gian ban đầu mỗi bên
+        >= ``analysis.auto_min_base_s`` (theo ``TimeControl`` trong PGN; ván không rõ thời gian bị bỏ qua
+        khi có lọc).
 
         Job tự động đang chờ của ván đồng bộ nằm ngoài N ván đó (ví dụ sau khi giảm N) bị gỡ khỏi hàng đợi;
         job người dùng yêu cầu (ưu tiên cao hơn) và ván nhập PGN được giữ."""
         acfg = self._cfg.analysis
         rows: list[sqlite3.Row] = []
+        min_played = (
+            (datetime.now(UTC) - timedelta(days=acfg.auto_max_age_days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if acfg.auto_max_age_days > 0
+            else ""
+        )
         cursor = self._conn.execute(
-            "SELECT id, analysis_status, pgn FROM games WHERE counts_for_metrics = 1"
-            " ORDER BY played_at DESC, id DESC"
+            "SELECT id, analysis_status, pgn FROM games WHERE counts_for_metrics = 1 AND played_at >= ?"
+            " ORDER BY played_at DESC, id DESC",
+            (min_played,),
         )
         for row in cursor:
             if len(rows) >= acfg.auto_recent_games:
