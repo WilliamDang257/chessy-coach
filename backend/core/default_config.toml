@@ -42,6 +42,13 @@ min_think_samples = 5                     # cần ít nhất x nước có đồ
 let_go_wp = 80.0                          # đang thắng: wp trước nước sai >= x
 no_plan_streak = 3                        # x inaccuracy liên tiếp ở trung cuộc
 
+[benchmark]
+# Bảng mức chuẩn (tools/benchmark_builder): dải Elo Lichess [band_min, band_max), mỗi dải band_width điểm.
+band_min = 800
+band_max = 2200
+band_width = 100
+games_per_band = 300                      # số ván mẫu mỗi dải và mỗi thể thức (rapid/classical)
+
 [classification]
 # Ngưỡng theo mức giảm xác suất thắng (điểm %). Người dùng đổi được trong Cài đặt.
 inaccuracy = 5.0

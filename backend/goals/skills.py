@@ -20,6 +20,7 @@ import chess.pgn
 from backend.core.config import AppConfig
 from backend.core.events import EventBus
 from backend.db.database import connect, utcnow
+from backend.engine.analysis import MoveRow
 from backend.goals.metrics import (
     METRIC_DIR,
     GameStats,
@@ -119,6 +120,43 @@ def stats_for_game(conn: sqlite3.Connection, game_id: int, cfg: AppConfig) -> Ga
         termination=g["termination"],
         left_theory_ply=g["left_theory_ply"],
         initial_ms=initial_time_ms(game.headers.get("TimeControl")),
+        cfg=cfg.metrics,
+    )
+
+
+def stats_from_rows(
+    rows: list[MoveRow],
+    positions: list[chess.Board],
+    *,
+    result: str,
+    termination: str | None,
+    left_theory_ply: int | None,
+    initial_ms: int | None,
+    cfg: AppConfig,
+) -> GameStats:
+    """Số liệu ván từ kết quả ``build_rows`` (benchmark builder: không qua DB)."""
+    moves = [
+        MoveStat(
+            is_user=r.is_user_move,
+            phase=r.phase,
+            move_class=r.move_class,
+            wp_best=r.wp_best,
+            wp_played=r.wp_played,
+            wp_drop=r.wp_drop,
+            missed_tactic=r.missed_tactic,
+            tactic_chance=tactic_chance(
+                positions[r.ply - 1], r.best, r.wp_best, r.wp_second, cfg.classification
+            ),
+            clock_ms=r.clock_ms,
+        )
+        for r in rows
+    ]
+    return game_stats(
+        moves,
+        result=result,
+        termination=termination,
+        left_theory_ply=left_theory_ply,
+        initial_ms=initial_ms,
         cfg=cfg.metrics,
     )
 

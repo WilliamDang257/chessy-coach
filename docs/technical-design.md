@@ -436,6 +436,16 @@ Chi tiết cách tính (`goals/metrics.py`: `game_stats` cho từng ván từ g�
 - Phân vị của bảng mức chuẩn tính trên **cửa sổ 30 ván** lấy ngẫu nhiên có hoàn lại từ ván của dải (cùng `bootstrap`), không phải trên từng ván lẻ, để cùng thang với chỉ số của người dùng (vốn là trung bình 30 ván). Hạn chế: ván của nhiều người trong dải bị trộn nên p25–p75 hẹp hơn độ chênh thật giữa các người chơi.
 - `SkillService` chụp `skill_snapshots` (nền tảng của ván và `all`, thể thức của ván) sau mỗi sự kiện `game_analyzed`, trong thread riêng với kết nối DB riêng.
 
+### Dựng bảng mức chuẩn (`tools/benchmark_builder`)
+
+Chạy phía nhà phát triển, ghi vào file làm việc `.devdata/benchmark_work.sqlite` để dừng (Ctrl+C) rồi chạy tiếp được:
+
+1. `python -m tools.benchmark_builder sample --source <URL hoặc file .pgn.zst>`: đọc kho ván tháng của Lichess theo luồng (giải nén `zstd` bằng thư viện chuẩn của Python 3.15, không tải cả file), dừng khi đủ `benchmark.games_per_band` ván cho mỗi dải `[band_min, band_max)` rộng `band_width` và mỗi thể thức (rapid, classical). Ván được lấy: rated, cờ tiêu chuẩn, `Termination` là `Normal` hoặc `Time forfeit`, không có bot, **cả hai** người chơi cùng dải, có `%clk`, đủ `min_moves_for_metrics` nước. Thể thức suy ra bằng cùng hàm `time_class_from_control` của app.
+2. `python -m tools.benchmark_builder analyse --workers N --threads T`: mỗi ván một lượt đo (`evaluate_positions`, giống hệt lượt đo ván của người dùng: độ sâu, MultiPV, giới hạn thời gian mỗi thế cờ), rồi `build_rows` + `game_stats` cho **cả hai màu quân** (mỗi ván cho hai mẫu). `left_theory_ply` tính bằng cùng cây `chess-openings`. Không chạy phần phân tích thêm cho nước sai (độ sâu hiển thị, thế bỏ lượt). Thứ tự xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối.
+3. `python -m tools.benchmark_builder build`: ghi `assets/benchmarks.sqlite` (bảng `benchmarks` như DDL ở trên, thêm bảng `meta`). Phân vị 25/50/75 tính trên cửa sổ `metrics.window_games` ván lấy lại có hoàn lại từ các mẫu của dải; `n_games` = số ván (không phải số mẫu). Từ chối dựng nếu ván mẫu được phân tích bằng nhiều bản Stockfish khác nhau; cảnh báo số ván dừng trước độ sâu đo do giới hạn thời gian.
+
+`python -m tools.benchmark_builder status` in số ván xong/chờ/lỗi và thời gian trung bình mỗi ván theo dải.
+
 ### Khoảng cách và độ ưu tiên
 
 - Mỗi chỉ số có chiều tốt `dir` = +1 (càng cao càng tốt) hoặc −1 (càng thấp càng tốt).

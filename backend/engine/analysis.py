@@ -245,24 +245,17 @@ def parse_pgn(pgn_text: str) -> ParsedGame:
     return ParsedGame(moves=moves, clocks_ms=clocks, headers=dict(game.headers), start=game.board())
 
 
-async def analyse_game(
-    parsed: ParsedGame,
-    *,
-    user_color: chess.Color,
-    analyse: Analyse,
-    engine_version: str,
-    cfg: AppConfig,
-    on_progress: OnProgress | None = None,
-) -> GameAnalysis:
-    """Phân tích cả ván: một lần mỗi thế cờ ở độ sâu đo, rồi phân tích lại các nước sai."""
+async def evaluate_positions(
+    parsed: ParsedGame, *, analyse: Analyse, cfg: AppConfig, on_progress: OnProgress | None = None
+) -> tuple[list[PositionEval | Score], list[chess.Board], int]:
+    """Đánh giá mọi thế cờ của ván ở độ sâu đo (lượt đo chỉ số, dùng chung cho người dùng và benchmark).
 
-    def progress(stage: str, done: int, total: int) -> None:
-        if on_progress is not None:
-            on_progress(stage, done, total)
-
+    Trả (đánh giá từng thế cờ, các thế cờ, độ sâu thấp nhất thực đạt).
+    """
     ecfg = cfg.engine
     n_positions = len(parsed.moves) + 1
-    progress("positions", 0, n_positions)
+    if on_progress is not None:
+        on_progress("positions", 0, n_positions)
     board = parsed.start.copy()
     evals: list[PositionEval | Score] = []
     positions: list[chess.Board] = []
@@ -283,7 +276,30 @@ async def analyse_game(
             evals.append(PositionEval(best=lines[0], second=lines[1] if len(lines) > 1 else None))
         if move is not None:
             board.push(move)
-        progress("positions", len(positions), n_positions)
+        if on_progress is not None:
+            on_progress("positions", len(positions), n_positions)
+    return evals, positions, reached
+
+
+async def analyse_game(
+    parsed: ParsedGame,
+    *,
+    user_color: chess.Color,
+    analyse: Analyse,
+    engine_version: str,
+    cfg: AppConfig,
+    on_progress: OnProgress | None = None,
+) -> GameAnalysis:
+    """Phân tích cả ván: một lần mỗi thế cờ ở độ sâu đo, rồi phân tích lại các nước sai."""
+
+    def progress(stage: str, done: int, total: int) -> None:
+        if on_progress is not None:
+            on_progress(stage, done, total)
+
+    ecfg = cfg.engine
+    evals, positions, reached = await evaluate_positions(
+        parsed, analyse=analyse, cfg=cfg, on_progress=on_progress
+    )
 
     rows = build_rows(
         parsed.moves,

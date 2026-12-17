@@ -1,0 +1,115 @@
+"""Benchmark builder: đọc kho Lichess theo luồng, lọc mẫu, phân tích (engine giả), dựng benchmarks.sqlite."""
+
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+import chess
+import chess.pgn
+
+from backend.engine.stockfish import Line
+from backend.goals.metrics import METRICS_VERSION, Score
+from backend.tests.test_analysis import CFG
+from tools.benchmark_builder.stream import accept, band_of, iter_games, text_chunks
+from tools.benchmark_builder.work import analyse_samples, build, open_work, quotas, sample, source_label
+
+# Ruy Lopez đóng, biến Breyer
+MOVES = "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 Nbd7 c4 c6".split()  # noqa: SIM905
+
+
+def lichess_game(site: str, white: int = 1510, black: int = 1550, tc: str = "600+0", **headers: str) -> str:
+    game = chess.pgn.Game()
+    game.headers.update(
+        {"Event": "Rated Rapid game", "Site": site, "Result": "1-0", "WhiteElo": str(white),
+         "BlackElo": str(black), "TimeControl": tc, "Termination": "Normal", **headers}
+    )  # fmt: skip
+    node: chess.pgn.GameNode = game
+    for k, san in enumerate(MOVES):
+        node = node.add_variation(node.board().parse_san(san))
+        node.set_clock(600 - 5 * k)
+    return str(game)
+
+
+def test_iter_games_across_chunk_boundaries() -> None:
+    text = "\n\n".join(lichess_game(f"https://lichess.org/g{k}") for k in range(3)) + "\n"
+    chunks = (text[i : i + 37] for i in range(0, len(text), 37))
+    games = list(iter_games(chunks))
+    assert len(games) == 3
+    assert all(g.startswith('[Event "Rated Rapid game"]') for g in games)
+    assert '[Site "https://lichess.org/g2"]' in games[2]
+
+
+def test_text_chunks_reads_zstd(tmp_path: Path) -> None:
+    from compression.zstd import compress
+
+    text = lichess_game("https://lichess.org/z") + "\n\n" + lichess_game("https://lichess.org/y")
+    path = tmp_path / "lichess_db_standard_rated_2025-01.pgn.zst"
+    path.write_bytes(compress(text.encode()))
+    games = list(iter_games(text_chunks(str(path), "test")))
+    assert len(games) == 2
+    assert source_label(str(path)) == "lichess-db-2025-01"
+
+
+def test_accept_filters() -> None:
+    ok = accept(lichess_game("s"), CFG)
+    assert ok is not None and ok.band == "1500-1600" and ok.time_class == "rapid"
+    assert accept(lichess_game("s", black=1650), CFG) is None  # khác dải
+    assert accept(lichess_game("s", tc="180+2"), CFG) is None  # blitz
+    assert accept(lichess_game("s", Event="Casual Rapid game"), CFG) is None
+    assert accept(lichess_game("s", Termination="Abandoned"), CFG) is None
+    assert accept(lichess_game("s", WhiteTitle="BOT"), CFG) is None
+    assert accept(lichess_game("s", Variant="Chess960"), CFG) is None
+    assert band_of(799, CFG) is None and band_of(2199, CFG) == "2100-2200" and band_of(2200, CFG) is None
+
+
+class FakeEngine:
+    """Đánh giá 0 cho mọi thế cờ; nước tốt nhất = nước hợp lệ đầu tiên."""
+
+    version = "Stockfish 19"
+
+    def __init__(self, _k: int) -> None:
+        pass
+
+    async def start(self) -> None:
+        pass
+
+    async def stop(self) -> None:
+        pass
+
+    async def analyse(self, board: chess.Board, *, depth: int, multipv: int, **_: Any) -> list[Line]:
+        moves = list(board.legal_moves)[:multipv]
+        return [Line(score=Score(cp=0), pv=(m,), depth=depth) for m in moves]
+
+
+async def test_sample_analyse_build(tmp_path: Path) -> None:
+    conn = open_work(tmp_path / "work.sqlite")
+    games = [lichess_game(f"https://lichess.org/{k}") for k in range(3)]
+    games.append(lichess_game("https://lichess.org/x", white=900, black=950))
+    games.append(games[0])  # trùng: bỏ qua
+    added = sample(conn, CFG, source="lichess_db_standard_rated_2025-01.pgn.zst", time_classes=["rapid"],
+                   max_games=100, log=print, games=games)  # fmt: skip
+    assert added == 4
+    need = quotas(conn, CFG, ["rapid"])
+    assert need[("1500-1600", "rapid")] == CFG.benchmark.games_per_band - 3
+
+    done = await analyse_samples(
+        conn, CFG, workers=2, threads=1, limit=None, log=print, engine_factory=FakeEngine
+    )
+    assert done == 4
+    assert conn.execute("SELECT COUNT(*) FROM samples WHERE status = 'done'").fetchone()[0] == 4
+    assert await analyse_samples(conn, CFG, workers=1, threads=1, limit=None, log=print,
+                                 engine_factory=FakeEngine) == 0  # fmt: skip
+
+    out = tmp_path / "benchmarks.sqlite"
+    assert build(conn, CFG, out, log=print) > 0
+    db = sqlite3.connect(out)
+    row = db.execute(
+        "SELECT median, n_games, engine_version, depth, metrics_version, source FROM benchmarks"
+        " WHERE band = '1500-1600' AND time_class = 'rapid' AND metric = 'blunders_per_game'"
+        " AND phase = 'all'"
+    ).fetchone()
+    assert row == (0.0, 3, "Stockfish 19", CFG.engine.metric_depth, METRICS_VERSION, "lichess-db-2025-01")
+    theory = db.execute(
+        "SELECT median FROM benchmarks WHERE band = '1500-1600' AND metric = 'theory_depth'"
+    ).fetchone()[0]
+    assert theory > 10  # Ruy Lopez đóng: nhiều nước trong cây khai cuộc

@@ -89,6 +89,13 @@ class MindsetConfig(_Strict):
         return self
 
 
+class BenchmarkConfig(_Strict):
+    band_min: int
+    band_max: int
+    band_width: int
+    games_per_band: int
+
+
 class ClassificationConfig(_Strict):
     inaccuracy: float
     mistake: float
@@ -141,6 +148,7 @@ class AppConfig(_Strict):
     analysis: AnalysisConfig
     explain: ExplainConfig
     mindset: MindsetConfig
+    benchmark: BenchmarkConfig
     classification: ClassificationConfig
     winprob: WinProbConfig
     phases: PhaseConfig

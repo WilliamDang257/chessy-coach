@@ -149,6 +149,14 @@ class OpeningBook:
             }
         )
 
+    @classmethod
+    def from_files(cls, directory: Path = DEFAULT_DIR) -> OpeningBook:
+        """Nạp thẳng từ file TSV, không cần DB (benchmark builder)."""
+        files = sorted(directory.glob("*.tsv"))
+        if not files:
+            raise FileNotFoundError(f"Không có file chess-openings trong {directory}")
+        return cls(_parsed(_files_digest(files), tuple(files)))
+
     def __len__(self) -> int:
         return len(self._nodes)
 
