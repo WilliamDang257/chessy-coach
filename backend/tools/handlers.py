@@ -20,6 +20,7 @@ from backend.goals import service as goals_service
 from backend.goals.metrics import Score, classify_move, win_probability
 from backend.openings.book import family_of
 from backend.openings.explorer import explorer_stats
+from backend.openings.repertoire import node_at
 from backend.profile.cards import card_for_ply
 from backend.puzzles.store import PuzzleFilter, select_puzzles, store_state
 from backend.tactics.features import direct_facts
@@ -217,6 +218,11 @@ async def lookup_knowledge(ctx: AppContext, p: LookupKnowledge) -> dict[str, Any
                 if node
                 else {"in_book": False, "hint": "Position is outside the opening tree (theory has ended)."}
             )
+            mine = node_at(ctx.conn, board.epd())
+            out["opening"]["in_repertoire"] = mine is not None
+            if mine is not None:
+                keys = ("move_san", "times", "share", "score", "engine_ok", "best_san")
+                out["opening"]["repertoire"] = {k: mine[k] for k in keys}
         elif part == "stats":
             assert board is not None
             try:

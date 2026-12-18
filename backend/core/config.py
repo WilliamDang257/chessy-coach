@@ -181,6 +181,12 @@ class ReviewConfig(_Strict):
     minutes_per_card: float = Field(gt=0)
 
 
+class RepertoireConfig(_Strict):
+    max_plies: int = Field(gt=0)
+    min_times: int = Field(ge=1)
+    min_share: float = Field(gt=0, le=1)
+
+
 class RatingMapConfig(_Strict):
     chesscom_rapid: list[tuple[int, int]]
     chesscom_classical: list[tuple[int, int]]
@@ -247,6 +253,7 @@ class AppConfig(_Strict):
     goals: GoalsConfig
     puzzles: PuzzlesConfig
     review: ReviewConfig
+    repertoire: RepertoireConfig
     rating_map: RatingMapConfig
     classification: ClassificationConfig
     winprob: WinProbConfig

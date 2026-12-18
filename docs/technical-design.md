@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-18: repertoire suy ra từ ván (migration 009): thêm cột `ply`, `wp_drop`, `best_uci`, chỉ mục duy nhất `idx_cards_repertoire`; thẻ ôn khai cuộc chỉ cho nút yếu hoặc ghim; `lookup_knowledge` trả `in_repertoire` và `repertoire`; API `/repertoire`.
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
 - 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
 - 2026-12-18: MCP server (`mcp_server`, SDK `mcp` 2.3): khi app chưa mở vẫn công bố danh mục đóng gói kèm, lời gọi trả `app_not_running`; đóng gói thêm `chesscoach-mcp.exe` dùng chung `_internal` với app.
@@ -193,15 +194,18 @@ CREATE TABLE mistakes (
 );
 CREATE INDEX idx_mistakes_motif ON mistakes(motif);
 
-CREATE TABLE repertoire (
+CREATE TABLE repertoire (               -- migration 009
   id          INTEGER PRIMARY KEY,
-  color       TEXT NOT NULL,
+  color       TEXT NOT NULL CHECK (color IN ('white','black')),
   epd         TEXT NOT NULL,             -- thế cờ người dùng phải đi
+  ply         INTEGER NOT NULL,          -- ply của nước (1 = nước đầu của Trắng), lần gặp sớm nhất
   move_uci    TEXT NOT NULL,             -- nước người dùng hay đi
   times       INTEGER NOT NULL,
   share       REAL NOT NULL,             -- tỷ lệ chọn nước này tại thế đó
-  score       REAL,                      -- điểm trung bình của người dùng
-  engine_ok   INTEGER,                   -- 0 nếu wp_drop vượt ngưỡng inaccuracy
+  score       REAL,                      -- điểm trung bình của người dùng (thắng 1, hòa 0.5)
+  engine_ok   INTEGER,                   -- 0 nếu wp_drop trung vị vượt ngưỡng inaccuracy; NULL: chưa phân tích
+  wp_drop     REAL,                      -- trung vị mức giảm xác suất thắng (ván đã phân tích)
+  best_uci    TEXT,                      -- nước engine hay chọn nhất khi nước quen dùng yếu
   origin      TEXT NOT NULL DEFAULT 'inferred' CHECK (origin IN ('inferred','user')),  -- user: thêm từ trang Khai cuộc
   user_status TEXT CHECK (user_status IN ('pinned','removed')),  -- NULL: theo suy luận; job repertoire không ghi đè dòng có user_status
   updated_at  TEXT NOT NULL,
@@ -231,6 +235,7 @@ CREATE TABLE review_cards (              -- migration 008
 CREATE INDEX idx_cards_due ON review_cards(suspended, due);
 CREATE UNIQUE INDEX idx_cards_game_ply ON review_cards(game_id, ply) WHERE game_id IS NOT NULL;
 CREATE UNIQUE INDEX idx_cards_puzzle ON review_cards(puzzle_id) WHERE puzzle_id IS NOT NULL;
+CREATE UNIQUE INDEX idx_cards_repertoire ON review_cards(repertoire_id) WHERE repertoire_id IS NOT NULL;  -- migration 009
 CREATE TABLE card_reviews (              -- nhật ký ôn (repertoire_recall, tối ưu FSRS sau này)
   id INTEGER PRIMARY KEY,
   card_id INTEGER NOT NULL REFERENCES review_cards(id) ON DELETE CASCADE,
@@ -568,16 +573,19 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 
 ### Thẻ ôn FSRS
 
-- Nguồn thẻ: sai lầm của người dùng có `kind` trong `review.mistake_kinds` (tạo khi khởi động cho các ván đã phân tích và sau mỗi sự kiện `game_analyzed`); nước Claude chọn trong `save_session_note.review_plies` (chỉ nước của người dùng, nước khác vào `cards_skipped`); nút “Thêm vào thẻ ôn” (`POST /training/cards`); puzzle giải sai hoặc xem đáp án; biến khai cuộc trong repertoire (giai đoạn 5.3).
+- Nguồn thẻ: sai lầm của người dùng có `kind` trong `review.mistake_kinds` (tạo khi khởi động cho các ván đã phân tích và sau mỗi sự kiện `game_analyzed`); nước Claude chọn trong `save_session_note.review_plies` (chỉ nước của người dùng, nước khác vào `cards_skipped`); nút “Thêm vào thẻ ôn” (`POST /training/cards`); puzzle giải sai hoặc xem đáp án; nút yếu hoặc được ghim trong repertoire (xem mục Repertoire).
 - Thẻ `mistake` khóa theo (`game_id`, `ply`) nên giữ lịch ôn khi phân tích lại ván; đáp án là `move_analysis.best_uci` (một nước). Thẻ puzzle bắt đầu sau nước đầu của đối phương, đáp án là cả lời giải.
 - Lịch ôn: thư viện `fsrs` (`review.desired_retention`, `review.enable_fuzzing`). Sai = Again; đúng = Good, người dùng có thể chọn Hard/Easy. Ôn thẻ puzzle còn ghi lượt giải nguồn `review` và cập nhật Elo puzzle.
 - API: `GET /training/due?limit=&kind=` (`due_count`, `total`, `next_due`, `cards[]` kèm ngữ cảnh ván hoặc puzzle), `POST /training/{id}/answer` (`correct`, `rating?`, `seconds?`), `POST /training/cards`, `DELETE /training/{id}` (tạm ẩn).
 
 ### Repertoire suy ra từ ván
 
-- Duyệt 12 nước đầu của mọi ván theo từng màu; tại thế cờ người dùng phải đi, một nước thuộc repertoire nếu được chơi từ 3 lần và chiếm từ 60% số lần gặp thế đó.
-- Mỗi nút ghi `score` và `engine_ok`; nút có nước yếu theo engine được nêu trên trang Cải thiện (“bạn hay đi X ở thế này, nước tốt hơn là Y”) và sinh thẻ ôn với đáp án là nước của engine.
-- Repertoire được tính lại bằng job `repertoire` sau mỗi lần đồng bộ; người dùng có thể ghim (`user_status = 'pinned'`) hoặc bỏ (`'removed'`) một nước, và job không ghi đè các dòng đó.
+- Duyệt `repertoire.max_plies` ply đầu (mặc định 24, tức 12 nước) của các ván không thuộc `metrics.excluded_time_classes` (bullet không tính) theo từng màu; tại thế cờ người dùng phải đi, một nước thuộc repertoire nếu được chơi từ `repertoire.min_times` lần (3) và chiếm từ `repertoire.min_share` (60%) số lần gặp thế đó. Thế cờ gộp theo EPD nên chuyển thế (transposition) tính chung một nút.
+- `score` = điểm trung bình của người dùng sau nước đó. `engine_ok`, `wp_drop`, `best_uci` lấy từ `move_analysis` của các lần đi nước này trong ván đã phân tích: `engine_ok = 0` nếu `wp_drop` trung vị vượt ngưỡng `classification.inaccuracy`, `best_uci` là nước engine chọn nhiều nhất; chưa có ván phân tích thì `engine_ok` là NULL (không coi là yếu).
+- Thẻ ôn `kind = opening` chỉ tạo cho nút yếu (`engine_ok = 0`, đáp án là nước của engine) và nút người dùng ghim (đáp án là nước quen dùng nếu không yếu), để repertoire vài trăm nút không thành vài trăm thẻ. Nút hết cần thẻ (bỏ, hết yếu, bỏ ghim): thẻ chưa ôn lần nào bị xóa, thẻ đã ôn bị tạm ẩn để giữ lịch sử.
+- Tính lại (`backend/openings/repertoire.py`, `RepertoireService`) chạy ở luồng riêng sau sự kiện `sync_finished` và khi khởi động; nút suy luận không còn đạt ngưỡng bị xóa cùng thẻ; dòng có `user_status` hoặc `origin = 'user'` không bị ghi đè hay xóa. Người dùng ghim (`pinned`) hoặc bỏ (`removed`, ẩn khỏi danh sách).
+- API: `GET /repertoire?weak=` (danh sách nút: `id`, `color`, `fen`, `ply`, `move_uci`, `move_san`, `times`, `share`, `score`, `engine_ok`, `wp_drop`, `best_uci`, `best_san`, `user_status`; `weak=true` chỉ nút yếu), `POST /repertoire/rebuild` (tính lại ngay, trả số nút thêm/cập nhật/xóa), `PUT /repertoire/{id}` với `{"status": "pinned" | "removed" | null}` (lỗi `repertoire_not_found`).
+- `lookup_knowledge` phần `opening` trả `in_repertoire` và, nếu có, `repertoire` (`move_san`, `times`, `share`, `score`, `engine_ok`, `best_san`) của thế cờ đó.
 
 ### Đa ngôn ngữ
 
@@ -823,7 +831,8 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 // input
 { "fen": "r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", "parts": ["opening", "stats", "books"], "elo_band": "1400-1600" }
 // output (đã cắt theo ngân sách)
-{ "opening": { "eco": "B23", "name": "Sicilian Defense: Closed", "in_repertoire": true },
+{ "opening": { "eco": "B23", "name": "Sicilian Defense: Closed", "in_book": true, "in_repertoire": true,
+               "repertoire": { "move_san": "g3", "times": 7, "share": 0.88, "score": 0.57, "engine_ok": true, "best_san": null } },
   "stats": { "source": "lichess", "rating_band": "1400-1600", "moves": [
     { "san": "g3", "games": 15230, "white": 0.48, "draw": 0.05, "black": 0.47 } ], "user": { "games": 6, "score": 0.33 } },
   "books": [ { "source": "Tên sách, chương 3, tr. 41", "text": "… tối đa 250 từ …" } ],

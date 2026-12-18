@@ -21,6 +21,7 @@ from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import service as goals_service
+from backend.openings import repertoire as repertoire_mod
 from backend.profile import cards
 from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
@@ -439,6 +440,31 @@ async def puzzle_attempt(ctx: Ctx, puzzle_id: str, body: AttemptIn) -> dict[str,
     )
     result["card_id"] = None if result["solved"] else cards.puzzle_card(ctx.conn, puzzle_id)
     return result
+
+
+# --- repertoire (M5) ------------------------------------------------------------------------------------
+
+
+class RepertoireStatusIn(BaseModel):
+    status: Literal["pinned", "removed"] | None
+
+
+@router.get("/repertoire")
+async def repertoire(ctx: Ctx, weak: bool = False) -> list[dict[str, Any]]:
+    """Repertoire suy ra từ ván; ``weak=true``: chỉ các nước quen dùng mà engine đánh giá yếu."""
+    return repertoire_mod.list_nodes(ctx.conn, weak_only=weak)
+
+
+@router.post("/repertoire/rebuild")
+async def repertoire_rebuild(ctx: Ctx) -> dict[str, Any]:
+    await ctx.repertoire.refresh()
+    return {"nodes": len(repertoire_mod.list_nodes(ctx.conn))}
+
+
+@router.put("/repertoire/{node_id}")
+async def repertoire_status(ctx: Ctx, node_id: int, body: RepertoireStatusIn) -> dict[str, Any]:
+    """Ghim (job tính lại không ghi đè), bỏ (ẩn và tạm ẩn thẻ ôn) hoặc trả về theo suy luận."""
+    return repertoire_mod.set_status(ctx.conn, node_id, body.status)
 
 
 # --- thẻ ôn FSRS (M9) ---------------------------------------------------------------------------------------

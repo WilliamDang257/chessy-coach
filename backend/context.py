@@ -28,6 +28,7 @@ from backend.engine.service import AnalysisService
 from backend.engine.stockfish import EngineUnavailable, StockfishProcess
 from backend.goals.skills import SkillService
 from backend.openings.book import OpeningBook, load_into_db
+from backend.openings.repertoire import RepertoireService
 from backend.profile.cards import sync_mistake_cards
 from backend.puzzles.service import PuzzleImporter
 from backend.sync.chesscom import ChessComSource
@@ -61,6 +62,7 @@ class AppContext:
     worker: JobWorker = field(init=False)
     tools: ToolRegistry = field(init=False)
     puzzles: PuzzleImporter = field(init=False)
+    repertoire: RepertoireService = field(init=False)
     engine_error: str | None = None
     _tasks: list[asyncio.Task[None]] = field(default_factory=list)
 
@@ -117,6 +119,7 @@ class AppContext:
         self.analysis.register(self.handlers)
         self.skills = SkillService(self.data_dir / "chesscoach.db", self.bus, cfg)
         self.bus.subscribe("game_analyzed", self._on_game_analyzed)
+        self.repertoire = RepertoireService(self.data_dir / "chesscoach.db", self.bus, cfg)
         if self.engine_error is None:
             self.analysis.enqueue_recent()
         self.http = httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0))
@@ -132,6 +135,7 @@ class AppContext:
         if run_background:
             self._tasks.append(asyncio.create_task(self.worker.run_forever(), name="job-worker"))
             self._tasks.append(asyncio.create_task(self._sync_scheduler(), name="sync-scheduler"))
+            self._tasks.append(asyncio.create_task(self.repertoire.refresh(), name="repertoire"))
 
     async def _sync_scheduler(self) -> None:
         while True:

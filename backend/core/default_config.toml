@@ -137,6 +137,12 @@ enable_fuzzing = true                     # FSRS: dàn ngày đến hạn để 
 due_limit = 20                            # số thẻ tối đa mỗi lần lấy
 minutes_per_card = 1.0                    # ước tính thời gian ôn một thẻ (trừ vào quỹ tuần của kế hoạch)
 
+[repertoire]
+max_plies = 24                            # xét 12 nước đầu của mỗi bên
+min_times = 3                             # nước thuộc repertoire nếu đi từ x lần
+min_share = 0.6                           # và chiếm từ x số lần gặp thế cờ đó
+# Thể thức không tính: theo metrics.excluded_time_classes (bullet, daily...).
+
 [rating_map]
 # Quy đổi Elo Chess.com -> thang Lichess của bảng mức chuẩn: các cặp [chesscom, lichess], nội suy tuyến tính.
 # GẦN ĐÚNG: Lichess thường cao hơn, chênh khoảng 300-400 ở trình thấp và gần 0 quanh 2500 (khảo sát
