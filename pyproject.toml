@@ -17,10 +17,12 @@ dependencies = [
   "websockets>=15",
   "keyring>=25",
   "pywebview>=6.2",  # cửa sổ app (WebView2 qua pythonnet)
+  "mcp>=2.3,<3",  # MCP server (M3), tiến trình riêng chesscoach-mcp
 ]
 
 [project.scripts]
 chesscoach = "backend.desktop:main"
+chesscoach-mcp = "mcp_server.server:main"
 
 [project.optional-dependencies]
 dev = [
@@ -58,7 +60,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # cho phép ký tự tiếng Việt tro
 [tool.mypy]
 python_version = "3.15"
 strict = true
-packages = ["backend", "tools"]
+packages = ["backend", "tools", "mcp_server"]
 exclude = ["backend/tests/"]
 
 [[tool.mypy.overrides]]

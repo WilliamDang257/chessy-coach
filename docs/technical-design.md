@@ -8,6 +8,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
 - 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
+- 2026-12-18: MCP server (`mcp_server`, SDK `mcp` 2.3): khi app chưa mở vẫn công bố danh mục đóng gói kèm, lời gọi trả `app_not_running`; đóng gói thêm `chesscoach-mcp.exe` dùng chung `_internal` với app.
 
 ## Cấu trúc thư mục mã nguồn
 
@@ -38,8 +39,8 @@ chesscoach/
 │  │  └─ migrations/             # 001_init.sql, 002_…sql
 │  └─ tests/
 ├─ mcp_server/                  # M3: tiến trình riêng, stdio
-│  ├─ server.py                  # công bố schema công cụ + prompts (lấy từ GET /tools)
-│  └─ client.py                  # chuyển lời gọi tới POST /tools/{name}; không tự cắt kết quả
+│  ├─ server.py                  # công bố schema công cụ + prompts (lấy từ GET /tools; app chưa mở thì dùng danh mục đóng gói kèm)
+│  └─ client.py                  # đọc runtime.json mỗi lần gọi, chuyển tới POST /tools/{name}; không tự cắt kết quả
 ├─ frontend/                    # M1: React + TypeScript, Vite
 │  └─ src/{board,analysis,games,goals,improve,openings,training,chat,settings,tips,i18n}/
 ├─ assets/                      # stockfish*.exe, chess-openings, benchmarks.sqlite
@@ -61,7 +62,7 @@ chesscoach/
 2. Backend: `python -m backend.app --dev` (cổng cố định 8765, dữ liệu ở `.devdata/`). Đặt biến môi trường `CHESSCOACH_DEV_TOKEN` để token cố định giữa các lần chạy; ở chế độ `--dev` backend in ra đường dẫn `/auth?token=...`.
 3. Frontend: `npm run dev` trong `frontend/` (Vite, cổng 5173, chuyển `/api` kể cả WebSocket và `/auth` sang 8765). Mở `http://127.0.0.1:5173/auth?token=<token>` một lần để trình duyệt nhận cookie `cc_token`, sau đó dùng `http://127.0.0.1:5173/`.
 4. `npm run build` xuất giao diện vào `backend/ui/` (không commit); backend phục vụ thư mục này khi chạy không qua Vite và khi đóng gói.
-5. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `python -m mcp_server.server`.
+5. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `<repo>\\.venv\\Scripts\\python.exe` với `args: ["-m", "mcp_server", "--dev"]` (`--dev` đọc `runtime.json` trong `.devdata`; `--lang en` chọn ngôn ngữ mẫu câu lệnh khi app chưa mở). Bản đóng gói: `dist\\ChessCoach\\chesscoach-mcp.exe`, cùng thư mục `_internal` với app. Khi app chưa mở, `tools/list` vẫn trả danh mục đóng gói kèm và mọi lời gọi trả lỗi `app_not_running`; app mở lại (cổng, token mới) thì lời gọi kế tiếp tự nhận `runtime.json` mới.
 6. `pytest` cho backend; `npm test`, `npm run lint`, `npm run typecheck` cho frontend.
 7. Đóng gói: `pip install -e .[package]` rồi `powershell -ExecutionPolicy Bypass -File packaging/build.ps1` (build frontend, PyInstaller `--onedir` → `dist/ChessCoach/ChessCoach.exe`, cổng ngẫu nhiên, cửa sổ pywebview). `packaging/shortcut.ps1` tạo lối tắt trên Desktop. Chạy thử bản desktop từ mã nguồn: `python -m backend.desktop`.
 

@@ -11,10 +11,14 @@ datas = [
     (str(ROOT / "backend" / "ui"), "backend/ui"),
     (str(ROOT / "backend" / "db" / "migrations"), "backend/db/migrations"),
     (str(ROOT / "backend" / "core" / "default_config.toml"), "backend/core"),
+    (str(ROOT / "backend" / "coach" / "rules"), "backend/coach/rules"),
     (str(ROOT / "assets" / "chess-openings"), "assets/chess-openings"),
     (str(ROOT / "assets" / "stockfish"), "assets/stockfish"),
     (str(ROOT / "LICENSES"), "LICENSES"),
 ]
+datas += [(str(f), "backend/coach") for f in (ROOT / "backend" / "coach").glob("*.json")]
+if (ROOT / "assets" / "benchmarks.sqlite").exists():  # chuẩn so sánh (tools/benchmark_builder build)
+    datas.append((str(ROOT / "assets" / "benchmarks.sqlite"), "assets"))
 
 hiddenimports = (
     collect_submodules("backend", filter=lambda name: not name.startswith("backend.tests"))
@@ -41,4 +45,23 @@ exe = EXE(
     console=False,
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="ChessCoach", upx=False)
+
+# chesscoach-mcp.exe: Claude Desktop chạy qua stdio nên cần console=True; dùng chung _internal với app.
+m = Analysis(
+    [str(ROOT / "packaging" / "mcp_launcher.py")],
+    pathex=[str(ROOT)],
+    hiddenimports=collect_submodules("mcp") + collect_submodules("mcp_server"),
+    excludes=["backend.tests", "pytest", "_pytest", "mypy", "ruff", "tkinter", "webview"],
+    noarchive=False,
+)
+mcp_exe = EXE(
+    PYZ(m.pure),
+    m.scripts,
+    [],
+    exclude_binaries=True,
+    name="chesscoach-mcp",
+    icon=str(ROOT / "packaging" / "chesscoach.ico"),
+    console=True,
+    upx=False,
+)
+coll = COLLECT(exe, a.binaries, a.datas, mcp_exe, m.binaries, m.datas, name="ChessCoach", upx=False)
