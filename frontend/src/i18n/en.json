@@ -827,5 +827,30 @@
     "goodMoves": "good moves: {{list}}",
     "best": "best move: {{san}}",
     "replyWas": "reply: {{san}}"
+  },
+  "benchmark": {
+    "title": "Benchmark table",
+    "installed": "Installed table built {{when}} · {{groups}} groups (band × time control).",
+    "notInstalled": "No benchmark table installed yet: Improve compares your play with your own mistakes instead.",
+    "noRun": "No benchmark analysis has run on this machine.",
+    "state": {
+      "running": "Analysing",
+      "finished": "Analysis finished",
+      "stopped": "Stopped",
+      "failed": "Stopped with an error",
+      "stalled": "No update for a while — probably stopped"
+    },
+    "games": "{{done}}/{{target}} sample games analysed ({{pct}}%)",
+    "rate": "about {{s}} s per game ({{workers}} engines in parallel)",
+    "eta": "about {{time}} left",
+    "updated": "updated {{when}}",
+    "minutes": "{{n}} min",
+    "hours": "{{n}} h",
+    "stalledHint": "Run the analyse command again to continue; finished games are kept.",
+    "buildHint": "Next step: run the build command to write the table.",
+    "byBand": "By rating band",
+    "band": "Band",
+    "done": "Done",
+    "failed": "{{n}} failed"
   }
 }

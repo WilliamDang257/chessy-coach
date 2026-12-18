@@ -143,6 +143,7 @@ class BenchmarkConfig(_Strict):
     profile_branch_share: float
     profile_early_finish_move: int
     profile_eval_depth: int
+    progress_stale_min: int
 
 
 class GoalsConfig(_Strict):

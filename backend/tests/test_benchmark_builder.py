@@ -1,6 +1,8 @@
 """Benchmark builder: đọc kho Lichess theo luồng, lọc mẫu, phân tích (engine giả), dựng benchmarks.sqlite."""
 
+import json
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -8,8 +10,10 @@ import chess
 import chess.pgn
 
 from backend.engine.stockfish import Line
+from backend.goals.benchmark_status import PROGRESS_FILE, read_progress
 from backend.goals.metrics import METRICS_VERSION, Score
 from backend.tests.test_analysis import CFG
+from tools.benchmark_builder.progress import ProgressWriter
 from tools.benchmark_builder.stream import accept, band_of, iter_games, text_chunks
 from tools.benchmark_builder.work import analyse_samples, build, open_work, quotas, sample, source_label
 
@@ -95,8 +99,20 @@ async def test_sample_analyse_build(tmp_path: Path) -> None:
     assert need[("1500-1600", "rapid")] == CFG.benchmark.games_per_band - 3
 
     # bản nhỏ: tối đa 1 ván mỗi dải; chạy lại không làm thêm; lọc thể loại không có ván nào
-    small = {"limit": None, "log": print, "engine_factory": FakeEngine, "per_band": 1}
+    writer = ProgressWriter(conn, None, 1, 2, targets=[tmp_path / "app" / PROGRESS_FILE])
+    small = {"limit": None, "log": print, "engine_factory": FakeEngine, "per_band": 1,
+             "on_progress": lambda d, t: writer.write("running", d, t)}  # fmt: skip
     assert await analyse_samples(conn, CFG, workers=2, threads=1, **small) == 2  # type: ignore[arg-type]
+    snap = json.loads((tmp_path / "app" / PROGRESS_FILE).read_text(encoding="utf-8"))
+    assert snap["state"] == "running" and snap["run"]["done"] == 2 and snap["run"]["total"] == 2
+    assert snap["done"] == 2 and snap["target"] == 2  # 2 dải, mục tiêu 1 ván mỗi dải
+    assert {(b["band"], b["done"], b["pending"], b["target"]) for b in snap["bands"]} == {
+        ("1500-1600", 1, 2, 1), ("900-1000", 1, 0, 1)}  # fmt: skip
+    status = read_progress(tmp_path / "app", CFG)
+    assert status is not None and status["state"] == "running"
+    later = datetime.now(UTC) + timedelta(minutes=CFG.benchmark.progress_stale_min + 1)
+    stale = read_progress(tmp_path / "app", CFG, now=later)
+    assert stale is not None and stale["state"] == "stalled" and stale["run"]["eta_s"] is None
     assert await analyse_samples(conn, CFG, workers=2, threads=1, **small) == 0  # type: ignore[arg-type]
     assert await analyse_samples(conn, CFG, workers=1, threads=1, limit=None, log=print,
                                  engine_factory=FakeEngine, time_classes=["classical"]) == 0  # fmt: skip

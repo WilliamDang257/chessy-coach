@@ -827,5 +827,30 @@
     "goodMoves": "nước tốt: {{list}}",
     "best": "nước tốt nhất: {{san}}",
     "replyWas": "đòn đáp: {{san}}"
+  },
+  "benchmark": {
+    "title": "Bảng mức chuẩn",
+    "installed": "Bảng đang cài dựng lúc {{when}} · {{groups}} nhóm (dải Elo × thể thức).",
+    "notInstalled": "Chưa cài bảng mức chuẩn: trang Cải thiện tạm so với chính các sai lầm của bạn.",
+    "noRun": "Máy này chưa chạy phân tích ván mẫu cho bảng mức chuẩn.",
+    "state": {
+      "running": "Đang phân tích",
+      "finished": "Đã phân tích xong",
+      "stopped": "Đã dừng",
+      "failed": "Dừng vì lỗi",
+      "stalled": "Lâu không cập nhật — có thể đã dừng"
+    },
+    "games": "{{done}}/{{target}} ván mẫu đã phân tích ({{pct}}%)",
+    "rate": "khoảng {{s}} giây mỗi ván ({{workers}} engine song song)",
+    "eta": "còn khoảng {{time}}",
+    "updated": "cập nhật {{when}}",
+    "minutes": "{{n}} phút",
+    "hours": "{{n}} giờ",
+    "stalledHint": "Chạy lại lệnh analyse để tiếp tục; ván đã xong được giữ nguyên.",
+    "buildHint": "Bước tiếp: chạy lệnh build để ghi bảng.",
+    "byBand": "Theo dải Elo",
+    "band": "Dải",
+    "done": "Xong",
+    "failed": "{{n}} lỗi"
   }
 }

@@ -505,3 +505,27 @@ export interface DrillResult {
   }
   card: CardAnswer
 }
+
+// GET /api/benchmark/status (backend/goals/benchmark_status.py)
+export interface BenchmarkBand {
+  time_class: string
+  band: string
+  done: number
+  pending: number
+  failed: number
+  target: number
+}
+export interface BenchmarkStatus {
+  table: { installed: boolean; built_at?: string | null; groups?: number }
+  analysis: {
+    state: 'running' | 'finished' | 'stopped' | 'failed' | 'stalled'
+    started_at: string
+    updated_at: string
+    workers?: number
+    per_band?: number | null
+    run: { done: number; total: number; seconds_per_game?: number | null; eta_s?: number | null }
+    done: number
+    target: number
+    bands: BenchmarkBand[]
+  } | null
+}

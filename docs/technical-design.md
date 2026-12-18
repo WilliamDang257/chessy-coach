@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-18: tiến trình dựng bảng mức chuẩn trong Cài đặt: `benchmark_progress.json`, `GET /benchmark/status`, cấu hình `benchmark.progress_stale_min`.
 - 2026-12-18: `GET /games/{id}/explain` trả định dạng `explain_move` (bỏ định dạng giai đoạn 2); sự kiện mới `unstoppable_pawn`, `unstoppable_pawn_lost`, `passed_pawn_advanced` (luật ô vuông khi chỉ còn vua và tốt); `capture` và `moves_into_attack` có `by` (quân ăn lại rẻ nhất) khi trao đổi thiệt; bỏ sự kiện `defends` khi nước đi tự thiệt quân.
 - 2026-12-18: hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy (migration 012 `mindset_drills`), coach_prefs chỉnh trong Cài đặt; cấu hình `mindset.profile_games`, `profile_min_count`, `drill_weight`.
 - 2026-12-18: migration 011: chỉ mục phủ `idx_puzzles_pick` thay `idx_puzzles_rating`; `puzzle_theme` mang sẵn `rating`, `popularity`, `nb_plays` (khóa chính mới) để chọn puzzle không phải tra từng dòng trên kho ~6 triệu bài.
@@ -556,6 +557,8 @@ Chạy phía nhà phát triển, ghi vào file làm việc `.devdata/benchmark_w
 3. `python -m tools.benchmark_builder build`: ghi `assets/benchmarks.sqlite` (bảng `benchmarks` như DDL ở trên, thêm bảng `meta`). Phân vị 25/50/75 tính trên cửa sổ `metrics.window_games` ván lấy lại có hoàn lại từ các mẫu của dải; `n_games` = số ván (không phải số mẫu). Từ chối dựng nếu ván mẫu được phân tích bằng nhiều bản Stockfish khác nhau; cảnh báo số ván dừng trước độ sâu đo do giới hạn thời gian.
 
 `python -m tools.benchmark_builder status` in số ván xong/chờ/lỗi và thời gian trung bình mỗi ván theo dải.
+
+Trong lúc `analyse` chạy, công cụ ghi ảnh chụp tiến trình `benchmark_progress.json` (ghi nguyên tử sau mỗi ván và khi kết thúc) vào thư mục dữ liệu của app bản cài và bản phát triển: `state` (`running`, `finished`, `stopped`, `failed`), `started_at`, `updated_at`, `workers`, `per_band`, `run {done, total, seconds_per_game, eta_s}` của lần chạy, `done`/`target` tổng và `bands[] {time_class, band, done, pending, failed, target}`. App đọc file này qua **`GET /benchmark/status`** → `{table: {installed, built_at?, groups?}, analysis: <ảnh chụp> | null}` và hiển thị trong Cài đặt (mục Bảng mức chuẩn, tự làm mới 30 giây một lần khi đang chạy). Ảnh chụp `running` không cập nhật quá `benchmark.progress_stale_min` phút thì trả `state: stalled` (tiến trình bị tắt ngang).
 
 Tải qua URL: mất kết nối giữa chừng thì nối lại bằng header `Range` từ byte đã nhận (tối đa 20 lần, giãn cách tăng dần); bộ giải nén nhận dòng byte liền mạch nên không phải đọc lại từ đầu.
 

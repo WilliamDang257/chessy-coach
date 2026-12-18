@@ -22,6 +22,7 @@ from pathlib import Path
 from backend.core.config import APP_ROOT, AppConfig, get_config
 from backend.engine.stockfish import StockfishProcess
 from tools.benchmark_builder.profiles import collect, evaluate_mainlines
+from tools.benchmark_builder.progress import ProgressWriter
 from tools.benchmark_builder.work import analyse_samples, build, open_work, sample
 
 DEFAULT_WORK = APP_ROOT / ".devdata" / "benchmark_work.sqlite"
@@ -87,6 +88,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         log(f"Đã lấy thêm {added} ván mẫu.")
     elif args.cmd == "analyse":
+        time_classes = args.time_classes.split(",") if args.time_classes else None
+        writer = ProgressWriter(conn, time_classes, args.per_band, args.workers)
+        last = [0, 0]
+
+        def progress(done: int, total: int) -> None:
+            last[:] = [done, total]
+            writer.write("running", done, total)
+
+        state = "failed"
         try:
             asyncio.run(
                 analyse_samples(
@@ -96,12 +106,17 @@ def main(argv: list[str] | None = None) -> int:
                     threads=args.threads,
                     limit=args.limit,
                     log=log,
-                    time_classes=args.time_classes.split(",") if args.time_classes else None,
+                    time_classes=time_classes,
                     per_band=args.per_band,
+                    on_progress=progress,
                 )
             )
+            state = "finished"
         except KeyboardInterrupt:
+            state = "stopped"
             log("Đã dừng; chạy lại lệnh analyse để tiếp tục.")
+        finally:
+            writer.write(state, *last)
     elif args.cmd == "profiles":
         if args.source:
             try:

@@ -203,6 +203,7 @@ async def analyse_samples(
     engine_factory: Callable[[int], Any] | None = None,
     time_classes: list[str] | None = None,
     per_band: int | None = None,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> int:
     """Phân tích ván ``pending``, xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối.
 
@@ -239,6 +240,8 @@ async def analyse_samples(
     total = len(pending)
     done = 0
     started = time.monotonic()
+    if on_progress:
+        on_progress(0, total)
 
     def make_engine(k: int) -> Any:
         if engine_factory is not None:
@@ -299,6 +302,8 @@ async def analyse_samples(
                 elapsed = time.monotonic() - started
                 eta = elapsed / done * (total - done)
                 log(f"{done}/{total} ván · {secs:.0f} s/ván · còn khoảng {eta / 3600:.1f} giờ")
+                if on_progress:
+                    on_progress(done, total)
         finally:
             await engine.stop()
 

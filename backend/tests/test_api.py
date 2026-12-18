@@ -1,5 +1,6 @@
 """Hợp đồng API qua TestClient (không có Stockfish: trỏ engine tới đường dẫn không tồn tại)."""
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -104,6 +105,17 @@ def test_settings_roundtrip_never_returns_token(client: TestClient) -> None:
     assert "lip_secret" not in str(body)
     assert client.put("/api/settings", json={"lichess_token": ""}).json()["has_lichess_token"] is False
     assert client.put("/api/settings", json={"language": "fr"}).status_code == 422
+
+
+def test_benchmark_status(client: TestClient, tmp_path: Path) -> None:
+    body = client.get("/api/benchmark/status").json()
+    assert body["analysis"] is None and "installed" in body["table"]
+    snap = {"state": "finished", "updated_at": "2026-12-18T10:00:00Z", "done": 5, "target": 5,
+            "run": {"done": 5, "total": 5}, "bands": []}  # fmt: skip
+    (tmp_path / "benchmark_progress.json").write_text(json.dumps(snap), encoding="utf-8")
+    assert client.get("/api/benchmark/status").json()["analysis"]["state"] == "finished"
+    (tmp_path / "benchmark_progress.json").write_text("{dở", encoding="utf-8")
+    assert client.get("/api/benchmark/status").json()["analysis"] is None
 
 
 def test_sync_endpoints(client: TestClient) -> None:

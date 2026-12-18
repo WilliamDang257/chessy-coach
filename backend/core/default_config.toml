@@ -104,6 +104,7 @@ profile_theory_plies = 20                 # độ nặng lý thuyết: 10 nướ
 profile_branch_share = 0.05               # một nhánh phải chiếm từ 5% số ván
 profile_early_finish_move = 30            # "kết thúc sớm" = ván xong trước nước 30
 profile_eval_depth = 20                   # độ sâu chấm thế cuối biến chính
+progress_stale_min = 30                   # Cài đặt: tiến trình phân tích không cập nhật quá x phút = đã ngừng
 
 [goals]
 min_sample_games = 10                     # chỉ số có ít hơn x ván mẫu: "chưa đủ dữ liệu", không xếp hạng

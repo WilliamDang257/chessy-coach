@@ -139,3 +139,10 @@ a.button { display: inline-block; padding: 0.2rem 0.7rem; border: 1px solid #d0d
 .mindset-edit { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.4rem 0; max-width: 420px; }
 .mindset-edit textarea { min-height: 3rem; font: inherit; }
 .settings .prefs { display: flex; flex-direction: column; gap: 0.4rem; }
+.benchmark-status .gap-bar { display: block; width: 100%; max-width: 420px; height: 10px; margin: 0.3rem 0; }
+.benchmark-status .gap-bar > span { background: var(--ok); }
+.benchmark-status .benchmark-bands { border-collapse: collapse; margin: 0.4rem 1.5rem 0.4rem 0; display: inline-table; vertical-align: top; }
+.benchmark-status .benchmark-bands caption { text-align: left; font-weight: 600; }
+.benchmark-status .benchmark-bands td, .benchmark-status .benchmark-bands th { padding: 0.1rem 0.6rem 0.1rem 0; text-align: left; }
+.explain .explain-summary { font-weight: 600; }
+.explain .explain-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }

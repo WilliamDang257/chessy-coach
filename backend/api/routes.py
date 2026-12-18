@@ -22,6 +22,7 @@ from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import plan as plans
 from backend.goals import service as goals_service
+from backend.goals.benchmark_status import benchmark_status
 from backend.openings import repertoire as repertoire_mod
 from backend.profile import cards
 from backend.profile import mindset as mindset_profile
@@ -334,6 +335,12 @@ def _settings_view(ctx: AppContext) -> dict[str, Any]:
 @router.get("/settings")
 async def get_settings(ctx: Ctx) -> dict[str, Any]:
     return _settings_view(ctx)
+
+
+@router.get("/benchmark/status")
+async def get_benchmark_status(ctx: Ctx) -> dict[str, Any]:
+    """Bảng mức chuẩn đang cài và tiến trình phân tích của công cụ dựng bảng (nếu đang chạy)."""
+    return benchmark_status(ctx.data_dir, ctx.cfg)
 
 
 @router.put("/settings")

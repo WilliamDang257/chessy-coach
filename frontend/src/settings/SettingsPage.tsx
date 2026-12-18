@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { Settings, SettingsUpdate, SyncStatus, CoachPrefs } from '../api/types'
 import { LANGUAGES, type Language } from '../i18n'
+import { BenchmarkStatus } from './BenchmarkStatus'
 import { ClaudeSetup } from './ClaudeSetup'
 import { errorText } from '../lib/errors'
 
@@ -144,6 +145,8 @@ export function SettingsPage() {
           </div>
         ))}
       </section>
+
+      <BenchmarkStatus />
 
       <ClaudeSetup language={settings.language} />
 
