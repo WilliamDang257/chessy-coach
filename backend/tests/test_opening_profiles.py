@@ -121,9 +121,10 @@ async def test_collect_and_build_profiles(tmp_path: Path, book: OpeningBook) -> 
         "SELECT * FROM opening_profiles WHERE family = 'Caro-Kann Defense' AND band = '1800-1900'"
     )
     assert caro.fetchone()["black_win"] == 1
-    assert mainline_epd(book, "Caro-Kann Defense") == chess.Board(
-        "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
-    ).epd()
+    assert (
+        mainline_epd(book, "Caro-Kann Defense")
+        == chess.Board("rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2").epd()
+    )
 
 
 def test_http_download_resumes_after_reset(monkeypatch: pytest.MonkeyPatch) -> None:

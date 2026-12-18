@@ -37,7 +37,6 @@ from backend.tools.registry import ToolRegistry
 log = logging.getLogger(__name__)
 
 
-
 @dataclass
 class AppContext:
     cfg: AppConfig
