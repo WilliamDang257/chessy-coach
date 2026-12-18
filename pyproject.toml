@@ -18,6 +18,7 @@ dependencies = [
   "keyring>=25",
   "pywebview>=6.2",  # cửa sổ app (WebView2 qua pythonnet)
   "mcp>=2.3,<3",  # MCP server (M3), tiến trình riêng chesscoach-mcp
+  "fsrs>=6,<7",  # lịch ôn thẻ (py-fsrs)
 ]
 
 [project.scripts]

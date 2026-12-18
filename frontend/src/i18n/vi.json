@@ -9,7 +9,8 @@
     "goals": "Mục tiêu",
     "settings": "Cài đặt",
     "tips": "Mẹo & thuật ngữ",
-    "puzzles": "Puzzle"
+    "puzzles": "Puzzle",
+    "review": "Ôn tập"
   },
   "common": {
     "loading": "Đang tải…",
@@ -609,5 +610,29 @@
       "endgame_minor": "Tàn cuộc tượng/mã",
       "endgame_queen": "Tàn cuộc hậu"
     }
+  },
+  "review": {
+    "title": "Ôn tập",
+    "counts": "{{due}} thẻ đến hạn · tổng {{total}} thẻ",
+    "fromGame": "Ván {{white}} – {{black}} ({{date}}): bạn đã đi {{move}} ở thế này.",
+    "openGame": "Mở ván",
+    "fromPuzzle": "Puzzle bạn từng giải sai (Elo {{rating}}).",
+    "find": "Tìm nước tốt nhất.",
+    "next": "Thẻ tiếp",
+    "nextDue": "Thẻ vừa ôn sẽ đến hạn lại lúc {{date}}.",
+    "empty": "Chưa có thẻ ôn. Thẻ được tạo tự động từ sai lầm trong ván đã phân tích và puzzle giải sai.",
+    "allDone": "Đã ôn hết thẻ đến hạn. Thẻ tiếp theo đến hạn lúc {{date}}.",
+    "kind": {
+      "mistake": "sai lầm của bạn",
+      "opening": "khai cuộc",
+      "puzzle": "puzzle"
+    },
+    "grade": {
+      "hard": "Khó",
+      "good": "Được",
+      "easy": "Dễ"
+    },
+    "addCard": "Thêm vào thẻ ôn",
+    "cardAdded": "Đã thêm thẻ ôn #{{id}}"
   }
 }

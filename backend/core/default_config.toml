@@ -130,6 +130,13 @@ initial_rd = 350.0
 initial_volatility = 0.06
 tau = 0.5                                 # Glicko-2: độ thay đổi volatility (0.3-1.2)
 
+[review]
+mistake_kinds = ["mistake", "blunder", "missed_tactic"]  # sai lầm của người dùng được tạo thẻ ôn
+desired_retention = 0.9                   # FSRS
+enable_fuzzing = true                     # FSRS: dàn ngày đến hạn để thẻ không dồn cùng ngày
+due_limit = 20                            # số thẻ tối đa mỗi lần lấy
+minutes_per_card = 1.0                    # ước tính thời gian ôn một thẻ (trừ vào quỹ tuần của kế hoạch)
+
 [rating_map]
 # Quy đổi Elo Chess.com -> thang Lichess của bảng mức chuẩn: các cặp [chesscom, lichess], nội suy tuyến tính.
 # GẦN ĐÚNG: Lichess thường cao hơn, chênh khoảng 300-400 ở trình thấp và gần 0 quanh 2500 (khảo sát

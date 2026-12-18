@@ -367,7 +367,9 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `GET/POST` | `/games/{id}/notes` | Ghi chú phiên hỏi đáp |
 | `GET` | `/knowledge/lookup` | Cổng kiến thức (dùng cho `lookup_knowledge`) |
 | `POST` | `/knowledge/import` | Nạp PGN, sách PDF/EPUB, ghi chú, opening book |
+| `GET` | `/training/due` | Thẻ ôn đến hạn (kèm ngữ cảnh ván hoặc puzzle) |
 | `POST` | `/training/{card_id}/answer` | Ghi kết quả ôn tập FSRS |
+| `POST/DELETE` | `/training/cards` · `/training/{card_id}` | Thêm thẻ từ một nước của ván; tạm ẩn thẻ |
 | `GET/POST` | `/puzzles/status` · `/puzzles/import` | Trạng thái kho puzzle; nạp file puzzle Lichess (chạy nền, có tiến độ) |
 | `GET` | `/puzzles?themes=&exclude=&rating_min=&rating_max=&count=` | Bộ puzzle theo bộ lọc (nguồn cho get\_puzzles) |
 | `POST` | `/puzzles/{id}/attempt` · `GET` `/puzzles/ratings` | Ghi lượt giải, cập nhật Elo puzzle theo nhóm chủ đề |

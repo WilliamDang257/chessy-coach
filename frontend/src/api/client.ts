@@ -1,6 +1,8 @@
 import type {
   AttemptResult,
+  CardAnswer,
   CoachRules,
+  DueCards,
   ExplainDepth,
   Explanation,
   GameDetail,
@@ -95,6 +97,12 @@ export const api = {
   puzzleAttempt: (id: string, body: { solved: boolean; revealed?: boolean; seconds?: number }) =>
     request<AttemptResult>('POST', `/api/puzzles/${id}/attempt`, body),
   puzzleRatings: () => request<ThemeRating[]>('GET', '/api/puzzles/ratings'),
+  dueCards: (limit?: number) => request<DueCards>('GET', `/api/training/due${limit ? `?limit=${limit}` : ''}`),
+  answerCard: (id: number, body: { correct: boolean; rating?: 'hard' | 'good' | 'easy'; seconds?: number }) =>
+    request<CardAnswer>('POST', `/api/training/${id}/answer`, body),
+  addCard: (gameId: number, ply: number) =>
+    request<{ card_id: number }>('POST', '/api/training/cards', { game_id: gameId, ply }),
+  suspendCard: (id: number) => request<unknown>('DELETE', `/api/training/${id}`),
   setView: (view: { kind: 'game' | 'puzzle' | 'analysis'; ref_id?: string; ply?: number; fen: string }) =>
     request<unknown>('PUT', '/api/view/current', view),
 }

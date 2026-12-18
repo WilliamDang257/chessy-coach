@@ -362,7 +362,7 @@ def test_save_session_note_validates_and_updates(scholar: tuple[TestClient, int]
             ],
         },
     )
-    assert ok["note_id"] and ok["review_plies"] == [6] and ok["cards_created"] is False
+    assert ok["note_id"] and ok["review_plies"] == [6] and ok["cards_created"] == [6]
     m = (
         ctx_of(c)
         .conn.execute("SELECT mindset_feedback, mindset_user_label FROM mistakes WHERE ply = 6")

@@ -21,6 +21,7 @@ from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import service as goals_service
+from backend.profile import cards
 from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
 
@@ -432,9 +433,71 @@ async def puzzles(
 
 @router.post("/puzzles/{puzzle_id}/attempt")
 async def puzzle_attempt(ctx: Ctx, puzzle_id: str, body: AttemptIn) -> dict[str, Any]:
-    return puzzle_store.record_attempt(
+    """Ghi lượt giải; giải sai hoặc xem đáp án thì puzzle vào lịch ôn FSRS."""
+    result = puzzle_store.record_attempt(
         ctx.conn, ctx.cfg.puzzles, puzzle_id, solved=body.solved, seconds=body.seconds, revealed=body.revealed
     )
+    result["card_id"] = None if result["solved"] else cards.puzzle_card(ctx.conn, puzzle_id)
+    return result
+
+
+# --- thẻ ôn FSRS (M9) ---------------------------------------------------------------------------------------
+
+
+class CardAnswerIn(BaseModel):
+    correct: bool
+    rating: Literal["hard", "good", "easy"] | None = None
+    seconds: float | None = Field(default=None, ge=0)
+
+
+class CardIn(BaseModel):
+    game_id: int
+    ply: int = Field(ge=1)
+
+
+@router.get("/training/due")
+async def training_due(
+    ctx: Ctx,
+    limit: Annotated[int | None, Query(ge=1, le=100)] = None,
+    kind: Literal["mistake", "opening", "puzzle"] | None = None,
+) -> dict[str, Any]:
+    return cards.due_cards(ctx.conn, limit=limit or ctx.cfg.review.due_limit, kind=kind)
+
+
+@router.post("/training/cards")
+async def training_add_card(ctx: Ctx, body: CardIn) -> dict[str, Any]:
+    """Nút “Thêm vào thẻ ôn” ở trang ván."""
+    card_id = cards.card_for_ply(ctx.conn, body.game_id, body.ply, "app")
+    if card_id is None:
+        raise AppError("invalid_ply", "Chỉ tạo thẻ cho nước của bạn trong ván đã phân tích")
+    return {"card_id": card_id}
+
+
+@router.post("/training/{card_id}/answer")
+async def training_answer(ctx: Ctx, card_id: int, body: CardAnswerIn) -> dict[str, Any]:
+    """Ghi kết quả ôn (FSRS). Thẻ puzzle còn cập nhật Elo puzzle (lượt giải nguồn ``review``)."""
+    result = cards.answer_card(
+        ctx.conn, ctx.cfg.review, card_id, correct=body.correct, seconds=body.seconds, rating=body.rating
+    )
+    row = ctx.conn.execute("SELECT puzzle_id FROM review_cards WHERE id = ?", (card_id,)).fetchone()
+    if row["puzzle_id"] is not None:
+        attempt = puzzle_store.record_attempt(
+            ctx.conn,
+            ctx.cfg.puzzles,
+            row["puzzle_id"],
+            solved=body.correct,
+            seconds=body.seconds,
+            revealed=False,
+            source="review",
+        )
+        result["ratings"] = attempt["ratings"]
+    return result
+
+
+@router.delete("/training/{card_id}")
+async def training_suspend(ctx: Ctx, card_id: int) -> dict[str, Any]:
+    cards.suspend_card(ctx.conn, card_id)
+    return {"card_id": card_id, "suspended": True}
 
 
 # --- công cụ (M3 MCP server và chat trong app) ------------------------------------------------------------

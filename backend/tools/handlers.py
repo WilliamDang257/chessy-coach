@@ -20,6 +20,7 @@ from backend.goals import service as goals_service
 from backend.goals.metrics import Score, classify_move, win_probability
 from backend.openings.book import family_of
 from backend.openings.explorer import explorer_stats
+from backend.profile.cards import card_for_ply
 from backend.puzzles.store import PuzzleFilter, select_puzzles, store_state
 from backend.tactics.features import direct_facts
 from backend.tactics.mindset import LABELS
@@ -86,11 +87,15 @@ async def save_session_note(ctx: AppContext, p: SaveSessionNote) -> dict[str, An
     except Exception:
         conn.execute("ROLLBACK")
         raise
+    cards = {ply: card_for_ply(conn, p.game_id, ply, "claude") for ply in sorted(set(p.review_plies))}
     return {
         "note_id": cur.lastrowid,
         "review_plies": sorted(set(p.review_plies)),
         "mindset_updates": len(p.mindset_updates),
-        "cards_created": False,  # thẻ ôn FSRS có từ giai đoạn 5; các nước đã được lưu để tạo thẻ sau
+        "cards_created": [ply for ply, card in cards.items() if card is not None],
+        "cards_skipped": [
+            ply for ply, card in cards.items() if card is None
+        ],  # nước của đối thủ/chưa phân tích
     }
 
 

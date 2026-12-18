@@ -28,6 +28,7 @@ from backend.engine.service import AnalysisService
 from backend.engine.stockfish import EngineUnavailable, StockfishProcess
 from backend.goals.skills import SkillService
 from backend.openings.book import OpeningBook, load_into_db
+from backend.profile.cards import sync_mistake_cards
 from backend.puzzles.service import PuzzleImporter
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
@@ -64,16 +65,22 @@ class AppContext:
     _tasks: list[asyncio.Task[None]] = field(default_factory=list)
 
     async def _on_game_analyzed(self, data: dict[str, Any]) -> None:
-        """Tính sẵn game digest (nhanh: chỉ đọc move_analysis và đi lại các nước)."""
+        """Tính sẵn game digest (chỉ đọc move_analysis và đi lại các nước) và tạo thẻ ôn cho sai lầm."""
+        game_id = int(data["game_id"])
         try:
-            get_digest(self.conn, self.cfg, int(data["game_id"]))
+            get_digest(self.conn, self.cfg, game_id)
         except Exception:
-            log.exception("Không tính được game digest cho ván %s", data.get("game_id"))
+            log.exception("Không tính được game digest cho ván %s", game_id)
+        try:
+            sync_mistake_cards(self.conn, self.cfg.review, game_id=game_id)
+        except Exception:
+            log.exception("Không tạo được thẻ ôn cho ván %s", game_id)
 
     async def start(self, *, run_background: bool = True) -> None:
         cfg = self.cfg
         self.conn = open_database(self.data_dir / "chesscoach.db")
         load_into_db(self.conn)
+        sync_mistake_cards(self.conn, cfg.review)  # thẻ ôn cho sai lầm của các ván đã phân tích trước đó
         self.book = OpeningBook.from_db(self.conn)
         self.bus = EventBus()
         self.queue = JobQueue(self.conn, retry_delays_s=cfg.sync.retry_delays_s)

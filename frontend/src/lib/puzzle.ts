@@ -27,7 +27,7 @@ export function applyUci(fen: string, uci: string): string {
  * (nước của đối phương, UI tự đi sau một nhịp bằng ``applyReply``).
  */
 export function playMove(
-  puzzle: Puzzle,
+  puzzle: Pick<Puzzle, 'solution'>,
   progress: PuzzleProgress,
   from: string,
   to: string,

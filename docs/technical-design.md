@@ -9,6 +9,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
 - 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
 - 2026-12-18: MCP server (`mcp_server`, SDK `mcp` 2.3): khi app chưa mở vẫn công bố danh mục đóng gói kèm, lời gọi trả `app_not_running`; đóng gói thêm `chesscoach-mcp.exe` dùng chung `_internal` với app.
+- 2026-12-18: thẻ ôn FSRS (migration 008, `backend/profile/cards.py`): thêm cột `fen`, `game_id`, `ply`, `puzzle_id`, `state`, `step`, `last_review`, `suspended`, `created_at` (thay `epd`), bảng `card_reviews`; `save_session_note` tạo thẻ (`cards_created`, `cards_skipped`).
 - 2026-12-18: kho puzzle (migration 007): cột `puzzles.themes`, bảng `puzzle_attempts`; nạp kho chạy ở luồng riêng thay cho job `puzzle_import`; `get_puzzles` hoạt động, khoảng Elo tùy chọn.
 - 2026-12-18: `GET /games/{id}/notes`; trang ván có mục Claude (nút “Hỏi về ván này”, câu hỏi gợi ý, ghi chú phiên); Cài đặt có mục Kết nối Claude Desktop.
 
@@ -31,7 +32,8 @@ chesscoach/
 │  │                              #     features.py (đặc trưng thế cờ), explain.py (5 tầng), mindset.py
 │  ├─ knowledge/                 # M7 + cổng lookup_knowledge + pipeline nạp
 │  ├─ sync/                      # M8: GameSource, adapter chesscom.py, lichess.py
-│  ├─ profile/                   # M9: hồ sơ, FSRS, ghi chú phiên
+│  ├─ puzzles/                   # M6/M9: kho puzzle Lichess, chọn bài, Elo Glicko-2 theo nhóm chủ đề
+│  ├─ profile/                   # M9: hồ sơ, FSRS (cards.py), ghi chú phiên
 │  ├─ endgame/                   # M10: client Lichess Tablebase
 │  ├─ goals/                     # M11: chỉ số, mức chuẩn, gap, kế hoạch, bài tập
 │  ├─ coach/                     # M12: LLMProvider + adapter anthropic/openai/gemini,
@@ -206,19 +208,37 @@ CREATE TABLE repertoire (
   UNIQUE (color, epd)
 );
 
-CREATE TABLE review_cards (
+CREATE TABLE review_cards (              -- migration 008
   id            INTEGER PRIMARY KEY,
-  epd           TEXT NOT NULL,
-  answer_moves  TEXT NOT NULL,           -- JSON UCI
+  fen           TEXT NOT NULL,           -- thế cờ người ôn phải đi (FEN đầy đủ)
+  answer_moves  TEXT NOT NULL,           -- JSON UCI: nước đúng (mistake/opening) hoặc cả lời giải (puzzle)
   kind          TEXT NOT NULL CHECK (kind IN ('mistake','opening','puzzle')),
   source        TEXT NOT NULL,           -- app / claude / coach
   mistake_id    INTEGER REFERENCES mistakes(id) ON DELETE SET NULL,
-  repertoire_id INTEGER REFERENCES repertoire(id) ON DELETE SET NULL,
+  game_id       INTEGER REFERENCES games(id) ON DELETE CASCADE,
+  ply           INTEGER,                 -- giữ thẻ khi phân tích lại ván (mistakes bị ghi lại)
+  repertoire_id INTEGER,
+  puzzle_id     TEXT,
   due           TEXT NOT NULL,
+  state         INTEGER NOT NULL DEFAULT 1,  -- FSRS: 1 learning, 2 review, 3 relearning
+  step          INTEGER,
   stability     REAL, difficulty REAL,
-  reps INTEGER NOT NULL DEFAULT 0, lapses INTEGER NOT NULL DEFAULT 0
+  last_review   TEXT,
+  reps INTEGER NOT NULL DEFAULT 0, lapses INTEGER NOT NULL DEFAULT 0,
+  suspended     INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL
 );
-CREATE INDEX idx_cards_due ON review_cards(due);
+CREATE INDEX idx_cards_due ON review_cards(suspended, due);
+CREATE UNIQUE INDEX idx_cards_game_ply ON review_cards(game_id, ply) WHERE game_id IS NOT NULL;
+CREATE UNIQUE INDEX idx_cards_puzzle ON review_cards(puzzle_id) WHERE puzzle_id IS NOT NULL;
+CREATE TABLE card_reviews (              -- nhật ký ôn (repertoire_recall, tối ưu FSRS sau này)
+  id INTEGER PRIMARY KEY,
+  card_id INTEGER NOT NULL REFERENCES review_cards(id) ON DELETE CASCADE,
+  reviewed_at TEXT NOT NULL,
+  rating INTEGER NOT NULL,               -- 1 again, 2 hard, 3 good, 4 easy
+  correct INTEGER NOT NULL,
+  seconds REAL
+);
 
 CREATE TABLE goals (
   id               INTEGER PRIMARY KEY,
@@ -545,6 +565,13 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Puzzle được chọn trong khoảng rating nhóm ±150 (mặc định, chỉnh được trong Cài đặt), lọc theo độ phổ biến tối thiểu 80 và số lượt giải tối thiểu 1.000, ưu tiên `popularity` cao, bỏ bài đã giải đúng trong 30 ngày.
 - Mã nguồn: `backend/puzzles/` (`glicko2.py` theo bài của Glickman 2012, `themes.py` 18 nhóm gộp từ nhãn Lichess, `store.py` nạp/chọn/ghi lượt giải, `service.py` nạp nền). Cấu hình `[puzzles]`. Nhóm của bộ lọc = nhóm của chủ đề đầu tiên có nhóm, không có thì `overall`. Nhiều chủ đề = giao (ví dụ `fork` + `middlegame`). Lấy `count × candidate_factor` bài phổ biến nhất trong bộ lọc rồi chọn ngẫu nhiên `count` bài.
 - Nạp kho (`POST /puzzles/import`): tải `puzzles.url` (khoảng 300 MB nén) theo luồng, giải nén `.zst` và ghi theo lô `batch_size` trong luồng riêng với kết nối SQLite riêng; không đi qua hàng đợi `jobs` (một worker) để không chặn phân tích ván. Nạp lại ghi đè theo `PuzzleId`. Trạng thái kho lưu ở `settings.puzzle_store` (`count`, `imported_at`, `source`).
+
+### Thẻ ôn FSRS
+
+- Nguồn thẻ: sai lầm của người dùng có `kind` trong `review.mistake_kinds` (tạo khi khởi động cho các ván đã phân tích và sau mỗi sự kiện `game_analyzed`); nước Claude chọn trong `save_session_note.review_plies` (chỉ nước của người dùng, nước khác vào `cards_skipped`); nút “Thêm vào thẻ ôn” (`POST /training/cards`); puzzle giải sai hoặc xem đáp án; biến khai cuộc trong repertoire (giai đoạn 5.3).
+- Thẻ `mistake` khóa theo (`game_id`, `ply`) nên giữ lịch ôn khi phân tích lại ván; đáp án là `move_analysis.best_uci` (một nước). Thẻ puzzle bắt đầu sau nước đầu của đối phương, đáp án là cả lời giải.
+- Lịch ôn: thư viện `fsrs` (`review.desired_retention`, `review.enable_fuzzing`). Sai = Again; đúng = Good, người dùng có thể chọn Hard/Easy. Ôn thẻ puzzle còn ghi lượt giải nguồn `review` và cập nhật Elo puzzle.
+- API: `GET /training/due?limit=&kind=` (`due_count`, `total`, `next_due`, `cards[]` kèm ngữ cảnh ván hoặc puzzle), `POST /training/{id}/answer` (`correct`, `rating?`, `seconds?`), `POST /training/cards`, `DELETE /training/{id}` (tạm ẩn).
 
 ### Repertoire suy ra từ ván
 

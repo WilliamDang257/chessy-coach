@@ -318,3 +318,42 @@ export interface AttemptResult {
   solved: boolean
   ratings: { group: string; before: number; after: number }[]
 }
+
+// Thẻ ôn FSRS (M9)
+export interface ReviewCard {
+  id: number
+  kind: 'mistake' | 'opening' | 'puzzle'
+  source: string
+  fen: string
+  answer: string[]
+  answer_san: string[]
+  to_move: 'white' | 'black'
+  due: string
+  reps: number
+  lapses: number
+  game?: {
+    game_id: number
+    ply: number
+    played_san: string
+    mistake_kind: string | null
+    motif: string | null
+    mindset: string | null
+    white: string | null
+    black: string | null
+    played_at: string
+  }
+  puzzle?: { id: string; rating: number; themes: string[] }
+}
+export interface DueCards {
+  due_count: number
+  total: number
+  next_due: string | null
+  cards: ReviewCard[]
+}
+export interface CardAnswer {
+  card_id: number
+  rating: 'again' | 'hard' | 'good' | 'easy'
+  due: string
+  state: string
+  ratings?: { group: string; before: number; after: number }[]
+}

@@ -9,7 +9,8 @@
     "goals": "Goals",
     "settings": "Settings",
     "tips": "Tips & glossary",
-    "puzzles": "Puzzles"
+    "puzzles": "Puzzles",
+    "review": "Review"
   },
   "common": {
     "loading": "Loading…",
@@ -609,5 +610,29 @@
       "endgame_minor": "Minor piece endgame",
       "endgame_queen": "Queen endgame"
     }
+  },
+  "review": {
+    "title": "Review",
+    "counts": "{{due}} cards due · {{total}} cards in total",
+    "fromGame": "Game {{white}} – {{black}} ({{date}}): you played {{move}} in this position.",
+    "openGame": "Open game",
+    "fromPuzzle": "A puzzle you missed before (rating {{rating}}).",
+    "find": "Find the best move.",
+    "next": "Next card",
+    "nextDue": "That card is due again at {{date}}.",
+    "empty": "No review cards yet. Cards are created automatically from mistakes in analysed games and from missed puzzles.",
+    "allDone": "All due cards reviewed. The next card is due at {{date}}.",
+    "kind": {
+      "mistake": "your mistake",
+      "opening": "opening",
+      "puzzle": "puzzle"
+    },
+    "grade": {
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy"
+    },
+    "addCard": "Add to review cards",
+    "cardAdded": "Review card #{{id}} added"
   }
 }

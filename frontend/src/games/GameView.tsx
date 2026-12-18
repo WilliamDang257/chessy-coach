@@ -18,6 +18,23 @@ type Retry = { ply: number; feedback: { kind: 'correct' | 'wrong'; san: string }
 
 const BAD = new Set(['inaccuracy', 'mistake', 'blunder'])
 
+/** Nút “Thêm vào thẻ ôn” cho một nước của người dùng (thẻ đã có thì giữ lịch ôn). */
+function AddCardButton({ gameId, ply }: { gameId: number; ply: number }) {
+  const { t } = useTranslation()
+  const [message, setMessage] = useState<string | null>(null)
+  const add = () =>
+    api.addCard(gameId, ply).then(
+      (r) => setMessage(t('review.cardAdded', { id: r.card_id })),
+      (e: unknown) => setMessage(errorText(t, e)),
+    )
+  return (
+    <p className="add-card">
+      <button onClick={() => void add()}>{t('review.addCard')}</button>
+      {message && <span className="muted"> {message}</span>}
+    </p>
+  )
+}
+
 export function GameView({ id }: { id: number }) {
   const { t } = useTranslation()
   const [game, setGame] = useState<GameDetail | null>(null)
@@ -206,6 +223,7 @@ export function GameView({ id }: { id: number }) {
             )
           )}
 
+          {!retry && current?.is_user_move && <AddCardButton key={ply} gameId={game.id} ply={ply} />}
           {!retry && ply > 0 && <ExplainPanel gameId={game.id} ply={ply} />}
 
           <ol className="move-list">

@@ -173,6 +173,14 @@ class PuzzlesConfig(_Strict):
     tau: float = Field(gt=0)
 
 
+class ReviewConfig(_Strict):
+    mistake_kinds: list[Literal["inaccuracy", "mistake", "blunder", "missed_tactic"]]
+    desired_retention: float = Field(gt=0, lt=1)
+    enable_fuzzing: bool
+    due_limit: int = Field(gt=0)
+    minutes_per_card: float = Field(gt=0)
+
+
 class RatingMapConfig(_Strict):
     chesscom_rapid: list[tuple[int, int]]
     chesscom_classical: list[tuple[int, int]]
@@ -238,6 +246,7 @@ class AppConfig(_Strict):
     benchmark: BenchmarkConfig
     goals: GoalsConfig
     puzzles: PuzzlesConfig
+    review: ReviewConfig
     rating_map: RatingMapConfig
     classification: ClassificationConfig
     winprob: WinProbConfig
