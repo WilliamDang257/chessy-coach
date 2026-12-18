@@ -37,7 +37,7 @@ package = [
 include = ["backend*", "mcp_server*", "tools*"]
 
 [tool.setuptools.package-data]
-backend = ["core/default_config.toml", "db/migrations/*.sql"]
+backend = ["core/default_config.toml", "db/migrations/*.sql", "coach/*.json", "coach/rules/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

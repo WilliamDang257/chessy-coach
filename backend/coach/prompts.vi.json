@@ -1,0 +1,38 @@
+{
+  "analyse_game": {
+    "title": "Phân tích ván",
+    "description": "Bắt đầu phiên hỏi đáp cho một ván",
+    "arguments": [{ "name": "game_id", "description": "Mã ván (trong app: Hỏi về ván này)", "required": true }],
+    "text": "Phiên hỏi đáp ván #{game_id}.\nQuy tắc của luồng này: gọi get_player_profile, rồi get_game và list_mistakes cho ván #{game_id}; tóm tắt ván trong 3-5 câu chỉ từ số liệu công cụ; liệt kê suggested_questions đánh số để tôi chọn."
+  },
+  "opening_review": {
+    "title": "Ôn khai cuộc của ván này",
+    "description": "Xem lại phần khai cuộc của một ván",
+    "arguments": [{ "name": "game_id", "description": "Mã ván", "required": true }],
+    "text": "Ôn khai cuộc ván #{game_id}.\nQuy tắc: gọi get_game để biết tên khai cuộc và nước rời lý thuyết, lookup_knowledge (opening, stats) ở thế cờ đó, compare_with_past để xem tôi chơi khai cuộc này thế nào; chỉ nêu nước có trong kết quả công cụ."
+  },
+  "three_lessons": {
+    "title": "Tìm 3 bài học",
+    "description": "Ba bài học quan trọng nhất từ một ván",
+    "arguments": [{ "name": "game_id", "description": "Mã ván", "required": true }],
+    "text": "Tìm 3 bài học từ ván #{game_id}.\nQuy tắc: gọi list_mistakes, explain_move (độ sâu ngắn) cho các sai lầm lớn nhất; mỗi bài học một câu kèm một việc cụ thể để tập; nhãn tư duy nói dạng giả thuyết."
+  },
+  "end_session": {
+    "title": "Kết thúc phiên",
+    "description": "Tóm tắt bài học và lưu vào app",
+    "arguments": [{ "name": "game_id", "description": "Mã ván", "required": true }],
+    "text": "Kết thúc phiên ván #{game_id}.\nQuy tắc: tóm 1-3 bài học, đề xuất các nước nên tạo thẻ ôn và câu hỏi đã hỏi; chờ tôi đồng ý rồi mới gọi save_session_note."
+  },
+  "set_goal": {
+    "title": "Đặt mục tiêu",
+    "description": "Đặt mục tiêu rating và xem khoảng cách",
+    "arguments": [],
+    "text": "Tôi muốn đặt mục tiêu rating.\nQuy tắc: hỏi Elo đích, nền tảng, thể thức, thời hạn, số giờ mỗi tuần nếu tôi chưa nói; gọi set_goal rồi get_gap_analysis; giải thích 2-3 điểm yếu ưu tiên từ số liệu, nói rõ khi thiếu dữ liệu."
+  },
+  "weekly_review": {
+    "title": "Đánh giá tuần",
+    "description": "Xem tiến bộ tuần và chọn trọng tâm tuần mới",
+    "arguments": [{ "name": "goal_id", "description": "Mã mục tiêu (bỏ trống: mục tiêu đang theo)", "required": false }],
+    "text": "Đánh giá tuần cho mục tiêu {goal_id}.\nQuy tắc: gọi get_progress và get_gap_analysis; nhận xét tiến bộ và chỉ số chững lại; thống nhất 1-3 trọng tâm với tôi rồi mới gọi save_plan."
+  }
+}

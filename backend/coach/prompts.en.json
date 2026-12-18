@@ -1,0 +1,38 @@
+{
+  "analyse_game": {
+    "title": "Analyse a game",
+    "description": "Start a Q&A session about one game",
+    "arguments": [{ "name": "game_id", "description": "Game id (in the app: Ask about this game)", "required": true }],
+    "text": "Q&A session for game #{game_id}.\nRules for this flow: call get_player_profile, then get_game and list_mistakes for game #{game_id}; summarise the game in 3-5 sentences using only tool data; list suggested_questions numbered so I can pick one."
+  },
+  "opening_review": {
+    "title": "Review this game's opening",
+    "description": "Look back at the opening of one game",
+    "arguments": [{ "name": "game_id", "description": "Game id", "required": true }],
+    "text": "Opening review for game #{game_id}.\nRules: call get_game for the opening name and where theory ended, lookup_knowledge (opening, stats) at that position, compare_with_past to see how I play this opening; only mention moves found in tool results."
+  },
+  "three_lessons": {
+    "title": "Find 3 lessons",
+    "description": "The three most important lessons from one game",
+    "arguments": [{ "name": "game_id", "description": "Game id", "required": true }],
+    "text": "Find 3 lessons from game #{game_id}.\nRules: call list_mistakes and explain_move (short) for the biggest mistakes; one sentence per lesson with one concrete thing to practise; phrase mindset labels as hypotheses."
+  },
+  "end_session": {
+    "title": "End the session",
+    "description": "Summarise the lessons and save them in the app",
+    "arguments": [{ "name": "game_id", "description": "Game id", "required": true }],
+    "text": "End of session for game #{game_id}.\nRules: summarise 1-3 lessons, propose moves for review cards and the questions already asked; wait for my agreement before calling save_session_note."
+  },
+  "set_goal": {
+    "title": "Set a goal",
+    "description": "Set a rating goal and see the gap",
+    "arguments": [],
+    "text": "I want to set a rating goal.\nRules: ask for target rating, platform, time control, deadline and hours per week if I have not said them; call set_goal then get_gap_analysis; explain the 2-3 priority weaknesses from the data and say when data is missing."
+  },
+  "weekly_review": {
+    "title": "Weekly review",
+    "description": "Review the week's progress and pick next week's focus",
+    "arguments": [{ "name": "goal_id", "description": "Goal id (empty: the active goal)", "required": false }],
+    "text": "Weekly review for goal {goal_id}.\nRules: call get_progress and get_gap_analysis; comment on progress and metrics that stalled; agree on 1-3 focus areas with me before calling save_plan."
+  }
+}

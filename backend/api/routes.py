@@ -14,6 +14,7 @@ from backend import __version__
 from backend.api.common import AppError, get_ctx, require_token
 from backend.api.games_query import game_detail, game_explain, list_games
 from backend.coach.questions import suggested_questions, user_language
+from backend.coach.rules import coach_rules, project_instructions, prompt_list, rules_version
 from backend.context import AppContext
 from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
@@ -353,9 +354,29 @@ async def abandon_goal(ctx: Ctx, goal_id: int) -> dict[str, Any]:
 
 
 @router.get("/tools")
-async def tools(ctx: Ctx) -> dict[str, Any]:
-    """Schema các công cụ (MCP server công bố nguyên danh sách này cho Claude)."""
-    return {"tools": ctx.tools.schemas()}
+async def tools(ctx: Ctx, lang: Literal["vi", "en"] | None = None) -> dict[str, Any]:
+    """Schema các công cụ và mẫu câu lệnh (MCP server công bố nguyên danh sách này cho Claude)."""
+    language = lang or user_language(ctx.conn)
+    return {
+        "tools": ctx.tools.schemas(),
+        "prompts": prompt_list(language),
+        "instructions": project_instructions(language),
+        "rules_version": rules_version(),
+    }
+
+
+@router.get("/coach/rules")
+async def get_coach_rules(ctx: Ctx, lang: Literal["vi", "en"] | None = None) -> dict[str, Any]:
+    """Bộ quy tắc AI coach: bản rút gọn (Project instructions) và bản đầy đủ, kèm phiên bản."""
+    language = lang or user_language(ctx.conn)
+    full, full_lang = coach_rules(language)
+    return {
+        "rules_version": rules_version(),
+        "language": language,
+        "project_instructions": project_instructions(language),
+        "coach_rules": full,
+        "coach_rules_language": full_lang,
+    }
 
 
 @router.post("/tools/{name}")

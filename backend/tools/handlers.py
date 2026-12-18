@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 import chess
 
+from backend.coach.rules import rules_version
 from backend.core.errors import AppError
 from backend.core.secrets_store import LICHESS_TOKEN
 from backend.db.database import utcnow
@@ -299,7 +300,7 @@ def _opening_scores(ctx: AppContext, platform: str | None, min_games: int = 3) -
 async def get_player_profile(ctx: AppContext, p: PlayerProfile) -> dict[str, Any]:
     out: dict[str, Any] = {
         "coach_prefs": coach_prefs(ctx),
-        "rules_version": ctx.cfg.coach.rules_version,
+        "rules_version": rules_version(),
         "ratings": _ratings(ctx, p.platform),
         "worst_openings": _opening_scores(ctx, p.platform),
     }

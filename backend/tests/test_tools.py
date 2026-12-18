@@ -456,7 +456,7 @@ def test_player_profile_and_compare_with_past(scholar: tuple[TestClient, int]) -
         {"motif": "mate", "times_before": 1, "examples": [{"game_id": old, "ply": 12, "number": "6..."}]}
     ]
     prof = call(c, "get_player_profile")
-    assert prof["rules_version"] == CFG.coach.rules_version
+    assert prof["rules_version"] == 2
     assert prof["coach_prefs"] == {
         "explain_depth": "medium",
         "show_mindset": True,
@@ -475,3 +475,25 @@ def test_player_profile_and_compare_with_past(scholar: tuple[TestClient, int]) -
     ]
     assert prof["frequent_mistake_motifs"][0] == {"motif": "mate", "count": 2}
     assert prof["worst_openings"] == []  # cần ít nhất 3 ván cùng họ khai cuộc
+
+
+def test_rules_files_match_docs_and_share_version(client: TestClient) -> None:  # noqa: F811
+    from backend.coach.rules import RULES_DIR, file_version, prompts
+
+    docs = (Path(__file__).resolve().parents[2] / "docs" / "coach-rules.md").read_text(encoding="utf-8")
+    lines = docs.split("\n")
+    i11 = next(k for k, line in enumerate(lines) if line.startswith("11. Bản rút gọn"))
+    i12 = next(k for k, line in enumerate(lines) if line.startswith("12. Một bộ quy tắc"))
+    section = "\n".join(lines[i11 + 2 : i12]).strip()
+    vi = (RULES_DIR / "project_instructions.vi.md").read_text(encoding="utf-8").strip()
+    assert vi == section, "project_instructions.vi.md phải khớp mục 11 của docs/coach-rules.md"
+    versions = {file_version(p.read_text(encoding="utf-8")) for p in RULES_DIR.glob("*.md")}
+    assert len(versions) == 1
+    assert set(prompts("vi")) == set(prompts("en"))
+
+    body = client.get("/api/coach/rules", params={"lang": "en"}).json()
+    assert body["rules_version"] in versions and body["project_instructions"].startswith("[rules_version:")
+    assert body["coach_rules_language"] == "vi"  # bản đầy đủ tiếng Anh làm cùng M12
+    listing = client.get("/api/tools").json()
+    assert {p["name"] for p in listing["prompts"]} >= {"analyse_game", "end_session", "weekly_review"}
+    assert listing["rules_version"] in versions and "get_current_view" in listing["instructions"]

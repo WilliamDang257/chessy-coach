@@ -38,7 +38,6 @@ mistakes_default = 5                      # list_mistakes: số sai lầm mặc 
 
 [coach]
 # Giá trị mặc định của coach_prefs (người dùng đổi trong Cài đặt; truyền cho Claude qua get_player_profile).
-rules_version = 2                         # phiên bản bộ quy tắc AI coach (docs/coach-rules.md)
 explain_depth = "medium"                  # short / medium / deep
 show_mindset = true                       # bật mục "Tư duy cần có"
 training_style = "deep"                   # deep = ít mà sâu, fast = nhiều và nhanh

@@ -65,7 +65,6 @@ class ExplainConfig(_Strict):
 
 
 class CoachConfig(_Strict):
-    rules_version: int
     explain_depth: Literal["short", "medium", "deep"]
     show_mindset: bool
     training_style: Literal["deep", "fast"]
