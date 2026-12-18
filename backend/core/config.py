@@ -11,7 +11,7 @@ import os
 import tomllib
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -62,6 +62,22 @@ class AnalysisConfig(_Strict):
 class ExplainConfig(_Strict):
     mobility_delta: int
     line_plies: int
+
+
+class CoachConfig(_Strict):
+    rules_version: int
+    explain_depth: Literal["short", "medium", "deep"]
+    show_mindset: bool
+    training_style: Literal["deep", "fast"]
+    tone: Literal["direct", "encouraging"]
+
+
+class ExplorerConfig(_Strict):
+    url: str
+    speeds: list[str]
+    cache_days: int
+    top_moves: int
+    timeout_s: float
 
 
 class DigestConfig(_Strict):
@@ -202,6 +218,8 @@ class AppConfig(_Strict):
     explain: ExplainConfig
     tools: ToolsConfig
     digest: DigestConfig
+    coach: CoachConfig
+    explorer: ExplorerConfig
     mindset: MindsetConfig
     benchmark: BenchmarkConfig
     goals: GoalsConfig

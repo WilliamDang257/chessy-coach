@@ -42,9 +42,14 @@ def scholar(client: TestClient) -> Iterator[tuple[TestClient, int]]:  # noqa: F8
     )
     game_id = int(ctx.conn.execute("SELECT MAX(id) FROM games").fetchone()[0])
     result = asyncio.run(
-        analyse_game(parse_pgn(SCHOLAR), user_color=chess.BLACK, analyse=scholar_fake_engine(),
-                     engine_version="fake", cfg=CFG)
-    )  # fmt: skip
+        analyse_game(
+            parse_pgn(SCHOLAR),
+            user_color=chess.BLACK,
+            analyse=scholar_fake_engine(),
+            engine_version="fake",
+            cfg=CFG,
+        )
+    )
     save_analysis(ctx.conn, game_id, result)
     yield client, game_id
 
@@ -73,9 +78,12 @@ def test_errors_use_common_format_and_are_logged(client: TestClient) -> None:  #
     bad = call(client, "list_mistakes", {"game_id": "x", "extra": 1})["error"]
     assert bad["code"] == "invalid_params" and len(bad["details"]["errors"]) == 2
     assert call(client, "list_mistakes", {"game_id": 999})["error"]["code"] == "game_not_found"
-    assert call(client, "get_puzzles", {"themes": ["fork"], "rating_min": 1000, "rating_max": 1200})["error"][
-        "code"
-    ] == "not_implemented"
+    assert (
+        call(client, "get_puzzles", {"themes": ["fork"], "rating_min": 1000, "rating_max": 1200})["error"][
+            "code"
+        ]
+        == "not_implemented"
+    )
     both = call(client, "get_engine_lines", {"fen": chess.STARTING_FEN, "game_id": 1, "ply": 1})["error"]
     assert both["code"] == "invalid_params"
     rows = ctx_of(client).conn.execute("SELECT tool, caller, error_code FROM tool_log ORDER BY id").fetchall()
@@ -110,10 +118,18 @@ def test_list_mistakes_and_current_view(scholar: tuple[TestClient, int]) -> None
     c, game_id = scholar
     body = call(c, "list_mistakes", {"game_id": game_id})
     assert body["mistakes"] == [
-        {"ply": 6, "number": "3...", "san": "Nf6", "best_san": "g6", "kind": "blunder", "phase": "opening",
-         "wp_drop": body["mistakes"][0]["wp_drop"], "motif": "mate",
-         "mindset": {"label": "no_threat_check", "confidence": "medium"}}
-    ]  # fmt: skip
+        {
+            "ply": 6,
+            "number": "3...",
+            "san": "Nf6",
+            "best_san": "g6",
+            "kind": "blunder",
+            "phase": "opening",
+            "wp_drop": body["mistakes"][0]["wp_drop"],
+            "motif": "mate",
+            "mindset": {"label": "no_threat_check", "confidence": "medium"},
+        }
+    ]
     assert body["mistakes"][0]["wp_drop"] > 40
 
     assert call(c, "get_current_view") == {"view": None, "hint": body_hint()}
@@ -133,15 +149,33 @@ def body_hint() -> str:
 
 def test_set_goal_and_gap(client: TestClient) -> None:  # noqa: F811
     deadline = (datetime.now(UTC).date() + timedelta(days=90)).isoformat()
-    goal = call(client, "set_goal", {"target_elo": 1800, "platform": "chesscom", "time_class": "rapid",
-                                     "deadline": deadline, "minutes_per_week": 240})  # fmt: skip
+    goal = call(
+        client,
+        "set_goal",
+        {
+            "target_elo": 1800,
+            "platform": "chesscom",
+            "time_class": "rapid",
+            "deadline": deadline,
+            "minutes_per_week": 240,
+        },
+    )
     assert goal["goal_id"] and goal["status"] == "active" and goal["next"].startswith("call get_gap_analysis")
     row = ctx_of(client).conn.execute("SELECT created_via FROM goals").fetchone()
     assert row[0] == "claude"
     gap = call(client, "get_gap_analysis", {"goal_id": goal["goal_id"]})
     assert gap["goal_id"] == goal["goal_id"] and "insufficient_data" in gap
-    past = call(client, "set_goal", {"target_elo": 1800, "platform": "chesscom", "time_class": "rapid",
-                                     "deadline": "2020-01-01", "minutes_per_week": 240})  # fmt: skip
+    past = call(
+        client,
+        "set_goal",
+        {
+            "target_elo": 1800,
+            "platform": "chesscom",
+            "time_class": "rapid",
+            "deadline": "2020-01-01",
+            "minutes_per_week": 240,
+        },
+    )
     assert past["error"]["code"] == "invalid_deadline"
 
 
@@ -188,13 +222,19 @@ def test_question_conditions(tmp_path: Path) -> None:
         " VALUES (2, 9, 'middlegame', 'blunder', 'fork')"
     )
     digest = {
-        "game_id": 1, "result": "draw", "analysis_status": "done", "weakest_phase": "middlegame",
+        "game_id": 1,
+        "result": "draw",
+        "analysis_status": "done",
+        "weakest_phase": "middlegame",
         "opening": {"name": "Italian Game", "left_theory_at_ply": 30},  # rời lý thuyết muộn: không hỏi
         "user_best_position": {"ply": 51, "number": "26.", "user_win_pct": 91.0},
-        "signals": {"worst_mistake": {"ply": 40, "number": "20...", "san": "Rd8", "best_san": "Re8"},
-                    "missed_tactic": {"ply": 30, "number": "15..."}, "lost_on_time": True,
-                    "user_motifs": ["fork", "pin"]},
-    }  # fmt: skip
+        "signals": {
+            "worst_mistake": {"ply": 40, "number": "20...", "san": "Rd8", "best_san": "Re8"},
+            "missed_tactic": {"ply": 30, "number": "15..."},
+            "lost_on_time": True,
+            "user_motifs": ["fork", "pin"],
+        },
+    }
     ids = [q["id"] for q in suggested_questions(conn, CFG, digest, "en")]
     # tối đa questions_max: tổng quan + 4 câu theo ưu tiên + luyện tập
     assert ids == ["overview", "mistake:40", "missed:30", "middlegame", "endgame:51", "training"]
@@ -281,12 +321,157 @@ def test_plan_facts_from_line_and_features() -> None:
     board = chess.Board("r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5")
     pv = [chess.Move.from_uci(u) for u in ("e1g1", "d7d6", "c2c3", "a7a6", "b2b4")]
     plan = plan_facts(board, chess.WHITE, pv, endgame=False)
-    assert plan[:3] == [{"piece": "Ke1", "target": "g1"}, {"piece": "Pc2", "target": "c3"},
-                        {"piece": "Pb2", "target": "b4"}]  # fmt: skip
+    assert plan[:3] == [
+        {"piece": "Ke1", "target": "g1"},
+        {"piece": "Pc2", "target": "c3"},
+        {"piece": "Pb2", "target": "b4"},
+    ]
     assert {"idea": "castle"} in plan
-    principles = principle_facts(variant="mistake", motifs=["fork"], direct=[{"type": "leaves_hanging"}],
-                                 positional=[], mindset="no_blunder_check")  # fmt: skip
+    principles = principle_facts(
+        variant="mistake",
+        motifs=["fork"],
+        direct=[{"type": "leaves_hanging"}],
+        positional=[],
+        mindset="no_blunder_check",
+    )
     assert principles == [
         {"id": "watch_double_attacks", "puzzle_themes": ["fork", "doubleCheck"]},
         {"id": "check_hanging_pieces", "puzzle_themes": ["hangingPiece"]},
     ]
+
+
+def test_save_session_note_validates_and_updates(scholar: tuple[TestClient, int]) -> None:
+    c, game_id = scholar
+    base = {"game_id": game_id, "summary": "Thua vì Nf6", "lessons": ["Hỏi đối thủ muốn gì"]}
+    assert call(c, "save_session_note", {**base, "review_plies": [99]})["error"]["code"] == "invalid_ply"
+    bad = call(
+        c, "save_session_note", {**base, "mindset_updates": [{"ply": 6, "verdict": "relabel", "label": "x"}]}
+    )
+    assert bad["error"]["code"] == "invalid_label"
+    nm = call(c, "save_session_note", {**base, "mindset_updates": [{"ply": 5, "verdict": "confirm"}]})
+    assert nm["error"]["code"] == "mistake_not_found"
+    ok = call(
+        c,
+        "save_session_note",
+        {
+            **base,
+            "review_plies": [6, 6],
+            "asked_questions": ["mistake:6"],
+            "mindset_updates": [
+                {
+                    "ply": 6,
+                    "verdict": "relabel",
+                    "label": "no_blunder_check",
+                    "note": "Tôi thấy Qh5 nhưng quên f7",
+                }
+            ],
+        },
+    )
+    assert ok["note_id"] and ok["review_plies"] == [6] and ok["cards_created"] is False
+    m = (
+        ctx_of(c)
+        .conn.execute("SELECT mindset_feedback, mindset_user_label FROM mistakes WHERE ply = 6")
+        .fetchone()
+    )
+    assert tuple(m) == ("relabel", "no_blunder_check")
+    ids = [q["id"] for q in call(c, "get_game", {"game_id": game_id})["suggested_questions"]]
+    assert "mistake:6" not in ids
+
+
+def test_engine_lines_detect_motifs_lookup(scholar: tuple[TestClient, int]) -> None:
+    c, game_id = scholar
+    lines = call(c, "get_engine_lines", {"game_id": game_id, "ply": 6, "n": 1, "move": "g6"})
+    assert lines["source"]["stored"] is True and lines["pov"] == "user"
+    assert lines["lines"][0]["san"] == ["g6"] and lines["move"]["class"] == "best"
+    assert call(c, "get_engine_lines", {"game_id": game_id, "ply": 6, "n": 3})["error"]["code"] == (
+        "engine_unavailable"  # không đủ biến đã lưu: phải chạy engine (test không có Stockfish)
+    )
+    fen = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"
+    motifs = call(c, "detect_motifs", {"fen": fen, "line": ["Qxf7#"]})
+    assert "mate" in motifs["motifs"] and motifs["line_san"] == ["Qxf7#"]
+    assert motifs["first_move"][0]["type"] == "checkmate"
+    assert call(c, "detect_motifs", {"fen": fen, "line": ["Qxf8"]})["error"]["code"] == "illegal_move"
+
+    board = chess.Board()
+    board.push_san("e4")
+    board.push_san("e5")
+    k = call(c, "lookup_knowledge", {"fen": board.fen(), "parts": ["opening", "stats", "books"]})
+    assert k["opening"]["in_book"] is True and k["opening"]["name"] == "King's Pawn Game"
+    assert k["stats"]["error"]["code"] == "needs_lichess_token"
+    assert k["books"]["error"]["code"] == "not_implemented"
+    assert call(c, "lookup_knowledge", {"parts": ["opening"]})["error"]["code"] == "fen_required"
+
+
+def test_explorer_stats_cached(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
+    import httpx
+
+    ctx = ctx_of(client)
+    ctx.secrets.set("lichess_token", "tok")
+    calls: list[httpx.QueryParams] = []
+
+    async def fake_get(
+        url: str, *, params: dict[str, str], headers: dict[str, str], timeout: float
+    ) -> httpx.Response:
+        calls.append(httpx.QueryParams(params))
+        assert headers["Authorization"] == "Bearer tok"
+        body = {
+            "white": 60,
+            "draws": 10,
+            "black": 30,
+            "moves": [{"san": "Nf3", "white": 50, "draws": 5, "black": 25}],
+        }
+        return httpx.Response(200, json=body)
+
+    monkeypatch.setattr(ctx.http, "get", fake_get)
+    args = {"fen": chess.STARTING_FEN, "parts": ["stats"], "elo_band": "1400-1600"}
+    stats = call(client, "lookup_knowledge", args)["stats"]
+    assert stats["games"] == 100 and stats["white"] == 0.6 and stats["rating_band"] == "1400-1600"
+    assert stats["moves"] == [{"san": "Nf3", "games": 80, "white": 0.62, "draw": 0.06, "black": 0.31}]
+    assert calls[0]["ratings"] == "1400" and calls[0]["speeds"] == "rapid,classical"
+    call(client, "lookup_knowledge", args)
+    assert len(calls) == 1  # lần hai lấy từ cache
+
+
+def test_player_profile_and_compare_with_past(scholar: tuple[TestClient, int]) -> None:
+    c, game_id = scholar
+    ctx = ctx_of(c)
+    ctx.conn.execute(
+        "INSERT INTO games (platform, source, pgn, played_at, time_class, color, result, opening_name,"
+        " created_at)"
+        " VALUES ('lichess', 'import', '', '2026-11-01T10:00:00Z', 'rapid', 'black', 'loss',"
+        " 'Bishop''s Opening: Berlin Defense', '2026-11-01')"
+    )
+    old = int(ctx.conn.execute("SELECT MAX(id) FROM games").fetchone()[0])
+    ctx.conn.execute(
+        "INSERT INTO mistakes (game_id, ply, phase, kind, motif)"
+        " VALUES (?, 12, 'opening', 'blunder', 'mate')",
+        (old,),
+    )
+    ctx.conn.execute("INSERT INTO rating_history VALUES ('chesscom', 'rapid', '2026-10-01', 1700)")
+    ctx.conn.execute("INSERT INTO rating_history VALUES ('chesscom', 'rapid', '2026-11-20', 1720)")
+    past = call(c, "compare_with_past", {"game_id": game_id})
+    assert past["same_opening"]["games"] == 1 and past["same_opening"]["score"] == 0.0
+    assert past["same_opening"]["recent"][0]["game_id"] == old
+    assert past["repeated_motifs"] == [
+        {"motif": "mate", "times_before": 1, "examples": [{"game_id": old, "ply": 12, "number": "6..."}]}
+    ]
+    prof = call(c, "get_player_profile")
+    assert prof["rules_version"] == CFG.coach.rules_version
+    assert prof["coach_prefs"] == {
+        "explain_depth": "medium",
+        "show_mindset": True,
+        "training_style": "deep",
+        "tone": "direct",
+        "language": "vi",
+    }
+    assert prof["ratings"] == [
+        {
+            "platform": "chesscom",
+            "time_class": "rapid",
+            "current": 1720,
+            "peak": 1720,
+            "last_months": [["2026-10", 1700], ["2026-11", 1720]],
+        }
+    ]
+    assert prof["frequent_mistake_motifs"][0] == {"motif": "mate", "count": 2}
+    assert prof["worst_openings"] == []  # cần ít nhất 3 ván cùng họ khai cuộc

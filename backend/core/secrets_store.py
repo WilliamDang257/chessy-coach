@@ -9,6 +9,7 @@ import contextlib
 from typing import Protocol
 
 SERVICE = "ChessCoach"
+LICHESS_TOKEN = "lichess_token"
 
 
 class SecretStore(Protocol):

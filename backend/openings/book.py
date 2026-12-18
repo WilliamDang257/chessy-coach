@@ -50,6 +50,11 @@ class OpeningTag:
     left_theory_ply: int | None  # None: ván không rời cây (hiếm)
 
 
+def family_of(name: str) -> str:
+    """Họ khai cuộc: phần tên trước dấu hai chấm ("Caro-Kann Defense: Advance" -> "Caro-Kann Defense")."""
+    return name.partition(":")[0].strip()
+
+
 def _split_name(full: str) -> str | None:
     _, sep, rest = full.partition(":")
     return rest.strip() if sep else None

@@ -15,6 +15,7 @@ from pydantic import Field, model_validator
 from backend.coach.questions import suggested_questions, user_language
 from backend.engine.digest import get_digest
 from backend.goals import service as goals_service
+from backend.tools import handlers
 from backend.tools.explain_tool import explain_fen, explain_in_game
 from backend.tools.game_facts import load_game, move_number
 from backend.tools.registry import Params, Tool
@@ -281,10 +282,10 @@ def build_tools() -> list[Tool]:
              ListMistakes, list_mistakes),
         Tool("save_session_note", "session",
              "Save lessons of a game session; review_plies become review cards; records asked questions.",
-             SaveSessionNote, None),
+             SaveSessionNote, handlers.save_session_note),
         Tool("get_engine_lines", "analysis",
              "Stockfish top lines (<= 8 plies) for a position; with move, its evaluation and win% drop.",
-             GetEngineLines, None),
+             GetEngineLines, handlers.get_engine_lines),
         Tool("explain_move", "analysis",
              "Facts for explaining one move (direct, tactical, positional, plan, principle) + mindset; "
              "follow presentation.sections.",
@@ -294,15 +295,15 @@ def build_tools() -> list[Tool]:
         Tool("verify_line", "knowledge", "Check a SAN line: legality, opening names, engine verdict.",
              VerifyLine, None),
         Tool("detect_motifs", "analysis", "Tactical motifs in a line from a position (pieces and squares).",
-             DetectMotifs, None),
+             DetectMotifs, handlers.detect_motifs),
         Tool("lookup_knowledge", "knowledge",
              "Opening name/ECO and theory exit for a position; Lichess move statistics when available.",
-             LookupKnowledge, None),
+             LookupKnowledge, handlers.lookup_knowledge),
         Tool("get_player_profile", "personal",
              "Main weaknesses, worst openings, rating history; coach_prefs and rules_version.",
-             PlayerProfile, None),
+             PlayerProfile, handlers.get_player_profile),
         Tool("compare_with_past", "personal",
              "Earlier games with the same opening or the same mistake motif, and how often it repeats.",
-             GameRef, None),
+             GameRef, handlers.compare_with_past),
         Tool("get_puzzles", "personal", "Puzzles by theme and rating range.", GetPuzzles, None),
     ]  # fmt: skip

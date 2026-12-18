@@ -36,6 +36,22 @@ line_max_plies = 8                        # get_engine_lines: tối đa x nửa 
 engine_time_s = 1.0                       # chạy Stockfish lúc hỏi: tối đa x giây mỗi thế cờ (cache theo FEN)
 mistakes_default = 5                      # list_mistakes: số sai lầm mặc định
 
+[coach]
+# Giá trị mặc định của coach_prefs (người dùng đổi trong Cài đặt; truyền cho Claude qua get_player_profile).
+rules_version = 2                         # phiên bản bộ quy tắc AI coach (docs/coach-rules.md)
+explain_depth = "medium"                  # short / medium / deep
+show_mindset = true                       # bật mục "Tư duy cần có"
+training_style = "deep"                   # deep = ít mà sâu, fast = nhiều và nhanh
+tone = "direct"                           # direct = thẳng thắn, encouraging = động viên
+
+[explorer]
+# Lichess Opening Explorer (cần token cá nhân). Kết quả cache trong explorer_cache.
+url = "https://explorer.lichess.ovh/lichess"
+speeds = ["rapid", "classical"]
+cache_days = 30
+top_moves = 5
+timeout_s = 10.0
+
 [digest]
 # Game digest (backend/engine/digest.py): bản tóm tắt ván cho get_game và câu hỏi gợi ý.
 curve_step_plies = 10                     # diễn biến điểm: một điểm mỗi x nửa nước (+ các bước ngoặt, nước cuối)

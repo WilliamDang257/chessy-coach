@@ -20,7 +20,7 @@ import httpx
 from backend.core.config import AppConfig
 from backend.core.events import EventBus
 from backend.core.jobs import JobQueue, JobWorker
-from backend.core.secrets_store import SecretStore
+from backend.core.secrets_store import LICHESS_TOKEN, SecretStore
 from backend.db.database import open_database
 from backend.engine.digest import get_digest
 from backend.engine.live import LiveAnalyzer
@@ -36,7 +36,6 @@ from backend.tools.registry import ToolRegistry
 
 log = logging.getLogger(__name__)
 
-LICHESS_TOKEN = "lichess_token"
 
 
 @dataclass

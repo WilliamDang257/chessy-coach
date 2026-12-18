@@ -378,6 +378,15 @@ CREATE TABLE session_notes (
 CREATE INDEX idx_session_notes_game ON session_notes(game_id);
 ```
 
+```sql
+-- 006_explorer_cache.sql
+CREATE TABLE explorer_cache (
+  key        TEXT PRIMARY KEY,            -- "<db>|<fen>|<ratings>|<speeds>"
+  body       TEXT NOT NULL,               -- JSON đã rút gọn
+  fetched_at TEXT NOT NULL
+);
+```
+
 Các bảng còn lại (`rating_history`, `game_digests`, `session_notes`, `current_view`, `chat_messages`, `llm_usage`, `opening_nodes`, `knowledge_items`, `explorer_cache`, `tablebase_cache`, `tool_log`, `puzzle_attempts`, `curriculum`, `rating_map`, `settings`) theo cùng quy ước: khóa ngoại tới `games` hoặc `goals` khi có, JSON lưu dạng `TEXT`, chỉ mục theo cột dùng để lọc. Danh sách cột của các bảng này xem bảng “Các bảng SQLite chính” trong tài liệu kiến trúc; với các bảng đã có DDL ở trên, DDL là chuẩn. Riêng `session_notes` có thêm `asked_questions` (JSON id câu hỏi gợi ý đã hỏi) và `review_plies` (JSON).
 
 ### Migration
@@ -662,6 +671,22 @@ Tool registry (`backend/tools/registry.py`, danh mục ở `backend/tools/catalo
 - Ngân sách token: `[tools]` trong config (`budgets.<tên công cụ>`, còn lại `default_budget`), ước tính = số ký tự JSON / `chars_per_token`. Vượt ngân sách thì bỏ dần phần tử cuối của danh sách dài nhất (danh sách luôn xếp phần quan trọng trước) và thêm `truncated: true`.
 - Mỗi lời gọi ghi một dòng `tool_log` (tên, nơi gọi, token ước tính, thời gian, mã lỗi, có bị cắt không); không ghi tham số hay nội dung kết quả.
 - Mô tả công cụ viết tiếng Anh, ngắn (≤ 140 ký tự), vì định nghĩa công cụ được gửi ở mọi lượt hỏi.
+
+Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai báo, trả `not_implemented` để Claude nói rõ với người dùng):
+
+| Công cụ | Trạng thái | Ghi chú |
+| --- | --- | --- |
+| `set_goal`, `get_gap_analysis` | Có | Dùng chung `backend/goals/service.py` với REST; `created_via = 'claude'` |
+| `get_current_view`, `list_mistakes`, `get_game` | Có | `get_game` = digest + câu hỏi gợi ý; `full=true` trả PGN gọn (tag chính + nước) |
+| `explain_move` | Có | Xem mục riêng bên dưới |
+| `get_engine_lines` | Có | Thế cờ trong ván dùng biến đã lưu nếu đủ `n` biến, nếu không chạy Stockfish (giới hạn `tools.engine_time_s`, cache theo FEN); `move` thêm điểm, mức tụt và phân loại; góc nhìn người dùng (ván) hoặc bên đi (FEN) |
+| `detect_motifs` | Có | Motif của chuỗi nước, sự kiện trực tiếp của nước đầu |
+| `save_session_note` | Có | Kiểm tra ply trong ván, nhãn tư duy hợp lệ, nước có trong `mistakes`; cập nhật `mistakes.mindset_feedback/_user_label/_user_note`; `review_plies` lưu lại, thẻ ôn tạo ở giai đoạn 5 (`cards_created: false`) |
+| `lookup_knowledge` | Một phần | `opening` (cây `chess-openings`); `stats` (Lichess Explorer, cần token, cache `explorer_cache` `explorer.cache_days` ngày; lỗi trả trong `stats.error`); `books`, `tablebase` trả `not_implemented` |
+| `get_player_profile` | Có | `coach_prefs` (mặc định `[coach]` trong config, ghi đè bằng `settings.coach_prefs`; `language` từ cài đặt), `rules_version`, Elo rút gọn (hiện tại, cao nhất, 6 tháng gần nhất), 5 họ khai cuộc điểm thấp nhất (≥ 3 ván), mục tiêu đang theo + top điểm yếu, motif sai hay gặp |
+| `compare_with_past` | Có | Ván cùng họ khai cuộc và cùng màu quân (điểm, 3 ván gần nhất); motif sai của ván này đã gặp ở ván khác |
+| `save_plan`, `get_progress`, `get_puzzles` | Giai đoạn 5 | `not_implemented` |
+| `compare_openings`, `verify_line` | Giai đoạn 6 | `not_implemented` (v1 cho phép, quy tắc G2) |
 
 **`WS /api/analysis/stream`** (bảng phân tích top 3; điểm theo góc nhìn Trắng; thế cờ đã kết thúc trả `{"type": "game_over", "fen", "result", "reason"}` ngay, không chạy engine; lỗi trả `{"type": "error", "code", "message"}`):
 

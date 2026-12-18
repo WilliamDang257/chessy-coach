@@ -21,7 +21,7 @@ import chess
 
 from backend.core.config import AppConfig
 from backend.goals.metrics import PhaseTracker, time_class_from_control
-from backend.openings.book import OpeningBook
+from backend.openings.book import OpeningBook, family_of
 from tools.benchmark_builder.stream import band_of, headers_of, iter_games, text_chunks
 
 Log = Callable[[str], None]
@@ -71,11 +71,6 @@ CREATE TABLE opening_profiles (
 CASTLING_KINDS = ("both_kingside", "both_queenside", "opposite", "one_side", "none")
 _COMMENT = re.compile(r"\{[^}]*\}|\([^)]*\)|\$\d+")
 _RESULTS = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}
-
-
-def family_of(name: str) -> str:
-    """Họ khai cuộc = phần tên trước dấu hai chấm ("Caro-Kann Defense: Advance" -> "Caro-Kann Defense")."""
-    return name.partition(":")[0].strip()
 
 
 def san_tokens(movetext: str) -> list[str]:
