@@ -10,34 +10,16 @@ không tranh chấp transaction giữa các luồng). Truy vấn ở đây đề
 from __future__ import annotations
 
 import secrets
-from typing import Any
 
 from fastapi import HTTPException, Request, WebSocket
 from fastapi.responses import JSONResponse
 
 from backend.context import AppContext
+from backend.core.errors import AppError, error_body
+
+__all__ = ["COOKIE", "AppError", "error_body", "get_ctx", "require_token", "websocket_authorized"]
 
 COOKIE = "cc_token"
-
-
-class AppError(Exception):
-    """Lỗi nghiệp vụ, trả về theo định dạng chung ``{"error": {code, message, details}}``."""
-
-    def __init__(
-        self, code: str, message: str, status: int = 400, details: dict[str, Any] | None = None
-    ) -> None:
-        super().__init__(message)
-        self.code = code
-        self.message = message
-        self.status = status
-        self.details = details or {}
-
-
-def error_body(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
-    body: dict[str, Any] = {"code": code, "message": message}
-    if details:
-        body["details"] = details
-    return {"error": body}
 
 
 async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:

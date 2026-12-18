@@ -30,6 +30,8 @@ from backend.openings.book import OpeningBook, load_into_db
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
 from backend.sync.sync_service import SyncService
+from backend.tools.catalog import build_tools
+from backend.tools.registry import ToolRegistry
 
 log = logging.getLogger(__name__)
 
@@ -56,6 +58,7 @@ class AppContext:
     lichess: LichessSource = field(init=False)
     http: httpx.AsyncClient = field(init=False)
     worker: JobWorker = field(init=False)
+    tools: ToolRegistry = field(init=False)
     engine_error: str | None = None
     _tasks: list[asyncio.Task[None]] = field(default_factory=list)
 
@@ -68,6 +71,7 @@ class AppContext:
         self.queue = JobQueue(self.conn, retry_delays_s=cfg.sync.retry_delays_s)
         self.queue.recover_interrupted()
         self.handlers = {}
+        self.tools = ToolRegistry(build_tools(), cfg.tools)
 
         exe = cfg.engine.resolved_path()
         self.engine_bg = StockfishProcess(

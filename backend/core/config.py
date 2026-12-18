@@ -64,6 +64,18 @@ class ExplainConfig(_Strict):
     line_plies: int
 
 
+class ToolsConfig(_Strict):
+    chars_per_token: int
+    default_budget: int
+    line_max_plies: int
+    engine_time_s: float
+    mistakes_default: int
+    budgets: dict[str, int]
+
+    def budget(self, tool: str) -> int:
+        return self.budgets.get(tool, self.default_budget)
+
+
 class MindsetConfig(_Strict):
     priority: list[str]
     disabled: list[str]
@@ -180,6 +192,7 @@ class AppConfig(_Strict):
     engine: EngineConfig
     analysis: AnalysisConfig
     explain: ExplainConfig
+    tools: ToolsConfig
     mindset: MindsetConfig
     benchmark: BenchmarkConfig
     goals: GoalsConfig

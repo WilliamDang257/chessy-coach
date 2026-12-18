@@ -341,6 +341,42 @@ CREATE TABLE opening_themes (
 ) WITHOUT ROWID;
 ```
 
+**Bảng của giai đoạn 4** (`005_tools.sql`):
+
+```sql
+CREATE TABLE tool_log (
+  id          INTEGER PRIMARY KEY,
+  ts          TEXT NOT NULL,
+  tool        TEXT NOT NULL,
+  caller      TEXT NOT NULL,              -- mcp / chat / app
+  est_tokens  INTEGER NOT NULL,           -- ước tính token của kết quả (sau khi cắt)
+  ms          INTEGER NOT NULL,
+  error_code  TEXT,                       -- NULL = thành công
+  truncated   INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_tool_log_tool ON tool_log(tool, ts);
+
+CREATE TABLE game_digests (
+  game_id    INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+  version    INTEGER NOT NULL,            -- DIGEST_VERSION: đổi cách tính thì tạo lại
+  digest     TEXT NOT NULL,               -- JSON, không gồm suggested_questions (tính lúc đọc theo ngôn ngữ)
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE session_notes (
+  id               INTEGER PRIMARY KEY,
+  game_id          INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  created_at       TEXT NOT NULL,
+  summary          TEXT NOT NULL,
+  lessons          TEXT NOT NULL,         -- JSON ["..."]
+  review_plies     TEXT NOT NULL,         -- JSON [24, 31]
+  asked_questions  TEXT NOT NULL,         -- JSON ["overview", "mistake:23"]
+  mindset_updates  TEXT NOT NULL,         -- JSON [{ply, label, verdict}]
+  source           TEXT NOT NULL          -- claude / chat
+);
+CREATE INDEX idx_session_notes_game ON session_notes(game_id);
+```
+
 Các bảng còn lại (`rating_history`, `game_digests`, `session_notes`, `current_view`, `chat_messages`, `llm_usage`, `opening_nodes`, `knowledge_items`, `explorer_cache`, `tablebase_cache`, `tool_log`, `puzzle_attempts`, `curriculum`, `rating_map`, `settings`) theo cùng quy ước: khóa ngoại tới `games` hoặc `goals` khi có, JSON lưu dạng `TEXT`, chỉ mục theo cột dùng để lọc. Danh sách cột của các bảng này xem bảng “Các bảng SQLite chính” trong tài liệu kiến trúc; với các bảng đã có DDL ở trên, DDL là chuẩn. Riêng `session_notes` có thêm `asked_questions` (JSON id câu hỏi gợi ý đã hỏi) và `review_plies` (JSON).
 
 ### Migration
@@ -617,6 +653,14 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
 - Nhãn tư duy luôn kèm `confidence` (`high`/`medium`) và `phrasing` dạng giả thuyết.
 - `get_player_profile` trả `coach_prefs` và `rules_version`.
 - `truncated: true` khi kết quả bị cắt theo ngân sách.
+
+Tool registry (`backend/tools/registry.py`, danh mục ở `backend/tools/catalog.py`):
+
+- Tham số khai báo bằng Pydantic (từ chối trường lạ), schema công bố đã bỏ `title` cho gọn. Tham số sai trả `invalid_params` kèm danh sách lỗi theo trường; công cụ chưa làm trong phiên bản này trả `not_implemented`; ngoại lệ không lường trước trả `internal_error` (chi tiết chỉ ghi log).
+- `POST /api/tools/{name}` luôn trả HTTP 200, kể cả khi kết quả là `{"error": …}`, để MCP server chuyển nguyên cho Claude.
+- Ngân sách token: `[tools]` trong config (`budgets.<tên công cụ>`, còn lại `default_budget`), ước tính = số ký tự JSON / `chars_per_token`. Vượt ngân sách thì bỏ dần phần tử cuối của danh sách dài nhất (danh sách luôn xếp phần quan trọng trước) và thêm `truncated: true`.
+- Mỗi lời gọi ghi một dòng `tool_log` (tên, nơi gọi, token ước tính, thời gian, mã lỗi, có bị cắt không); không ghi tham số hay nội dung kết quả.
+- Mô tả công cụ viết tiếng Anh, ngắn (≤ 140 ký tự), vì định nghĩa công cụ được gửi ở mọi lượt hỏi.
 
 **`WS /api/analysis/stream`** (bảng phân tích top 3; điểm theo góc nhìn Trắng; thế cờ đã kết thúc trả `{"type": "game_over", "fen", "result", "reason"}` ngay, không chạy engine; lỗi trả `{"type": "error", "code", "message"}`):
 

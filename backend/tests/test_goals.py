@@ -8,10 +8,10 @@ import chess
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.api import routes
 from backend.db.database import open_database, utcnow
 from backend.engine.analysis import analyse_game, parse_pgn
 from backend.engine.store import save_analysis
+from backend.goals import service as goals_service
 from backend.goals.gap import Benchmarks, band_for, gap_analysis, gap_value, to_lichess, weight
 from backend.goals.metrics import METRICS_VERSION
 from backend.tests.test_analysis import CFG, SCHOLAR, scholar_fake_engine
@@ -98,7 +98,7 @@ async def test_gap_analysis_with_db(tmp_path: Path) -> None:
 
 
 def test_goals_api(client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
-    monkeypatch.setattr(routes, "BENCHMARKS_PATH", tmp_path / "none.sqlite")
+    monkeypatch.setattr(goals_service, "BENCHMARKS_PATH", tmp_path / "none.sqlite")
     deadline = (datetime.now(UTC).date() + timedelta(days=180)).isoformat()
     body = {"target_elo": 1900, "platform": "chesscom", "time_class": "rapid", "deadline": deadline,
             "minutes_per_week": 300}  # fmt: skip

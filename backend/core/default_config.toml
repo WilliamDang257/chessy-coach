@@ -28,6 +28,23 @@ auto_max_age_days = 90                    # không tự phân tích ván cũ hơ
 mobility_delta = 5                        # tầng 3: chỉ nêu thay đổi độ linh hoạt từ x nước trở lên
 line_plies = 6                            # tầng 2: độ dài biến phạt/biến tốt nhất (nửa nước)
 
+[tools]
+# Tool registry (backend/tools): dùng chung cho MCP server (Claude Desktop) và chat trong app.
+chars_per_token = 4                       # ước tính token = số ký tự JSON / x (đủ dùng để so sánh, ghi tool_log)
+default_budget = 600                      # ngân sách token của một kết quả khi công cụ không khai báo riêng
+line_max_plies = 8                        # get_engine_lines: tối đa x nửa nước mỗi biến
+engine_time_s = 1.0                       # chạy Stockfish lúc hỏi: tối đa x giây mỗi thế cờ (cache theo FEN)
+mistakes_default = 5                      # list_mistakes: số sai lầm mặc định
+
+[tools.budgets]                           # ngân sách token theo công cụ
+explain_move = 900
+get_game = 900
+lookup_knowledge = 1200
+compare_openings = 1000
+get_gap_analysis = 900
+get_engine_lines = 700
+get_progress = 800
+
 [mindset]
 # Nhãn tư duy (backend/tactics/mindset.py). Nhãn chính = quy tắc khớp đầu tiên theo priority.
 priority = ["time_panic", "no_threat_check", "miscalculation", "greedy", "no_blunder_check",
