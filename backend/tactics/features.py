@@ -140,6 +140,9 @@ def direct_facts(board: chess.Board, move: chess.Move) -> list[Fact]:
         facts.append({"type": "check", **moved})
 
     exchange = see(board, move)
+    # Quân đối phương ăn lại (quân rẻ nhất tấn công ô đến) khi trao đổi thiệt.
+    taker = _least_valuable_attacker(after, move.to_square, not me) if exchange < 0 else None
+    by = {"by": piece_ref(after, taker)} if taker is not None else {}
     if board.is_capture(move):
         captured = board.piece_at(move.to_square)
         facts.append(
@@ -148,10 +151,11 @@ def direct_facts(board: chess.Board, move: chess.Move) -> list[Fact]:
                 **moved,
                 "captured": captured.symbol() if captured else ("p" if me == chess.WHITE else "P"),
                 "see": exchange,
+                **by,
             }
         )
     elif exchange < 0:
-        facts.append({"type": "moves_into_attack", **moved, "see": exchange})
+        facts.append({"type": "moves_into_attack", **moved, "see": exchange, **by})
 
     # Quân đối phương mới bị quân vừa đi tấn công (không tính vua: đã có check). Chỉ nêu mục tiêu đáng kể:
     # quân giá trị không thấp hơn, hoặc quân không được bảo vệ.
@@ -168,8 +172,10 @@ def direct_facts(board: chess.Board, move: chess.Move) -> list[Fact]:
     hanging_before = hanging_pieces(board, me)
     for sq in sorted(hanging_pieces(after, me) - hanging_before - {move.to_square}):
         facts.append({"type": "leaves_hanging", **moved, "target": piece_ref(after, sq)})
-    # Quân đang treo được cứu.
+    # Quân đang treo được cứu (không nêu khi chính quân bảo vệ bị ăn mất: bảo vệ chỉ là hình thức).
     for sq in sorted(hanging_before - hanging_pieces(after, me) - {move.from_square}):
+        if exchange < 0:
+            break
         facts.append({"type": "defends", **moved, "target": piece_ref(after, sq)})
     if move.from_square in hanging_before and not is_hanging(after, move.to_square):
         facts.append({"type": "saves_piece", **moved})
@@ -317,6 +323,46 @@ def position_features(board: chess.Board) -> PositionFeatures:
 
 
 _LIST_FEATURES = ("isolated_pawns", "doubled_pawns", "passed_pawns", "king_open_files", "outposts")
+_PAWN_FEATURES = frozenset({"isolated_pawns", "doubled_pawns", "passed_pawns"})
+
+
+def _only_king_and_pawns(board: chess.Board, color: chess.Color) -> bool:
+    return not any(board.pieces(pt, color) for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN))
+
+
+def unstoppable_pawns(board: chess.Board, color: chess.Color) -> dict[str, int]:
+    """Tốt thông của ``color`` mà vua đối phương không đuổi kịp (đối phương chỉ còn vua và tốt): ô -> số
+    nước tới phong cấp. Mô phỏng đua nước: vua bắt kịp nếu ăn được tốt trên đường đi hoặc đứng chặn trước
+    khi tốt tới. Giả định thận trọng: vua tới được ô tốt là ăn được (dù tốt có được bảo vệ). Bỏ qua tốt còn
+    ở hàng xuất phát và tốt có quân chắn đường."""
+    if not _only_king_and_pawns(board, not color):
+        return {}
+    king = board.king(not color)
+    if king is None:
+        return {}
+    step = 8 if color == chess.WHITE else -8
+    last_rank = 7 if color == chess.WHITE else 0
+    start_rank = 1 if color == chess.WHITE else 6
+    out: dict[str, int] = {}
+    for sq in board.pieces(chess.PAWN, color):
+        rank = chess.square_rank(sq)
+        if rank == start_rank or not _is_passed(board, sq, color):
+            continue
+        path = [sq]
+        while chess.square_rank(path[-1]) != last_rank:
+            path.append(path[-1] + step)
+        if any(board.piece_at(x) for x in path[1:]):
+            continue
+        # Bên có tốt đi trước thì tốt tiến một ô rồi mới tới lượt vua.
+        if board.turn == color:
+            path = path[1:]
+        n = len(path) - 1
+        caught = any(chess.square_distance(king, path[j]) <= j + 1 for j in range(n)) or (
+            chess.square_distance(king, path[n]) <= n
+        )
+        if not caught:
+            out[chess.square_name(sq)] = n + (1 if board.turn == color else 0)
+    return out
 
 
 def positional_facts(board: chess.Board, move: chess.Move, *, mobility_delta: int) -> list[Fact]:
@@ -326,11 +372,27 @@ def positional_facts(board: chess.Board, move: chess.Move, *, mobility_delta: in
     after.push(move)
     before_f, after_f = position_features(board), position_features(after)
     facts: list[Fact] = []
+    pawn_move = board.piece_type_at(move.from_square) == chess.PAWN
+    src, dst = chess.square_name(move.from_square), chess.square_name(move.to_square)
+    captured: str | None = None
+    if board.is_capture(move):
+        cap_sq = move.to_square
+        if board.is_en_passant(move):
+            cap_sq += -8 if me == chess.WHITE else 8
+        captured = chess.square_name(cap_sq)
     for color, who in ((me, "own"), (not me, "opponent")):
         b, a = before_f.side(color), after_f.side(color)
         for name in _LIST_FEATURES:
-            gained = sorted(set(getattr(a, name)) - set(getattr(b, name)))
-            lost = sorted(set(getattr(b, name)) - set(getattr(a, name)))
+            before_set = set(getattr(b, name))
+            if name in _PAWN_FEATURES and color == me and pawn_move and src in before_set:
+                # Cùng một quân tốt đổi ô: không phải "mất" ở ô cũ và "thêm" ở ô mới.
+                before_set.discard(src)
+                if not move.promotion:
+                    before_set.add(dst)
+            if name in _PAWN_FEATURES and color != me and captured is not None:
+                before_set.discard(captured)  # tốt bị ăn: đã nêu ở sự kiện ăn quân
+            gained = sorted(set(getattr(a, name)) - before_set)
+            lost = sorted(before_set - set(getattr(a, name)))
             if gained:
                 facts.append({"type": f"{name}_gained", "side": who, "squares": gained})
             if lost:
@@ -356,6 +418,35 @@ def positional_facts(board: chess.Board, move: chess.Move, *, mobility_delta: in
             facts.append({"type": "mobility_up", "side": who, "before": b.mobility, "after": a.mobility})
         elif b.mobility - a.mobility >= mobility_delta:
             facts.append({"type": "mobility_down", "side": who, "before": b.mobility, "after": a.mobility})
+        if (
+            color == me
+            and pawn_move
+            and not move.promotion
+            and src in b.passed_pawns
+            and dst in a.passed_pawns
+            and dst not in unstoppable_pawns(after, color)  # đã nêu bằng unstoppable_pawn
+        ):
+            last = 7 if me == chess.WHITE else 0
+            facts.append(
+                {
+                    "type": "passed_pawn_advanced",
+                    "side": who,
+                    "from": src,
+                    "to": dst,
+                    "to_promotion": abs(last - chess.square_rank(move.to_square)),
+                }
+            )
+        # Tốt thông vua đối phương không đuổi kịp: nêu khi mới có, khi chính nó vừa tiến, và khi mất.
+        before_run = unstoppable_pawns(board, color)
+        after_run = unstoppable_pawns(after, color)
+        for sq, moves in sorted(after_run.items()):
+            pushed = color == me and pawn_move and sq == dst
+            if pushed or sq not in before_run:
+                facts.append({"type": "unstoppable_pawn", "side": who, "square": sq, "promotes_in": moves})
+        for sq in sorted(before_run):
+            moved_on = color == me and pawn_move and sq == src and dst in after_run
+            if sq not in after_run and not moved_on and sq != captured:
+                facts.append({"type": "unstoppable_pawn_lost", "side": who, "square": sq})
     opened = sorted(set(after_f.open_files) - set(before_f.open_files))
     if opened:
         facts.append({"type": "file_opened", "files": opened})

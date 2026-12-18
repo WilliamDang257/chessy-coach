@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-18: `GET /games/{id}/explain` trả định dạng `explain_move` (bỏ định dạng giai đoạn 2); sự kiện mới `unstoppable_pawn`, `unstoppable_pawn_lost`, `passed_pawn_advanced` (luật ô vuông khi chỉ còn vua và tốt); `capture` và `moves_into_attack` có `by` (quân ăn lại rẻ nhất) khi trao đổi thiệt; bỏ sự kiện `defends` khi nước đi tự thiệt quân.
 - 2026-12-18: hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy (migration 012 `mindset_drills`), coach_prefs chỉnh trong Cài đặt; cấu hình `mindset.profile_games`, `profile_min_count`, `drill_weight`.
 - 2026-12-18: migration 011: chỉ mục phủ `idx_puzzles_pick` thay `idx_puzzles_rating`; `puzzle_theme` mang sẵn `rating`, `popularity`, `nb_plays` (khóa chính mới) để chọn puzzle không phải tra từng dòng trên kho ~6 triệu bài.
 - 2026-12-18: trọng tâm tuần (migration 010 tạo `plans`, `plan_focus`; thêm `created_at`, `updated_at`, UNIQUE(`plan_id`, `rank`)): curriculum, bộ chọn quy tắc có dự phòng theo sai lầm thật, `save_plan`/`get_progress` hoạt động, API `/goals/{id}/plan`, `/goals/{id}/progress`, `/improve`; cấu hình `[plan]`; trang ván nhận `#/games/{id}?ply=`.
@@ -792,7 +793,7 @@ Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai 
   { "rank": 3, "cp": 25, "mate": null, "pv_uci": ["d2d4","e5d4"], "pv_san": ["d4","exd4"] } ] }
 ```
 
-**`GET /games/{id}/explain?ply=<n>&depth=short|medium|deep`** (nguồn cho công cụ `explain_move`): sự kiện theo tầng, tính từ python-chess (tầng 1, 3) và biến Stockfish đã lưu khi phân tích ván (tầng 2: biến phạt = biến tốt nhất của đối phương sau nước đã đi, biến tốt nhất = biến đầu khi phân tích lại nước sai; motif theo tên chủ đề puzzle Lichess). Không gọi engine lúc hỏi. `deep` thêm `direct_best`, `positional_best` để so với nước tốt nhất. Tầng `plan`, `principle` trả `{"error": "not_implemented"}` tới giai đoạn 4. Nước chưa phân tích: `analyzed: false`, tầng 2 rỗng. Đây là định dạng giai đoạn 2; công cụ MCP `explain_move` (giai đoạn 4) trả định dạng ở mục Công cụ MCP `explain_move` bên dưới.
+**`GET /games/{id}/explain?ply=<n>&depth=short|medium|deep`**: trả đúng định dạng của công cụ MCP `explain_move` theo ván (mục Công cụ MCP `explain_move` bên dưới, `explain_in_game`), không gọi engine lúc hỏi. Bảng Giải thích trong app hiển thị các mục theo `presentation.sections`; độ sâu mặc định lấy từ `coach_prefs.explain_depth`. Nước chưa phân tích: `analyzed: false`, không có số liệu xác suất thắng và tầng chiến thuật.
 
 ```json
 { "game_id": 7, "ply": 6, "is_user_move": true, "analyzed": true, "class": "blunder", "wp_drop": 49.9,

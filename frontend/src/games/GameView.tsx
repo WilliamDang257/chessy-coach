@@ -225,7 +225,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
           )}
 
           {!retry && current?.is_user_move && <AddCardButton key={ply} gameId={game.id} ply={ply} />}
-          {!retry && ply > 0 && <ExplainPanel gameId={game.id} ply={ply} />}
+          {!retry && ply > 0 && <ExplainPanel gameId={game.id} ply={ply} userIsWhite={game.color === 'white'} onRetry={startRetry} />}
 
           <ol className="move-list">
             {game.moves.map((m) => {

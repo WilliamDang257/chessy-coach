@@ -216,27 +216,48 @@ export interface Health {
   engine: { available: boolean; version: string | null; error: string | null }
 }
 
-// GET /api/games/{id}/explain — sự kiện có cấu trúc theo tầng (backend/tactics/explain.py)
 export type ExplainDepth = 'short' | 'medium' | 'deep'
 export type PieceRef = { piece: string; square: string }
 export type Fact = { type: string; [key: string]: unknown }
 export interface ExplainLine {
-  pv_uci: string[]
-  pv_san: string[]
-  motifs: string[]
+  san: string[]
+  motifs?: string[]
+  wp?: number
 }
+export interface PlanItem {
+  piece?: string
+  target?: string
+  capture?: boolean
+  idea?: string
+  files?: string[]
+  squares?: string[]
+}
+// GET /api/games/{id}/explain — cùng định dạng với công cụ explain_move (backend/tools/explain_tool.py)
 export interface Explanation {
   game_id: number
   ply: number
-  is_user_move: boolean
   analyzed: boolean
-  class: MoveClass | null
-  wp_drop: number | null
-  move: { uci: string; san: string }
-  best: { uci: string; san: string } | null
-  layers: Partial<Record<'direct' | 'direct_best' | 'tactical' | 'positional' | 'positional_best', Fact[]>> &
-    Partial<Record<'plan' | 'principle', { error: string }>>
-  presentation: { order: string[]; depth: ExplainDepth; ask_before_diagnosis: boolean }
+  move: { uci: string; san: string; number: string }
+  by: 'user' | 'opponent'
+  phase: Phase
+  class?: MoveClass
+  wp_before?: number
+  wp_after?: number
+  opening?: { eco: string; name: string }
+  motifs?: string[]
+  best_lines?: ExplainLine[]
+  layers: {
+    direct?: Fact[]
+    tactical?: { refutation?: ExplainLine; missed?: ExplainLine; proof?: ExplainLine }
+    positional?: { deltas: Fact[] }
+    plan?: PlanItem[]
+    principle?: { id: string; puzzle_themes?: string[] }[]
+    comparison?: { best_direct: Fact[]; best_positional: Fact[] }
+  }
+  mindset?: { label?: string; confidence?: string; phrasing?: string; question?: string; habit?: string; for?: string }
+  training?: { retry_ply?: number; puzzle_themes: string[] }
+  source?: { engine: string; depth: number; lines_depth?: number }
+  presentation: { template: string; sections: number[]; variant: 'mistake' | 'missed_tactic' | 'good' | 'opponent' | 'theory'; depth: ExplainDepth }
 }
 
 // WebSocket /api/analysis/stream

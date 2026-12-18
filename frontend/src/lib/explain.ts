@@ -16,15 +16,13 @@ function ref(value: unknown): string {
   return r ? pieceLabel(r.piece, r.square) : '?'
 }
 
-/** "Bạn"/"Đối thủ" theo bên của sự kiện; ``own`` là bên đi nước đang được giải thích. */
-function who(t: TFunction, side: unknown, isUserMove: boolean): string {
-  const own = side === 'own'
-  if (isUserMove) return own ? t('explain.you') : t('explain.opponent')
-  return own ? t('explain.opponent') : t('explain.you')
+/** Sự kiện thuộc về người dùng? ``own`` là bên đi nước đang được giải thích. */
+function isUser(side: unknown, isUserMove: boolean): boolean {
+  return (side === 'own') === isUserMove
 }
 
 export function lineText(t: TFunction, fact: Fact): string {
-  const san = (fact.pv_san as string[] | undefined) ?? []
+  const san = ((fact.pv_san ?? fact.san) as string[] | undefined) ?? []
   const all = (fact.motifs as string[] | undefined) ?? []
   // "mate" thừa khi đã có "mateInN"
   const motifs = all.filter((m) => !(m === 'mate' && all.some((x) => x.startsWith('mateIn'))))
@@ -41,12 +39,28 @@ export function renderFact(t: TFunction, fact: Fact, isUserMove: boolean): strin
     case 'capture': {
       const n = Number(fact.see ?? 0)
       key = n > 0 ? 'explain.fact.capture_gain' : n < 0 ? 'explain.fact.capture_loss' : 'explain.fact.capture_even'
+      if (n < 0 && fact.by) key = 'explain.fact.capture_loss_by'
       params.n = Math.abs(n)
       params.captured = pieceLabel(String(fact.captured), String(fact.to))
+      params.by = ref(fact.by)
       break
     }
     case 'moves_into_attack':
       params.n = Math.abs(Number(fact.see ?? 0))
+      if (fact.by) key = 'explain.fact.moves_into_attack_by'
+      params.by = ref(fact.by)
+      break
+    case 'passed_pawn_advanced':
+      params.from = String(fact.from)
+      params.to = String(fact.to)
+      params.n = Number(fact.to_promotion ?? 0)
+      params.who = isUser(fact.side, isUserMove) ? t('explain.you') : t('explain.opponent')
+      break
+    case 'unstoppable_pawn':
+    case 'unstoppable_pawn_lost':
+      params.square = String(fact.square)
+      params.n = Number(fact.promotes_in ?? 0)
+      key = `explain.fact.${fact.type}_${isUser(fact.side, isUserMove) ? 'you' : 'opponent'}`
       break
     case 'attacks':
     case 'leaves_hanging':
@@ -60,12 +74,32 @@ export function renderFact(t: TFunction, fact: Fact, isUserMove: boolean): strin
     case 'file_opened':
       params.files = ((fact.files as string[]) ?? []).join(', ')
       break
-    default:
-      params.who = who(t, fact.side, isUserMove)
+    default: {
+      const mine = isUser(fact.side, isUserMove)
+      params.who = mine ? t('explain.you') : t('explain.opponent')
+      params.whom = mine ? t('explain.youLower') : t('explain.opponentLower')
+      params.whose = mine ? t('explain.yours') : t('explain.opponents')
       params.squares = ((fact.squares as string[] | undefined) ?? []).join(', ')
       params.before = Number(fact.before ?? 0)
       params.after = Number(fact.after ?? 0)
+    }
   }
   const text = t(key, params)
   return text === key ? null : text
+}
+
+/** Một mục kế hoạch: nước quân ("♙e3 → e2") hoặc ý tưởng theo mã. */
+export function planText(t: TFunction, item: { piece?: string; target?: string; capture?: boolean; idea?: string; files?: string[]; squares?: string[] }, userIsWhite: boolean): string | null {
+  if (item.piece && item.target) {
+    // Mã quân luôn viết hoa (ví dụ "Pe3"); đổi sang hình theo màu của người dùng.
+    const letter = item.piece[0]
+    const symbol = userIsWhite ? letter : letter.toLowerCase()
+    return `${pieceLabel(symbol, item.piece.slice(1))} ${item.capture ? '×' : '→'} ${item.target}`
+  }
+  if (item.idea) {
+    const key = `explain.idea.${item.idea}`
+    const text = t(key, { files: (item.files ?? []).join(', '), squares: (item.squares ?? []).join(', ') })
+    return text === key ? null : text
+  }
+  return null
 }

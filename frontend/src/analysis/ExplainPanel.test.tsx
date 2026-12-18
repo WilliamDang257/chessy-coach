@@ -3,25 +3,45 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
 import { api } from '../api/client'
-import type { Explanation } from '../api/types'
+import type { Explanation, Settings } from '../api/types'
 import { ExplainPanel } from './ExplainPanel'
 
-const BASE: Explanation = {
+// Ván thật đã gây ra lỗi "thiếu thông tin": 57... Qxd4+?? trong tàn cuộc hậu-tốt (người dùng cầm Đen).
+const BLUNDER: Explanation = {
   game_id: 7,
-  ply: 6,
-  is_user_move: true,
+  ply: 114,
   analyzed: true,
+  move: { uci: 'c3d4', san: 'Qxd4+', number: '57...' },
+  by: 'user',
+  phase: 'endgame',
   class: 'blunder',
-  wp_drop: 49.9,
-  move: { uci: 'g8f6', san: 'Nf6' },
-  best: { uci: 'g7g6', san: 'g6' },
+  wp_before: 100,
+  wp_after: 53.6,
+  best_lines: [{ san: ['e3', 'Kf6', 'e2'], wp: 100 }],
   layers: {
-    direct: [],
-    tactical: [{ type: 'refutation_line', pv_san: ['Qxf7#'], pv_uci: ['h5f7'], motifs: ['mate', 'mateIn1'] }],
-    positional: [{ type: 'mobility_up', side: 'own', before: 20, after: 26 }],
-    plan: { error: 'not_implemented' },
+    direct: [
+      { type: 'check', piece: 'q', to: 'd4' },
+      { type: 'capture', piece: 'q', to: 'd4', captured: 'P', see: -8, by: { piece: 'K', square: 'e5' } },
+    ],
+    tactical: { refutation: { san: ['Kxd4'], motifs: [] } },
+    positional: { deltas: [{ type: 'unstoppable_pawn_lost', side: 'own', square: 'e4', promotes_in: 3 }] },
+    plan: [{ piece: 'Pe4', target: 'e3' }, { idea: 'push_passed_pawn', squares: ['e4'] }],
+    principle: [{ id: 'check_hanging_pieces', puzzle_themes: ['hangingPiece'] }],
   },
-  presentation: { order: ['direct', 'tactical', 'positional', 'plan'], depth: 'medium', ask_before_diagnosis: true },
+  mindset: {
+    label: 'time_panic',
+    confidence: 'high',
+    phrasing: 'You may have panicked in time trouble',
+    question: 'Is there a safe, simple move?',
+    habit: 'Keep a time reserve.',
+  },
+  training: { retry_ply: 114, puzzle_themes: ['hangingPiece'] },
+  source: { engine: 'Stockfish 17', depth: 18 },
+  presentation: { template: 'move_explanation_v1', sections: [0, 1, 2, 3, 4, 6, 7, 9, 10, 11], variant: 'mistake', depth: 'medium' },
+}
+
+function mockSettings(depth: 'short' | 'medium' | 'deep' = 'medium') {
+  vi.spyOn(api, 'settings').mockResolvedValue({ coach_prefs: { explain_depth: depth } } as unknown as Settings)
 }
 
 describe('ExplainPanel', () => {
@@ -30,28 +50,59 @@ describe('ExplainPanel', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('shows non-empty layers and skips empty ones', async () => {
-    vi.spyOn(api, 'explain').mockResolvedValue(BASE)
-    render(<ExplainPanel gameId={7} ply={6} />)
-    expect(await screen.findByText('The opponent punishes with: Qxf7# (mate in 1)')).toBeInTheDocument()
-    expect(screen.getByText('Mobility of You: 20 → 26 moves.')).toBeInTheDocument()
-    expect(screen.queryByText('Direct')).not.toBeInTheDocument()
-    expect(api.explain).toHaveBeenCalledWith(7, 6, 'medium')
-  })
-
-  it('changes depth', async () => {
-    const spy = vi.spyOn(api, 'explain').mockResolvedValue(BASE)
+  it('renders every section the backend sends', async () => {
+    mockSettings()
+    vi.spyOn(api, 'explain').mockResolvedValue(BLUNDER)
+    const onRetry = vi.fn()
     const user = userEvent.setup()
-    render(<ExplainPanel gameId={7} ply={6} />)
-    await screen.findByText(/punishes/)
-    await user.click(screen.getByRole('button', { name: 'Deep' }))
-    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(7, 6, 'deep'))
+    render(<ExplainPanel gameId={7} ply={114} userIsWhite={false} onRetry={onRetry} />)
+    expect(await screen.findByText('57... Qxd4+')).toBeInTheDocument()
+    expect(screen.getByText(/your winning chances 100% → 53.6%/)).toBeInTheDocument()
+    // Tóm tắt dùng sự kiện quan trọng nhất, có quân ăn lại.
+    expect(screen.getAllByText('♛d4 takes ♙d4 but ♔e5 recaptures, losing about 8 points.')).toHaveLength(2)
+    expect(screen.getByText('The opponent punishes with: Kxd4')).toBeInTheDocument()
+    expect(screen.getByText('e3 Kf6 e2')).toBeInTheDocument()
+    expect(screen.getByText('Your pawn on e4 can now be stopped.')).toBeInTheDocument()
+    expect(screen.getByText('♟e4 → e3')).toBeInTheDocument()
+    expect(screen.getByText('Push the passed pawn (e4).')).toBeInTheDocument()
+    expect(screen.getByText('Source: Stockfish 17, depth 18.')).toBeInTheDocument()
+    // Mục 8 không nằm trong sections nên không hiển thị.
+    expect(screen.queryByText('Principles')).not.toBeInTheDocument()
+    // Hỏi trước, chẩn đoán sau (T2).
+    expect(screen.queryByText('You may have panicked in time trouble')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show diagnosis' }))
+    expect(screen.getByText('You may have panicked in time trouble')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Practise puzzles/ })).toHaveAttribute('href', '#/puzzles?themes=hangingPiece')
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledWith(114)
+    expect(api.explain).toHaveBeenCalledWith(7, 114, 'medium')
   })
 
-  it('says when there is nothing to show', async () => {
-    vi.spyOn(api, 'explain').mockResolvedValue({ ...BASE, analyzed: false, layers: { direct: [], tactical: [] } })
-    render(<ExplainPanel gameId={7} ply={1} />)
+  it('uses the coaching depth and lets the user change it', async () => {
+    mockSettings('short')
+    const spy = vi.spyOn(api, 'explain').mockResolvedValue(BLUNDER)
+    const user = userEvent.setup()
+    render(<ExplainPanel gameId={7} ply={114} userIsWhite={false} />)
+    await screen.findByText('57... Qxd4+')
+    expect(spy).toHaveBeenCalledWith(7, 114, 'short')
+    await user.click(screen.getByRole('button', { name: 'Deep' }))
+    await waitFor(() => expect(spy).toHaveBeenLastCalledWith(7, 114, 'deep'))
+  })
+
+  it('words opponent moves from the user side, lower case mid-sentence', async () => {
+    mockSettings()
+    vi.spyOn(api, 'explain').mockResolvedValue({
+      ...BLUNDER,
+      by: 'opponent',
+      class: undefined,
+      analyzed: false,
+      layers: { positional: { deltas: [{ type: 'mobility_down', side: 'opponent', before: 20, after: 14 }] } },
+      mindset: { question: 'What does my opponent want?', for: 'opponent_move' },
+      presentation: { template: 'move_explanation_v1', sections: [0, 6, 9], variant: 'opponent', depth: 'medium' },
+    })
+    render(<ExplainPanel gameId={7} ply={113} userIsWhite={false} />)
     expect(await screen.findByText(/not been analysed by Stockfish/)).toBeInTheDocument()
-    expect(screen.getByText('Nothing notable at these layers.')).toBeInTheDocument()
+    expect(screen.getByText('Mobility of you: 20 → 14 moves.')).toBeInTheDocument()
+    expect(screen.getByText('Ask yourself: What does my opponent want?')).toBeInTheDocument()
   })
 })

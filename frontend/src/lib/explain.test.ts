@@ -28,8 +28,8 @@ describe('explain facts', () => {
 
   it('names the side relative to the user', () => {
     const fact = { type: 'king_shield_weakened', side: 'own', before: 3, after: 2 }
-    expect(renderFact(t, fact, true)).toBe('Pawn shield of You king drops from 3 to 2.')
-    expect(renderFact(t, fact, false)).toBe('Pawn shield of Opponent king drops from 3 to 2.')
+    expect(renderFact(t, fact, true)).toBe('The pawn shield of your king drops from 3 to 2.')
+    expect(renderFact(t, fact, false)).toBe("The pawn shield of the opponent's king drops from 3 to 2.")
     expect(renderFact(t, { type: 'doubled_pawns_gained', side: 'opponent', squares: ['c6', 'c7'] }, true)).toBe(
       'Opponent: new doubled pawns on c6, c7.',
     )

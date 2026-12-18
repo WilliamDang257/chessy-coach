@@ -10,6 +10,7 @@ from backend.tactics.features import (
     position_features,
     positional_facts,
     see,
+    unstoppable_pawns,
 )
 
 
@@ -78,7 +79,8 @@ def test_direct_leaves_piece_hanging_and_defends() -> None:
 def test_direct_bad_capture_and_checkmate() -> None:
     board = chess.Board("4k3/8/3p4/4p3/8/8/8/4QK2 w - - 0 1")
     facts = direct_facts(board, mv(board, "e1e5"))
-    assert {"type": "capture", "piece": "Q", "from": "e1", "to": "e5", "captured": "p", "see": -8} in facts
+    assert {"type": "capture", "piece": "Q", "from": "e1", "to": "e5", "captured": "p", "see": -8,
+            "by": {"piece": "p", "square": "d6"}} in facts  # fmt: skip
 
     board = chess.Board("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1")
     facts = direct_facts(board, mv(board, "a1a8"))
@@ -116,3 +118,27 @@ def test_capture_creates_doubled_pawns_for_recapturing_side() -> None:
     facts = positional_facts(board, mv(board, "b7c6"), mobility_delta=5)  # bxc6
     assert {"type": "doubled_pawns_gained", "side": "own", "squares": ["c6", "c7"]} in facts
     assert {"type": "bishop_pair_lost", "side": "opponent"} in facts  # bxc6 ăn tượng c6 của Trắng
+
+
+def test_runaway_pawn_and_no_structure_noise() -> None:
+    """Tàn cuộc từ ván thật: 57...Qxd4+?? để vua Trắng ăn hậu rồi bắt được tốt e4; 57...e3 tốt chạy thẳng."""
+    board = chess.Board("4k3/7p/8/4K3/3Pp3/2q5/8/8 b - - 1 57")
+    blunder = positional_facts(board, mv(board, "c3d4"), mobility_delta=5)
+    assert {"type": "unstoppable_pawn_lost", "side": "own", "square": "e4"} in blunder
+    # Tốt d4 bị ăn: không nêu lại "đối thủ mất tốt thông/tốt cô lập d4".
+    assert not any(f["type"].startswith(("passed_pawns", "isolated_pawns")) for f in blunder)
+    direct = direct_facts(board, mv(board, "c3d4"))
+    assert next(f for f in direct if f["type"] == "capture")["by"] == {"piece": "K", "square": "e5"}
+    assert not any(f["type"] == "defends" for f in direct)  # hậu bảo vệ e4 nhưng bị ăn mất
+
+    best = positional_facts(board, mv(board, "e4e3"), mobility_delta=5)
+    assert best == [{"type": "unstoppable_pawn", "side": "own", "square": "e3", "promotes_in": 2}]
+
+
+def test_unstoppable_pawns_rule_of_square() -> None:
+    # Trắng đi: tốt a5 cần 3 nước, vua đen h4 cách a8 7 ô -> không đuổi kịp.
+    assert unstoppable_pawns(chess.Board("8/8/8/P7/7k/8/8/K7 w - - 0 1"), chess.WHITE) == {"a5": 3}
+    # Đen đi trước và vua ở trong hình vuông -> đuổi kịp.
+    assert unstoppable_pawns(chess.Board("8/8/8/P7/3k4/8/8/K7 b - - 0 1"), chess.WHITE) == {}
+    # Đối phương còn quân ngoài vua và tốt: không kết luận.
+    assert unstoppable_pawns(chess.Board("8/8/8/P7/7k/8/8/K5r1 w - - 0 1"), chess.WHITE) == {}

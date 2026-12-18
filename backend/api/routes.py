@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from backend import __version__
 from backend.api.common import AppError, get_ctx, require_token
-from backend.api.games_query import game_detail, game_explain, list_games
+from backend.api.games_query import game_detail, list_games
 from backend.coach.questions import suggested_questions, user_language
 from backend.coach.rules import coach_rules, project_instructions, prompt_list, rules_version
 from backend.context import AppContext
@@ -28,6 +28,7 @@ from backend.profile import mindset as mindset_profile
 from backend.profile.prefs import coach_prefs
 from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
+from backend.tools.explain_tool import explain_in_game
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
 Ctx = Annotated[AppContext, Depends(get_ctx)]
@@ -129,16 +130,9 @@ async def explain(
     ply: Annotated[int, Query(ge=1)],
     depth: Literal["short", "medium", "deep"] = "medium",
 ) -> dict[str, Any]:
-    """Giải thích nước thứ ``ply`` theo tầng (explain_move). Sự kiện có cấu trúc; UI/Claude diễn đạt."""
-    try:
-        result = game_explain(
-            ctx.conn, game_id, ply, depth=depth, mobility_delta=ctx.cfg.explain.mobility_delta
-        )
-    except ValueError as exc:
-        raise AppError("invalid_ply", str(exc)) from exc
-    if result is None:
-        raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
-    return result
+    """Giải thích nước thứ ``ply`` theo Mẫu giải thích một nước (cùng dữ liệu với công cụ ``explain_move``
+    mà Claude dùng): tỷ lệ thắng trước/sau, biến tốt nhất, 5 tầng, so với nước tốt nhất, tư duy, luyện tập."""
+    return explain_in_game(ctx, game_id, ply, depth)
 
 
 @router.get("/games/{game_id}/digest")
