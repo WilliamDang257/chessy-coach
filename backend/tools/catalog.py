@@ -14,6 +14,7 @@ from pydantic import Field, model_validator
 
 from backend.coach.questions import suggested_questions, user_language
 from backend.engine.digest import get_digest
+from backend.goals import plan as plans
 from backend.goals import service as goals_service
 from backend.tools import handlers
 from backend.tools.explain_tool import explain_fen, explain_in_game
@@ -56,7 +57,8 @@ class FocusItem(Params):
 class SavePlan(Params):
     goal_id: int
     week_start: date
-    focus: list[FocusItem] = Field(min_length=1, max_length=4)
+    focus: list[FocusItem] = Field(min_length=1, max_length=5)
+    note: str | None = Field(default=None, max_length=500)
 
 
 class GetProgress(Params):
@@ -261,6 +263,15 @@ async def get_gap_analysis(ctx: AppContext, p: GoalRef) -> dict[str, Any]:
     return goals_service.goal_gap(ctx.conn, ctx.cfg, p.goal_id, engine_version=ctx.engine_bg.version)
 
 
+async def save_plan(ctx: AppContext, p: SavePlan) -> dict[str, Any]:
+    focus = [f.model_dump() for f in p.focus]
+    return plans.save_plan(ctx.conn, ctx.cfg, p.goal_id, p.week_start, focus, author="claude", note=p.note)
+
+
+async def get_progress(ctx: AppContext, p: GetProgress) -> dict[str, Any]:
+    return plans.progress(ctx.conn, ctx.cfg, p.goal_id, period=p.period, engine_version=ctx.engine_bg.version)
+
+
 def build_tools() -> list[Tool]:
     """Thứ tự theo nhóm như bảng công cụ trong tài liệu."""
     return [
@@ -270,9 +281,9 @@ def build_tools() -> list[Tool]:
              "Skill metrics vs. the target rating band (median, p25-p75), priorities, top weaknesses.",
              GoalRef, get_gap_analysis),
         Tool("save_plan", "goals", "Save the weekly training focus; rejects plans over the time budget.",
-             SavePlan, None),
+             SavePlan, save_plan),
         Tool("get_progress", "goals", "Metric trends, ratings and training done vs. plan for a goal.",
-             GetProgress, None),
+             GetProgress, get_progress),
         Tool("get_current_view", "session",
              "What the user is looking at in the app now: game, ply, FEN, last move and its class.",
              NoParams, get_current_view),

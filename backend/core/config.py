@@ -187,6 +187,18 @@ class RepertoireConfig(_Strict):
     min_share: float = Field(gt=0, le=1)
 
 
+class PlanConfig(_Strict):
+    focus_count: int = Field(ge=1)
+    max_focus: int = Field(ge=1)
+    minutes_per_puzzle: float = Field(gt=0)
+    deep_factor: float = Field(gt=0, le=1)
+    improve_weaknesses: int = Field(ge=1)
+    examples_per_weakness: int = Field(ge=0)
+    forecast_min_points: int = Field(ge=2)
+    forecast_min_days: int = Field(ge=1)
+    achieved_weeks: int = Field(ge=1)
+
+
 class RatingMapConfig(_Strict):
     chesscom_rapid: list[tuple[int, int]]
     chesscom_classical: list[tuple[int, int]]
@@ -254,6 +266,7 @@ class AppConfig(_Strict):
     puzzles: PuzzlesConfig
     review: ReviewConfig
     repertoire: RepertoireConfig
+    plan: PlanConfig
     rating_map: RatingMapConfig
     classification: ClassificationConfig
     winprob: WinProbConfig

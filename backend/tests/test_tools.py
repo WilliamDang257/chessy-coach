@@ -78,7 +78,7 @@ def test_errors_use_common_format_and_are_logged(client: TestClient) -> None:  #
     bad = call(client, "list_mistakes", {"game_id": "x", "extra": 1})["error"]
     assert bad["code"] == "invalid_params" and len(bad["details"]["errors"]) == 2
     assert call(client, "list_mistakes", {"game_id": 999})["error"]["code"] == "game_not_found"
-    assert call(client, "get_progress", {"goal_id": 1})["error"]["code"] == "not_implemented"
+    assert call(client, "verify_line", {"moves": ["e4"]})["error"]["code"] == "not_implemented"
     both = call(client, "get_engine_lines", {"fen": chess.STARTING_FEN, "game_id": 1, "ply": 1})["error"]
     assert both["code"] == "invalid_params"
     rows = ctx_of(client).conn.execute("SELECT tool, caller, error_code FROM tool_log ORDER BY id").fetchall()

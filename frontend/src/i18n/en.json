@@ -10,7 +10,8 @@
     "settings": "Settings",
     "tips": "Tips & glossary",
     "puzzles": "Puzzles",
-    "review": "Review"
+    "review": "Review",
+    "improve": "Improve"
   },
   "common": {
     "loading": "Loading…",
@@ -143,7 +144,9 @@
     "game_unfinished": "The game has no result",
     "variant_unsupported": "Only standard chess from the initial position is supported",
     "engine_unavailable": "Stockfish is not available",
-    "sync_not_configured": "No username set for this platform"
+    "sync_not_configured": "No username set for this platform",
+    "plan_over_budget": "The total exceeds this week's time budget (after card reviews). Reduce the puzzle count.",
+    "goal_not_found": "Goal not found."
   },
   "explain": {
     "title": "Explanation",
@@ -634,5 +637,48 @@
     },
     "addCard": "Add to review cards",
     "cardAdded": "Review card #{{id}} added"
+  },
+  "improve": {
+    "title": "Improve",
+    "noGoal": "No goal yet: set a goal so the app can pick weaknesses and a weekly focus.",
+    "noPuzzles": "The puzzle store is not imported yet; the practice buttons need it.",
+    "weakTitle": "Where you are weak",
+    "fromMistakes": "No benchmark comparison yet, so this ranks the real mistakes in your recently analysed games.",
+    "noWeakness": "Not enough analysed games to point out weaknesses. Analyse more games in the goal's time control.",
+    "you": "you",
+    "band": "benchmark",
+    "count": "{{n}} times in {{games}} games",
+    "motifs": "common motifs",
+    "practice": "Practice puzzles",
+    "example": "{{move}} vs {{opponent}} ({{date}})",
+    "planTitle": "What to improve: weekly focus",
+    "week": "Week of {{date}}",
+    "author": {
+      "rules": "suggested by rules",
+      "claude": "planned with Claude",
+      "app": "edited by you"
+    },
+    "budget": "Budget {{total}} min: reviews {{review}} min, puzzles {{puzzles}} min (up to {{max}} puzzles)",
+    "anyTheme": "any theme",
+    "done": "{{done}}/{{total}} puzzles",
+    "rating": "Puzzle rating {{group}}: {{rating}}",
+    "edit": "Edit focus",
+    "repropose": "Re-suggest by rules",
+    "remove": "Remove",
+    "count_input": "Puzzles this week",
+    "editTotal": "{{n}} puzzles ≈ {{minutes}} min / puzzle budget {{budget}} min",
+    "reviewTitle": "Review cards due",
+    "startReview": "Review now",
+    "repTitle": "Repertoire to fix",
+    "repNone": "None of your usual moves is rated weak by the engine yet (needs analysed games).",
+    "repLine": "As {{color}}, you usually play {{move}} ({{times}} times); the engine prefers {{best}}",
+    "color": {
+      "white": "White",
+      "black": "Black"
+    },
+    "pinned": "pinned",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "removeNode": "Remove from repertoire"
   }
 }

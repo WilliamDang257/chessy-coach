@@ -35,11 +35,11 @@ function AddCardButton({ gameId, ply }: { gameId: number; ply: number }) {
   )
 }
 
-export function GameView({ id }: { id: number }) {
+export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: number }) {
   const { t } = useTranslation()
   const [game, setGame] = useState<GameDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [ply, setPly] = useState(0)
+  const [ply, setPly] = useState(initialPly)
   const [flipped, setFlipped] = useState(false)
   const [live, setLive] = useState(false)
   const [retry, setRetry] = useState<Retry | null>(null)

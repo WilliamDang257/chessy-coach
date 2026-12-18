@@ -357,3 +357,88 @@ export interface CardAnswer {
   state: string
   ratings?: { group: string; before: number; after: number }[]
 }
+
+// Trọng tâm tuần (backend/goals/plan.py)
+export interface PlanBudget {
+  minutes_per_week: number
+  review_cards_due: number
+  review_minutes: number
+  puzzle_minutes: number
+  minutes_per_puzzle: number
+  max_puzzles: number
+}
+export interface PlanFocus {
+  rank: number
+  metric: string
+  phase: 'all' | Phase
+  puzzle_themes: string[]
+  suggested_count: number
+  done_count: number
+  rating_group: string
+  puzzle_rating: number
+}
+export interface WeeklyPlan {
+  plan_id: number
+  goal_id: number
+  week_start: string
+  author: 'rules' | 'claude' | 'app' | string
+  note: string | null
+  updated_at: string
+  budget: PlanBudget
+  focus: PlanFocus[]
+}
+export interface PlanFocusInput {
+  metric: string
+  phase: 'all' | Phase
+  puzzle_themes: string[]
+  suggested_count: number
+}
+export interface WeaknessExample {
+  game_id: number
+  ply: number
+  kind: string
+  motif: string | null
+  phase: Phase
+  played_at: string
+  opponent: string | null
+}
+export interface Weakness {
+  metric: string
+  phase: 'all' | Phase
+  priority: number | null
+  focus_topics: string[]
+  puzzle_themes: string[]
+  examples: WeaknessExample[]
+  value?: number
+  band_median?: number
+  count?: number
+  sample_games?: number
+}
+
+// GET /api/repertoire
+export interface RepertoireNode {
+  id: number
+  color: 'white' | 'black'
+  fen: string
+  ply: number
+  move_uci: string
+  move_san: string
+  times: number
+  share: number
+  score: number | null
+  engine_ok: boolean | null
+  wp_drop: number | null
+  best_uci: string | null
+  best_san: string | null
+  user_status: 'pinned' | 'removed' | null
+}
+
+// GET /api/improve
+export interface ImproveData {
+  goal: Goal | null
+  weaknesses: { source: 'gap' | 'mistakes'; band: string; items: Weakness[]; insufficient_data?: InsufficientData[] } | null
+  plan: WeeklyPlan | null
+  review: { due_count: number; total: number; next_due: string | null }
+  repertoire_weak: RepertoireNode[]
+  puzzles_imported: boolean
+}

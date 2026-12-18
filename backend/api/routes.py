@@ -20,6 +20,7 @@ from backend.core.paths import mcp_launch
 from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
+from backend.goals import plan as plans
 from backend.goals import service as goals_service
 from backend.openings import repertoire as repertoire_mod
 from backend.profile import cards
@@ -375,6 +376,72 @@ async def abandon_goal(ctx: Ctx, goal_id: int) -> dict[str, Any]:
     goals_service.goal_row(ctx.conn, goal_id)
     ctx.conn.execute("UPDATE goals SET status = 'abandoned' WHERE id = ?", (goal_id,))
     return {"goal_id": goal_id, "status": "abandoned"}
+
+
+class PlanFocusBody(BaseModel):
+    metric: str
+    phase: Literal["all", "opening", "middlegame", "endgame"] = "all"
+    puzzle_themes: list[str] = Field(max_length=5)
+    suggested_count: int = Field(ge=0, le=1000)
+
+
+class PlanBody(BaseModel):
+    week_start: date | None = None
+    focus: list[PlanFocusBody] = Field(min_length=1)
+    note: str | None = Field(default=None, max_length=500)
+
+
+@router.get("/goals/{goal_id}/plan")
+async def goal_plan(ctx: Ctx, goal_id: int, week: date | None = None) -> dict[str, Any]:
+    """Trọng tâm tuần; tuần hiện tại chưa có thì tạo từ kế hoạch tuần trước hoặc bộ chọn quy tắc."""
+    plan = plans.current_plan(
+        ctx.conn, ctx.cfg, goal_id, engine_version=ctx.engine_bg.version, week_start=week, create=week is None
+    )
+    return {"plan": plan}
+
+
+@router.get("/goals/{goal_id}/plan/proposal")
+async def goal_plan_proposal(ctx: Ctx, goal_id: int) -> dict[str, Any]:
+    return plans.propose(
+        ctx.conn, ctx.cfg, goal_id, engine_version=ctx.engine_bg.version, week_start=plans.this_week()
+    )
+
+
+@router.put("/goals/{goal_id}/plan")
+async def save_goal_plan(ctx: Ctx, goal_id: int, body: PlanBody) -> dict[str, Any]:
+    focus = [f.model_dump() for f in body.focus]
+    week = body.week_start or plans.this_week()
+    return plans.save_plan(ctx.conn, ctx.cfg, goal_id, week, focus, author="app", note=body.note)
+
+
+@router.get("/goals/{goal_id}/progress")
+async def goal_progress(
+    ctx: Ctx, goal_id: int, period: Literal["week", "month", "all"] = "week"
+) -> dict[str, Any]:
+    return plans.progress(ctx.conn, ctx.cfg, goal_id, period=period, engine_version=ctx.engine_bg.version)
+
+
+@router.get("/improve")
+async def improve(ctx: Ctx, goal_id: int | None = None) -> dict[str, Any]:
+    """Trang Cải thiện: điểm yếu xếp hạng, trọng tâm tuần, thẻ ôn đến hạn, nút repertoire yếu."""
+    goals = goals_service.active_goals(ctx.conn, ctx.cfg)
+    goal = next((g for g in goals if goal_id is None or g["goal_id"] == goal_id), None)
+    due = cards.due_cards(ctx.conn, limit=0)
+    out: dict[str, Any] = {
+        "goal": goal,
+        "weaknesses": None,
+        "plan": None,
+        "review": {k: due[k] for k in ("due_count", "total", "next_due")},
+        "repertoire_weak": repertoire_mod.list_nodes(ctx.conn, weak_only=True),
+        "puzzles_imported": puzzle_store.store_state(ctx.conn) is not None,
+    }
+    if goal is not None:
+        version = ctx.engine_bg.version
+        out["weaknesses"] = plans.weaknesses(
+            ctx.conn, ctx.cfg, goal["goal_id"], engine_version=version, limit=ctx.cfg.plan.improve_weaknesses
+        )
+        out["plan"] = plans.current_plan(ctx.conn, ctx.cfg, goal["goal_id"], engine_version=version)
+    return out
 
 
 # --- puzzle (M6, M9) ---------------------------------------------------------------------------------------

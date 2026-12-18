@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-18: trọng tâm tuần (migration 010 tạo `plans`, `plan_focus`; thêm `created_at`, `updated_at`, UNIQUE(`plan_id`, `rank`)): curriculum, bộ chọn quy tắc có dự phòng theo sai lầm thật, `save_plan`/`get_progress` hoạt động, API `/goals/{id}/plan`, `/goals/{id}/progress`, `/improve`; cấu hình `[plan]`; trang ván nhận `#/games/{id}?ply=`.
 - 2026-12-18: repertoire suy ra từ ván (migration 009): thêm cột `ply`, `wp_drop`, `best_uci`, chỉ mục duy nhất `idx_cards_repertoire`; thẻ ôn khai cuộc chỉ cho nút yếu hoặc ghim; `lookup_knowledge` trả `in_repertoire` và `repertoire`; API `/repertoire`.
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
 - 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
@@ -258,12 +259,14 @@ CREATE TABLE goals (
   created_at       TEXT NOT NULL
 );
 
-CREATE TABLE plans (
+CREATE TABLE plans (                     -- migration 010
   id         INTEGER PRIMARY KEY,
   goal_id    INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
-  week_start TEXT NOT NULL,
-  author     TEXT NOT NULL,              -- rules / claude / coach
+  week_start TEXT NOT NULL,              -- YYYY-MM-DD, thứ Hai (giờ máy)
+  author     TEXT NOT NULL,              -- rules / claude / app
   note       TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
   UNIQUE (goal_id, week_start)
 );
 CREATE TABLE plan_focus (                -- 1-3 trọng tâm mỗi tuần, không chia theo ngày
@@ -274,7 +277,8 @@ CREATE TABLE plan_focus (                -- 1-3 trọng tâm mỗi tuần, khôn
   phase            TEXT,                 -- opening/middlegame/endgame hoặc NULL
   puzzle_themes    TEXT NOT NULL,        -- JSON, ví dụ ["fork","middlegame"]
   suggested_count  INTEGER NOT NULL,     -- số bài gợi ý cho cả tuần
-  done_count       INTEGER NOT NULL DEFAULT 0
+  done_count       INTEGER NOT NULL DEFAULT 0,  -- cập nhật khi đọc kế hoạch
+  UNIQUE (plan_id, rank)
 );
 
 CREATE TABLE skill_snapshots (           -- migration 004
@@ -561,7 +565,18 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Mỗi chỉ số có chiều tốt `dir` = +1 (càng cao càng tốt) hoặc −1 (càng thấp càng tốt).
 - `gap = clamp(dir × (median_band − value) / (p75_band − p25_band), 0, 3)`; gap = 0 nghĩa là đã đạt trung vị dải mục tiêu.
 - `priority = gap × weight(metric, band)`; trọng số mặc định ưu tiên chiến thuật ở dải thấp và tăng dần tàn cuộc, khai cuộc ở dải cao. Chỉ số có dưới 10 ván mẫu bị đánh dấu “chưa đủ dữ liệu” và không xếp hạng.
-- Bảng ánh xạ chỉ số + giai đoạn → chủ đề puzzle (`curriculum`), ví dụ blunder trung cuộc có motif `fork` → \[`fork`, `middlegame`\]; tỷ lệ chuyển hóa thấp → \[`endgame`, `advantage`, `crushing`\]; motif được lấy từ các sai lầm thật của người dùng nên bộ puzzle bám sát điểm yếu.
+- Bảng ánh xạ chỉ số + giai đoạn → chủ đề puzzle (`curriculum`), ví dụ blunder trung cuộc có motif `fork` → \[`fork`, `middlegame`\]; tỷ lệ chuyển hóa thấp → \[`advantage`, `endgame`\]; motif được lấy từ các sai lầm thật của người dùng nên bộ puzzle bám sát điểm yếu. Chi tiết ở mục “Trọng tâm tuần”.
+
+### Trọng tâm tuần (`backend/goals/plan.py`)
+
+- **Curriculum** (`puzzle_themes`): chỉ số chiến thuật (`blunders_per_game`, `missed_tactic_rate`, `avg_wp_drop`) lấy motif hay gặp nhất trong sai lầm của người dùng ở giai đoạn đó; không có motif thì theo bảng: `blunders_per_game` → `hangingPiece`, `conversion_rate` → `advantage` + `endgame`, `theory_depth`/`wp_end_of_opening`/`repertoire_recall` → `opening`, `timeout_loss_rate`/`low_time_blunder_rate` → `short`; `puzzle_rating:<nhóm>` → chủ đề đầu của nhóm. Sau đó thêm nhãn giai đoạn (`opening`/`middlegame`/`endgame`) nếu trọng tâm gắn giai đoạn. Chủ đề là giao: puzzle phải có đủ.
+- **Điểm yếu** (trang Cải thiện, bộ chọn): xếp theo `priority` của gap analysis (tối đa `plan.improve_weaknesses`), mỗi điểm kèm chủ đề puzzle và `plan.examples_per_weakness` ván minh họa (sai lầm nặng nhất đúng loại, ưu tiên đúng motif). Khi chưa xếp hạng được (chưa có bảng mức chuẩn, bảng không khớp, hoặc dưới `goals.min_sample_games` ván) thì dùng **dự phòng theo sai lầm thật** (`source: "mistakes"`): blunder và bỏ lỡ đòn theo giai đoạn trong cửa sổ ván, xếp theo số lần mỗi ván.
+- **Quỹ tuần**: `minutes_per_week` của mục tiêu trừ (số thẻ ôn đến hạn trước hết tuần × `review.minutes_per_card`); phần còn lại chia `plan.minutes_per_puzzle` ra số bài tối đa.
+- **Bộ chọn theo quy tắc**: `plan.focus_count` điểm yếu đầu; tổng số bài = số bài tối đa (phong cách “ít mà sâu” trong `coach_prefs.training_style` nhân `plan.deep_factor`), chia theo độ ưu tiên.
+- **Lưu** (`save_plan`, `PUT /goals/{id}/plan`): tuần quy về thứ Hai (giờ máy); kiểm tra theo thứ tự, lỗi trả mã để Claude tự sửa: `empty_plan`, `too_many_focus` (> `plan.max_focus`), `invalid_metric` (kèm danh sách mã hợp lệ), `unknown_theme` (không phải nhãn Lichess), `duplicate_focus` (trùng chỉ số + giai đoạn), `plan_over_budget` (kèm `total_puzzles`, `total_minutes`, `puzzle_minutes`, `review_minutes`, `max_puzzles`). Lưu lại cùng tuần thì ghi đè.
+- **Tuần mới**: khi đọc kế hoạch tuần hiện tại mà chưa có, kế hoạch tuần trước do Claude hoặc người dùng lập được mang sang nguyên (không kiểm tra quỹ); nếu tuần trước do bộ quy tắc lập hoặc không có thì lưu đề xuất mới của bộ quy tắc.
+- **Số bài đã làm** (`done_count`): lượt giải puzzle trong tuần (không tính lượt ôn thẻ, nguồn `review`) gán cho trọng tâm đầu tiên có tập chủ đề là tập con chủ đề của puzzle; trọng tâm `repertoire_recall` đếm lượt ôn thẻ khai cuộc.
+- **Tiến độ** (`get_progress`, `GET /goals/{id}/progress?period=week|month|all`): chỉ số ở ảnh chụp mới nhất so với ảnh chụp tại đầu kỳ (`trend` = `improved`/`worse` theo chiều tốt; `achieved` khi tốt hơn hoặc bằng trung vị dải ở mọi ảnh chụp trong `plan.achieved_weeks` tuần qua và ảnh chụp ngay trước đó); Elo từng nền tảng (thể thức của mục tiêu) đầu kỳ và hiện tại; dự báo = hồi quy tuyến tính Elo theo ngày trong 90 ngày (cần `plan.forecast_min_points` mốc trải `plan.forecast_min_days` ngày) tới thời hạn, kèm `on_track` và số Elo cần mỗi tuần; số puzzle/thẻ đã làm trong kỳ; `repertoire_recall` (30 ngày); kế hoạch tuần.
 
 ### Elo puzzle theo chủ đề
 
@@ -736,7 +751,7 @@ Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai 
 | `get_player_profile` | Có | `coach_prefs` (mặc định `[coach]` trong config, ghi đè bằng `settings.coach_prefs`; `language` từ cài đặt), `rules_version`, Elo rút gọn (hiện tại, cao nhất, 6 tháng gần nhất), 5 họ khai cuộc điểm thấp nhất (≥ 3 ván), mục tiêu đang theo + top điểm yếu, motif sai hay gặp |
 | `compare_with_past` | Có | Ván cùng họ khai cuộc và cùng màu quân (điểm, 3 ván gần nhất); motif sai của ván này đã gặp ở ván khác |
 | `get_puzzles` | Có | `themes[]` (giao, có thể rỗng), `rating_min`/`rating_max` tùy chọn (mặc định Elo nhóm ± `puzzles.rating_window`), `count` ≤ 20; trả `start_fen`, `to_move`, `opponent_move`, `solution_san`, `rating`, `themes`; kho chưa nạp: `puzzles_not_imported` |
-| `save_plan`, `get_progress` | Giai đoạn 5 | `not_implemented` |
+| `save_plan`, `get_progress` | Có | Dùng chung `backend/goals/plan.py` với REST; `save_plan` ghi `author = claude`, xem mục “Trọng tâm tuần” |
 | `compare_openings`, `verify_line` | Giai đoạn 6 | `not_implemented` (v1 cho phép, quy tắc G2) |
 
 **`WS /api/analysis/stream`** (bảng phân tích top 3; điểm theo góc nhìn Trắng; thế cờ đã kết thúc trả `{"type": "game_over", "fen", "result", "reason"}` ngay, không chạy engine; lỗi trả `{"type": "error", "code", "message"}`):
@@ -792,7 +807,15 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - Elo mục tiêu được quy đổi sang thang Lichess (`rating_map` trong config, bảng gần đúng, nội suy tuyến tính) rồi lấy dải chứa nó; ngoài phạm vi bảng thì lấy dải gần nhất.
 - `gap` theo công thức ở mục “Khoảng cách và độ ưu tiên”, chặn ở `goals.max_gap`; p25 = p75 mà có thiếu hụt thì gap tối đa. `priority = gap × weight`, trọng số nội suy theo dải từ `goals.weights`. Dưới `goals.min_sample_games` ván thì `priority = null` và không có `top_weaknesses`.
 - `insufficient_data` (có thể nhiều lý do): `few_games`; `no_benchmark_for_time_class` (bảng mức chuẩn chỉ có rapid, classical); `missing` (chưa có `assets/benchmarks.sqlite`); `benchmark_mismatch` (kèm `built_with`, `current` = [engine_version, depth, metrics_version]).
-- `focus_topics` (tạm thời, tới khi có `curriculum` ở giai đoạn 5): motif hay gặp nhất trong sai lầm của người dùng ở cửa sổ ván, chỉ cho chỉ số chiến thuật.
+- `focus_topics`: motif hay gặp nhất trong sai lầm của người dùng ở cửa sổ ván, chỉ cho chỉ số chiến thuật; chủ đề puzzle đầy đủ theo curriculum có ở `/goals/{id}/plan` và `/improve`.
+
+**Trọng tâm tuần và trang Cải thiện** (quy tắc ở mục “Trọng tâm tuần”):
+
+- `GET /goals/{id}/plan?week=` → `{ "plan": {plan_id, goal_id, week_start, author, note, updated_at, budget, focus[]} | null }`; không có `week` thì tạo kế hoạch tuần hiện tại nếu chưa có. Mỗi trọng tâm: `rank`, `metric`, `phase`, `puzzle_themes`, `suggested_count`, `done_count`, `rating_group`, `puzzle_rating`. `budget`: `minutes_per_week`, `review_cards_due`, `review_minutes`, `puzzle_minutes`, `minutes_per_puzzle`, `max_puzzles`.
+- `GET /goals/{id}/plan/proposal`: đề xuất của bộ chọn quy tắc (không lưu): `source` (`gap`/`mistakes`), `training_style`, `budget`, `focus[]` kèm `priority`.
+- `PUT /goals/{id}/plan` với `{ "week_start"?, "focus": [{metric, phase, puzzle_themes, suggested_count}], "note"? }` (`author = app`); lỗi ràng buộc trả HTTP 400 cùng mã như `save_plan`.
+- `GET /goals/{id}/progress?period=week|month|all` = kết quả `get_progress`.
+- `GET /improve?goal_id=`: `goal` (mục tiêu đang theo đầu tiên hoặc theo `goal_id`, có thể `null`), `weaknesses` (`source`, `band`, `items[]` có `puzzle_themes`, `examples[]`, `insufficient_data`), `plan`, `review` (`due_count`, `total`, `next_due`), `repertoire_weak` (nút repertoire yếu), `puzzles_imported`.
 
 (Số liệu trong ví dụ chỉ minh họa định dạng.)
 

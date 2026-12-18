@@ -12,6 +12,10 @@ import type {
   Goal,
   GoalInput,
   Health,
+  ImproveData,
+  PlanFocusInput,
+  RepertoireNode,
+  WeeklyPlan,
   ImportResult,
   PuzzleSet,
   PuzzleStoreStatus,
@@ -77,6 +81,11 @@ export const api = {
   createGoal: (goal: GoalInput) => request<Goal>('POST', '/api/goals', goal),
   goalGap: (id: number) => request<GapAnalysis>('GET', `/api/goals/${id}/gap`),
   abandonGoal: (id: number) => request<unknown>('DELETE', `/api/goals/${id}`),
+  improve: () => request<ImproveData>('GET', '/api/improve'),
+  planProposal: (goalId: number) => request<{ focus: PlanFocusInput[] }>('GET', `/api/goals/${goalId}/plan/proposal`),
+  savePlan: (goalId: number, focus: PlanFocusInput[]) => request<WeeklyPlan>('PUT', `/api/goals/${goalId}/plan`, { focus }),
+  setRepertoireStatus: (id: number, status: 'pinned' | 'removed' | null) =>
+    request<RepertoireNode>('PUT', `/api/repertoire/${id}`, { status }),
   saveSettings: (update: SettingsUpdate) => request<Settings>('PUT', '/api/settings', update),
   syncNow: (platform?: 'chesscom' | 'lichess') =>
     request<{ queued: string[]; already_running: string[] }>(

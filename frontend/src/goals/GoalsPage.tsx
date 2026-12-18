@@ -68,7 +68,7 @@ function GoalForm({ onCreated }: { onCreated: (g: Goal) => void }) {
   )
 }
 
-function metricLabel(t: (k: string) => string, m: { metric: string; phase: string }): string {
+export function metricLabel(t: (k: string) => string, m: { metric: string; phase: string }): string {
   const name = t(`metric.${m.metric}`)
   return m.phase === 'all' ? name : `${name} (${t(`game.phase.${m.phase}`)})`
 }

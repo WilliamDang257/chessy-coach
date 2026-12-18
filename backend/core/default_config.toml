@@ -143,6 +143,18 @@ min_times = 3                             # nước thuộc repertoire nếu đi
 min_share = 0.6                           # và chiếm từ x số lần gặp thế cờ đó
 # Thể thức không tính: theo metrics.excluded_time_classes (bullet, daily...).
 
+[plan]
+# Trọng tâm tuần (bộ chọn theo quy tắc, save_plan, get_progress).
+focus_count = 2                           # số trọng tâm bộ chọn quy tắc đề xuất
+max_focus = 3                             # save_plan nhận tối đa x trọng tâm
+minutes_per_puzzle = 2.0                  # quỹ tuần = minutes_per_week - thời gian ôn thẻ đến hạn
+deep_factor = 0.6                         # phong cách "ít mà sâu": số bài gợi ý nhân hệ số này
+improve_weaknesses = 5                    # số điểm yếu trên trang Cải thiện
+examples_per_weakness = 2                 # số ván minh họa mỗi điểm yếu
+forecast_min_points = 5                   # dự báo Elo cần ít nhất x mốc rating
+forecast_min_days = 14                    # và trải trên ít nhất x ngày
+achieved_weeks = 2                        # chỉ số tốt hơn trung vị dải trong x tuần liên tiếp: "đạt"
+
 [rating_map]
 # Quy đổi Elo Chess.com -> thang Lichess của bảng mức chuẩn: các cặp [chesscom, lichess], nội suy tuyến tính.
 # GẦN ĐÚNG: Lichess thường cao hơn, chênh khoảng 300-400 ở trình thấp và gần 0 quanh 2500 (khảo sát

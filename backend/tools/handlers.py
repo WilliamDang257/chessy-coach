@@ -22,6 +22,7 @@ from backend.openings.book import family_of
 from backend.openings.explorer import explorer_stats
 from backend.openings.repertoire import node_at
 from backend.profile.cards import card_for_ply
+from backend.profile.prefs import coach_prefs as prefs_of
 from backend.puzzles.store import PuzzleFilter, select_puzzles, store_state
 from backend.tactics.features import direct_facts
 from backend.tactics.mindset import LABELS
@@ -273,19 +274,7 @@ def _ratings(ctx: AppContext, platform: str | None) -> list[dict[str, Any]]:
 
 
 def coach_prefs(ctx: AppContext) -> dict[str, Any]:
-    c = ctx.cfg.coach
-    prefs: dict[str, Any] = {
-        "explain_depth": c.explain_depth,
-        "show_mindset": c.show_mindset,
-        "training_style": c.training_style,
-        "tone": c.tone,
-    }
-    row = ctx.conn.execute("SELECT value FROM settings WHERE key = 'coach_prefs'").fetchone()
-    if row:
-        prefs.update({k: v for k, v in json.loads(row["value"]).items() if k in prefs})
-    lang = ctx.conn.execute("SELECT value FROM settings WHERE key = 'language'").fetchone()
-    prefs["language"] = json.loads(lang["value"]) if lang else "vi"
-    return prefs
+    return prefs_of(ctx.conn, ctx.cfg)
 
 
 def _opening_scores(ctx: AppContext, platform: str | None, min_games: int = 3) -> list[dict[str, Any]]:

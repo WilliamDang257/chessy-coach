@@ -10,7 +10,8 @@
     "settings": "Cài đặt",
     "tips": "Mẹo & thuật ngữ",
     "puzzles": "Puzzle",
-    "review": "Ôn tập"
+    "review": "Ôn tập",
+    "improve": "Cải thiện"
   },
   "common": {
     "loading": "Đang tải…",
@@ -143,7 +144,9 @@
     "game_unfinished": "Ván chưa có kết quả",
     "variant_unsupported": "Chỉ hỗ trợ cờ tiêu chuẩn từ thế ban đầu",
     "engine_unavailable": "Không có Stockfish",
-    "sync_not_configured": "Chưa nhập username cho nền tảng này"
+    "sync_not_configured": "Chưa nhập username cho nền tảng này",
+    "plan_over_budget": "Tổng số bài vượt quỹ thời gian tuần (đã trừ thời gian ôn thẻ). Hãy bớt số bài.",
+    "goal_not_found": "Không tìm thấy mục tiêu."
   },
   "explain": {
     "title": "Giải thích",
@@ -634,5 +637,48 @@
     },
     "addCard": "Thêm vào thẻ ôn",
     "cardAdded": "Đã thêm thẻ ôn #{{id}}"
+  },
+  "improve": {
+    "title": "Cải thiện",
+    "noGoal": "Chưa có mục tiêu: đặt mục tiêu để app chọn điểm yếu và trọng tâm tuần.",
+    "noPuzzles": "Kho puzzle chưa được nạp; nút luyện puzzle cần kho này.",
+    "weakTitle": "Bạn kém phần nào",
+    "fromMistakes": "Chưa so được với mức chuẩn, nên xếp theo sai lầm thật trong các ván đã phân tích gần đây.",
+    "noWeakness": "Chưa đủ ván đã phân tích để chỉ ra điểm yếu. Phân tích thêm ván ở thể thức của mục tiêu.",
+    "you": "bạn",
+    "band": "mức chuẩn",
+    "count": "{{n}} lần trong {{games}} ván",
+    "motifs": "motif hay gặp",
+    "practice": "Luyện puzzle",
+    "example": "{{move}} với {{opponent}} ({{date}})",
+    "planTitle": "Nên cải thiện gì: trọng tâm tuần",
+    "week": "Tuần từ {{date}}",
+    "author": {
+      "rules": "đề xuất theo quy tắc",
+      "claude": "lập cùng Claude",
+      "app": "bạn chỉnh"
+    },
+    "budget": "Quỹ {{total}} phút: ôn thẻ {{review}} phút, puzzle {{puzzles}} phút (tối đa {{max}} bài)",
+    "anyTheme": "mọi chủ đề",
+    "done": "{{done}}/{{total}} bài",
+    "rating": "Elo puzzle {{group}}: {{rating}}",
+    "edit": "Chỉnh trọng tâm",
+    "repropose": "Đề xuất lại theo quy tắc",
+    "remove": "Bỏ",
+    "count_input": "Số bài trong tuần",
+    "editTotal": "{{n}} bài ≈ {{minutes}} phút / quỹ puzzle {{budget}} phút",
+    "reviewTitle": "Thẻ ôn đến hạn",
+    "startReview": "Ôn ngay",
+    "repTitle": "Repertoire cần sửa",
+    "repNone": "Chưa có nước quen dùng nào bị engine đánh giá yếu (cần ván đã phân tích).",
+    "repLine": "Cầm {{color}}, bạn hay đi {{move}} ({{times}} lần); engine đề xuất {{best}}",
+    "color": {
+      "white": "Trắng",
+      "black": "Đen"
+    },
+    "pinned": "đã ghim",
+    "pin": "Ghim",
+    "unpin": "Bỏ ghim",
+    "removeNode": "Bỏ khỏi repertoire"
   }
 }

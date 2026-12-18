@@ -5,6 +5,7 @@ import type { Health } from './api/types'
 import { GameList } from './games/GameList'
 import { GameView } from './games/GameView'
 import { GoalsPage } from './goals/GoalsPage'
+import { ImprovePage } from './goals/ImprovePage'
 import { PuzzlePage } from './puzzles/PuzzlePage'
 import { ReviewPage } from './review/ReviewPage'
 import { SettingsPage } from './settings/SettingsPage'
@@ -12,16 +13,18 @@ import { TipsPage } from './tips/TipsPage'
 
 export type Route =
   | { page: 'games' }
-  | { page: 'game'; id: number }
+  | { page: 'game'; id: number; ply?: number }
   | { page: 'settings' }
   | { page: 'tips' }
   | { page: 'goals' }
   | { page: 'puzzles'; themes: string[] }
   | { page: 'review' }
+  | { page: 'improve' }
 
 export function parseRoute(hash: string): Route {
-  const game = /^#\/games\/(\d+)$/.exec(hash)
-  if (game) return { page: 'game', id: Number(game[1]) }
+  const game = /^#\/games\/(\d+)(?:\?ply=(\d+))?$/.exec(hash)
+  if (game) return game[2] ? { page: 'game', id: Number(game[1]), ply: Number(game[2]) } : { page: 'game', id: Number(game[1]) }
+  if (hash === '#/improve') return { page: 'improve' }
   if (hash === '#/settings') return { page: 'settings' }
   if (hash === '#/tips') return { page: 'tips' }
   if (hash === '#/goals') return { page: 'goals' }
@@ -66,6 +69,7 @@ export default function App() {
             {t('nav.games')}
           </a>
           <a href="#/goals" className={route.page === 'goals' ? 'active' : ''}>{t('nav.goals')}</a>
+          <a href="#/improve" className={route.page === 'improve' ? 'active' : ''}>{t('nav.improve')}</a>
           <a href="#/puzzles" className={route.page === 'puzzles' ? 'active' : ''}>{t('nav.puzzles')}</a>
           <a href="#/review" className={route.page === 'review' ? 'active' : ''}>{t('nav.review')}</a>
           <a href="#/tips" className={route.page === 'tips' ? 'active' : ''}>{t('nav.tips')}</a>
@@ -78,11 +82,12 @@ export default function App() {
       )}
       <main>
         {route.page === 'games' && <GameList />}
-        {route.page === 'game' && <GameView key={route.id} id={route.id} />}
+        {route.page === 'game' && <GameView key={`${route.id}-${route.ply ?? ''}`} id={route.id} initialPly={route.ply} />}
         {route.page === 'settings' && <SettingsPage />}
         {route.page === 'tips' && <TipsPage />}
         {route.page === 'goals' && <GoalsPage />}
         {route.page === 'review' && <ReviewPage />}
+        {route.page === 'improve' && <ImprovePage />}
         {route.page === 'puzzles' && <PuzzlePage key={route.themes.join(',')} themes={route.themes} />}
       </main>
     </div>

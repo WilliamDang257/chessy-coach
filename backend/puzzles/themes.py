@@ -52,6 +52,11 @@ THEME_GROUPS: dict[str, tuple[str, ...]] = {
     "endgame_queen": ("queenEndgame", "queenRookEndgame"),
 }
 PHASE_THEMES = ("opening", "middlegame", "endgame")
+# Nhãn Lichess không thuộc nhóm nào: mức lợi thế, độ dài lời giải, nguồn ván, nước đặc biệt.
+OTHER_THEMES = (
+    "advantage", "crushing", "equality", "mate", "oneMove", "short", "long", "veryLong",
+    "master", "masterVsMaster", "superGM", "castling", "enPassant",
+)  # fmt: skip
 
 _GROUP_OF = {theme: group for group, themes in THEME_GROUPS.items() for theme in themes}
 
@@ -68,3 +73,8 @@ def groups_of(themes: list[str] | tuple[str, ...]) -> list[str]:
         if g is not None and g not in out:
             out.append(g)
     return out
+
+
+KNOWN_THEMES = frozenset(
+    [t for themes in THEME_GROUPS.values() for t in themes] + list(PHASE_THEMES) + list(OTHER_THEMES)
+)
