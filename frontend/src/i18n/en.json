@@ -8,7 +8,8 @@
     "games": "Games",
     "goals": "Goals",
     "settings": "Settings",
-    "tips": "Tips & glossary"
+    "tips": "Tips & glossary",
+    "puzzles": "Puzzles"
   },
   "common": {
     "loading": "Loading…",
@@ -562,5 +563,51 @@
     "rulesVersion": "Rules version: {{version}}",
     "copied": "Copied to clipboard",
     "copyFailed": "Could not copy to the clipboard; select and copy the text below by hand."
+  },
+  "puzzles": {
+    "emptyStore": "The puzzle store has not been loaded. The app downloads the Lichess puzzle file (CC0, about 300 MB compressed, over 5 million puzzles) once and keeps it on this computer (about 1.5 GB).",
+    "import": "Load puzzle store",
+    "importing": "Loading: downloaded {{mb}}/{{total}} MB, saved {{puzzles}} puzzles…",
+    "importError": "Load failed: {{error}}",
+    "themes": "Themes",
+    "load": "Get puzzles",
+    "range": "Rating {{min}}–{{max}}",
+    "noneFound": "No puzzles match the filter. Try fewer themes.",
+    "toMove": {
+      "white": "White to move",
+      "black": "Black to move"
+    },
+    "rating": "Puzzle rating {{rating}}",
+    "find": "Find the best move.",
+    "solved": "Correct!",
+    "failed": "Not quite.",
+    "solution": "Solution:",
+    "reveal": "Show solution",
+    "next": "Next puzzle",
+    "more": "Get more puzzles",
+    "ratings": "Puzzle rating by theme",
+    "noRatings": "No puzzles solved yet.",
+    "attempts": "{{count}} puzzles",
+    "group": {
+      "overall": "Overall",
+      "mate": "Checkmate",
+      "fork": "Fork",
+      "pin": "Pin",
+      "skewer": "Skewer",
+      "discovered": "Discovered attack",
+      "hanging": "Hanging piece",
+      "trapped": "Trapped piece",
+      "removal": "Removing the defender",
+      "intermezzo": "Intermezzo",
+      "sacrifice": "Sacrifice",
+      "defense": "Defence",
+      "quiet": "Quiet move",
+      "attack": "King attack",
+      "promotion": "Promotion",
+      "endgame_pawn": "Pawn endgame",
+      "endgame_rook": "Rook endgame",
+      "endgame_minor": "Minor piece endgame",
+      "endgame_queen": "Queen endgame"
+    }
   }
 }

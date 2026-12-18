@@ -116,6 +116,20 @@ weights.conversion_rate = [0.8, 1.2]
 weights.timeout_loss_rate = [0.8, 0.8]
 weights.low_time_blunder_rate = [0.8, 0.8]
 
+[puzzles]
+url = "https://database.lichess.org/lichess_db_puzzle.csv.zst"  # kho puzzle Lichess (CC0), tải một lần
+batch_size = 20000                        # số puzzle mỗi transaction khi nạp
+rating_window = 150                       # lấy bài trong khoảng Elo puzzle của nhóm ± x
+min_popularity = 80                       # thang -100..100
+min_plays = 1000
+hide_solved_days = 30                     # bài đã giải đúng ẩn trong x ngày
+default_count = 10
+candidate_factor = 20                     # lấy count * x bài phổ biến nhất trong bộ lọc rồi chọn ngẫu nhiên
+initial_rating = 1500.0                   # Glicko-2: nhóm chưa có dữ liệu khởi đầu bằng rating overall
+initial_rd = 350.0
+initial_volatility = 0.06
+tau = 0.5                                 # Glicko-2: độ thay đổi volatility (0.3-1.2)
+
 [rating_map]
 # Quy đổi Elo Chess.com -> thang Lichess của bảng mức chuẩn: các cặp [chesscom, lichess], nội suy tuyến tính.
 # GẦN ĐÚNG: Lichess thường cao hơn, chênh khoảng 300-400 ở trình thấp và gần 0 quanh 2500 (khảo sát

@@ -368,6 +368,9 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `GET` | `/knowledge/lookup` | Cổng kiến thức (dùng cho `lookup_knowledge`) |
 | `POST` | `/knowledge/import` | Nạp PGN, sách PDF/EPUB, ghi chú, opening book |
 | `POST` | `/training/{card_id}/answer` | Ghi kết quả ôn tập FSRS |
+| `GET/POST` | `/puzzles/status` · `/puzzles/import` | Trạng thái kho puzzle; nạp file puzzle Lichess (chạy nền, có tiến độ) |
+| `GET` | `/puzzles?themes=&exclude=&rating_min=&rating_max=&count=` | Bộ puzzle theo bộ lọc (nguồn cho get\_puzzles) |
+| `POST` | `/puzzles/{id}/attempt` · `GET` `/puzzles/ratings` | Ghi lượt giải, cập nhật Elo puzzle theo nhóm chủ đề |
 | `GET` | `/profile` | Hồ sơ người chơi |
 | `GET/PUT` | `/settings` | Username Chess.com và Lichess, token, ngôn ngữ (vi/en), ngưỡng phân loại nước, trọng số kỹ năng, coach\_prefs (độ sâu giải thích, phong cách luyện, giọng), bộ lọc puzzle |
 | `GET` | `/tips/params` | Các ngưỡng đang dùng (độ sâu, ngưỡng phân loại, giai đoạn, nhãn tư duy…) để trang “Mẹo & thuật ngữ” giải thích bằng số thật |

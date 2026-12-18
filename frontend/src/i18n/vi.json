@@ -8,7 +8,8 @@
     "games": "Ván cờ",
     "goals": "Mục tiêu",
     "settings": "Cài đặt",
-    "tips": "Mẹo & thuật ngữ"
+    "tips": "Mẹo & thuật ngữ",
+    "puzzles": "Puzzle"
   },
   "common": {
     "loading": "Đang tải…",
@@ -562,5 +563,51 @@
     "rulesVersion": "Phiên bản quy tắc: {{version}}",
     "copied": "Đã chép vào clipboard",
     "copyFailed": "Không chép được vào clipboard; hãy chọn và chép tay nội dung bên dưới."
+  },
+  "puzzles": {
+    "emptyStore": "Kho puzzle chưa được nạp. App tải file puzzle của Lichess (CC0, khoảng 300 MB nén, hơn 5 triệu bài) một lần và lưu trên máy (khoảng 1,5 GB).",
+    "import": "Nạp kho puzzle",
+    "importing": "Đang nạp: đã tải {{mb}}/{{total}} MB, đã lưu {{puzzles}} bài…",
+    "importError": "Nạp lỗi: {{error}}",
+    "themes": "Chủ đề",
+    "load": "Lấy bộ bài",
+    "range": "Elo {{min}}–{{max}}",
+    "noneFound": "Không có bài nào khớp bộ lọc. Thử bớt chủ đề.",
+    "toMove": {
+      "white": "Trắng đi",
+      "black": "Đen đi"
+    },
+    "rating": "Elo bài {{rating}}",
+    "find": "Tìm nước tốt nhất.",
+    "solved": "Chính xác!",
+    "failed": "Chưa đúng.",
+    "solution": "Lời giải:",
+    "reveal": "Xem lời giải",
+    "next": "Bài tiếp",
+    "more": "Lấy thêm bài",
+    "ratings": "Elo puzzle theo chủ đề",
+    "noRatings": "Chưa có lượt giải nào.",
+    "attempts": "{{count}} bài",
+    "group": {
+      "overall": "Tổng",
+      "mate": "Chiếu hết",
+      "fork": "Chĩa đôi (fork)",
+      "pin": "Ghim (pin)",
+      "skewer": "Xiên (skewer)",
+      "discovered": "Tấn công mở",
+      "hanging": "Quân treo",
+      "trapped": "Bắt quân bị nhốt",
+      "removal": "Loại bỏ quân bảo vệ",
+      "intermezzo": "Nước trung gian",
+      "sacrifice": "Thí quân",
+      "defense": "Phòng thủ",
+      "quiet": "Nước yên lặng",
+      "attack": "Tấn công vua",
+      "promotion": "Phong cấp",
+      "endgame_pawn": "Tàn cuộc tốt",
+      "endgame_rook": "Tàn cuộc xe",
+      "endgame_minor": "Tàn cuộc tượng/mã",
+      "endgame_queen": "Tàn cuộc hậu"
+    }
   }
 }

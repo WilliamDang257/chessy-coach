@@ -21,6 +21,7 @@ from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import service as goals_service
+from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
@@ -372,6 +373,68 @@ async def abandon_goal(ctx: Ctx, goal_id: int) -> dict[str, Any]:
     goals_service.goal_row(ctx.conn, goal_id)
     ctx.conn.execute("UPDATE goals SET status = 'abandoned' WHERE id = ?", (goal_id,))
     return {"goal_id": goal_id, "status": "abandoned"}
+
+
+# --- puzzle (M6, M9) ---------------------------------------------------------------------------------------
+
+
+class PuzzleImportIn(BaseModel):
+    source: str | None = None  # URL hoặc đường dẫn file .csv/.csv.zst; mặc định puzzles.url
+
+
+class AttemptIn(BaseModel):
+    solved: bool
+    revealed: bool = False
+    seconds: float | None = Field(default=None, ge=0)
+
+
+@router.get("/puzzles/status")
+async def puzzle_status(ctx: Ctx) -> dict[str, Any]:
+    return ctx.puzzles.status(puzzle_store.store_state(ctx.conn))
+
+
+@router.post("/puzzles/import")
+async def puzzle_import(ctx: Ctx, body: PuzzleImportIn | None = None) -> dict[str, Any]:
+    started = ctx.puzzles.start(body.source if body else None)
+    return {"started": started, **ctx.puzzles.status(puzzle_store.store_state(ctx.conn))}
+
+
+@router.post("/puzzles/import/cancel")
+async def puzzle_import_cancel(ctx: Ctx) -> dict[str, Any]:
+    ctx.puzzles.cancel()
+    return {"cancelled": True}
+
+
+@router.get("/puzzles/ratings")
+async def puzzle_ratings(ctx: Ctx) -> list[dict[str, Any]]:
+    return puzzle_store.ratings(ctx.conn)
+
+
+def _csv(value: str | None) -> tuple[str, ...]:
+    return tuple(x for x in (value or "").split(",") if x)
+
+
+@router.get("/puzzles")
+async def puzzles(
+    ctx: Ctx,
+    themes: str | None = None,
+    exclude: str | None = None,
+    rating_min: int | None = None,
+    rating_max: int | None = None,
+    count: Annotated[int | None, Query(ge=1, le=50)] = None,
+) -> dict[str, Any]:
+    """Bộ puzzle theo chủ đề (giao), loại chủ đề, khoảng Elo (mặc định Elo nhóm ± rating_window)."""
+    if not (puzzle_store.store_state(ctx.conn) or {}).get("count"):
+        raise AppError("puzzles_not_imported", "Kho puzzle chưa được nạp")
+    f = puzzle_store.PuzzleFilter(_csv(themes), _csv(exclude), rating_min, rating_max, count)
+    return puzzle_store.select_puzzles(ctx.conn, ctx.cfg.puzzles, f)
+
+
+@router.post("/puzzles/{puzzle_id}/attempt")
+async def puzzle_attempt(ctx: Ctx, puzzle_id: str, body: AttemptIn) -> dict[str, Any]:
+    return puzzle_store.record_attempt(
+        ctx.conn, ctx.cfg.puzzles, puzzle_id, solved=body.solved, seconds=body.seconds, revealed=body.revealed
+    )
 
 
 # --- công cụ (M3 MCP server và chat trong app) ------------------------------------------------------------

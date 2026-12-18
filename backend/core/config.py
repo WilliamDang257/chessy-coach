@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 DEFAULT_CONFIG_PATH = Path(__file__).with_name("default_config.toml")
 APP_ROOT = Path(__file__).resolve().parents[2]
@@ -158,6 +158,21 @@ class GoalsConfig(_Strict):
         return self
 
 
+class PuzzlesConfig(_Strict):
+    url: str
+    batch_size: int = Field(gt=0)
+    rating_window: int = Field(gt=0)
+    min_popularity: int
+    min_plays: int = Field(ge=0)
+    hide_solved_days: int = Field(ge=0)
+    default_count: int = Field(gt=0)
+    candidate_factor: int = Field(gt=0)
+    initial_rating: float
+    initial_rd: float = Field(gt=0)
+    initial_volatility: float = Field(gt=0)
+    tau: float = Field(gt=0)
+
+
 class RatingMapConfig(_Strict):
     chesscom_rapid: list[tuple[int, int]]
     chesscom_classical: list[tuple[int, int]]
@@ -222,6 +237,7 @@ class AppConfig(_Strict):
     mindset: MindsetConfig
     benchmark: BenchmarkConfig
     goals: GoalsConfig
+    puzzles: PuzzlesConfig
     rating_map: RatingMapConfig
     classification: ClassificationConfig
     winprob: WinProbConfig

@@ -11,11 +11,11 @@ import chess.pgn
 import httpx
 import pytest
 
+from backend.core import download
 from backend.engine.stockfish import Line
 from backend.goals.metrics import Score
 from backend.openings.book import OpeningBook
 from backend.tests.test_analysis import CFG
-from tools.benchmark_builder import stream
 from tools.benchmark_builder.profiles import (
     build_profiles,
     collect,
@@ -129,7 +129,7 @@ async def test_collect_and_build_profiles(tmp_path: Path, book: OpeningBook) -> 
 
 def test_http_download_resumes_after_reset(monkeypatch: pytest.MonkeyPatch) -> None:
     data = b"0123456789abcdefghij"
-    monkeypatch.setattr(stream, "CHUNK", 4)
+    monkeypatch.setattr(download, "CHUNK", 4)
     calls: list[str | None] = []
 
     class Broken(httpx.SyncByteStream):
@@ -146,6 +146,15 @@ def test_http_download_resumes_after_reset(monkeypatch: pytest.MonkeyPatch) -> N
         return httpx.Response(206, content=data[start:])
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    got = b"".join(stream._http_chunks("https://x/y.pgn.zst", "test", client=client, backoff_s=0))
-    assert got == data
+    seen: list[tuple[int, int | None]] = []
+    got = b"".join(
+        download.http_chunks(
+            "https://x/y.pgn.zst",
+            "test",
+            client=client,
+            backoff_s=0,
+            on_progress=lambda r, t: seen.append((r, t)),
+        )
+    )
+    assert got == data and seen[-1][0] == len(data)
     assert calls == [None, "bytes=8-"]

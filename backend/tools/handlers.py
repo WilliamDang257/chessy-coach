@@ -20,6 +20,7 @@ from backend.goals import service as goals_service
 from backend.goals.metrics import Score, classify_move, win_probability
 from backend.openings.book import family_of
 from backend.openings.explorer import explorer_stats
+from backend.puzzles.store import PuzzleFilter, select_puzzles, store_state
 from backend.tactics.features import direct_facts
 from backend.tactics.mindset import LABELS
 from backend.tactics.motifs import detect_motifs as find_motifs
@@ -32,6 +33,7 @@ if TYPE_CHECKING:
         DetectMotifs,
         GameRef,
         GetEngineLines,
+        GetPuzzles,
         LookupKnowledge,
         PlayerProfile,
         SaveSessionNote,
@@ -370,3 +372,19 @@ async def compare_with_past(ctx: AppContext, p: GameRef) -> dict[str, Any]:
             )
     out["repeated_motifs"] = sorted(repeats, key=lambda r: -r["times_before"])
     return out
+
+
+# --- puzzle ---------------------------------------------------------------------------------------------
+
+
+async def get_puzzles(ctx: AppContext, p: GetPuzzles) -> dict[str, Any]:
+    if not (store_state(ctx.conn) or {}).get("count"):
+        raise AppError("puzzles_not_imported", "Kho puzzle chưa được nạp: mở trang Puzzle trong app để nạp")
+    f = PuzzleFilter(themes=tuple(p.themes), rating_min=p.rating_min, rating_max=p.rating_max, count=p.count)
+    found = select_puzzles(ctx.conn, ctx.cfg.puzzles, f)
+    keys = ("id", "start_fen", "to_move", "opponent_move", "solution_san", "rating", "themes")
+    return {
+        "rating_range": found["rating_range"],
+        "rating_group": found["rating_group"],
+        "puzzles": [{k: pz[k] for k in keys} for pz in found["puzzles"]],
+    }

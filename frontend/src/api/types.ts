@@ -278,3 +278,43 @@ export interface CoachRules {
   project_instructions: string
   mcp_server: McpLaunch
 }
+
+// Puzzle (M6, M9)
+export interface Puzzle {
+  id: string
+  fen: string
+  start_fen: string
+  opponent_move: { uci: string; san: string }
+  solution: string[]
+  solution_san: string[]
+  to_move: 'white' | 'black'
+  rating: number
+  popularity: number | null
+  nb_plays: number | null
+  themes: string[]
+  opening_tags: string[]
+}
+export interface PuzzleSet {
+  rating_range: [number, number]
+  rating_group: string
+  available: number
+  puzzles: Puzzle[]
+}
+export interface PuzzleStoreStatus {
+  count: number
+  imported_at: string | null
+  importing: { stage: string; bytes: number; total_bytes: number | null; puzzles: number } | null
+  error: string | null
+}
+export interface ThemeRating {
+  group: string
+  rating: number
+  rd: number
+  attempts: number
+  updated_at: string
+}
+export interface AttemptResult {
+  puzzle_id: string
+  solved: boolean
+  ratings: { group: string; before: number; after: number }[]
+}

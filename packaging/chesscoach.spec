@@ -1,6 +1,7 @@
 # PyInstaller spec: bản --onedir, app cửa sổ. Chạy qua packaging/build.ps1.
 # Bố cục trong dist/ChessCoach/_internal giữ nguyên đường dẫn tương đối như trong repo
 # (backend/…, assets/…), nên APP_ROOT trong backend/core/config.py trỏ đúng vào _internal.
+import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_submodules
@@ -50,8 +51,13 @@ exe = EXE(
 m = Analysis(
     [str(ROOT / "packaging" / "mcp_launcher.py")],
     pathex=[str(ROOT)],
-    hiddenimports=collect_submodules("mcp") + collect_submodules("mcp_server"),
-    excludes=["backend.tests", "pytest", "_pytest", "mypy", "ruff", "tkinter", "webview"],
+    # cryptography (mcp cần) liên kết python3t.dll; Python 3.15 để file chuyển tiếp này ở abi3t-compat\
+    # và PyInstaller không tự chép nó.
+    binaries=[(str(Path(sys.base_prefix) / "abi3t-compat" / "python3t.dll"), ".")],
+    # mcp.cli cần typer (tùy chọn, không dùng): bỏ qua khi gom module.
+    hiddenimports=collect_submodules("mcp", filter=lambda name: not name.startswith("mcp.cli"))
+    + collect_submodules("mcp_server"),
+    excludes=["backend.tests", "pytest", "_pytest", "mypy", "ruff", "tkinter", "webview", "mcp.cli", "typer"],
     noarchive=False,
 )
 mcp_exe = EXE(

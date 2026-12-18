@@ -28,6 +28,7 @@ from backend.engine.service import AnalysisService
 from backend.engine.stockfish import EngineUnavailable, StockfishProcess
 from backend.goals.skills import SkillService
 from backend.openings.book import OpeningBook, load_into_db
+from backend.puzzles.service import PuzzleImporter
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
 from backend.sync.sync_service import SyncService
@@ -58,6 +59,7 @@ class AppContext:
     http: httpx.AsyncClient = field(init=False)
     worker: JobWorker = field(init=False)
     tools: ToolRegistry = field(init=False)
+    puzzles: PuzzleImporter = field(init=False)
     engine_error: str | None = None
     _tasks: list[asyncio.Task[None]] = field(default_factory=list)
 
@@ -78,6 +80,7 @@ class AppContext:
         self.queue.recover_interrupted()
         self.handlers = {}
         self.tools = ToolRegistry(build_tools(), cfg.tools)
+        self.puzzles = PuzzleImporter(self.data_dir / "chesscoach.db", cfg)
 
         exe = cfg.engine.resolved_path()
         self.engine_bg = StockfishProcess(
@@ -144,6 +147,8 @@ class AppContext:
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await task
         self._tasks.clear()
+        if hasattr(self, "puzzles"):
+            await self.puzzles.stop()
         for name in ("engine_live", "engine_bg"):
             if hasattr(self, name):
                 await getattr(self, name).stop()

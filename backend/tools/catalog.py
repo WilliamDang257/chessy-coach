@@ -155,10 +155,12 @@ class GameRef(Params):
 
 
 class GetPuzzles(Params):
-    themes: list[str] = Field(min_length=1, max_length=5)
-    rating_min: int = Field(ge=400, le=3500)
-    rating_max: int = Field(ge=400, le=3500)
-    count: int = Field(default=10, ge=1, le=20)
+    """Thiếu khoảng Elo: dùng Elo puzzle của nhóm chủ đề ± puzzles.rating_window."""
+
+    themes: list[str] = Field(default_factory=list, max_length=5)
+    rating_min: int | None = Field(default=None, ge=400, le=3500)
+    rating_max: int | None = Field(default=None, ge=400, le=3500)
+    count: int = Field(default=5, ge=1, le=20)
 
 
 # --- xử lý ---------------------------------------------------------------------------------------------
@@ -305,5 +307,6 @@ def build_tools() -> list[Tool]:
         Tool("compare_with_past", "personal",
              "Earlier games with the same opening or the same mistake motif, and how often it repeats.",
              GameRef, handlers.compare_with_past),
-        Tool("get_puzzles", "personal", "Puzzles by theme and rating range.", GetPuzzles, None),
+        Tool("get_puzzles", "personal", "Puzzles by Lichess theme (all must match) near the user's rating.",
+             GetPuzzles, handlers.get_puzzles),
     ]  # fmt: skip

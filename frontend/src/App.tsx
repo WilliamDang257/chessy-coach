@@ -5,10 +5,17 @@ import type { Health } from './api/types'
 import { GameList } from './games/GameList'
 import { GameView } from './games/GameView'
 import { GoalsPage } from './goals/GoalsPage'
+import { PuzzlePage } from './puzzles/PuzzlePage'
 import { SettingsPage } from './settings/SettingsPage'
 import { TipsPage } from './tips/TipsPage'
 
-export type Route = { page: 'games' } | { page: 'game'; id: number } | { page: 'settings' } | { page: 'tips' } | { page: 'goals' }
+export type Route =
+  | { page: 'games' }
+  | { page: 'game'; id: number }
+  | { page: 'settings' }
+  | { page: 'tips' }
+  | { page: 'goals' }
+  | { page: 'puzzles'; themes: string[] }
 
 export function parseRoute(hash: string): Route {
   const game = /^#\/games\/(\d+)$/.exec(hash)
@@ -16,6 +23,8 @@ export function parseRoute(hash: string): Route {
   if (hash === '#/settings') return { page: 'settings' }
   if (hash === '#/tips') return { page: 'tips' }
   if (hash === '#/goals') return { page: 'goals' }
+  const puzzles = /^#\/puzzles(?:\?themes=([\w,]*))?$/.exec(hash)
+  if (puzzles) return { page: 'puzzles', themes: (puzzles[1] ?? '').split(',').filter(Boolean) }
   return { page: 'games' }
 }
 
@@ -54,6 +63,7 @@ export default function App() {
             {t('nav.games')}
           </a>
           <a href="#/goals" className={route.page === 'goals' ? 'active' : ''}>{t('nav.goals')}</a>
+          <a href="#/puzzles" className={route.page === 'puzzles' ? 'active' : ''}>{t('nav.puzzles')}</a>
           <a href="#/tips" className={route.page === 'tips' ? 'active' : ''}>{t('nav.tips')}</a>
           <a href="#/settings" className={route.page === 'settings' ? 'active' : ''}>{t('nav.settings')}</a>
         </nav>
@@ -68,6 +78,7 @@ export default function App() {
         {route.page === 'settings' && <SettingsPage />}
         {route.page === 'tips' && <TipsPage />}
         {route.page === 'goals' && <GoalsPage />}
+        {route.page === 'puzzles' && <PuzzlePage key={route.themes.join(',')} themes={route.themes} />}
       </main>
     </div>
   )

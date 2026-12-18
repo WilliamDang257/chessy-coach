@@ -9,6 +9,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
 - 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
 - 2026-12-18: MCP server (`mcp_server`, SDK `mcp` 2.3): khi app chưa mở vẫn công bố danh mục đóng gói kèm, lời gọi trả `app_not_running`; đóng gói thêm `chesscoach-mcp.exe` dùng chung `_internal` với app.
+- 2026-12-18: kho puzzle (migration 007): cột `puzzles.themes`, bảng `puzzle_attempts`; nạp kho chạy ở luồng riêng thay cho job `puzzle_import`; `get_puzzles` hoạt động, khoảng Elo tùy chọn.
 - 2026-12-18: `GET /games/{id}/notes`; trang ván có mục Claude (nút “Hỏi về ván này”, câu hỏi gợi ý, ghi chú phiên); Cài đặt có mục Kết nối Claude Desktop.
 
 ## Cấu trúc thư mục mã nguồn
@@ -78,7 +79,7 @@ Mọi thao tác ghi dữ liệu đi qua tiến trình `ChessCoach.exe`; MCP serv
 | FastAPI + Uvicorn | Một vòng lặp asyncio trong tiến trình chính | Handler không chặn: gọi Stockfish qua `chess.engine` bản async, gọi mạng qua `httpx.AsyncClient`, truy vấn SQLite qua thread pool |
 | Stockfish A (trực tiếp) | Tiến trình con, giao thức UCI | Phục vụ bảng phân tích và câu hỏi từ Claude. Mỗi yêu cầu mới hủy phân tích đang chạy của thế cờ cũ; 2–4 luồng |
 | Stockfish B (nền) | Tiến trình con, giao thức UCI | Phân tích ván đã đồng bộ, tạo game digest. Tạm dừng khi Stockfish A bận hoặc máy chạy pin; số luồng = số nhân − 2 |
-| Job worker | Một task asyncio đọc hàng đợi `jobs` trong SQLite | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `puzzle_import`, `weekly_reminder`. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
+| Job worker | Một task asyncio đọc hàng đợi `jobs` trong SQLite | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `weekly_reminder`. Nạp kho puzzle chạy ở luồng riêng, không qua hàng đợi. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
 | Event bus | Trong tiến trình (pub/sub asyncio) | `game_synced` (ván nhập tay) → xếp việc phân tích; `sync_finished` → xếp phân tích N ván gần nhất; `game_analyzed` → cập nhật chỉ số, hồ sơ, digest; `task_done` → cập nhật kế hoạch và Elo puzzle |
 | chesscoach-mcp.exe | Tiến trình do Claude Desktop khởi chạy, stdio | Proxy mỏng, không giữ dữ liệu: đọc `runtime.json` để lấy cổng và token, chuyển lời gọi tới `POST /tools/{name}`. Ngân sách token, cắt kết quả và ghi `tool_log` nằm ở tool registry trong backend, nên M3 và M12 luôn nhận kết quả giống hệt |
 
@@ -271,6 +272,7 @@ CREATE TABLE puzzles (
   rating_dev    INTEGER,
   popularity    INTEGER,
   nb_plays      INTEGER,
+  themes        TEXT NOT NULL,            -- nhãn Lichess cách nhau bởi dấu cách (đọc chủ đề không cần chỉ mục phụ)
   opening_tags  TEXT
 ) WITHOUT ROWID;
 CREATE INDEX idx_puzzles_rating ON puzzles(rating, popularity);
@@ -279,6 +281,15 @@ CREATE TABLE puzzle_theme (
   theme     TEXT NOT NULL,
   PRIMARY KEY (theme, puzzle_id)
 ) WITHOUT ROWID;
+CREATE TABLE puzzle_attempts (           -- migration 007
+  id           INTEGER PRIMARY KEY,
+  puzzle_id    TEXT NOT NULL REFERENCES puzzles(id),
+  attempted_at TEXT NOT NULL,
+  solved       INTEGER NOT NULL,          -- sai nước nào hoặc xem đáp án = 0
+  seconds      REAL,
+  revealed     INTEGER NOT NULL DEFAULT 0,
+  source       TEXT NOT NULL DEFAULT 'app' -- app / review (thẻ ôn)
+);
 CREATE TABLE theme_ratings (             -- Glicko-2 theo nhóm chủ đề
   theme_group TEXT PRIMARY KEY,          -- 'overall', 'fork', 'pin', 'endgame_rook'...
   rating      REAL NOT NULL,
@@ -532,6 +543,8 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Glicko-2 riêng cho `overall` và cho từng nhóm chủ đề (khoảng 15 nhóm, gộp từ nhãn Lichess). Nhóm mới khởi đầu bằng rating `overall`, RD = 350.
 - Mỗi lượt giải là một “ván” với đối thủ có rating và RD của puzzle; cập nhật `overall` và mọi nhóm mà puzzle thuộc về. Giải sai nước đầu hoặc xem đáp án tính là thua.
 - Puzzle được chọn trong khoảng rating nhóm ±150 (mặc định, chỉnh được trong Cài đặt), lọc theo độ phổ biến tối thiểu 80 và số lượt giải tối thiểu 1.000, ưu tiên `popularity` cao, bỏ bài đã giải đúng trong 30 ngày.
+- Mã nguồn: `backend/puzzles/` (`glicko2.py` theo bài của Glickman 2012, `themes.py` 18 nhóm gộp từ nhãn Lichess, `store.py` nạp/chọn/ghi lượt giải, `service.py` nạp nền). Cấu hình `[puzzles]`. Nhóm của bộ lọc = nhóm của chủ đề đầu tiên có nhóm, không có thì `overall`. Nhiều chủ đề = giao (ví dụ `fork` + `middlegame`). Lấy `count × candidate_factor` bài phổ biến nhất trong bộ lọc rồi chọn ngẫu nhiên `count` bài.
+- Nạp kho (`POST /puzzles/import`): tải `puzzles.url` (khoảng 300 MB nén) theo luồng, giải nén `.zst` và ghi theo lô `batch_size` trong luồng riêng với kết nối SQLite riêng; không đi qua hàng đợi `jobs` (một worker) để không chặn phân tích ván. Nạp lại ghi đè theo `PuzzleId`. Trạng thái kho lưu ở `settings.puzzle_store` (`count`, `imported_at`, `source`).
 
 ### Repertoire suy ra từ ván
 
@@ -687,7 +700,8 @@ Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai 
 | `lookup_knowledge` | Một phần | `opening` (cây `chess-openings`); `stats` (Lichess Explorer, cần token, cache `explorer_cache` `explorer.cache_days` ngày; lỗi trả trong `stats.error`); `books`, `tablebase` trả `not_implemented` |
 | `get_player_profile` | Có | `coach_prefs` (mặc định `[coach]` trong config, ghi đè bằng `settings.coach_prefs`; `language` từ cài đặt), `rules_version`, Elo rút gọn (hiện tại, cao nhất, 6 tháng gần nhất), 5 họ khai cuộc điểm thấp nhất (≥ 3 ván), mục tiêu đang theo + top điểm yếu, motif sai hay gặp |
 | `compare_with_past` | Có | Ván cùng họ khai cuộc và cùng màu quân (điểm, 3 ván gần nhất); motif sai của ván này đã gặp ở ván khác |
-| `save_plan`, `get_progress`, `get_puzzles` | Giai đoạn 5 | `not_implemented` |
+| `get_puzzles` | Có | `themes[]` (giao, có thể rỗng), `rating_min`/`rating_max` tùy chọn (mặc định Elo nhóm ± `puzzles.rating_window`), `count` ≤ 20; trả `start_fen`, `to_move`, `opponent_move`, `solution_san`, `rating`, `themes`; kho chưa nạp: `puzzles_not_imported` |
+| `save_plan`, `get_progress` | Giai đoạn 5 | `not_implemented` |
 | `compare_openings`, `verify_line` | Giai đoạn 6 | `not_implemented` (v1 cho phép, quy tắc G2) |
 
 **`WS /api/analysis/stream`** (bảng phân tích top 3; điểm theo góc nhìn Trắng; thế cờ đã kết thúc trả `{"type": "game_over", "fen", "result", "reason"}` ngay, không chạy engine; lỗi trả `{"type": "error", "code", "message"}`):

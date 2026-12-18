@@ -114,3 +114,9 @@ tr.clickable:hover { background: #f3f4f6; }
 .session-note .link { margin-right: 6px; }
 .claude-setup pre { background: #f6f8fa; border: 1px solid #eaeef2; padding: 8px; overflow-x: auto; font-size: 12px; }
 .claude-setup textarea { width: 100%; font-family: monospace; font-size: 12px; }
+
+/* Puzzle */
+.puzzle-page .toolbar input { width: 220px; }
+.puzzle-import { background: #fff; border: 1px solid #eaeef2; padding: 12px 16px; max-width: 640px; }
+.puzzle-ratings { margin-top: 16px; max-width: 640px; }
+.rating-changes { padding-left: 1.2em; }

@@ -1,4 +1,5 @@
 import type {
+  AttemptResult,
   CoachRules,
   ExplainDepth,
   Explanation,
@@ -10,10 +11,13 @@ import type {
   GoalInput,
   Health,
   ImportResult,
+  PuzzleSet,
+  PuzzleStoreStatus,
   SessionNote,
   Settings,
   SettingsUpdate,
   SyncStatus,
+  ThemeRating,
   TipsParams,
 } from './types'
 
@@ -78,6 +82,19 @@ export const api = {
       `/api/sync${platform ? `?platform=${platform}` : ''}`,
     ),
   syncStatus: () => request<SyncStatus>('GET', '/api/sync/status'),
+  puzzleStatus: () => request<PuzzleStoreStatus>('GET', '/api/puzzles/status'),
+  importPuzzles: () => request<PuzzleStoreStatus & { started: boolean }>('POST', '/api/puzzles/import', {}),
+  puzzles: (params: { themes?: string[]; exclude?: string[]; rating_min?: number; rating_max?: number; count?: number }) => {
+    const q = new URLSearchParams()
+    if (params.themes?.length) q.set('themes', params.themes.join(','))
+    if (params.exclude?.length) q.set('exclude', params.exclude.join(','))
+    for (const k of ['rating_min', 'rating_max', 'count'] as const) if (params[k] !== undefined) q.set(k, String(params[k]))
+    const qs = q.toString()
+    return request<PuzzleSet>('GET', `/api/puzzles${qs ? `?${qs}` : ''}`)
+  },
+  puzzleAttempt: (id: string, body: { solved: boolean; revealed?: boolean; seconds?: number }) =>
+    request<AttemptResult>('POST', `/api/puzzles/${id}/attempt`, body),
+  puzzleRatings: () => request<ThemeRating[]>('GET', '/api/puzzles/ratings'),
   setView: (view: { kind: 'game' | 'puzzle' | 'analysis'; ref_id?: string; ply?: number; fen: string }) =>
     request<unknown>('PUT', '/api/view/current', view),
 }
