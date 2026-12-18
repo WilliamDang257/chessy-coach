@@ -1,0 +1,47 @@
+{
+  "no_threat_check": {
+    "phrasing": "Có thể bạn đã chưa hỏi “đối thủ muốn gì?” sau nước trước của họ",
+    "question": "Nước vừa rồi của đối thủ đe dọa gì?",
+    "habit": "Sau mỗi nước của đối thủ, tìm xem nó tấn công quân nào, mở đường nào, chuẩn bị chiếu gì."
+  },
+  "no_blunder_check": {
+    "phrasing": "Có thể bạn đã chưa kiểm tra nước đáp của đối thủ trước khi đi",
+    "question": "Sau nước này, đối thủ có chiếu, ăn quân hay đe dọa gì?",
+    "habit": "Trước khi đi, liệt kê mọi nước chiếu, ăn quân và đe dọa của đối thủ trong thế cờ sau nước của mình."
+  },
+  "no_cct": {
+    "phrasing": "Có thể bạn đã chưa quét checks, captures, threats của mình",
+    "question": "Mình có nước chiếu, ăn quân hay đe dọa nào mạnh không?",
+    "habit": "Mỗi nước, quét checks, captures, threats của mình trước khi nghĩ tới nước yên lặng."
+  },
+  "rushed": {
+    "phrasing": "Có thể bạn đã đi vội ở thế then chốt (chỉ có một nước tốt)",
+    "question": "Thế cờ này có phải lúc cần dừng lại tính kỹ không?",
+    "habit": "Khi thế cờ căng (nhiều quân bị tấn công, vua lộ), dành thêm thời gian trước khi đi."
+  },
+  "greedy": {
+    "phrasing": "Có thể bạn đã tham quân mà chưa hỏi vì sao đối thủ để quân đó",
+    "question": "Vì sao đối thủ để mình ăn quân này?",
+    "habit": "Trước khi ăn quân, xem nước đáp của đối thủ sau khi ăn: có chiếu, có đòn đôi, có bẫy không."
+  },
+  "no_plan": {
+    "phrasing": "Có thể bạn đang đi mà chưa có kế hoạch rõ ràng",
+    "question": "Quân nào của mình kém nhất, và mục tiêu trong vài nước tới là gì?",
+    "habit": "Ở trung cuộc yên tĩnh, chọn một mục tiêu (quân kém nhất, điểm yếu của đối thủ) rồi đi theo nó."
+  },
+  "let_go": {
+    "phrasing": "Có thể bạn đã buông lỏng khi đang thắng, để đối thủ phản công",
+    "question": "Đang hơn thế, cách an toàn nhất để giữ lợi thế là gì?",
+    "habit": "Khi đang thắng, ưu tiên nước an toàn, đổi quân, và kiểm tra phản công của đối thủ trước."
+  },
+  "time_panic": {
+    "phrasing": "Có thể bạn đã hoảng vì thiếu giờ",
+    "question": "Còn bao nhiêu thời gian cho các nước còn lại?",
+    "habit": "Phân bổ thời gian từ khai cuộc; khi thiếu giờ, đi nước đơn giản và an toàn."
+  },
+  "miscalculation": {
+    "phrasing": "Có thể bạn đã thấy đe dọa nhưng tính sai cách chống",
+    "question": "Cách chống này có thật sự chặn được đe dọa không, sau nước đáp mạnh nhất của đối thủ?",
+    "habit": "Khi chống đe dọa, kiểm tra lại biến đến hết các nước ép buộc trước khi đi."
+  }
+}

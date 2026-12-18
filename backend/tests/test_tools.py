@@ -123,7 +123,7 @@ def test_list_mistakes_and_current_view(scholar: tuple[TestClient, int]) -> None
     c.put("/api/view/current", json={"kind": "game", "ref_id": str(game_id), "ply": 6, "fen": board.fen()})
     view = call(c, "get_current_view")
     assert view["game_id"] == game_id and view["fen"] == board.fen()
-    assert view["last_move"]["san"] == "Nf6" and view["last_move"]["cls"] == "blunder"
+    assert view["last_move"]["san"] == "Nf6" and view["last_move"]["class"] == "blunder"
     assert view["last_move"]["user_win_pct"] < 10
 
 
@@ -200,3 +200,93 @@ def test_question_conditions(tmp_path: Path) -> None:
     assert ids == ["overview", "mistake:40", "missed:30", "middlegame", "endgame:51", "training"]
     assert [c[0] for c in candidates(conn, CFG, digest)][-2:] == ["time", "repeat:fork"]
     assert suggested_questions(conn, CFG, {**digest, "analysis_status": "pending"}, "vi") == []
+
+
+def test_explain_move_mistake_follows_template(scholar: tuple[TestClient, int]) -> None:
+    c, game_id = scholar
+    r = call(c, "explain_move", {"game_id": game_id, "ply": 6, "depth": "medium"})
+    assert r["move"] == {"san": "Nf6", "uci": "g8f6", "number": "3..."}
+    assert r["by"] == "user" and r["class"] == "blunder" and r["phase"] == "opening"
+    assert r["wp_before"] > 40 and r["wp_after"] < 5
+    p = r["presentation"]
+    assert p["template"] == "move_explanation_v1" and p["variant"] == "mistake"
+    # Nf6 không đổi đặc trưng thế cờ nào đủ ngưỡng: mục 6 (thế cờ) không có dữ liệu nên bị bỏ
+    assert p["sections"] == [0, 1, 2, 3, 4, 7, 9, 10, 11]
+    assert r["layers"]["tactical"]["refutation"] == {"san": ["Qxf7#"], "motifs": ["mate", "mateIn1"]}
+    assert r["best_lines"][0]["san"] == ["g6"]
+    assert set(r["layers"]) == {"direct", "tactical", "plan"}  # mục 8 (nguyên tắc) chỉ ở deep
+    assert {"idea": "castle"} in r["layers"]["plan"]  # biến giả chỉ có g6: kế hoạch từ đặc trưng thế cờ
+    m = r["mindset"]
+    assert m["label"] == "no_threat_check" and m["confidence"] == "medium" and m["ask_first"] is True
+    assert m["phrasing"].startswith("Có thể bạn") and m["evidence"] == {"threat_line": ["Qxf7#"]}
+    assert r["training"]["retry_ply"] == 6
+    assert r["source"]["engine"] == "fake"
+
+    deep = call(c, "explain_move", {"game_id": game_id, "ply": 6, "depth": "deep"})
+    assert deep["presentation"]["sections"][-1] == 11 and 8 in deep["presentation"]["sections"]
+    assert {p["id"] for p in deep["layers"]["principle"]} & {"king_safety_first", "ask_what_opponent_wants"}
+    assert "best_direct" in deep["layers"]["comparison"]
+    short = call(c, "explain_move", {"game_id": game_id, "ply": 6, "depth": "short"})
+    assert short["presentation"]["sections"] == [0, 1, 3, 4, 9, 10, 11]
+    assert "direct" not in short["layers"] and "plan" not in short["layers"]
+
+
+def test_explain_move_opponent_and_theory_variants(scholar: tuple[TestClient, int]) -> None:
+    c, game_id = scholar
+    opp = call(c, "explain_move", {"game_id": game_id, "ply": 5})  # 3.Qh5 của đối thủ
+    assert opp["by"] == "opponent" and opp["presentation"]["variant"] == "opponent"
+    assert set(opp["presentation"]["sections"]) <= {0, 2, 3, 4, 9}
+    assert opp["best_lines"][0]["san"] == ["g6"]  # cách chống tốt nhất cho người dùng
+    assert opp["mindset"]["for"] == "opponent_move"
+    theory = call(c, "explain_move", {"game_id": game_id, "ply": 2})  # 1...e5, còn trong lý thuyết
+    assert theory["presentation"]["variant"] == "theory" and theory["opening"]["eco"].startswith("C")
+    assert set(theory["presentation"]["sections"]) <= {0, 1, 6, 7}
+    assert call(c, "explain_move", {"game_id": game_id, "ply": 99})["error"]["code"] == "invalid_ply"
+    assert call(c, "explain_move", {"fen": chess.STARTING_FEN})["error"]["code"] == "invalid_params"
+
+
+def test_explain_move_from_fen_uses_engine(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
+    from backend.engine.stockfish import Line
+    from backend.goals.metrics import Score
+    from backend.tools import engine_lines
+
+    ctx = ctx_of(client)
+    assert call(client, "explain_move", {"fen": chess.STARTING_FEN, "move": "e4"})["error"]["code"] == (
+        "engine_unavailable"
+    )
+    engine_lines._cache.clear()
+    fen = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3"  # trước 3...Nf6??
+
+    async def fake(board: chess.Board, *, depth: int, multipv: int, **_: Any) -> list[Line]:
+        if board.fen() == fen:
+            return [Line(Score(cp=-30), (chess.Move.from_uci("g7g6"), chess.Move.from_uci("h5f3")), 20)]
+        return [Line(Score(mate=1), (chess.Move.from_uci("h5f7"),), 20)]  # sau Nf6: Qxf7#
+
+    monkeypatch.setattr(ctx, "engine_error", None)
+    monkeypatch.setattr(ctx.engine_bg, "analyse", fake)
+    r = call(client, "explain_move", {"fen": fen, "move": "Nf6", "depth": "medium"})
+    assert r["class"] == "blunder" and r["presentation"]["variant"] == "mistake"
+    assert r["move"]["number"] == "3..."
+    assert r["layers"]["tactical"]["refutation"]["san"] == ["Qxf7#"]
+    assert r["best_lines"][0]["san"] == ["g6", "Qf3"]
+    assert 9 not in r["presentation"]["sections"]  # không có nhãn tư duy khi chỉ có FEN
+    good = call(client, "explain_move", {"fen": fen, "move": "g6"})
+    assert good["class"] == "best" and good["presentation"]["variant"] == "good"
+    engine_lines._cache.clear()
+
+
+def test_plan_facts_from_line_and_features() -> None:
+    from backend.tactics.plan import plan_facts, principle_facts
+
+    board = chess.Board("r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5")
+    pv = [chess.Move.from_uci(u) for u in ("e1g1", "d7d6", "c2c3", "a7a6", "b2b4")]
+    plan = plan_facts(board, chess.WHITE, pv, endgame=False)
+    assert plan[:3] == [{"piece": "Ke1", "target": "g1"}, {"piece": "Pc2", "target": "c3"},
+                        {"piece": "Pb2", "target": "b4"}]  # fmt: skip
+    assert {"idea": "castle"} in plan
+    principles = principle_facts(variant="mistake", motifs=["fork"], direct=[{"type": "leaves_hanging"}],
+                                 positional=[], mindset="no_blunder_check")  # fmt: skip
+    assert principles == [
+        {"id": "watch_double_attacks", "puzzle_themes": ["fork", "doubleCheck"]},
+        {"id": "check_hanging_pieces", "puzzle_themes": ["hangingPiece"]},
+    ]

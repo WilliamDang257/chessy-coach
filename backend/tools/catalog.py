@@ -15,6 +15,7 @@ from pydantic import Field, model_validator
 from backend.coach.questions import suggested_questions, user_language
 from backend.engine.digest import get_digest
 from backend.goals import service as goals_service
+from backend.tools.explain_tool import explain_fen, explain_in_game
 from backend.tools.game_facts import load_game, move_number
 from backend.tools.registry import Params, Tool
 
@@ -110,8 +111,16 @@ class GetEngineLines(PositionRef):
 
 
 class ExplainMove(PositionRef):
+    """game_id + ply = the ply-th move of the game; fen + move = a move from any position."""
+
     move: str | None = Field(default=None, description="required with fen (UCI or SAN)")
     depth: Depth = "medium"
+
+    @model_validator(mode="after")
+    def _move_with_fen(self) -> ExplainMove:
+        if self.fen is not None and self.move is None:
+            raise ValueError("move is required with fen")
+        return self
 
 
 class CompareOpenings(Params):
@@ -177,7 +186,9 @@ async def get_current_view(ctx: AppContext, _: NoParams) -> dict[str, Any]:
             if a:
                 # xác suất thắng sau nước vừa đi, góc nhìn người dùng
                 wp = a["wp_played"] if a["is_user_move"] else 100 - a["wp_played"]
-                view["last_move"].update(cls=a["class"], wp_drop=a["wp_drop"], user_win_pct=round(wp, 1))
+                view["last_move"].update(
+                    {"class": a["class"]}, wp_drop=a["wp_drop"], user_win_pct=round(wp, 1)
+                )
     return view
 
 
@@ -230,6 +241,14 @@ async def get_game(ctx: AppContext, p: GetGame) -> dict[str, Any]:
     return {**out, "suggested_questions": questions}
 
 
+async def explain_move(ctx: AppContext, p: ExplainMove) -> dict[str, Any]:
+    if p.game_id is not None:
+        assert p.ply is not None
+        return explain_in_game(ctx, p.game_id, p.ply, p.depth)
+    assert p.fen is not None and p.move is not None
+    return await explain_fen(ctx, p.fen, p.move, p.depth)
+
+
 async def set_goal(ctx: AppContext, p: SetGoal) -> dict[str, Any]:
     goal = goals_service.create_goal(ctx.conn, ctx.cfg, **p.model_dump(), created_via="claude")
     return {**goal, "next": "call get_gap_analysis with this goal_id"}
@@ -269,7 +288,7 @@ def build_tools() -> list[Tool]:
         Tool("explain_move", "analysis",
              "Facts for explaining one move (direct, tactical, positional, plan, principle) + mindset; "
              "follow presentation.sections.",
-             ExplainMove, None),
+             ExplainMove, explain_move),
         Tool("compare_openings", "knowledge", "Side-by-side statistics of 2-3 openings.",
              CompareOpenings, None),
         Tool("verify_line", "knowledge", "Check a SAN line: legality, opening names, engine verdict.",

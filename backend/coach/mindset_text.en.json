@@ -1,0 +1,47 @@
+{
+  "no_threat_check": {
+    "phrasing": "You may not have asked “what does my opponent want?” after their last move",
+    "question": "What does my opponent's last move threaten?",
+    "habit": "After every opponent move, find what it attacks, which lines it opens and which checks it prepares."
+  },
+  "no_blunder_check": {
+    "phrasing": "You may have skipped checking your opponent's replies before moving",
+    "question": "After this move, what checks, captures and threats does my opponent have?",
+    "habit": "Before moving, list every check, capture and threat your opponent has after your move."
+  },
+  "no_cct": {
+    "phrasing": "You may not have scanned your own checks, captures and threats",
+    "question": "Do I have a strong check, capture or threat?",
+    "habit": "Every move, scan your checks, captures and threats before considering quiet moves."
+  },
+  "rushed": {
+    "phrasing": "You may have moved too quickly at a critical moment (only one good move)",
+    "question": "Is this a moment to stop and calculate carefully?",
+    "habit": "When the position is sharp (pieces attacked, exposed king), spend extra time before moving."
+  },
+  "greedy": {
+    "phrasing": "You may have grabbed material without asking why it was offered",
+    "question": "Why is my opponent letting me take this?",
+    "habit": "Before capturing, look at your opponent's reply after the capture: checks, double attacks, traps."
+  },
+  "no_plan": {
+    "phrasing": "You may have been playing without a clear plan",
+    "question": "Which of my pieces is worst, and what is my goal for the next few moves?",
+    "habit": "In quiet middlegames, choose one goal (worst piece, an opponent weakness) and follow it."
+  },
+  "let_go": {
+    "phrasing": "You may have relaxed while winning and allowed counterplay",
+    "question": "I am better: what is the safest way to keep the advantage?",
+    "habit": "When winning, prefer safe moves and trades, and check your opponent's counterplay first."
+  },
+  "time_panic": {
+    "phrasing": "You may have panicked in time trouble",
+    "question": "How much time do I have for the remaining moves?",
+    "habit": "Budget your time from the opening; when short of time, play simple, safe moves."
+  },
+  "miscalculation": {
+    "phrasing": "You may have seen the threat but calculated the defence wrongly",
+    "question": "Does this defence really stop the threat after my opponent's strongest reply?",
+    "habit": "When defending a threat, check the line until the forcing moves run out before moving."
+  }
+}

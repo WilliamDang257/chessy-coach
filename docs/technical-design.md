@@ -7,6 +7,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 ## Nhật ký thay đổi
 
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
+- 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
 
 ## Cấu trúc thư mục mã nguồn
 
@@ -770,31 +771,41 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 { "error": { "code": "plan_over_budget", "message": "180 bài ≈ 360 phút, vượt quỹ 300 phút/tuần" } }
 ```
 
-**Công cụ MCP `explain_move`** (mỗi trường ứng với một mục của Mẫu giải thích một nước đi, `docs/coach-rules.md` mục 4.1; trường không có dữ liệu thì bỏ hẳn, không trả mảng rỗng giả):
+**Công cụ MCP `explain_move`** (`backend/tools/explain_tool.py`; mỗi trường ứng với một mục của Mẫu giải thích một nước đi, `docs/coach-rules.md` mục 4.1; trường không có dữ liệu thì bỏ hẳn, không trả mảng rỗng giả):
 
 ```json
-// input
+// input: nước thứ ply của ván, hoặc fen + move (UCI hoặc SAN)
 { "game_id": 142, "ply": 24, "depth": "medium" }
 // output (số liệu minh họa)
-{ "move": { "san": "Nd4", "uci": "c6d4", "number": "12..." },
-  "class": "blunder", "phase": "middlegame", "wp_before": 48.0, "wp_after": 17.0,
-  "motifs": ["sacrifice", "kingsideAttack"],
-  "layers": {
-    "direct":   [ { "fact": "attacks", "square": "e2" }, { "fact": "leaves_undefended", "square": "h7", "defenders_after": 1, "attackers": 2 } ],
-    "tactical": { "refutation": { "san": ["Bxh7+", "Kxh7", "Qh5+", "Kg8", "Ng5"], "wp_end": 15.0, "motifs": ["sacrifice"] } },
-    "positional": { "deltas": [ { "feature": "king_shelter_defenders", "before": 3, "after": 2 }, { "feature": "attackers_near_king", "white": 3, "black": 1 } ] },
-    "plan":     [ { "piece": "Bc8", "target": "e6" }, { "idea": "open_c_file" } ],
-    "principle": [ { "id": "keep_king_defender", "puzzle_themes": ["kingsideAttack"] } ] },
+{ "game_id": 142, "ply": 24, "analyzed": true,
+  "move": { "san": "Nd4", "uci": "c6d4", "number": "12..." }, "by": "user",
+  "phase": "middlegame", "class": "blunder", "wp_before": 48.0, "wp_after": 17.0,
+  "motifs": ["kingsideAttack"],
   "best_lines": [ { "san": ["h6", "Re1", "Nd4", "Nxd4", "cxd4"], "wp": 48.0 } ],
+  "layers": {
+    "direct":   [ { "type": "attacks", "piece": "n", "from": "c6", "to": "d4", "target": { "piece": "B", "square": "e2" } } ],
+    "tactical": { "refutation": { "san": ["Bxh7+", "Kxh7", "Qh5+", "Kg8", "Ng5"], "motifs": ["kingsideAttack"] } },
+    "positional": { "deltas": [ { "type": "king_shield_weakened", "side": "own", "before": 3, "after": 2 } ] },
+    "plan":     [ { "piece": "Bc8", "target": "e6" }, { "idea": "rook_to_open_file", "files": ["c"] } ] },
   "mindset": { "label": "no_blunder_check", "confidence": "high",
-               "evidence": "Bxh7+ có ngay sau nước đi",
-               "phrasing": "Có thể bạn đã chưa kiểm tra nước đáp của đối thủ trước khi đi", "ask_first": true },
-  "training": { "retry_ply": 24, "puzzle_themes": ["kingsideAttack", "sacrifice"], "puzzle_rating": 1450, "card_created": true },
-  "presentation": { "template": "move_explanation_v1", "sections": [0,1,2,3,4,6,7,9,10,11], "variant": "mistake" },
-  "source": { "engine": "Stockfish 19", "depth": 20 } }
+               "phrasing": "Có thể bạn đã chưa kiểm tra nước đáp của đối thủ trước khi đi",
+               "question": "Sau nước này, đối thủ có chiếu, ăn quân hay đe dọa gì?",
+               "habit": "Trước khi đi, liệt kê mọi nước chiếu, ăn quân và đe dọa của đối thủ…",
+               "evidence": { "refutation_first": "Bxh7+" }, "ask_first": true },
+  "training": { "retry_ply": 24, "puzzle_themes": ["kingsideAttack"] },
+  "source": { "engine": "Stockfish 19", "depth": 16, "lines_depth": 20 },
+  "presentation": { "template": "move_explanation_v1", "sections": [0,1,2,3,4,6,7,9,10,11], "variant": "mistake", "depth": "medium" } }
 ```
 
-`presentation.sections` do backend tính theo độ sâu, loại nước và trường nào có dữ liệu, nên Claude, M12 và thẻ hiển thị không dùng LLM đều ra cùng một khung.
+- **Biến thể** (`presentation.variant`): `mistake` (inaccuracy/mistake/blunder của người dùng), `missed_tactic`, `good` (nước tốt của người dùng sau khi rời lý thuyết), `opponent` (nước của đối thủ), `theory` (nước của người dùng còn trong cây `chess-openings`; kèm `opening`). Với chế độ FEN chỉ có `mistake` hoặc `good`, góc nhìn là bên đi (`pov: "side_to_move"`).
+- **`presentation.sections`** = mục theo độ sâu (ngắn 0,1,3,4,9,10,11; vừa thêm 2,6,7; sâu thêm 5,8) ∩ mục của biến thể (nước tốt 0,1,3,6,7; nước của đối thủ 0,2,3,4,9; lý thuyết 0,1,6,7) ∩ mục có dữ liệu. Dữ liệu của mục không trình bày bị bỏ khỏi kết quả để gọn. Mục 1 (tóm tắt) do người giảng tổng hợp từ các mục còn lại.
+- Xác suất thắng (`wp_*`, `best_lines[].wp`) theo góc nhìn người dùng. `class` là phân loại đã lưu.
+- **Tầng 2** (`tactical`): `refutation` (biến phạt của đối thủ), `missed` (đòn bị bỏ lỡ), `proof` (biến chứng minh nước tốt); tối đa `explain.line_plies` nửa nước.
+- **Mục 4** với nước của đối thủ là cách chống tốt nhất cho người dùng (từ phân tích nước kế tiếp).
+- **Tầng 4** (`plan`, `backend/tactics/plan.py`): tối đa 3 nước quân của người dùng trong biến tốt nhất (sau nước tốt nhất; với nước của đối thủ thì sau nước đó), cộng tối đa 3 ý tưởng từ đặc trưng thế cờ: `castle`, `rook_to_open_file`, `push_passed_pawn`, `target_weak_pawns`, `attack_king`, `improve_king_safety`, `keep_outpost`.
+- **Tầng 5** (`principle`): tối đa 2 mã nguyên tắc rút theo quy tắc từ motif, sự kiện tầng 1, nhãn tư duy và tầng 3, mỗi mã kèm chủ đề puzzle (`PRINCIPLE_THEMES`).
+- **Mục 9** (`mindset`): nhãn và độ tin cậy đã lưu, câu giả thuyết, câu hỏi lẽ ra phải tự hỏi, thói quen để tập (văn bản ở `backend/coach/mindset_text.{vi,en}.json`, theo ngôn ngữ cài đặt), bằng chứng có cấu trúc. Với nước của đối thủ: `{"question": …, "for": "opponent_move"}`.
+- Chế độ FEN chạy Stockfish (tối đa `tools.engine_time_s` mỗi thế cờ, cache theo FEN); không có nhãn tư duy vì thiếu ngữ cảnh ván. `puzzle_rating` và `card_created` trong `training` có từ giai đoạn 5.
 
 ## Log, xử lý lỗi, cấu hình và test
 
