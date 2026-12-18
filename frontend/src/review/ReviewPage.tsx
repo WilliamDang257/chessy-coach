@@ -6,6 +6,7 @@ import type { CardAnswer, DueCards, ReviewCard } from '../api/types'
 import { errorText } from '../lib/errors'
 import { moveNumberLabel, uciSquares } from '../lib/game'
 import { applyReply, playMove, type PuzzleProgress } from '../lib/puzzle'
+import { DrillBoard } from './DrillBoard'
 
 const REPLY_DELAY_MS = 350
 
@@ -140,6 +141,12 @@ export function ReviewPage() {
   const [due, setDue] = useState<DueCards | null>(null)
   const [last, setLast] = useState<CardAnswer | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Chế độ luyện tư duy cho thẻ sai lầm: mặc định bật với phong cách "ít mà sâu".
+  const [drill, setDrill] = useState(false)
+
+  useEffect(() => {
+    api.settings().then((s) => setDrill(s.coach_prefs?.training_style === 'deep'), () => {})
+  }, [])
 
   const load = useCallback(() => {
     api.dueCards().then(setDue, (e: unknown) => setError(errorText(t, e)))
@@ -164,8 +171,15 @@ export function ReviewPage() {
       <h2>{t('review.title')}</h2>
       <p className="muted">{t('review.counts', { due: due.due_count, total: due.total })}</p>
       {last && <p className="muted">{t('review.nextDue', { date: localTime(last.due) })}</p>}
+      <label className="small">
+        <input type="checkbox" checked={drill} onChange={(e) => setDrill(e.target.checked)} /> {t('drill.toggle')}
+      </label>
       {card ? (
-        <CardBoard key={card.id} card={card} onDone={done} />
+        drill && card.kind === 'mistake' ? (
+          <DrillBoard key={`drill-${card.id}`} card={card} onDone={done} />
+        ) : (
+          <CardBoard key={card.id} card={card} onDone={done} />
+        )
       ) : (
         <p className="notice">
           {due.total === 0

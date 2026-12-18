@@ -104,6 +104,9 @@ export interface Mistake {
   motif: string | null
   mindset: MindsetLabel | null
   mindset_confidence: 'high' | 'medium' | null
+  mindset_feedback?: 'confirm' | 'reject' | 'relabel' | null
+  mindset_user_label?: MindsetLabel | null
+  mindset_user_note?: string | null
   comment: CommentTemplate
 }
 
@@ -127,6 +130,7 @@ export interface Settings {
   lichess_username: string | null
   has_lichess_token: boolean
   classification: { inaccuracy: number; mistake: number; blunder: number }
+  coach_prefs: CoachPrefs
 }
 
 export interface SettingsUpdate {
@@ -134,6 +138,7 @@ export interface SettingsUpdate {
   chesscom_username?: string
   lichess_username?: string
   lichess_token?: string
+  coach_prefs?: Partial<CoachPrefs>
 }
 
 export interface SyncStatus {
@@ -441,4 +446,41 @@ export interface ImproveData {
   review: { due_count: number; total: number; next_due: string | null }
   repertoire_weak: RepertoireNode[]
   puzzles_imported: boolean
+  mindset: MindsetProfile
+}
+
+export interface CoachPrefs {
+  explain_depth: 'short' | 'medium' | 'deep'
+  show_mindset: boolean
+  training_style: 'deep' | 'fast'
+  tone: 'direct' | 'encouraging'
+}
+
+// GET /api/mindset/profile (backend/profile/mindset.py)
+export interface MindsetProfile {
+  games: number
+  mistakes: number
+  labelled: number
+  min_count: number
+  labels: { label: MindsetLabel; from_games: number; drill_failures: number; evidence: number; share: number; enough: boolean; puzzle_themes: string[] | null }[]
+  rule_feedback: { label: MindsetLabel; confirmed: number; rejected: number; relabelled: number; wrong_rate: number }[]
+  drills: { count: number; threat: { ok: number; total: number }; candidates: { ok: number; total: number }; move: { ok: number; total: number }; safety: { ok: number; total: number } }
+}
+
+// POST /api/training/{id}/drill
+export interface DrillInput {
+  threat: string | null
+  candidates: string[]
+  move: string
+  safety: string | null
+  seconds?: number
+}
+export interface DrillResult {
+  steps: {
+    threat: { ok: boolean | null; expected: string | null; expected_san: string | null }
+    candidates: { ok: boolean; good: string[]; good_san: (string | null)[] }
+    move: { ok: boolean; best: string; best_san: string | null }
+    safety: { ok: boolean | null; expected: string | null; expected_san: string | null }
+  }
+  card: CardAnswer
 }

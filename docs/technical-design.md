@@ -6,6 +6,8 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-18: hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy (migration 012 `mindset_drills`), coach_prefs chỉnh trong Cài đặt; cấu hình `mindset.profile_games`, `profile_min_count`, `drill_weight`.
+- 2026-12-18: migration 011: chỉ mục phủ `idx_puzzles_pick` thay `idx_puzzles_rating`; `puzzle_theme` mang sẵn `rating`, `popularity`, `nb_plays` (khóa chính mới) để chọn puzzle không phải tra từng dòng trên kho ~6 triệu bài.
 - 2026-12-18: trọng tâm tuần (migration 010 tạo `plans`, `plan_focus`; thêm `created_at`, `updated_at`, UNIQUE(`plan_id`, `rank`)): curriculum, bộ chọn quy tắc có dự phòng theo sai lầm thật, `save_plan`/`get_progress` hoạt động, API `/goals/{id}/plan`, `/goals/{id}/progress`, `/improve`; cấu hình `[plan]`; trang ván nhận `#/games/{id}?ply=`.
 - 2026-12-18: repertoire suy ra từ ván (migration 009): thêm cột `ply`, `wp_drop`, `best_uci`, chỉ mục duy nhất `idx_cards_repertoire`; thẻ ôn khai cuộc chỉ cho nút yếu hoặc ghim; `lookup_knowledge` trả `in_repertoire` và `repertoire`; API `/repertoire`.
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
@@ -187,7 +189,7 @@ CREATE TABLE mistakes (
   mindset  TEXT,                         -- nhãn tư duy: no_threat_check/no_blunder_check/no_cct/rushed/greedy/no_plan/let_go/time_panic/miscalculation
   mindset_confidence TEXT,               -- high/medium
   mindset_matched    TEXT,               -- JSON {nhãn: high/medium}: mọi quy tắc khớp (migration 003)
-  mindset_feedback   TEXT,               -- NULL / confirmed / rejected
+  mindset_feedback   TEXT,               -- NULL / confirm / reject / relabel
   mindset_user_label TEXT,               -- nhãn người dùng chọn lại (nếu có)
   mindset_user_note  TEXT,
   comment  TEXT,                         -- nhận xét theo mẫu, hiện ngay tại nước sai
@@ -244,6 +246,18 @@ CREATE TABLE card_reviews (              -- nhật ký ôn (repertoire_recall, t
   rating INTEGER NOT NULL,               -- 1 again, 2 hard, 3 good, 4 easy
   correct INTEGER NOT NULL,
   seconds REAL
+);
+CREATE TABLE mindset_drills (            -- migration 012: kết quả chế độ luyện tư duy
+  id            INTEGER PRIMARY KEY,
+  card_id       INTEGER REFERENCES review_cards(id) ON DELETE SET NULL,
+  game_id       INTEGER REFERENCES games(id) ON DELETE CASCADE,
+  ply           INTEGER,
+  drilled_at    TEXT NOT NULL,
+  threat_ok     INTEGER,                 -- NULL: không chấm được
+  candidates_ok INTEGER,
+  move_ok       INTEGER NOT NULL,
+  safety_ok     INTEGER,
+  answers       TEXT NOT NULL            -- JSON (UCI)
 );
 
 CREATE TABLE goals (
@@ -304,12 +318,16 @@ CREATE TABLE puzzles (
   themes        TEXT NOT NULL,            -- nhãn Lichess cách nhau bởi dấu cách (đọc chủ đề không cần chỉ mục phụ)
   opening_tags  TEXT
 ) WITHOUT ROWID;
-CREATE INDEX idx_puzzles_rating ON puzzles(rating, popularity);
-CREATE TABLE puzzle_theme (
-  puzzle_id TEXT NOT NULL REFERENCES puzzles(id),
-  theme     TEXT NOT NULL,
-  PRIMARY KEY (theme, puzzle_id)
+CREATE INDEX idx_puzzles_pick ON puzzles(rating, popularity, nb_plays);  -- migration 011: chỉ mục phủ
+CREATE TABLE puzzle_theme (              -- migration 011: mang sẵn cột lọc để lọc/xếp hạng chỉ trên khóa
+  theme      TEXT NOT NULL,
+  rating     INTEGER NOT NULL,
+  popularity INTEGER NOT NULL,           -- COALESCE(puzzles.popularity, 0)
+  nb_plays   INTEGER NOT NULL,           -- COALESCE(puzzles.nb_plays, 0)
+  puzzle_id  TEXT NOT NULL,
+  PRIMARY KEY (theme, rating, popularity, nb_plays, puzzle_id)
 ) WITHOUT ROWID;
+CREATE INDEX idx_puzzle_theme_id ON puzzle_theme(puzzle_id);
 CREATE TABLE puzzle_attempts (           -- migration 007
   id           INTEGER PRIMARY KEY,
   puzzle_id    TEXT NOT NULL REFERENCES puzzles(id),
@@ -601,6 +619,14 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Tính lại (`backend/openings/repertoire.py`, `RepertoireService`) chạy ở luồng riêng sau sự kiện `sync_finished` và khi khởi động; nút suy luận không còn đạt ngưỡng bị xóa cùng thẻ; dòng có `user_status` hoặc `origin = 'user'` không bị ghi đè hay xóa. Người dùng ghim (`pinned`) hoặc bỏ (`removed`, ẩn khỏi danh sách).
 - API: `GET /repertoire?weak=` (danh sách nút: `id`, `color`, `fen`, `ply`, `move_uci`, `move_san`, `times`, `share`, `score`, `engine_ok`, `wp_drop`, `best_uci`, `best_san`, `user_status`; `weak=true` chỉ nút yếu), `POST /repertoire/rebuild` (tính lại ngay, trả số nút thêm/cập nhật/xóa), `PUT /repertoire/{id}` với `{"status": "pinned" | "removed" | null}` (lỗi `repertoire_not_found`).
 - `lookup_knowledge` phần `opening` trả `in_repertoire` và, nếu có, `repertoire` (`move_san`, `times`, `share`, `score`, `engine_ok`, `best_san`) của thế cờ đó.
+
+### Hồ sơ tư duy, phản hồi nhãn và chế độ luyện tư duy (`backend/profile/mindset.py`)
+
+- **Phản hồi nhãn** (`POST /mistakes/{id}/mindset-feedback`, cùng cột với `save_session_note.mindset_updates`): `{"verdict": "confirm" | "reject" | "relabel" | null, "label"?, "note"?}`; `relabel` cần nhãn trong danh sách (lỗi `invalid_label`), `null` xóa phản hồi. `GET /games/{id}` trả thêm `mindset_feedback`, `mindset_user_label`, `mindset_user_note` cho mỗi sai lầm; trang ván có nút “Đúng” / “Không đúng, thực ra tôi đã nghĩ…”.
+- **Nhãn hiệu lực**: `relabel` → nhãn người dùng chọn; `reject` → không tính; còn lại → nhãn của quy tắc.
+- **Hồ sơ** (`GET /mindset/profile`, cũng có trong `/improve`): trên mistake/blunder của `mindset.profile_games` ván đã phân tích gần nhất; bằng chứng mỗi nhãn = số sai lầm mang nhãn hiệu lực + `mindset.drill_weight` × số bước sai tương ứng trong chế độ luyện tư duy (đe dọa → `no_threat_check`, ứng viên → `no_cct`, an toàn → `no_blunder_check`); `share` = bằng chứng / tổng; `enough` khi bằng chứng ≥ `mindset.profile_min_count` (chỉ khi đó mới nêu thành thói quen). Kèm chủ đề puzzle gợi ý theo nhãn (`no_threat_check` → `defensiveMove`, `no_blunder_check` → `hangingPiece`, `no_cct` → mọi chủ đề, `rushed`/`miscalculation` → `long`, `greedy` → `sacrifice`, `let_go` → `advantage`, `time_panic` → `short`, `no_plan` → không có, nên xem lại ván), thống kê lượt luyện, và `rule_feedback` (tỷ lệ nhãn bị sửa hoặc bác bỏ theo từng quy tắc, để chỉnh quy tắc).
+- **Chế độ luyện tư duy** (`POST /training/{id}/drill`, chỉ cho thẻ `mistake`; trang Ôn tập bật mặc định khi `training_style = deep`): người dùng (1) vẽ mũi tên đe dọa của đối thủ hoặc chọn “không có”, (2) chọn 1–3 nước ứng viên, (3) chọn nước, (4) vẽ nước đáp mạnh nhất của đối thủ sau nước đó hoặc chọn “an toàn”. Chấm bằng phân tích đã lưu, không gọi engine: đe dọa = nước đầu của thế bỏ lượt khi `wp_loss` ≥ `mindset.threat_wp` (so ô đích; phân tích bản cũ không có khóa `threat` thì không chấm); nước tốt = `best_uci` và các biến trong `top_lines` mất dưới ngưỡng inaccuracy; an toàn: nước tốt → phải chọn “an toàn”, nước đã đi trong ván → phải chỉ ra nước đầu của biến phạt, nước khác → không chấm. Ghi `mindset_drills` và một lượt ôn FSRS (đúng = bước 3 đúng).
+- **coach_prefs trong Cài đặt**: `GET /settings` trả `coach_prefs` (không gồm ngôn ngữ); `PUT /settings` với `{"coach_prefs": {explain_depth?, show_mindset?, training_style?, tone?}}` ghi đè từng khóa vào `settings.coach_prefs`.
 
 ### Đa ngôn ngữ
 

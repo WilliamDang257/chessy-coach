@@ -81,6 +81,10 @@ rushed_ratio = 0.33                       # nghĩ < x * thời gian nghĩ trung 
 min_think_samples = 5                     # cần ít nhất x nước có đồng hồ để tính trung bình
 let_go_wp = 80.0                          # đang thắng: wp trước nước sai >= x
 no_plan_streak = 3                        # x inaccuracy liên tiếp ở trung cuộc
+# Hồ sơ tư duy (trang Cải thiện) và chế độ luyện tư duy.
+profile_games = 100                       # thống kê nhãn trên x ván đã phân tích gần nhất
+profile_min_count = 10                    # chỉ nêu thói quen khi nhãn có ít nhất x bằng chứng
+drill_weight = 2.0                        # một bước sai trong chế độ luyện tư duy = x lần nhãn suy ra từ ván
 
 [benchmark]
 # Bảng mức chuẩn (tools/benchmark_builder): dải Elo Lichess [band_min, band_max), mỗi dải band_width điểm.

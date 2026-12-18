@@ -110,6 +110,9 @@ class MindsetConfig(_Strict):
     min_think_samples: int
     let_go_wp: float
     no_plan_streak: int
+    profile_games: int = Field(ge=1)
+    profile_min_count: int = Field(ge=1)
+    drill_weight: float = Field(ge=0)
 
     @model_validator(mode="after")
     def _known_labels(self) -> MindsetConfig:

@@ -134,7 +134,28 @@
     "sync": "Sync",
     "lastSync": "Last sync: {{when}}",
     "lastError": "Last error: {{error}}",
-    "thresholds": "Move classification thresholds (drop in winning chances)"
+    "thresholds": "Move classification thresholds (drop in winning chances)",
+    "coach": {
+      "title": "Coaching",
+      "intro": "Used by the Improve page and review mode, and sent to Claude via get_player_profile.",
+      "depth": "Explanation depth",
+      "style": "Training style",
+      "tone": "Coaching tone",
+      "showMindset": "Show the “Thinking needed” section",
+      "depths": {
+        "short": "short",
+        "medium": "medium",
+        "deep": "deep"
+      },
+      "styles": {
+        "deep": "fewer, in depth",
+        "fast": "many and quick"
+      },
+      "tones": {
+        "direct": "direct",
+        "encouraging": "encouraging"
+      }
+    }
   },
   "errors": {
     "user_color_unknown": "Could not tell which side you played. Choose your colour or set your username in Settings.",
@@ -146,7 +167,9 @@
     "engine_unavailable": "Stockfish is not available",
     "sync_not_configured": "No username set for this platform",
     "plan_over_budget": "The total exceeds this week's time budget (after card reviews). Reduce the puzzle count.",
-    "goal_not_found": "Goal not found."
+    "goal_not_found": "Goal not found.",
+    "drill_unavailable": "This card has no analysis for the thinking drill yet.",
+    "invalid_label": "Invalid label."
   },
   "explain": {
     "title": "Explanation",
@@ -227,7 +250,16 @@
     "no_plan": "been playing without a clear plan",
     "let_go": "relaxed while winning and allowed counterplay",
     "time_panic": "panicked in time trouble",
-    "miscalculation": "seen the threat but defended it the wrong way"
+    "miscalculation": "seen the threat but defended it the wrong way",
+    "confirmed": "You confirmed this label.",
+    "rejected": "You rejected this label.",
+    "relabelled": "You changed it to: {{label}}.",
+    "yes": "Correct",
+    "no": "Not right, I actually thought…",
+    "clear": "Clear feedback",
+    "actually": "Actually:",
+    "noneOfThese": "None of these labels",
+    "note": "Note (what were you thinking at the time?)"
   },
   "tips": {
     "title": "Tips & glossary",
@@ -679,6 +711,53 @@
     "pinned": "pinned",
     "pin": "Pin",
     "unpin": "Unpin",
-    "removeNode": "Remove from repertoire"
+    "removeNode": "Remove from repertoire",
+    "mindsetTitle": "Thinking profile",
+    "mindsetIntro": "From {{mistakes}} mistakes/blunders in your last {{games}} games plus thinking drills. A habit is only named with at least {{min}} pieces of evidence.",
+    "mindsetNone": "No label has enough evidence to call it a habit yet.",
+    "mindsetLine": "{{pct}}% of your mistakes: {{name}}.",
+    "mindsetReview": "(better reviewed in your games than with puzzles)",
+    "mindsetPending": "Not enough data yet:",
+    "drillStats": "{{n}} thinking drills: saw the threat {{threat}}, good move among candidates {{candidates}}, safety check {{safety}}.",
+    "drillNone": "No thinking drills yet.",
+    "ruleFeedback": "Share of labels you corrected or rejected:"
+  },
+  "mindsetName": {
+    "no_threat_check": "Not asking “what does the opponent want?”",
+    "no_blunder_check": "No safety check before moving",
+    "no_cct": "Not scanning checks, captures, threats",
+    "rushed": "Rushing a critical position",
+    "greedy": "Greedy capture",
+    "no_plan": "Playing without a plan",
+    "let_go": "Letting go when winning",
+    "time_panic": "Time-trouble panic",
+    "miscalculation": "Saw the threat but miscalculated"
+  },
+  "drill": {
+    "toggle": "Thinking drill (cards from your own mistakes)",
+    "title": "Thinking drill",
+    "notGraded": "(not graded)",
+    "step": {
+      "threat": "What is the opponent threatening?",
+      "candidates": "List 1–3 candidate moves",
+      "move": "Choose your move",
+      "safety": "Safety check"
+    },
+    "help": {
+      "threat": "Click the start square then the target square to draw the opponent's threat (if they could move again).",
+      "candidates": "Click two squares for each candidate move, up to {{n}}.",
+      "move": "Click two squares to choose the move you will play.",
+      "safety": "After {{move}}, does the opponent have a check, capture or threat? Draw their strongest reply, or choose “Safe”."
+    },
+    "next": "Next",
+    "noThreat": "No real threat",
+    "clear": "Clear",
+    "check": "Check",
+    "safe": "Safe",
+    "threatWas": "the threat was {{san}}",
+    "noThreatWas": "there was no real threat",
+    "goodMoves": "good moves: {{list}}",
+    "best": "best move: {{san}}",
+    "replyWas": "reply: {{san}}"
   }
 }

@@ -56,6 +56,18 @@ const DATA: ImproveData = {
       wp_drop: 12, best_uci: 'd2d4', best_san: 'd4', user_status: null },
   ],
   puzzles_imported: true,
+  mindset: {
+    games: 40,
+    mistakes: 60,
+    labelled: 50,
+    min_count: 10,
+    labels: [
+      { label: 'no_threat_check', from_games: 20, drill_failures: 2, evidence: 24, share: 0.45, enough: true, puzzle_themes: ['defensiveMove'] },
+      { label: 'greedy', from_games: 3, drill_failures: 0, evidence: 3, share: 0.06, enough: false, puzzle_themes: ['sacrifice'] },
+    ],
+    rule_feedback: [{ label: 'greedy', confirmed: 1, rejected: 1, relabelled: 0, wrong_rate: 0.5 }],
+    drills: { count: 4, threat: { ok: 2, total: 4 }, candidates: { ok: 3, total: 4 }, move: { ok: 2, total: 4 }, safety: { ok: 1, total: 2 } },
+  },
 }
 
 describe('ImprovePage', () => {
@@ -73,9 +85,12 @@ describe('ImprovePage', () => {
     expect(screen.getByText('15/60 puzzles')).toBeInTheDocument()
     expect(screen.getByText(/up to 145 puzzles/)).toBeInTheDocument()
     const practice = screen.getAllByRole('link', { name: 'Practice puzzles' })
-    expect(practice[0]).toHaveAttribute('href', '#/puzzles?themes=fork,middlegame')
+    expect(practice.map((l) => l.getAttribute('href'))).toContain('#/puzzles?themes=fork,middlegame')
     expect(screen.getByText(/4 cards due · 20 cards in total/)).toBeInTheDocument()
     expect(screen.getByText(/you usually play 3.Bc4 \(6 times\); the engine prefers d4/)).toBeInTheDocument()
+    expect(screen.getByText(/45% of your mistakes: Not asking/)).toBeInTheDocument()
+    expect(screen.getByText(/Greedy capture \(3\/10\)/)).toBeInTheDocument()
+    expect(screen.getByText(/4 thinking drills: saw the threat 2\/4/)).toBeInTheDocument()
   })
 
   it('edits the plan and pins a repertoire move', async () => {

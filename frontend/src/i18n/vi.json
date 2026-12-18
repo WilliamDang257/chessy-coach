@@ -134,7 +134,28 @@
     "sync": "Đồng bộ",
     "lastSync": "Lần đồng bộ cuối: {{when}}",
     "lastError": "Lỗi lần trước: {{error}}",
-    "thresholds": "Ngưỡng phân loại nước (mức giảm xác suất thắng)"
+    "thresholds": "Ngưỡng phân loại nước (mức giảm xác suất thắng)",
+    "coach": {
+      "title": "Huấn luyện",
+      "intro": "Áp dụng cho trang Cải thiện, chế độ ôn và được gửi cho Claude qua get_player_profile.",
+      "depth": "Độ sâu giải thích",
+      "style": "Phong cách luyện",
+      "tone": "Giọng huấn luyện",
+      "showMindset": "Hiện mục “Tư duy cần có”",
+      "depths": {
+        "short": "ngắn",
+        "medium": "vừa",
+        "deep": "sâu"
+      },
+      "styles": {
+        "deep": "ít mà sâu",
+        "fast": "nhiều và nhanh"
+      },
+      "tones": {
+        "direct": "thẳng thắn",
+        "encouraging": "động viên"
+      }
+    }
   },
   "errors": {
     "user_color_unknown": "Không xác định được bạn cầm quân màu nào. Hãy chọn màu quân hoặc nhập username trong Cài đặt.",
@@ -146,7 +167,9 @@
     "engine_unavailable": "Không có Stockfish",
     "sync_not_configured": "Chưa nhập username cho nền tảng này",
     "plan_over_budget": "Tổng số bài vượt quỹ thời gian tuần (đã trừ thời gian ôn thẻ). Hãy bớt số bài.",
-    "goal_not_found": "Không tìm thấy mục tiêu."
+    "goal_not_found": "Không tìm thấy mục tiêu.",
+    "drill_unavailable": "Thẻ này chưa có phân tích để luyện tư duy.",
+    "invalid_label": "Nhãn không hợp lệ."
   },
   "explain": {
     "title": "Giải thích",
@@ -227,7 +250,16 @@
     "no_plan": "bạn đang đi mà chưa có kế hoạch rõ ràng",
     "let_go": "bạn đã buông lỏng khi đang thắng, để đối thủ phản công",
     "time_panic": "bạn đã hoảng vì thiếu giờ",
-    "miscalculation": "bạn đã thấy đe dọa nhưng tính sai cách chống"
+    "miscalculation": "bạn đã thấy đe dọa nhưng tính sai cách chống",
+    "confirmed": "Bạn đã xác nhận nhãn này.",
+    "rejected": "Bạn đã bác bỏ nhãn này.",
+    "relabelled": "Bạn sửa thành: {{label}}.",
+    "yes": "Đúng",
+    "no": "Không đúng, thực ra tôi đã nghĩ…",
+    "clear": "Xóa phản hồi",
+    "actually": "Thực ra:",
+    "noneOfThese": "Không phải nhãn nào trong số này",
+    "note": "Ghi chú (bạn đã nghĩ gì lúc đó?)"
   },
   "tips": {
     "title": "Mẹo & thuật ngữ",
@@ -679,6 +711,53 @@
     "pinned": "đã ghim",
     "pin": "Ghim",
     "unpin": "Bỏ ghim",
-    "removeNode": "Bỏ khỏi repertoire"
+    "removeNode": "Bỏ khỏi repertoire",
+    "mindsetTitle": "Hồ sơ tư duy",
+    "mindsetIntro": "Từ {{mistakes}} mistake/blunder trong {{games}} ván gần nhất và các lượt luyện tư duy. Chỉ nêu thói quen khi có ít nhất {{min}} bằng chứng.",
+    "mindsetNone": "Chưa nhãn nào đủ bằng chứng để kết luận thành thói quen.",
+    "mindsetLine": "{{pct}}% sai lầm của bạn: {{name}}.",
+    "mindsetReview": "(nên xem lại ván hơn là giải puzzle)",
+    "mindsetPending": "Chưa đủ dữ liệu:",
+    "drillStats": "Đã luyện tư duy {{n}} lần: thấy đe dọa {{threat}}, có nước tốt trong ứng viên {{candidates}}, kiểm tra an toàn {{safety}}.",
+    "drillNone": "Chưa luyện tư duy lần nào.",
+    "ruleFeedback": "Tỷ lệ nhãn bạn sửa hoặc bác bỏ:"
+  },
+  "mindsetName": {
+    "no_threat_check": "Không hỏi “đối thủ muốn gì?”",
+    "no_blunder_check": "Không kiểm tra an toàn trước khi đi",
+    "no_cct": "Không quét checks, captures, threats",
+    "rushed": "Đi vội ở thế then chốt",
+    "greedy": "Tham quân",
+    "no_plan": "Đi không có kế hoạch",
+    "let_go": "Buông khi đang thắng",
+    "time_panic": "Hoảng khi thiếu giờ",
+    "miscalculation": "Thấy đe dọa nhưng tính sai"
+  },
+  "drill": {
+    "toggle": "Chế độ luyện tư duy (thẻ từ sai lầm của bạn)",
+    "title": "Luyện tư duy",
+    "notGraded": "(không chấm được)",
+    "step": {
+      "threat": "Đối thủ đang đe dọa gì?",
+      "candidates": "Liệt kê 1–3 nước ứng viên",
+      "move": "Chọn nước",
+      "safety": "Kiểm tra an toàn"
+    },
+    "help": {
+      "threat": "Bấm ô xuất phát rồi ô đích để vẽ mũi tên nước đe dọa của đối thủ (nếu họ được đi tiếp).",
+      "candidates": "Bấm hai ô cho mỗi nước ứng viên, tối đa {{n}} nước.",
+      "move": "Bấm hai ô để chọn nước bạn sẽ đi.",
+      "safety": "Sau {{move}}, đối thủ có chiếu, ăn quân hay đe dọa gì? Vẽ mũi tên nước đáp mạnh nhất của họ, hoặc chọn “An toàn”."
+    },
+    "next": "Tiếp",
+    "noThreat": "Không có đe dọa đáng kể",
+    "clear": "Xóa",
+    "check": "Chấm",
+    "safe": "An toàn",
+    "threatWas": "đe dọa là {{san}}",
+    "noThreatWas": "không có đe dọa đáng kể",
+    "goodMoves": "nước tốt: {{list}}",
+    "best": "nước tốt nhất: {{san}}",
+    "replyWas": "đòn đáp: {{san}}"
   }
 }

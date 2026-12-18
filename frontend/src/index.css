@@ -130,3 +130,12 @@ tr.clickable:hover { background: #f3f4f6; }
 .improve .plan-editor .row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
 .improve .plan-editor input { width: 5rem; }
 a.button { display: inline-block; padding: 0.2rem 0.7rem; border: 1px solid #d0d7de; border-radius: 6px; text-decoration: none; }
+
+/* Luyện tư duy, phản hồi nhãn, tùy chọn huấn luyện */
+.drill-steps li { color: #57606a; }
+.drill-steps li.current { color: inherit; font-weight: 600; }
+.drill-result { list-style: none; padding-left: 0; }
+.drill-result li { margin-bottom: 0.3rem; }
+.mindset-edit { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.4rem 0; max-width: 420px; }
+.mindset-edit textarea { min-height: 3rem; font: inherit; }
+.settings .prefs { display: flex; flex-direction: column; gap: 0.4rem; }

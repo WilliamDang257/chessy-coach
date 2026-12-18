@@ -24,6 +24,8 @@ from backend.goals import plan as plans
 from backend.goals import service as goals_service
 from backend.openings import repertoire as repertoire_mod
 from backend.profile import cards
+from backend.profile import mindset as mindset_profile
+from backend.profile.prefs import coach_prefs
 from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
 
@@ -292,11 +294,19 @@ async def put_view(ctx: Ctx, body: CurrentView) -> dict[str, Any]:
 # --- cài đặt ------------------------------------------------------------------------
 
 
+class CoachPrefsBody(BaseModel):
+    explain_depth: Literal["short", "medium", "deep"] | None = None
+    show_mindset: bool | None = None
+    training_style: Literal["deep", "fast"] | None = None
+    tone: Literal["direct", "encouraging"] | None = None
+
+
 class SettingsBody(BaseModel):
     language: Literal["vi", "en"] | None = None
     chesscom_username: str | None = Field(default=None, max_length=50)
     lichess_username: str | None = Field(default=None, max_length=50)
     lichess_token: str | None = Field(default=None, max_length=200)  # "" = xóa
+    coach_prefs: CoachPrefsBody | None = None
 
 
 def _setting(ctx: AppContext, key: str, default: Any) -> Any:
@@ -323,6 +333,7 @@ def _settings_view(ctx: AppContext) -> dict[str, Any]:
         "lichess_username": users.get("lichess"),
         "has_lichess_token": ctx.has_lichess_token(),
         "classification": {"inaccuracy": c.inaccuracy, "mistake": c.mistake, "blunder": c.blunder},
+        "coach_prefs": {k: v for k, v in coach_prefs(ctx.conn, ctx.cfg).items() if k != "language"},
     }
 
 
@@ -335,6 +346,10 @@ async def get_settings(ctx: Ctx) -> dict[str, Any]:
 async def put_settings(ctx: Ctx, body: SettingsBody) -> dict[str, Any]:
     if body.language is not None:
         _set_setting(ctx, "language", body.language)
+    if body.coach_prefs is not None:
+        stored = _setting(ctx, "coach_prefs", {})
+        stored.update(body.coach_prefs.model_dump(exclude_none=True))
+        _set_setting(ctx, "coach_prefs", stored)
     for platform, value in (("chesscom", body.chesscom_username), ("lichess", body.lichess_username)):
         if value is not None:
             ctx.sync.set_username(platform, value)
@@ -434,6 +449,7 @@ async def improve(ctx: Ctx, goal_id: int | None = None) -> dict[str, Any]:
         "review": {k: due[k] for k in ("due_count", "total", "next_due")},
         "repertoire_weak": repertoire_mod.list_nodes(ctx.conn, weak_only=True),
         "puzzles_imported": puzzle_store.store_state(ctx.conn) is not None,
+        "mindset": mindset_profile.profile(ctx.conn, ctx.cfg),
     }
     if goal is not None:
         version = ctx.engine_bg.version
@@ -564,6 +580,38 @@ async def training_add_card(ctx: Ctx, body: CardIn) -> dict[str, Any]:
     if card_id is None:
         raise AppError("invalid_ply", "Chỉ tạo thẻ cho nước của bạn trong ván đã phân tích")
     return {"card_id": card_id}
+
+
+class DrillIn(BaseModel):
+    threat: str | None = Field(default=None, pattern=r"^[a-h][1-8][a-h][1-8][qrbn]?$")
+    candidates: list[str] = Field(default_factory=list, max_length=3)
+    move: str = Field(pattern=r"^[a-h][1-8][a-h][1-8][qrbn]?$")
+    safety: str | None = Field(default=None, pattern=r"^[a-h][1-8][a-h][1-8][qrbn]?$")
+    seconds: float | None = Field(default=None, ge=0)
+
+
+@router.post("/training/{card_id}/drill")
+async def training_drill(ctx: Ctx, card_id: int, body: DrillIn) -> dict[str, Any]:
+    """Chế độ luyện tư duy cho thẻ sai lầm: chấm 4 bước (đe dọa, ứng viên, nước, an toàn) và ghi lượt ôn."""
+    return mindset_profile.grade_drill(ctx.conn, ctx.cfg, card_id, **body.model_dump())
+
+
+class FeedbackIn(BaseModel):
+    verdict: Literal["confirm", "reject", "relabel"] | None
+    label: str | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/mistakes/{mistake_id}/mindset-feedback")
+async def mindset_feedback(ctx: Ctx, mistake_id: int, body: FeedbackIn) -> dict[str, Any]:
+    return mindset_profile.set_feedback(
+        ctx.conn, mistake_id, verdict=body.verdict, label=body.label, note=body.note
+    )
+
+
+@router.get("/mindset/profile")
+async def mindset_profile_view(ctx: Ctx) -> dict[str, Any]:
+    return mindset_profile.profile(ctx.conn, ctx.cfg)
 
 
 @router.post("/training/{card_id}/answer")

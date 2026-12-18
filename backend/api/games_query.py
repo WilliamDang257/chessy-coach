@@ -117,10 +117,15 @@ def game_detail(conn: sqlite3.Connection, game_id: int) -> dict[str, Any] | None
             "motif": m["motif"],
             "mindset": m["mindset"],
             "mindset_confidence": m["mindset_confidence"],
+            "mindset_feedback": m["mindset_feedback"],
+            "mindset_user_label": m["mindset_user_label"],
+            "mindset_user_note": m["mindset_user_note"],
             "comment": json.loads(m["comment"]),
         }
         for m in conn.execute(
-            "SELECT id, ply, kind, phase, motif, mindset, mindset_confidence, comment"
+            "SELECT id, ply, kind, phase, motif, mindset, mindset_confidence, mindset_feedback,"
+            " mindset_user_label,"
+            " mindset_user_note, comment"
             " FROM mistakes WHERE game_id = ? ORDER BY ply",
             (game_id,),
         )

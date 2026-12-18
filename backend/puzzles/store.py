@@ -64,10 +64,13 @@ def parse_rows(lines: Iterable[str]) -> Iterator[PuzzleRow]:
         )
 
 
-def insert_batch(conn: sqlite3.Connection, rows: list[PuzzleRow]) -> None:
-    """Ghi một lô trong một transaction (nạp lại thì thay bản cũ)."""
+def insert_batch(conn: sqlite3.Connection, rows: list[PuzzleRow], *, replace: bool = True) -> None:
+    """Ghi một lô trong một transaction. ``replace``: kho đã có bài (nạp lại), xóa dòng chủ đề cũ trước vì
+    khóa của ``puzzle_theme`` chứa rating/popularity/nb_plays; nạp lần đầu bỏ bước này cho nhanh."""
     conn.execute("BEGIN")
     try:
+        if replace:
+            conn.executemany("DELETE FROM puzzle_theme WHERE puzzle_id = ?", [(r.id,) for r in rows])
         conn.executemany(
             "INSERT OR REPLACE INTO puzzles (id, fen, moves, rating, rating_dev, popularity, nb_plays,"
             " themes, opening_tags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -87,8 +90,13 @@ def insert_batch(conn: sqlite3.Connection, rows: list[PuzzleRow]) -> None:
             ],
         )
         conn.executemany(
-            "INSERT OR IGNORE INTO puzzle_theme (puzzle_id, theme) VALUES (?, ?)",
-            [(r.id, t) for r in rows for t in r.themes.split()],
+            "INSERT OR IGNORE INTO puzzle_theme (theme, rating, popularity, nb_plays, puzzle_id)"
+            " VALUES (?, ?, ?, ?, ?)",
+            [
+                (t, r.rating, r.popularity or 0, r.nb_plays or 0, r.id)
+                for r in rows
+                for t in dict.fromkeys(r.themes.split())
+            ],
         )
         conn.execute("COMMIT")
     except Exception:
@@ -107,11 +115,12 @@ def import_rows(
 ) -> int:
     """Nạp toàn bộ ``rows``; trả về số puzzle. Lưu trạng thái kho vào ``settings`` khi xong."""
     done = 0
+    replace = bool(conn.execute("SELECT EXISTS (SELECT 1 FROM puzzles)").fetchone()[0])
     batch: list[PuzzleRow] = []
     for row in rows:
         batch.append(row)
         if len(batch) >= batch_size:
-            insert_batch(conn, batch)
+            insert_batch(conn, batch, replace=replace)
             done += len(batch)
             batch = []
             if on_batch is not None:
@@ -119,7 +128,7 @@ def import_rows(
             if cancelled is not None and cancelled():
                 raise InterruptedError("Đã dừng nạp puzzle")
     if batch:
-        insert_batch(conn, batch)
+        insert_batch(conn, batch, replace=replace)
         done += len(batch)
         if on_batch is not None:
             on_batch(done)
@@ -262,28 +271,38 @@ def select_puzzles(
     lo, hi, group = rating_range(conn, cfg, f)
     since = ((now or datetime.now(UTC)) - timedelta(days=cfg.hide_solved_days)).isoformat(timespec="seconds")
     since = since.replace("+00:00", "Z")
-    where = [
-        "p.rating BETWEEN ? AND ?",
-        "COALESCE(p.popularity, 0) >= ?",
-        "COALESCE(p.nb_plays, 0) >= ?",
-        "NOT EXISTS (SELECT 1 FROM puzzle_attempts a WHERE a.puzzle_id = p.id AND a.solved = 1"
-        " AND a.attempted_at >= ?)",
-    ]
-    args: list[Any] = [lo, hi, cfg.min_popularity, cfg.min_plays, since]
-    for theme in f.themes[1:]:
-        where.append("EXISTS (SELECT 1 FROM puzzle_theme t2 WHERE t2.theme = ? AND t2.puzzle_id = p.id)")
-        args.append(theme)
-    for theme in f.exclude_themes:
-        where.append("NOT EXISTS (SELECT 1 FROM puzzle_theme t3 WHERE t3.theme = ? AND t3.puzzle_id = p.id)")
-        args.append(theme)
-    cols = "p.id, p.fen, p.moves, p.rating, p.popularity, p.nb_plays, p.themes, p.opening_tags"
+    # Lọc và xếp hạng chỉ trên chỉ mục (idx_puzzles_pick / khóa của puzzle_theme), đọc dòng đầy đủ sau LIMIT.
+    solved = (
+        "NOT EXISTS (SELECT 1 FROM puzzle_attempts a WHERE a.puzzle_id = {id} AND a.solved = 1"
+        " AND a.attempted_at >= ?)"
+    )
+    args: list[Any]
     if f.themes:
-        sql = f"SELECT {cols} FROM puzzle_theme t JOIN puzzles p ON p.id = t.puzzle_id WHERE t.theme = ? AND "
-        args.insert(0, f.themes[0])
+        where = ["t.theme = ?", "t.rating BETWEEN ? AND ?", "t.popularity >= ?", "t.nb_plays >= ?"]
+        args = [f.themes[0], lo, hi, cfg.min_popularity, cfg.min_plays]
+        for theme in f.themes[1:]:
+            where.append(
+                "EXISTS (SELECT 1 FROM puzzle_theme t2 WHERE t2.theme = ? AND t2.rating = t.rating"
+                " AND t2.popularity = t.popularity AND t2.nb_plays = t.nb_plays"
+                " AND t2.puzzle_id = t.puzzle_id)"
+            )
+            args.append(theme)
+        ref, table, order = "t.puzzle_id", "puzzle_theme t", "t.popularity"
     else:
-        sql = f"SELECT {cols} FROM puzzles p WHERE "
-    sql += " AND ".join(where) + " ORDER BY p.popularity DESC LIMIT ?"
+        where = ["p.rating BETWEEN ? AND ?", "p.popularity >= ?", "p.nb_plays >= ?"]
+        args = [lo, hi, cfg.min_popularity, cfg.min_plays]
+        ref, table, order = "p.id", "puzzles p INDEXED BY idx_puzzles_pick", "p.popularity"
+    for theme in f.exclude_themes:
+        where.append(
+            f"NOT EXISTS (SELECT 1 FROM puzzle_theme t3 WHERE t3.theme = ? AND t3.puzzle_id = {ref})"
+        )
+        args.append(theme)
+    where.append(solved.format(id=ref))
+    args.append(since)
+    ids = f"SELECT {ref} AS id FROM {table} WHERE {' AND '.join(where)} ORDER BY {order} DESC LIMIT ?"
     args.append(count * cfg.candidate_factor)
+    cols = "p.id, p.fen, p.moves, p.rating, p.popularity, p.nb_plays, p.themes, p.opening_tags"
+    sql = f"SELECT {cols} FROM ({ids}) c JOIN puzzles p ON p.id = c.id"
     candidates = conn.execute(sql, args).fetchall()
     pick = rng or (lambda rows, k: random.sample(rows, min(k, len(rows))))
     chosen = pick(candidates, count)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { ImproveData, PlanFocusInput, RepertoireNode, Weakness, WeeklyPlan } from '../api/types'
+import type { ImproveData, MindsetProfile, PlanFocusInput, RepertoireNode, Weakness, WeeklyPlan } from '../api/types'
 import { errorText } from '../lib/errors'
 import { formatMetric } from '../lib/metrics'
 import { metricLabel } from './GoalsPage'
@@ -171,6 +171,51 @@ function RepertoireRow({ node, onChanged }: { node: RepertoireNode; onChanged: (
   )
 }
 
+function MindsetSection({ profile }: { profile: MindsetProfile }) {
+  const { t } = useTranslation()
+  const enough = profile.labels.filter((l) => l.enough)
+  const pending = profile.labels.filter((l) => !l.enough)
+  const d = profile.drills
+  const rate = (x: { ok: number; total: number }) => (x.total ? `${x.ok}/${x.total}` : '—')
+  return (
+    <section>
+      <h3>{t('improve.mindsetTitle')}</h3>
+      <p className="muted small">{t('improve.mindsetIntro', { games: profile.games, mistakes: profile.mistakes, min: profile.min_count })}</p>
+      {enough.length === 0 && <p>{t('improve.mindsetNone')}</p>}
+      <ul>
+        {enough.map((l) => (
+          <li key={l.label}>
+            {t('improve.mindsetLine', { pct: Math.round(l.share * 100), name: t(`mindsetName.${l.label}`) })}{' '}
+            {l.puzzle_themes === null ? (
+              <span className="muted small">{t('improve.mindsetReview')}</span>
+            ) : (
+              <a className="small" href={puzzleLink(l.puzzle_themes)}>{t('improve.practice')}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+      {pending.length > 0 && (
+        <p className="muted small">
+          {t('improve.mindsetPending')}{' '}
+          {pending.map((l) => `${t(`mindsetName.${l.label}`)} (${l.evidence}/${profile.min_count})`).join(', ')}
+        </p>
+      )}
+      <p className="small">
+        {d.count > 0
+          ? t('improve.drillStats', { n: d.count, threat: rate(d.threat), candidates: rate(d.candidates), safety: rate(d.safety) })
+          : t('improve.drillNone')}{' '}
+        <a href="#/review">{t('improve.startReview')}</a>
+      </p>
+      {profile.rule_feedback.length > 0 && (
+        <p className="muted small">
+          {t('improve.ruleFeedback')}{' '}
+          {profile.rule_feedback.map((r) => `${t(`mindsetName.${r.label}`)} ${Math.round(r.wrong_rate * 100)}%`).join(', ')}
+        </p>
+      )}
+    </section>
+  )
+}
+
 export function ImprovePage() {
   const { t } = useTranslation()
   const [data, setData] = useState<ImproveData | null>(null)
@@ -213,6 +258,7 @@ export function ImprovePage() {
           )}
         </section>
       )}
+      {data.mindset && <MindsetSection profile={data.mindset} />}
       {data.plan && <PlanSection plan={data.plan} onChange={(plan) => setData({ ...data, plan })} />}
       <section>
         <h3>{t('improve.reviewTitle')}</h3>

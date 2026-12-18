@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { Settings, SettingsUpdate, SyncStatus } from '../api/types'
+import type { Settings, SettingsUpdate, SyncStatus, CoachPrefs } from '../api/types'
 import { LANGUAGES, type Language } from '../i18n'
 import { ClaudeSetup } from './ClaudeSetup'
 import { errorText } from '../lib/errors'
@@ -100,6 +100,39 @@ export function SettingsPage() {
             </option>
           ))}
         </select>
+      </section>
+
+      <section>
+        <h3>{t('settings.coach.title')}</h3>
+        <p className="muted small">{t('settings.coach.intro')}</p>
+        <div className="prefs">
+          <label>
+            {t('settings.coach.depth')}{' '}
+            <select value={settings.coach_prefs.explain_depth}
+              onChange={(e) => void save({ coach_prefs: { explain_depth: e.target.value as CoachPrefs['explain_depth'] } })}>
+              {(['short', 'medium', 'deep'] as const).map((v) => <option key={v} value={v}>{t(`settings.coach.depths.${v}`)}</option>)}
+            </select>
+          </label>
+          <label>
+            {t('settings.coach.style')}{' '}
+            <select value={settings.coach_prefs.training_style}
+              onChange={(e) => void save({ coach_prefs: { training_style: e.target.value as CoachPrefs['training_style'] } })}>
+              {(['deep', 'fast'] as const).map((v) => <option key={v} value={v}>{t(`settings.coach.styles.${v}`)}</option>)}
+            </select>
+          </label>
+          <label>
+            {t('settings.coach.tone')}{' '}
+            <select value={settings.coach_prefs.tone}
+              onChange={(e) => void save({ coach_prefs: { tone: e.target.value as CoachPrefs['tone'] } })}>
+              {(['direct', 'encouraging'] as const).map((v) => <option key={v} value={v}>{t(`settings.coach.tones.${v}`)}</option>)}
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" checked={settings.coach_prefs.show_mindset}
+              onChange={(e) => void save({ coach_prefs: { show_mindset: e.target.checked } })} />{' '}
+            {t('settings.coach.showMindset')}
+          </label>
+        </div>
       </section>
 
       <section>

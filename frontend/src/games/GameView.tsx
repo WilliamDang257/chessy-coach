@@ -8,6 +8,7 @@ import { ExplainPanel } from '../analysis/ExplainPanel'
 import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
 import { EvalBar } from '../board/EvalBar'
 import { CoachPanel } from './CoachPanel'
+import { MindsetFeedback } from './MindsetFeedback'
 import { toWhite } from '../lib/evaluation'
 import { checkRetryMove, commentParams, fenAt, moveNumberLabel, uciSquares } from '../lib/game'
 import { errorText } from '../lib/errors'
@@ -258,12 +259,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
                       {moveNumberLabel(m.ply)} {game.moves[m.ply - 1]?.san} — {t(`class.${m.kind}`)} ({t(`game.phase.${m.phase}`)})
                       {m.motif && <span className="motif"> · {t(`motif.${m.motif}`)}</span>}
                     </button>
-                    {m.mindset && (
-                      <div className="mindset">
-                        {t('mindset.hint', { text: t(`mindset.${m.mindset}`) })}
-                        {m.mindset_confidence === 'medium' && <span className="muted"> {t('mindset.unsure')}</span>}
-                      </div>
-                    )}
+                    <MindsetFeedback mistake={m} />
                   </li>
                 ))}
               </ul>
