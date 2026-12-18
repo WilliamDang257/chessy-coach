@@ -9,6 +9,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 - 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
 - 2026-12-18: `explain_move` khớp code: sự kiện dùng khóa `type` như `features.py` (ví dụ cũ dùng `fact`), `mindset.evidence` có cấu trúc, thêm biến thể `theory`/`opponent`, tầng kế hoạch và nguyên tắc theo quy tắc.
 - 2026-12-18: MCP server (`mcp_server`, SDK `mcp` 2.3): khi app chưa mở vẫn công bố danh mục đóng gói kèm, lời gọi trả `app_not_running`; đóng gói thêm `chesscoach-mcp.exe` dùng chung `_internal` với app.
+- 2026-12-18: `GET /games/{id}/notes`; trang ván có mục Claude (nút “Hỏi về ván này”, câu hỏi gợi ý, ghi chú phiên); Cài đặt có mục Kết nối Claude Desktop.
 
 ## Cấu trúc thư mục mã nguồn
 
@@ -657,7 +658,7 @@ Mọi endpoint REST nằm dưới tiền tố `/api` (ví dụ `/goals` trong b�
 
 Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọi lại (ví dụ `plan_over_budget`, `game_not_found`, `app_not_running`, `invalid_fen`, `not_implemented`).
 
-**Công cụ (M3 và M12):** `GET /tools?lang=` trả schema 17 công cụ (`tools`), các mẫu câu lệnh (`prompts`: tên, tiêu đề, mô tả, tham số, văn bản có chỗ trống `{game_id}`; nguồn `backend/coach/prompts.{vi,en}.json`), bản rút gọn quy tắc (`instructions`) và `rules_version`; `GET /coach/rules?lang=` trả `rules_version`, `project_instructions`, `coach_rules` (bản đầy đủ; bản tiếng Anh làm cùng M12, tới lúc đó trả bản vi và `coach_rules_language: "vi"`). Nguồn quy tắc: `backend/coach/rules/*.md`, phiên bản đọc từ dòng đầu `[rules_version: N]` (test kiểm tra `project_instructions.vi.md` khớp mục 11 của `docs/coach-rules.md` và mọi file cùng phiên bản); `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
+**Công cụ (M3 và M12):** `GET /tools?lang=` trả schema 17 công cụ (`tools`), các mẫu câu lệnh (`prompts`: tên, tiêu đề, mô tả, tham số, văn bản có chỗ trống `{game_id}`; nguồn `backend/coach/prompts.{vi,en}.json`), bản rút gọn quy tắc (`instructions`) và `rules_version`; `GET /coach/rules?lang=` trả `rules_version`, `project_instructions`, `coach_rules` (bản đầy đủ; bản tiếng Anh làm cùng M12, tới lúc đó trả bản vi và `coach_rules_language: "vi"`) và `mcp_server` (mục `mcpServers` cho `claude_desktop_config.json`: `command`, `args`, `env` khi dữ liệu không ở chỗ mặc định; Cài đặt hiện mục này để người dùng chép). Nguồn quy tắc: `backend/coach/rules/*.md`, phiên bản đọc từ dòng đầu `[rules_version: N]` (test kiểm tra `project_instructions.vi.md` khớp mục 11 của `docs/coach-rules.md` và mọi file cùng phiên bản); `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
 
 - `presentation` (tùy công cụ): gợi ý trình bày ngắn, ví dụ `explain_move` trả `{"template": "move_explanation_v1", "sections": [0,1,2,3,4,6,7,9,10,11], "variant": "mistake"}`.
 - `insufficient_data`: khi thiếu dữ liệu, trả `{"insufficient_data": {"reason": "few_games", "have": 6, "need": 10}}` thay vì số liệu đoán.
@@ -772,6 +773,8 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - `turning_points`: tối đa `digest.turning_points` nước mistake/blunder của **cả hai bên** mất nhiều xác suất thắng nhất, xếp theo thứ tự nước.
 - Bản lưu còn trường nội bộ `signals` (sai lầm lớn nhất, bỏ lỡ đòn, sai lầm khi thiếu giờ, motif sai) để chọn câu hỏi; `get_game` không trả trường này. `related_knowledge` để sau khi có M7.
 - **Câu hỏi gợi ý** (`backend/coach/questions.py`, mẫu ở `backend/coach/question_bank.{vi,en}.json`): luôn có `overview` (đầu) và `training` (cuối); ở giữa tối đa `questions_max − 2` câu theo thứ tự ưu tiên: `mistake:<ply>` (sai lầm lớn nhất), `missed:<ply>`, `opening:<ply>` (rời lý thuyết trước ply `opening_question_ply`), `middlegame` (giai đoạn mất nhiều nhất), `endgame:<ply>` (từng có xác suất thắng ≥ `metrics.conversion_wp` mà không thắng), `time` (sai lầm khi còn dưới `low_time_fraction` thời gian, hoặc thua do hết giờ), `repeat:<motif>` (motif sai đã gặp ở ván khác). Câu có mã nằm trong `session_notes.asked_questions` của ván bị bỏ (trừ tổng quan và luyện tập).
+
+**`GET /games/{id}/notes`**: ghi chú phiên hỏi đáp của ván, mới nhất trước: `[{ "id", "created_at", "summary", "lessons": [...], "review_plies": [...], "source": "claude" }]`. Trang ván hiện các ghi chú này cùng nút “Hỏi về ván này” (chép câu mở đầu “Phiên hỏi đáp ván #id”) và danh sách câu hỏi gợi ý (bấm: nhảy tới nước liên quan và chép câu hỏi). `POST` (ghi chú tay trong app) để sau.
 
 **Công cụ MCP `lookup_knowledge`:**
 

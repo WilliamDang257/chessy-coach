@@ -540,5 +540,27 @@
     "low_time_blunder_rate": "Blunders in time trouble",
     "theory_depth": "Theory depth (plies)",
     "wp_end_of_opening": "Win % after the opening"
+  },
+  "coach": {
+    "title": "Ask Claude",
+    "ask": "Ask about this game",
+    "opener": "Q&A session for game #{{id}}",
+    "copied": "Copied: “{{text}}”",
+    "copyFailed": "Could not copy, please copy by hand:",
+    "howTo": "Open a new chat in the “Chess coaching” Project in Claude Desktop and paste. Step through the moves here and Claude will know which move you are looking at.",
+    "questions": "Suggested questions",
+    "notes": "Session notes",
+    "review": "Moves to review:"
+  },
+  "claude": {
+    "title": "Connect Claude Desktop",
+    "intro": "Claude Desktop uses ChessCoach's tools through MCP (counts toward your Claude plan, no API key needed). ChessCoach must be open when you ask.",
+    "step1": "Open %APPDATA%\\Claude\\claude_desktop_config.json (Claude Desktop: Settings > Developer > Edit Config), add the entry below under \"mcpServers\", then restart Claude Desktop.",
+    "copyConfig": "Copy MCP config",
+    "step2": "Create a “Chess coaching” Project in Claude Desktop and paste the instructions into Project instructions. Copy them again when the app updates its rules (rules_version changes).",
+    "copyInstructions": "Copy Project instructions",
+    "rulesVersion": "Rules version: {{version}}",
+    "copied": "Copied to clipboard",
+    "copyFailed": "Could not copy to the clipboard; select and copy the text below by hand."
   }
 }

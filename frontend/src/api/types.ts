@@ -247,3 +247,34 @@ export type LiveMessage =
   | { type: 'lines'; fen: string; depth: number; lines: LiveLine[] }
   | { type: 'game_over'; fen: string; result: string; reason: string }
   | { type: 'error'; code: string; message: string }
+
+// Phiên hỏi đáp với Claude (M3)
+export interface SuggestedQuestion {
+  id: string
+  ply: number | null
+  text: string
+}
+export interface GameDigest {
+  game_id: number
+  analysis_status: string
+  suggested_questions: SuggestedQuestion[]
+}
+export interface SessionNote {
+  id: number
+  created_at: string
+  summary: string
+  lessons: string[]
+  review_plies: number[]
+  source: string
+}
+export interface McpLaunch {
+  command: string
+  args?: string[]
+  env?: Record<string, string>
+}
+export interface CoachRules {
+  rules_version: number
+  language: string
+  project_instructions: string
+  mcp_server: McpLaunch
+}

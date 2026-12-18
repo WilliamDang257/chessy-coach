@@ -12,6 +12,24 @@ describe('GameView', () => {
     vi.spyOn(api, 'game').mockResolvedValue(GAME)
     vi.spyOn(api, 'setView').mockResolvedValue({})
     vi.spyOn(api, 'explain').mockRejectedValue(new Error('not needed'))
+    vi.spyOn(api, 'digest').mockResolvedValue({
+      game_id: 7,
+      analysis_status: 'done',
+      suggested_questions: [
+        { id: 'overview', ply: null, text: 'Why did I lose this game?' },
+        { id: 'mistake:6', ply: 6, text: 'Why was Nf6 a mistake?' },
+      ],
+    })
+    vi.spyOn(api, 'notes').mockResolvedValue([
+      {
+        id: 1,
+        created_at: '2026-12-18T10:00:00Z',
+        summary: 'Lost to a quick mate',
+        lessons: ['Check f7 before moving'],
+        review_plies: [6],
+        source: 'claude',
+      },
+    ])
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -42,6 +60,7 @@ describe('GameView', () => {
     render(<GameView id={7} />)
     await waitFor(() =>
       expect(api.setView).toHaveBeenCalledWith({ kind: 'game', ref_id: '7', ply: 0, fen: GAME.start_fen }),
+      { timeout: 5000 }, // báo sau debounce 300 ms; máy bận thì lâu hơn mặc định 1 s
     )
   })
 
@@ -58,5 +77,19 @@ describe('GameView', () => {
     render(<GameView id={7} />)
     await screen.findByText(/King's Pawn Game/)
     expect(reanalyze).not.toHaveBeenCalled()
+  })
+
+  it('copies the session opener and jumps to a suggested question', async () => {
+    const user = userEvent.setup()
+    render(<GameView id={7} />)
+    await user.click(await screen.findByRole('button', { name: 'Ask about this game' }))
+    expect(await navigator.clipboard.readText()).toBe('Q&A session for game #7')
+    expect(screen.getByText('Check f7 before moving')).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: /Why was Nf6 a mistake\?/ }))
+    expect(await navigator.clipboard.readText()).toBe('Why was Nf6 a mistake?')
+    expect(
+      screen.getByText('Blunder: Nf6 drops your winning chances by 49.9%. Better was Qe7 (-0.3).'),
+    ).toBeInTheDocument()
   })
 })

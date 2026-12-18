@@ -376,6 +376,10 @@ def test_save_session_note_validates_and_updates(scholar: tuple[TestClient, int]
     assert tuple(m) == ("relabel", "no_blunder_check")
     ids = [q["id"] for q in call(c, "get_game", {"game_id": game_id})["suggested_questions"]]
     assert "mistake:6" not in ids
+    notes = c.get(f"/api/games/{game_id}/notes").json()
+    assert len(notes) == 1 and notes[0]["lessons"] == ["Hỏi đối thủ muốn gì"]
+    assert notes[0]["review_plies"] == [6]
+    assert c.get("/api/games/999999/notes").json()["error"]["code"] == "game_not_found"
 
 
 def test_engine_lines_detect_motifs_lookup(scholar: tuple[TestClient, int]) -> None:
@@ -494,6 +498,8 @@ def test_rules_files_match_docs_and_share_version(client: TestClient) -> None:  
     body = client.get("/api/coach/rules", params={"lang": "en"}).json()
     assert body["rules_version"] in versions and body["project_instructions"].startswith("[rules_version:")
     assert body["coach_rules_language"] == "vi"  # bản đầy đủ tiếng Anh làm cùng M12
+    mcp = body["mcp_server"]  # chạy từ mã nguồn, dữ liệu ở tmp: python -m mcp_server kèm CHESSCOACH_DATA_DIR
+    assert mcp["args"] == ["-m", "mcp_server"] and "CHESSCOACH_DATA_DIR" in mcp["env"]
     listing = client.get("/api/tools").json()
     assert {p["name"] for p in listing["prompts"]} >= {"analyse_game", "end_session", "weekly_review"}
     assert listing["rules_version"] in versions and "get_current_view" in listing["instructions"]

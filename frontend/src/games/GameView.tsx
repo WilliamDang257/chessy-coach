@@ -7,6 +7,7 @@ import { AnalysisPanel } from '../analysis/AnalysisPanel'
 import { ExplainPanel } from '../analysis/ExplainPanel'
 import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
 import { EvalBar } from '../board/EvalBar'
+import { CoachPanel } from './CoachPanel'
 import { toWhite } from '../lib/evaluation'
 import { checkRetryMove, commentParams, fenAt, moveNumberLabel, uciSquares } from '../lib/game'
 import { errorText } from '../lib/errors'
@@ -250,6 +251,15 @@ export function GameView({ id }: { id: number }) {
               </ul>
             )}
           </section>
+
+          <CoachPanel
+            gameId={game.id}
+            analyzed={game.analysis_status === 'done'}
+            onJump={(p) => {
+              setRetry(null)
+              setPly(Math.min(p, total))
+            }}
+          />
         </div>
       </div>
     </div>

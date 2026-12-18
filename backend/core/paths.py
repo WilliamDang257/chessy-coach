@@ -59,6 +59,19 @@ def read_runtime(directory: Path) -> RuntimeInfo | None:
         return None
 
 
+def mcp_launch(directory: Path) -> dict[str, Any]:
+    """Mục ``mcpServers`` cho ``claude_desktop_config.json``: bản đóng gói chạy ``chesscoach-mcp.exe``
+    cạnh app; khi chạy từ mã nguồn dùng python hiện tại.
+    Dữ liệu không ở chỗ mặc định thì truyền qua biến môi trường."""
+    if getattr(sys, "frozen", False):
+        entry: dict[str, Any] = {"command": str(Path(sys.executable).with_name("chesscoach-mcp.exe"))}
+    else:
+        entry = {"command": sys.executable, "args": ["-m", "mcp_server"]}
+    if directory.resolve() != data_dir(False).resolve():
+        entry["env"] = {"CHESSCOACH_DATA_DIR": str(directory.resolve())}
+    return entry
+
+
 def remove_runtime(directory: Path) -> None:
     (directory / "runtime.json").unlink(missing_ok=True)
 

@@ -540,5 +540,27 @@
     "low_time_blunder_rate": "Tỉ lệ blunder khi thiếu giờ",
     "theory_depth": "Độ sâu lý thuyết (ply)",
     "wp_end_of_opening": "Win % khi hết khai cuộc"
+  },
+  "coach": {
+    "title": "Hỏi Claude",
+    "ask": "Hỏi về ván này",
+    "opener": "Phiên hỏi đáp ván #{{id}}",
+    "copied": "Đã chép: “{{text}}”",
+    "copyFailed": "Không chép được, hãy chép tay:",
+    "howTo": "Mở chat mới trong Project “Huấn luyện cờ” trên Claude Desktop rồi dán. Bấm qua các nước ở đây, Claude sẽ biết bạn đang xem nước nào.",
+    "questions": "Câu hỏi gợi ý",
+    "notes": "Ghi chú phiên",
+    "review": "Nước cần ôn:"
+  },
+  "claude": {
+    "title": "Kết nối Claude Desktop",
+    "intro": "Claude Desktop dùng công cụ của ChessCoach qua MCP (tính vào hạn mức gói Claude, không cần API key). ChessCoach phải đang mở khi bạn hỏi.",
+    "step1": "Mở file %APPDATA%\\Claude\\claude_desktop_config.json (Claude Desktop: Settings > Developer > Edit Config) và thêm mục dưới đây vào \"mcpServers\", rồi khởi động lại Claude Desktop.",
+    "copyConfig": "Chép cấu hình MCP",
+    "step2": "Tạo Project “Huấn luyện cờ” trong Claude Desktop và dán hướng dẫn vào Project instructions. Khi app cập nhật quy tắc (rules_version đổi), chép lại.",
+    "copyInstructions": "Chép hướng dẫn Project",
+    "rulesVersion": "Phiên bản quy tắc: {{version}}",
+    "copied": "Đã chép vào clipboard",
+    "copyFailed": "Không chép được vào clipboard; hãy chọn và chép tay nội dung bên dưới."
   }
 }

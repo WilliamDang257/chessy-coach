@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { Settings, SettingsUpdate, SyncStatus } from '../api/types'
 import { LANGUAGES, type Language } from '../i18n'
+import { ClaudeSetup } from './ClaudeSetup'
 import { errorText } from '../lib/errors'
 
 export function SettingsPage() {
@@ -110,6 +111,8 @@ export function SettingsPage() {
           </div>
         ))}
       </section>
+
+      <ClaudeSetup language={settings.language} />
 
       <section>
         <h3>{t('settings.thresholds')}</h3>

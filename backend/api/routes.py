@@ -16,6 +16,7 @@ from backend.api.games_query import game_detail, game_explain, list_games
 from backend.coach.questions import suggested_questions, user_language
 from backend.coach.rules import coach_rules, project_instructions, prompt_list, rules_version
 from backend.context import AppContext
+from backend.core.paths import mcp_launch
 from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
@@ -140,6 +141,29 @@ async def digest(ctx: Ctx, game_id: int, lang: Literal["vi", "en"] | None = None
     result = get_digest(ctx.conn, ctx.cfg, game_id)
     language = lang or user_language(ctx.conn)
     return {**result, "suggested_questions": suggested_questions(ctx.conn, ctx.cfg, result, language)}
+
+
+@router.get("/games/{game_id}/notes")
+async def game_notes(ctx: Ctx, game_id: int) -> list[dict[str, Any]]:
+    """Ghi chú các phiên hỏi đáp của ván (Claude lưu qua save_session_note), mới nhất trước."""
+    if not ctx.conn.execute("SELECT 1 FROM games WHERE id = ?", (game_id,)).fetchone():
+        raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
+    rows = ctx.conn.execute(
+        "SELECT id, created_at, summary, lessons, review_plies, source FROM session_notes"
+        " WHERE game_id = ? ORDER BY created_at DESC, id DESC",
+        (game_id,),
+    ).fetchall()
+    return [
+        {
+            "id": r["id"],
+            "created_at": r["created_at"],
+            "summary": r["summary"],
+            "lessons": json.loads(r["lessons"] or "[]"),
+            "review_plies": json.loads(r["review_plies"] or "[]"),
+            "source": r["source"],
+        }
+        for r in rows
+    ]
 
 
 @router.get("/games/{game_id}/mistakes")
@@ -376,6 +400,7 @@ async def get_coach_rules(ctx: Ctx, lang: Literal["vi", "en"] | None = None) -> 
         "project_instructions": project_instructions(language),
         "coach_rules": full,
         "coach_rules_language": full_lang,
+        "mcp_server": mcp_launch(ctx.data_dir),
     }
 
 

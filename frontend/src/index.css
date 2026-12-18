@@ -103,3 +103,14 @@ tr.clickable:hover { background: #f3f4f6; }
 .gap-bar > span { display: block; height: 100%; background: var(--blunder); }
 .ok { color: var(--ok); }
 .small { font-size: 0.85em; }
+
+/* Hỏi Claude (trang ván) và Kết nối Claude Desktop (Cài đặt) */
+.coach { margin-top: 16px; border-top: 1px solid #eaeef2; padding-top: 8px; }
+.coach h4 { margin: 12px 0 4px; }
+.coach .questions { list-style: none; padding: 0; margin: 0; }
+.coach .questions li { margin: 4px 0; }
+.coach .questions .link { text-align: left; }
+.session-note { background: #fff; border: 1px solid #eaeef2; padding: 6px 10px; margin-bottom: 8px; }
+.session-note .link { margin-right: 6px; }
+.claude-setup pre { background: #f6f8fa; border: 1px solid #eaeef2; padding: 8px; overflow-x: auto; font-size: 12px; }
+.claude-setup textarea { width: 100%; font-family: monospace; font-size: 12px; }
