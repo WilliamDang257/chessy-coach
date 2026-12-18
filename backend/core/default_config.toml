@@ -48,6 +48,18 @@ band_min = 800
 band_max = 2200
 band_width = 100
 games_per_band = 300                      # số ván mẫu mỗi dải và mỗi thể thức (rapid/classical)
+# Hồ sơ khai cuộc (lệnh profiles): ván xếp vào dải theo Elo trung bình hai người.
+profile_games_per_family_band = 200       # tối đa chừng này ván mỗi (họ khai cuộc, dải)
+profile_max_elo_diff = 200                # bỏ ván hai người chênh nhau quá x điểm
+profile_families = 150                    # số họ khai cuộc phổ biến nhất được dựng hồ sơ
+profile_min_games = 30                    # dòng (họ, dải) có ít hơn x ván thì không ghi
+profile_structure_ply = 24                # chụp cấu trúc tốt sau nước 12 (ply 24)
+profile_break_plies = 50                  # tìm nước phá tốt trong 25 nước đầu
+profile_top_breaks = 5                    # số nước phá tốt ghi cho mỗi màu
+profile_theory_plies = 20                 # độ nặng lý thuyết: 10 nước đầu
+profile_branch_share = 0.05               # một nhánh phải chiếm từ 5% số ván
+profile_early_finish_move = 30            # "kết thúc sớm" = ván xong trước nước 30
+profile_eval_depth = 20                   # độ sâu chấm thế cuối biến chính
 
 [goals]
 min_sample_games = 10                     # chỉ số có ít hơn x ván mẫu: "chưa đủ dữ liệu", không xếp hạng

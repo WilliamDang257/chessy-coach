@@ -94,6 +94,17 @@ class BenchmarkConfig(_Strict):
     band_max: int
     band_width: int
     games_per_band: int
+    profile_games_per_family_band: int
+    profile_max_elo_diff: int
+    profile_families: int
+    profile_min_games: int
+    profile_structure_ply: int
+    profile_break_plies: int
+    profile_top_breaks: int
+    profile_theory_plies: int
+    profile_branch_share: float
+    profile_early_finish_move: int
+    profile_eval_depth: int
 
 
 class GoalsConfig(_Strict):

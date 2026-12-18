@@ -450,6 +450,28 @@ Chạy phía nhà phát triển, ghi vào file làm việc `.devdata/benchmark_w
 
 `python -m tools.benchmark_builder status` in số ván xong/chờ/lỗi và thời gian trung bình mỗi ván theo dải.
 
+Tải qua URL: mất kết nối giữa chừng thì nối lại bằng header `Range` từ byte đã nhận (tối đa 20 lần, giãn cách tăng dần); bộ giải nén nhận dòng byte liền mạch nên không phải đọc lại từ đầu.
+
+**Hồ sơ khai cuộc** (bảng `opening_profiles`, cùng file `benchmarks.sqlite`). Không cần engine cho từng ván nên dùng nhiều ván hơn mẫu mức chuẩn:
+
+4. `python -m tools.benchmark_builder profiles --source <URL hoặc file>`: đọc kho ván, giữ ván rated, cờ tiêu chuẩn, `Normal`/`Time forfeit`, không bot, thể thức trong `--time-classes` (mặc định rapid, classical), Elo hai người đều trong `[band_min, band_max)` và chênh nhau không quá `profile_max_elo_diff`; dải của ván theo **Elo trung bình**. Họ khai cuộc = phần tên trước dấu hai chấm của tên `chess-openings` (cùng cách gắn tên như ván của người dùng). Lưu tối đa `profile_games_per_family_band` ván mỗi (họ, dải) vào `profile_games` (chỉ đặc trưng, không lưu PGN). Sau đó chấm thế cuối biến chính của các họ phổ biến ở độ sâu `profile_eval_depth` (`--no-eval` để bỏ; không có `--source` thì chỉ chấm).
+5. `build` ghi thêm `opening_profiles` cho `profile_families` họ nhiều ván nhất: một dòng `band = 'all'` và một dòng mỗi dải có ít nhất `profile_min_games` ván.
+
+Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
+
+| Cột | Cách tính |
+| --- | --- |
+| `eco_range` | Mã ECO nhỏ nhất – lớn nhất của các ván trong họ |
+| `white_win`, `draw`, `black_win` | Tỷ lệ kết quả |
+| `structures` | JSON top 3 vị trí tốt hai bên sau ply `profile_structure_ply` (nước 12), dạng `{"white": "a2 b2 c4 d4 e4 f2 g2 h3", "black": "...", "share", "white_score"}`; `share` tính trên các ván đi tới ply đó, `white_score` = điểm trung bình của Trắng |
+| `castling` | JSON tỷ lệ `both_kingside`, `both_queenside`, `opposite`, `one_side`, `none` (kiểu nhập thành đầu tiên của mỗi bên) |
+| `pawn_breaks` | JSON top `profile_top_breaks` nước phá tốt mỗi màu, `{"white": [{"move": "f4", "share"}], "black": [{"move": "...c5", "share"}]}`. Nước phá tốt = nước tốt không ăn quân, sau đó tấn công ít nhất một tốt đối phương, trong `profile_break_plies` ply đầu; `share` = tỷ lệ ván có nước đó |
+| `avg_length` | Số nước trung bình (ply / 2) |
+| `early_finish` | Tỷ lệ ván kết thúc trước nước `profile_early_finish_move` |
+| `endgame_rate` | Tỷ lệ ván vào tàn cuộc (cùng ngưỡng `[phases]` như chỉ số) |
+| `theory_branches_white`, `theory_branches_black` | Trong `profile_theory_plies` ply đầu: số nhánh do nước của màu đó tạo ra. Một nhánh = một nước được đi ở ít nhất `profile_branch_share` số ván của họ (và dải), tại thế cờ có từ hai nước như vậy trở lên |
+| `mainline_eval_cp` | Điểm Stockfish (góc nhìn Trắng) ở thế cuối dòng `chess-openings` mang đúng tên họ (dòng ngắn nhất; không có thì dòng ngắn nhất của họ); `NULL` nếu chưa chấm |
+
 ### Khoảng cách và độ ưu tiên
 
 - Mỗi chỉ số có chiều tốt `dir` = +1 (càng cao càng tốt) hoặc −1 (càng thấp càng tốt).

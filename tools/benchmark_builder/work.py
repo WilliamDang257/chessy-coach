@@ -27,6 +27,7 @@ from backend.engine.stockfish import Line, StockfishProcess
 from backend.goals.metrics import METRICS_VERSION, GameStats, bootstrap, initial_time_ms
 from backend.goals.skills import stats_from_rows
 from backend.openings.book import OpeningBook
+from tools.benchmark_builder.profiles import PROFILE_SCHEMA, PROFILE_TABLE, build_profiles
 from tools.benchmark_builder.stream import Candidate, accept, iter_games, text_chunks
 
 Log = Callable[[str], None]
@@ -313,7 +314,31 @@ def _stats(raw: str) -> GameStats:
 
 
 def build(conn: sqlite3.Connection, cfg: AppConfig, out: Path, *, log: Log) -> int:
-    """Ghi ``benchmarks.sqlite`` mới; trả số dòng mức chuẩn."""
+    """Ghi ``benchmarks.sqlite`` mới (mức chuẩn + hồ sơ khai cuộc); trả số dòng mức chuẩn."""
+    conn.executescript(PROFILE_SCHEMA)
+    has_profiles = conn.execute("SELECT 1 FROM profile_games LIMIT 1").fetchone() is not None
+    has_samples = conn.execute("SELECT 1 FROM samples WHERE status = 'done' LIMIT 1").fetchone() is not None
+    if not has_samples and not has_profiles:
+        raise RuntimeError("Chưa có ván nào phân tích xong")
+    if out.exists():
+        out.unlink()
+    db = sqlite3.connect(out)
+    db.executescript(BENCH_SCHEMA)
+    n = _build_benchmarks(conn, cfg, db, log=log) if has_samples else 0
+    if not has_samples:
+        log("Chưa có ván mẫu phân tích xong: bảng benchmarks để trống")
+    if has_profiles:
+        build_profiles(conn, cfg, db, log=log)
+    else:
+        db.executescript(PROFILE_TABLE)
+        log("Chưa thu thập ván cho hồ sơ khai cuộc (lệnh profiles): bảng opening_profiles để trống")
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('built_at', ?)", (utcnow(),))
+    db.commit()
+    db.close()
+    return n
+
+
+def _build_benchmarks(conn: sqlite3.Connection, cfg: AppConfig, db: sqlite3.Connection, *, log: Log) -> int:
     groups: dict[tuple[str, str], list[GameStats]] = {}
     info: dict[str, Any] = {"engine": set(), "depth": [], "source": set()}
     for r in conn.execute(
@@ -326,8 +351,6 @@ def build(conn: sqlite3.Connection, cfg: AppConfig, out: Path, *, log: Log) -> i
         info["engine"].add(r["engine_version"])
         info["depth"].append(r["depth"])
         info["source"].add(r["source"])
-    if not groups:
-        raise RuntimeError("Chưa có ván nào phân tích xong")
     if len(info["engine"]) != 1:
         raise RuntimeError(f"Ván mẫu được phân tích bằng nhiều bản Stockfish: {sorted(info['engine'])}")
     engine_version = next(iter(info["engine"]))
@@ -335,11 +358,6 @@ def build(conn: sqlite3.Connection, cfg: AppConfig, out: Path, *, log: Log) -> i
     if shallow:
         log(f"Cảnh báo: {shallow} ván dừng trước độ sâu {cfg.engine.metric_depth} do giới hạn thời gian")
     source = ",".join(sorted(info["source"]))
-
-    if out.exists():
-        out.unlink()
-    db = sqlite3.connect(out)
-    db.executescript(BENCH_SCHEMA)
     rows = []
     for (band, time_class), stats in sorted(groups.items()):
         n_games = len(stats) // 2
@@ -357,9 +375,7 @@ def build(conn: sqlite3.Connection, cfg: AppConfig, out: Path, *, log: Log) -> i
     db.executemany("INSERT INTO benchmarks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
     db.executemany(
         "INSERT INTO meta VALUES (?, ?)",
-        [("built_at", utcnow()), ("window_games", str(cfg.metrics.window_games)), ("source", source)],
+        [("window_games", str(cfg.metrics.window_games)), ("source", source)],
     )
-    db.commit()
-    db.close()
-    log(f"Đã ghi {len(rows)} dòng mức chuẩn cho {len(groups)} nhóm (dải × thể thức) vào {out}")
+    log(f"Đã ghi {len(rows)} dòng mức chuẩn cho {len(groups)} nhóm (dải × thể thức)")
     return len(rows)

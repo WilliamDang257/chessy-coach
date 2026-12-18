@@ -160,6 +160,10 @@ class OpeningBook:
     def __len__(self) -> int:
         return len(self._nodes)
 
+    def named_nodes(self) -> list[OpeningNode]:
+        """Các thế cờ cuối của một dòng có tên trong chess-openings."""
+        return [n for n in self._nodes.values() if n.named]
+
     def lookup(self, board: chess.Board) -> OpeningNode | None:
         return self._nodes.get(board.epd())
 

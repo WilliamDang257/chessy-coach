@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import codecs
 import re
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,12 +22,48 @@ _HEADER = re.compile(r'^\[(\w+) "(.*)"\]$', re.MULTILINE)
 SAMPLED_TIME_CLASSES = ("rapid", "classical")
 
 
+RETRIES = 20
+
+
+def _http_chunks(
+    url: str, user_agent: str, *, client: httpx.Client | None = None, backoff_s: float = 5.0
+) -> Iterator[bytes]:
+    """Tải theo luồng; mất kết nối giữa chừng thì nối lại từ byte đã nhận (``Range``), tối đa RETRIES lần.
+
+    Bộ giải nén phía sau nhận các byte liền mạch nên không biết là đã nối lại.
+    """
+    own = client is None
+    client = client or httpx.Client(timeout=60.0, follow_redirects=True)
+    received = 0
+    failures = 0
+    try:
+        while True:
+            headers = {"User-Agent": user_agent}
+            if received:
+                headers["Range"] = f"bytes={received}-"
+            try:
+                with client.stream("GET", url, headers=headers) as resp:
+                    resp.raise_for_status()
+                    if received and resp.status_code != 206:
+                        raise RuntimeError("Máy chủ không hỗ trợ tải tiếp (Range); chạy lại từ đầu")
+                    for chunk in resp.iter_bytes(CHUNK):
+                        received += len(chunk)
+                        failures = 0
+                        yield chunk
+                return
+            except httpx.TransportError:
+                failures += 1
+                if failures > RETRIES:
+                    raise
+                time.sleep(backoff_s * failures)
+    finally:
+        if own:
+            client.close()
+
+
 def _raw_chunks(source: str, user_agent: str) -> Iterator[bytes]:
     if source.startswith(("http://", "https://")):
-        with httpx.stream("GET", source, headers={"User-Agent": user_agent}, timeout=60.0,
-                          follow_redirects=True) as resp:  # fmt: skip
-            resp.raise_for_status()
-            yield from resp.iter_bytes(CHUNK)
+        yield from _http_chunks(source, user_agent)
     else:
         with Path(source).open("rb") as fh:
             while chunk := fh.read(CHUNK):
