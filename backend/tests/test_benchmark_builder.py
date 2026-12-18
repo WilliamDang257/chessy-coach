@@ -94,10 +94,16 @@ async def test_sample_analyse_build(tmp_path: Path) -> None:
     need = quotas(conn, CFG, ["rapid"])
     assert need[("1500-1600", "rapid")] == CFG.benchmark.games_per_band - 3
 
+    # bản nhỏ: tối đa 1 ván mỗi dải; chạy lại không làm thêm; lọc thể loại không có ván nào
+    small = {"limit": None, "log": print, "engine_factory": FakeEngine, "per_band": 1}
+    assert await analyse_samples(conn, CFG, workers=2, threads=1, **small) == 2  # type: ignore[arg-type]
+    assert await analyse_samples(conn, CFG, workers=2, threads=1, **small) == 0  # type: ignore[arg-type]
+    assert await analyse_samples(conn, CFG, workers=1, threads=1, limit=None, log=print,
+                                 engine_factory=FakeEngine, time_classes=["classical"]) == 0  # fmt: skip
     done = await analyse_samples(
         conn, CFG, workers=2, threads=1, limit=None, log=print, engine_factory=FakeEngine
     )
-    assert done == 4
+    assert done == 2
     assert conn.execute("SELECT COUNT(*) FROM samples WHERE status = 'done'").fetchone()[0] == 4
     assert await analyse_samples(conn, CFG, workers=1, threads=1, limit=None, log=print,
                                  engine_factory=FakeEngine) == 0  # fmt: skip

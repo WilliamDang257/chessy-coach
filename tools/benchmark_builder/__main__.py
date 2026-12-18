@@ -2,6 +2,7 @@
 
   python -m tools.benchmark_builder sample  --source https://database.lichess.org/standard/lichess_db_standard_rated_2025-01.pgn.zst
   python -m tools.benchmark_builder analyse --workers 3 --threads 2   # Ctrl+C để dừng, chạy lại để tiếp
+  python -m tools.benchmark_builder analyse --time-classes rapid --per-band 100   # bản nhỏ trước
   python -m tools.benchmark_builder status
   python -m tools.benchmark_builder build
 
@@ -42,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--threads", type=int, default=2, help="số luồng mỗi Stockfish")
     ap.add_argument("--limit", type=int, default=None, help="chỉ phân tích chừng này ván rồi dừng")
+    ap.add_argument("--time-classes", default=None, help="vd. rapid hoặc rapid,classical (mặc định: tất cả)")
+    ap.add_argument("--per-band", type=int, default=None, help="tối đa chừng này ván đã xong mỗi dải")
     sub.add_parser("status", help="số ván mẫu theo dải và trạng thái")
     bp = sub.add_parser("build", help="ghi benchmarks.sqlite")
     bp.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -63,7 +66,14 @@ def main(argv: list[str] | None = None) -> int:
         try:
             asyncio.run(
                 analyse_samples(
-                    conn, cfg, workers=args.workers, threads=args.threads, limit=args.limit, log=log
+                    conn,
+                    cfg,
+                    workers=args.workers,
+                    threads=args.threads,
+                    limit=args.limit,
+                    log=log,
+                    time_classes=args.time_classes.split(",") if args.time_classes else None,
+                    per_band=args.per_band,
                 )
             )
         except KeyboardInterrupt:

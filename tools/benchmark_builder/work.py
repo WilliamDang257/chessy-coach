@@ -200,14 +200,34 @@ async def analyse_samples(
     limit: int | None,
     log: Log,
     engine_factory: Callable[[int], Any] | None = None,
+    time_classes: list[str] | None = None,
+    per_band: int | None = None,
 ) -> int:
-    """Phân tích ván ``pending``, xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối."""
-    pending = conn.execute(
-        "SELECT id, pgn FROM (SELECT id, pgn,"
-        " ROW_NUMBER() OVER (PARTITION BY band, time_class ORDER BY id) AS k"
-        " FROM samples WHERE status = 'pending') ORDER BY k, id" + (" LIMIT ?" if limit else ""),
-        (limit,) if limit else (),
-    ).fetchall()
+    """Phân tích ván ``pending``, xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối.
+
+    ``time_classes`` chỉ lấy các thể loại này; ``per_band`` dừng một dải khi số ván đã xong
+    cộng ván sắp phân tích đạt mức đó (để chạy bản nhỏ trước, bổ sung sau).
+    """
+    where = ["status = 'pending'"]
+    params: list[Any] = []
+    if time_classes:
+        where.append(f"time_class IN ({','.join('?' * len(time_classes))})")
+        params.extend(time_classes)
+    sql = (
+        "SELECT id, pgn FROM (SELECT s.id, s.pgn,"
+        " ROW_NUMBER() OVER (PARTITION BY s.band, s.time_class ORDER BY s.id) AS k,"
+        " (SELECT COUNT(*) FROM samples d WHERE d.status = 'done'"
+        "  AND d.band = s.band AND d.time_class = s.time_class) AS done"
+        f" FROM samples s WHERE {' AND '.join(where)})"
+    )
+    if per_band is not None:
+        sql += " WHERE k + done <= ?"
+        params.append(per_band)
+    sql += " ORDER BY k, id"
+    if limit:
+        sql += " LIMIT ?"
+        params.append(limit)
+    pending = conn.execute(sql, params).fetchall()
     if not pending:
         log("Không còn ván nào cần phân tích.")
         return 0
