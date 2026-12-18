@@ -36,6 +36,14 @@ line_max_plies = 8                        # get_engine_lines: tối đa x nửa 
 engine_time_s = 1.0                       # chạy Stockfish lúc hỏi: tối đa x giây mỗi thế cờ (cache theo FEN)
 mistakes_default = 5                      # list_mistakes: số sai lầm mặc định
 
+[digest]
+# Game digest (backend/engine/digest.py): bản tóm tắt ván cho get_game và câu hỏi gợi ý.
+curve_step_plies = 10                     # diễn biến điểm: một điểm mỗi x nửa nước (+ các bước ngoặt, nước cuối)
+curve_cap_cp = 1000                       # chặn điểm ở ±x centipawn (chiếu hết = ±x)
+turning_points = 5                        # số bước ngoặt (nước mistake/blunder của hai bên, mất nhiều nhất)
+opening_question_ply = 20                 # câu hỏi khai cuộc khi rời lý thuyết trước ply x (nước 10)
+questions_max = 6                         # số câu hỏi gợi ý tối đa (luôn có tổng quan và luyện tập)
+
 [tools.budgets]                           # ngân sách token theo công cụ
 explain_move = 900
 get_game = 900

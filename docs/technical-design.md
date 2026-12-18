@@ -719,21 +719,32 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 
 (Số liệu trong ví dụ chỉ minh họa định dạng.)
 
-**`GET /games/{id}/digest`** (nguồn cho công cụ `get_game`):
+**`GET /games/{id}/digest?lang=vi|en`** (nguồn cho công cụ `get_game`; `lang` mặc định theo cài đặt):
 
 ```json
-{ "game_id": 142, "platform": "lichess", "result": "loss", "color": "black", "time_class": "rapid",
+{ "game_id": 142, "platform": "lichess", "played_at": "2026-12-01T10:00:00Z", "result": "loss", "termination": "checkmate",
+  "color": "black", "time_class": "rapid", "time_control": "600+0",
+  "players": { "user": { "name": "…", "elo": 1510 }, "opponent": { "name": "…", "elo": 1534 } },
   "opening": { "eco": "B23", "name": "Sicilian Defense: Closed", "left_theory_at_ply": 9 },
+  "plies": 80, "analysis_status": "done",
+  "turning_points": [ { "ply": 23, "number": "12.", "by": "user", "san": "Nd4", "best_san": "Be7", "phase": "middlegame",
+                        "class": "blunder", "wp_drop": 31.5, "motif": "fork" } ],
   "eval_curve": [[10, 20], [20, -40], [23, -310], [40, -900]],
-  "turning_points": [ { "ply": 23, "san": "Nd4", "best_san": "Be7", "phase": "middlegame", "wp_drop": 31.5, "class": "blunder", "motif": "fork" } ],
-  "related_knowledge": [ { "source": "Ghi chú: Closed Sicilian", "snippet": "…" } ],
+  "user_wp_loss_by_phase": { "opening": 4.2, "middlegame": 38.0, "endgame": 0.0 }, "weakest_phase": "middlegame",
+  "user_best_position": { "ply": 18, "number": "9...", "user_win_pct": 55.1 },
   "suggested_questions": [
     { "id": "overview", "ply": null, "text": "Ván này tôi thua vì điểm bước ngoặt nào?" },
-    { "id": "mistake", "ply": 23, "text": "Vì sao Nd4 ở nước 12 là sai, và Be7 tốt hơn thế nào?" },
-    { "id": "opening", "ply": 9, "text": "Trong Sicilian Defense: Closed, nước 5 người ta thường đi gì?" },
-    { "id": "repeat", "ply": 23, "text": "Lỗi fork này tôi có hay mắc không?" },
+    { "id": "mistake:23", "ply": 23, "text": "Vì sao Nd4 ở nước 12. là sai, và Be7 tốt hơn thế nào?" },
+    { "id": "opening:9", "ply": 9, "text": "Trong Sicilian Defense: Closed, ở nước 5. người ta thường đi gì và ý tưởng là gì?" },
+    { "id": "repeat:fork", "ply": null, "text": "Lỗi fork này tôi có hay mắc không?" },
     { "id": "training", "ply": null, "text": "Tôi nên luyện puzzle gì từ ván này?" } ] }
 ```
+
+- Tính từ `move_analysis` đã lưu (`backend/engine/digest.py`), lưu ở `game_digests` kèm `DIGEST_VERSION`; tính sẵn sau sự kiện `game_analyzed`, phân tích lại ván thì xóa bản cũ. Ván chưa phân tích chỉ có phần thông tin chung và `analysis_status`.
+- `eval_curve`: điểm sau nước đi, góc nhìn người dùng, chặn ở ±`digest.curve_cap_cp` (chiếu hết = ±cap); một điểm mỗi `curve_step_plies` nửa nước, cộng các bước ngoặt và nước cuối.
+- `turning_points`: tối đa `digest.turning_points` nước mistake/blunder của **cả hai bên** mất nhiều xác suất thắng nhất, xếp theo thứ tự nước.
+- Bản lưu còn trường nội bộ `signals` (sai lầm lớn nhất, bỏ lỡ đòn, sai lầm khi thiếu giờ, motif sai) để chọn câu hỏi; `get_game` không trả trường này. `related_knowledge` để sau khi có M7.
+- **Câu hỏi gợi ý** (`backend/coach/questions.py`, mẫu ở `backend/coach/question_bank.{vi,en}.json`): luôn có `overview` (đầu) và `training` (cuối); ở giữa tối đa `questions_max − 2` câu theo thứ tự ưu tiên: `mistake:<ply>` (sai lầm lớn nhất), `missed:<ply>`, `opening:<ply>` (rời lý thuyết trước ply `opening_question_ply`), `middlegame` (giai đoạn mất nhiều nhất), `endgame:<ply>` (từng có xác suất thắng ≥ `metrics.conversion_wp` mà không thắng), `time` (sai lầm khi còn dưới `low_time_fraction` thời gian, hoặc thua do hết giờ), `repeat:<motif>` (motif sai đã gặp ở ván khác). Câu có mã nằm trong `session_notes.asked_questions` của ván bị bỏ (trừ tổng quan và luyện tập).
 
 **Công cụ MCP `lookup_knowledge`:**
 

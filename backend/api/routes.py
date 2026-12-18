@@ -13,8 +13,10 @@ from pydantic import BaseModel, Field
 from backend import __version__
 from backend.api.common import AppError, get_ctx, require_token
 from backend.api.games_query import game_detail, game_explain, list_games
+from backend.coach.questions import suggested_questions, user_language
 from backend.context import AppContext
 from backend.db.database import schema_version, utcnow
+from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import service as goals_service
 from backend.sync.service import import_pgn
@@ -129,6 +131,14 @@ async def explain(
     if result is None:
         raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
     return result
+
+
+@router.get("/games/{game_id}/digest")
+async def digest(ctx: Ctx, game_id: int, lang: Literal["vi", "en"] | None = None) -> dict[str, Any]:
+    """Game digest (nguồn cho get_game) kèm câu hỏi gợi ý theo ngôn ngữ."""
+    result = get_digest(ctx.conn, ctx.cfg, game_id)
+    language = lang or user_language(ctx.conn)
+    return {**result, "suggested_questions": suggested_questions(ctx.conn, ctx.cfg, result, language)}
 
 
 @router.get("/games/{game_id}/mistakes")

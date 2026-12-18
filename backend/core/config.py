@@ -64,6 +64,14 @@ class ExplainConfig(_Strict):
     line_plies: int
 
 
+class DigestConfig(_Strict):
+    curve_step_plies: int
+    curve_cap_cp: int
+    turning_points: int
+    opening_question_ply: int
+    questions_max: int
+
+
 class ToolsConfig(_Strict):
     chars_per_token: int
     default_budget: int
@@ -193,6 +201,7 @@ class AppConfig(_Strict):
     analysis: AnalysisConfig
     explain: ExplainConfig
     tools: ToolsConfig
+    digest: DigestConfig
     mindset: MindsetConfig
     benchmark: BenchmarkConfig
     goals: GoalsConfig

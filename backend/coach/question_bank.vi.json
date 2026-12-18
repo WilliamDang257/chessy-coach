@@ -1,0 +1,14 @@
+{
+  "outcome": { "win": "thắng", "loss": "thua", "draw": "hòa" },
+  "questions": {
+    "overview": "Ván này tôi {outcome} vì điểm bước ngoặt nào?",
+    "mistake": "Vì sao {san} ở nước {number} là sai, và {best_san} tốt hơn thế nào?",
+    "missed": "Tôi đã bỏ lỡ đòn gì ở nước {number}? Dấu hiệu nào lẽ ra phải nhận ra?",
+    "opening": "Trong {opening}, ở nước {number} người ta thường đi gì và ý tưởng là gì?",
+    "middlegame": "Kế hoạch đúng ở trung cuộc ván này là gì, tôi đã đi lệch từ đâu?",
+    "endgame": "Làm sao chuyển hóa thế hơn ở nước {number}?",
+    "time": "Tôi nên phân bổ thời gian thế nào trong ván này?",
+    "repeat": "Lỗi {motif} này tôi có hay mắc không?",
+    "training": "Tôi nên luyện puzzle gì từ ván này?"
+  }
+}

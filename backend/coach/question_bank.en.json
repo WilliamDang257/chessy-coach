@@ -1,0 +1,14 @@
+{
+  "outcome": { "win": "win", "loss": "lose", "draw": "draw" },
+  "questions": {
+    "overview": "Which turning point made me {outcome} this game?",
+    "mistake": "Why is {san} at move {number} a mistake, and how is {best_san} better?",
+    "missed": "What tactic did I miss at move {number}? Which signs should I have noticed?",
+    "opening": "In the {opening}, what do people usually play at move {number}, and what is the idea?",
+    "middlegame": "What was the right middlegame plan in this game, and where did I go wrong?",
+    "endgame": "How could I have converted my advantage at move {number}?",
+    "time": "How should I have managed my time in this game?",
+    "repeat": "Do I often make this {motif} mistake?",
+    "training": "Which puzzles should I practise after this game?"
+  }
+}

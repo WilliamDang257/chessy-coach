@@ -2,14 +2,17 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import chess
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.coach.questions import candidates, suggested_questions
 from backend.context import AppContext
 from backend.core.config import ToolsConfig
+from backend.db.database import open_database
 from backend.engine.analysis import analyse_game, parse_pgn
 from backend.engine.store import save_analysis
 from backend.tests.test_analysis import CFG, SCHOLAR, scholar_fake_engine
@@ -140,3 +143,60 @@ def test_set_goal_and_gap(client: TestClient) -> None:  # noqa: F811
     past = call(client, "set_goal", {"target_elo": 1800, "platform": "chesscom", "time_class": "rapid",
                                      "deadline": "2020-01-01", "minutes_per_week": 240})  # fmt: skip
     assert past["error"]["code"] == "invalid_deadline"
+
+
+def test_get_game_digest_and_questions(scholar: tuple[TestClient, int]) -> None:
+    c, game_id = scholar
+    g = call(c, "get_game", {"game_id": game_id})
+    assert g["opening"] == {"eco": "C23", "name": "Bishop's Opening", "left_theory_at_ply": 3}
+    assert g["players"]["user"]["elo"] is None and g["result"] == "loss" and g["plies"] == 7
+    assert [t["ply"] for t in g["turning_points"]] == [6]
+    tp = g["turning_points"][0]
+    assert (tp["by"], tp["san"], tp["best_san"], tp["class"]) == ("user", "Nf6", "g6", "blunder")
+    assert tp["motif"] == "mate"
+    assert g["eval_curve"][-1] == [7, -CFG.digest.curve_cap_cp]  # bị chiếu hết: góc nhìn người dùng
+    assert g["weakest_phase"] == "opening" and "signals" not in g
+    ids = [q["id"] for q in g["suggested_questions"]]
+    assert ids == ["overview", "mistake:6", "opening:3", "training"]
+    assert g["suggested_questions"][0]["text"] == "Ván này tôi thua vì điểm bước ngoặt nào?"
+    assert g["suggested_questions"][1]["text"].startswith("Vì sao Nf6 ở nước 3... là sai, và g6")
+
+    ctx = ctx_of(c)
+    assert ctx.conn.execute("SELECT COUNT(*) FROM game_digests").fetchone()[0] == 1  # đã lưu
+    ctx.conn.execute(
+        "INSERT INTO session_notes (game_id, created_at, summary, lessons, review_plies, asked_questions,"
+        " mindset_updates, source)"
+        " VALUES (?, '2026-12-02', 's', '[]', '[]', '[\"mistake:6\"]', '[]', 'claude')",
+        (game_id,),
+    )
+    en = c.get(f"/api/games/{game_id}/digest", params={"lang": "en"}).json()
+    assert [q["id"] for q in en["suggested_questions"]] == ["overview", "opening:3", "training"]
+    assert en["suggested_questions"][0]["text"] == "Which turning point made me lose this game?"
+
+    full = call(c, "get_game", {"game_id": game_id, "full": True})
+    assert full["pgn"].endswith("1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0")
+
+
+def test_question_conditions(tmp_path: Path) -> None:
+    conn = open_database(tmp_path / "q.db")
+    conn.execute(
+        "INSERT INTO games (id, platform, source, pgn, played_at, time_class, color, result, created_at)"
+        " VALUES (2, 'local', 'import', '', '2026-01-01', 'rapid', 'white', 'win', '2026-01-01')"
+    )
+    conn.execute(
+        "INSERT INTO mistakes (game_id, ply, phase, kind, motif)"
+        " VALUES (2, 9, 'middlegame', 'blunder', 'fork')"
+    )
+    digest = {
+        "game_id": 1, "result": "draw", "analysis_status": "done", "weakest_phase": "middlegame",
+        "opening": {"name": "Italian Game", "left_theory_at_ply": 30},  # rời lý thuyết muộn: không hỏi
+        "user_best_position": {"ply": 51, "number": "26.", "user_win_pct": 91.0},
+        "signals": {"worst_mistake": {"ply": 40, "number": "20...", "san": "Rd8", "best_san": "Re8"},
+                    "missed_tactic": {"ply": 30, "number": "15..."}, "lost_on_time": True,
+                    "user_motifs": ["fork", "pin"]},
+    }  # fmt: skip
+    ids = [q["id"] for q in suggested_questions(conn, CFG, digest, "en")]
+    # tối đa questions_max: tổng quan + 4 câu theo ưu tiên + luyện tập
+    assert ids == ["overview", "mistake:40", "missed:30", "middlegame", "endgame:51", "training"]
+    assert [c[0] for c in candidates(conn, CFG, digest)][-2:] == ["time", "repeat:fork"]
+    assert suggested_questions(conn, CFG, {**digest, "analysis_status": "pending"}, "vi") == []

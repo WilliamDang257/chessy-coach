@@ -18,6 +18,7 @@ def save_analysis(conn: sqlite3.Connection, game_id: int, analysis: GameAnalysis
     try:
         conn.execute("DELETE FROM move_analysis WHERE game_id = ?", (game_id,))
         conn.execute("DELETE FROM mistakes WHERE game_id = ?", (game_id,))
+        conn.execute("DELETE FROM game_digests WHERE game_id = ?", (game_id,))
         for r in analysis.rows:
             conn.execute(
                 """

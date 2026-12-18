@@ -22,6 +22,7 @@ from backend.core.events import EventBus
 from backend.core.jobs import JobQueue, JobWorker
 from backend.core.secrets_store import SecretStore
 from backend.db.database import open_database
+from backend.engine.digest import get_digest
 from backend.engine.live import LiveAnalyzer
 from backend.engine.service import AnalysisService
 from backend.engine.stockfish import EngineUnavailable, StockfishProcess
@@ -62,6 +63,13 @@ class AppContext:
     engine_error: str | None = None
     _tasks: list[asyncio.Task[None]] = field(default_factory=list)
 
+    async def _on_game_analyzed(self, data: dict[str, Any]) -> None:
+        """Tính sẵn game digest (nhanh: chỉ đọc move_analysis và đi lại các nước)."""
+        try:
+            get_digest(self.conn, self.cfg, int(data["game_id"]))
+        except Exception:
+            log.exception("Không tính được game digest cho ván %s", data.get("game_id"))
+
     async def start(self, *, run_background: bool = True) -> None:
         cfg = self.cfg
         self.conn = open_database(self.data_dir / "chesscoach.db")
@@ -100,6 +108,7 @@ class AppContext:
         self.analysis = AnalysisService(self.conn, self.engine_bg, self.queue, self.bus, cfg, self.book)
         self.analysis.register(self.handlers)
         self.skills = SkillService(self.data_dir / "chesscoach.db", self.bus, cfg)
+        self.bus.subscribe("game_analyzed", self._on_game_analyzed)
         if self.engine_error is None:
             self.analysis.enqueue_recent()
         self.http = httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0))
