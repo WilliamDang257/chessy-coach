@@ -4,6 +4,10 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 **Thứ tự ưu tiên khi các tài liệu khác nhau:** với schema, tên cột, tên chỉ số, hợp đồng API và quy ước tính toán, tài liệu này là chuẩn; với phạm vi sản phẩm và lộ trình, tài liệu kiến trúc là chuẩn; với hành vi của AI coach, `coach-rules.md` là chuẩn. Phát hiện mâu thuẫn thì sửa tài liệu sai trong cùng commit.
 
+## Nhật ký thay đổi
+
+- 2026-12-18: thêm hợp đồng công cụ MCP `explain_move` (mẫu giải thích một nước, rules v2); ví dụ `presentation` theo định dạng mới.
+
 ## Cấu trúc thư mục mã nguồn
 
 Một repo duy nhất (monorepo) gồm backend Python, MCP server, frontend React và công cụ phía nhà phát triển. Mỗi module M1–M12 là một package riêng; các package chỉ gọi nhau qua interface khai báo trong `service.py`, không truy cập bảng dữ liệu của nhau trực tiếp.
@@ -586,7 +590,7 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
 
 **Công cụ (M3 và M12):** `GET /tools` trả schema 17 công cụ và các mẫu câu lệnh; `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
 
-- `presentation` (tùy công cụ): gợi ý trình bày ngắn, ví dụ `explain_move` trả `{"order": ["direct","tactical","positional","plan","principle"], "depth": "medium", "ask_before_diagnosis": true}`.
+- `presentation` (tùy công cụ): gợi ý trình bày ngắn, ví dụ `explain_move` trả `{"template": "move_explanation_v1", "sections": [0,1,2,3,4,6,7,9,10,11], "variant": "mistake"}`.
 - `insufficient_data`: khi thiếu dữ liệu, trả `{"insufficient_data": {"reason": "few_games", "have": 6, "need": 10}}` thay vì số liệu đoán.
 - Nhãn tư duy luôn kèm `confidence` (`high`/`medium`) và `phrasing` dạng giả thuyết.
 - `get_player_profile` trả `coach_prefs` và `rules_version`.
@@ -604,7 +608,7 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
   { "rank": 3, "cp": 25, "mate": null, "pv_uci": ["d2d4","e5d4"], "pv_san": ["d4","exd4"] } ] }
 ```
 
-**`GET /games/{id}/explain?ply=<n>&depth=short|medium|deep`** (nguồn cho công cụ `explain_move`): sự kiện theo tầng, tính từ python-chess (tầng 1, 3) và biến Stockfish đã lưu khi phân tích ván (tầng 2: biến phạt = biến tốt nhất của đối phương sau nước đã đi, biến tốt nhất = biến đầu khi phân tích lại nước sai; motif theo tên chủ đề puzzle Lichess). Không gọi engine lúc hỏi. `deep` thêm `direct_best`, `positional_best` để so với nước tốt nhất. Tầng `plan`, `principle` trả `{"error": "not_implemented"}` tới giai đoạn 4. Nước chưa phân tích: `analyzed: false`, tầng 2 rỗng.
+**`GET /games/{id}/explain?ply=<n>&depth=short|medium|deep`** (nguồn cho công cụ `explain_move`): sự kiện theo tầng, tính từ python-chess (tầng 1, 3) và biến Stockfish đã lưu khi phân tích ván (tầng 2: biến phạt = biến tốt nhất của đối phương sau nước đã đi, biến tốt nhất = biến đầu khi phân tích lại nước sai; motif theo tên chủ đề puzzle Lichess). Không gọi engine lúc hỏi. `deep` thêm `direct_best`, `positional_best` để so với nước tốt nhất. Tầng `plan`, `principle` trả `{"error": "not_implemented"}` tới giai đoạn 4. Nước chưa phân tích: `analyzed: false`, tầng 2 rỗng. Đây là định dạng giai đoạn 2; công cụ MCP `explain_move` (giai đoạn 4) trả định dạng ở mục Công cụ MCP `explain_move` bên dưới.
 
 ```json
 { "game_id": 7, "ply": 6, "is_user_move": true, "analyzed": true, "class": "blunder", "wp_drop": 49.9,
@@ -688,6 +692,32 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 // output (số phút mỗi puzzle lấy từ settings, mặc định 2; quỹ = minutes_per_week của mục tiêu trừ thời gian ôn thẻ đến hạn ước tính)
 { "error": { "code": "plan_over_budget", "message": "180 bài ≈ 360 phút, vượt quỹ 300 phút/tuần" } }
 ```
+
+**Công cụ MCP `explain_move`** (mỗi trường ứng với một mục của Mẫu giải thích một nước đi, `docs/coach-rules.md` mục 4.1; trường không có dữ liệu thì bỏ hẳn, không trả mảng rỗng giả):
+
+```json
+// input
+{ "game_id": 142, "ply": 24, "depth": "medium" }
+// output (số liệu minh họa)
+{ "move": { "san": "Nd4", "uci": "c6d4", "number": "12..." },
+  "class": "blunder", "phase": "middlegame", "wp_before": 48.0, "wp_after": 17.0,
+  "motifs": ["sacrifice", "kingsideAttack"],
+  "layers": {
+    "direct":   [ { "fact": "attacks", "square": "e2" }, { "fact": "leaves_undefended", "square": "h7", "defenders_after": 1, "attackers": 2 } ],
+    "tactical": { "refutation": { "san": ["Bxh7+", "Kxh7", "Qh5+", "Kg8", "Ng5"], "wp_end": 15.0, "motifs": ["sacrifice"] } },
+    "positional": { "deltas": [ { "feature": "king_shelter_defenders", "before": 3, "after": 2 }, { "feature": "attackers_near_king", "white": 3, "black": 1 } ] },
+    "plan":     [ { "piece": "Bc8", "target": "e6" }, { "idea": "open_c_file" } ],
+    "principle": [ { "id": "keep_king_defender", "puzzle_themes": ["kingsideAttack"] } ] },
+  "best_lines": [ { "san": ["h6", "Re1", "Nd4", "Nxd4", "cxd4"], "wp": 48.0 } ],
+  "mindset": { "label": "no_blunder_check", "confidence": "high",
+               "evidence": "Bxh7+ có ngay sau nước đi",
+               "phrasing": "Có thể bạn đã chưa kiểm tra nước đáp của đối thủ trước khi đi", "ask_first": true },
+  "training": { "retry_ply": 24, "puzzle_themes": ["kingsideAttack", "sacrifice"], "puzzle_rating": 1450, "card_created": true },
+  "presentation": { "template": "move_explanation_v1", "sections": [0,1,2,3,4,6,7,9,10,11], "variant": "mistake" },
+  "source": { "engine": "Stockfish 19", "depth": 20 } }
+```
+
+`presentation.sections` do backend tính theo độ sâu, loại nước và trường nào có dữ liệu, nên Claude, M12 và thẻ hiển thị không dùng LLM đều ra cùng một khung.
 
 ## Log, xử lý lỗi, cấu hình và test
 
