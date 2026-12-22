@@ -1066,5 +1066,30 @@
     "hypothesis": "Hypothesis, confidence {{confidence}} (ask the user before stating it): {{text}}",
     "retry": "Retry the position before {{move}} in the app",
     "questions": "Suggested questions"
+  },
+  "update": {
+    "available": "ChessCoach {{latest}} is available (you have {{current}}).",
+    "install": "Update now",
+    "installing": "Downloading the update…",
+    "started": "Installing the new version. ChessCoach will close and reopen when it is done.",
+    "notes": "What's new",
+    "download": "Download",
+    "later": "Later",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version.",
+    "failed": "Could not check for updates (details: {{error}}).",
+    "noRelease": "No release has been published yet."
+  },
+  "about": {
+    "title": "About",
+    "version": "ChessCoach {{version}}",
+    "copyright": "Copyright (C) 2026 WilliamDang257",
+    "license": "ChessCoach is free software under the GNU GPL v3 (or later). It comes with ABSOLUTELY NO WARRANTY.",
+    "affiliation": "An independent project, not affiliated with Lichess, Chess.com or the Stockfish project. Analysis uses Stockfish (GPL v3); opening, benchmark and puzzle data come from Lichess (CC0).",
+    "privacy": "Your games and settings stay on this computer. The app only connects to Lichess, Chess.com (games, puzzles) and GitHub (update checks).",
+    "licenseLink": "GPL v3 license",
+    "sourceLink": "Source code",
+    "noticesLink": "Third-party licenses"
   }
 }

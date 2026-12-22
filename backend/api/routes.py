@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from datetime import date
 from typing import Annotated, Any, Literal
 
@@ -18,6 +19,7 @@ from backend.coach.chat_pack import build_chat_pack
 from backend.coach.questions import suggested_questions, user_language
 from backend.coach.rules import coach_rules, project_instructions, prompt_list, rules_version
 from backend.context import AppContext
+from backend.core import updates
 from backend.core.paths import mcp_launch
 from backend.db.database import connect, schema_version, utcnow
 from backend.engine.digest import get_digest
@@ -35,6 +37,7 @@ from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
 from backend.tools.explain_tool import explain_in_game
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
 Ctx = Annotated[AppContext, Depends(get_ctx)]
 Platform = Literal["chesscom", "lichess"]
@@ -57,6 +60,35 @@ async def health(ctx: Ctx) -> dict[str, Any]:
             "error": ctx.engine_error,
         },
     }
+
+
+@router.get("/updates")
+async def get_updates(ctx: Ctx, refresh: bool = False) -> dict[str, Any]:
+    """Bản mới trên GitHub Releases; kiểm tra một lần mỗi phiên trừ khi ``refresh=true``."""
+    if ctx.update_info is None or refresh:
+        ctx.update_info = await updates.check_latest(
+            ctx.http, ctx.cfg.updates, __version__, ctx.cfg.sync.user_agent
+        )
+    return {
+        **ctx.update_info.public(),
+        "can_install": updates.can_self_install(),
+        "repo_url": f"https://github.com/{ctx.cfg.updates.repo}",
+    }
+
+
+@router.post("/updates/install")
+async def install_update(ctx: Ctx) -> dict[str, Any]:
+    """Tải trình cài, chạy ở chế độ im lặng rồi đóng cửa sổ app; trình cài mở lại app khi xong."""
+    if not updates.can_self_install():
+        raise AppError("update_unsupported", "Chỉ bản cài đặt mới tự cập nhật được", status=409)
+    info = ctx.update_info or await updates.check_latest(
+        ctx.http, ctx.cfg.updates, __version__, ctx.cfg.sync.user_agent
+    )
+    path = await updates.download_installer(ctx.http, info, ctx.data_dir / "updates", ctx.cfg.sync.user_agent)
+    updates.launch_installer(path)
+    log.info("update_installer_started", extra={"version": info.latest})
+    updates.EXIT_FOR_UPDATE.set()
+    return {"started": True, "version": info.latest}
 
 
 @router.get("/tips/params")

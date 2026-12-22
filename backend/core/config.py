@@ -258,6 +258,15 @@ class ServerConfig(_Strict):
     dev_port: int
 
 
+class UpdatesConfig(_Strict):
+    enabled: bool
+    repo: str
+    api_url: str
+    asset_prefix: str
+    timeout_s: float = Field(gt=0)
+    notes_max_chars: int = Field(gt=0)
+
+
 class NotesConfig(_Strict):
     max_text_chars: int = Field(default=1000, gt=0)
     min_notes: int = Field(default=5, gt=0)
@@ -299,6 +308,7 @@ class AppConfig(_Strict):
     time_class: TimeClassConfig
     sync: SyncConfig
     server: ServerConfig
+    updates: UpdatesConfig
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

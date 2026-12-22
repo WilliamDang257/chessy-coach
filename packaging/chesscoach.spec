@@ -16,6 +16,7 @@ datas = [
     (str(ROOT / "assets" / "chess-openings"), "assets/chess-openings"),
     (str(ROOT / "assets" / "stockfish"), "assets/stockfish"),
     (str(ROOT / "LICENSES"), "LICENSES"),
+    (str(ROOT / "LICENSE"), "."),
 ]
 datas += [(str(f), "backend/coach") for f in (ROOT / "backend" / "coach").glob("*.json")]
 if (ROOT / "assets" / "benchmarks.sqlite").exists():  # chuẩn so sánh (tools/benchmark_builder build)

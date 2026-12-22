@@ -1066,5 +1066,30 @@
     "hypothesis": "Giả thuyết, độ tin cậy {{confidence}} (hỏi người dùng trước khi nêu): {{text}}",
     "retry": "Thử lại thế cờ trước nước {{move}} trong app",
     "questions": "Câu hỏi gợi ý"
+  },
+  "update": {
+    "available": "Đã có ChessCoach {{latest}} (bạn đang dùng {{current}}).",
+    "install": "Cập nhật ngay",
+    "installing": "Đang tải bản cập nhật…",
+    "started": "Đang cài bản mới. ChessCoach sẽ tự đóng và mở lại sau khi cài xong.",
+    "notes": "Có gì mới",
+    "download": "Tải về",
+    "later": "Để sau",
+    "check": "Kiểm tra cập nhật",
+    "checking": "Đang kiểm tra…",
+    "upToDate": "Bạn đang dùng bản mới nhất.",
+    "failed": "Không kiểm tra được bản cập nhật (chi tiết: {{error}}).",
+    "noRelease": "Chưa có bản phát hành nào."
+  },
+  "about": {
+    "title": "Giới thiệu",
+    "version": "ChessCoach {{version}}",
+    "copyright": "Copyright (C) 2026 WilliamDang257",
+    "license": "ChessCoach là phần mềm tự do theo giấy phép GNU GPL v3 (hoặc mới hơn). Chương trình được cung cấp KHÔNG KÈM BẤT KỲ BẢO HÀNH NÀO.",
+    "affiliation": "Dự án độc lập, không liên kết với Lichess, Chess.com hay dự án Stockfish. Phân tích dùng Stockfish (GPL v3); dữ liệu khai cuộc, mức chuẩn và puzzle lấy từ Lichess (CC0).",
+    "privacy": "Ván cờ và cài đặt chỉ lưu trên máy này. App chỉ kết nối Lichess, Chess.com (tải ván, puzzle) và GitHub (kiểm tra cập nhật).",
+    "licenseLink": "Giấy phép GPL v3",
+    "sourceLink": "Mã nguồn",
+    "noticesLink": "Giấy phép thành phần bên thứ ba"
   }
 }

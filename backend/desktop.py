@@ -23,6 +23,7 @@ import uvicorn
 from backend import __version__
 from backend.app import serve
 from backend.core.paths import data_dir, read_runtime
+from backend.core.updates import EXIT_FOR_UPDATE
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ TITLE = "ChessCoach"
 # Lần đầu sau khi cập nhật có thể phải sao lưu và nâng cấp DB lớn (kho puzzle ~1.5 GB): vài phút.
 STARTUP_TIMEOUT_S = 30 * 60
 STATUS_EVERY_S = 5
+UPDATE_CLOSE_DELAY_S = 1.0
 
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
 body{{font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;
@@ -130,6 +132,14 @@ def _waiting_page(elapsed: float, other_instance: bool) -> str:
     )
 
 
+def _close_for_update(window: object) -> None:
+    """Trình cài bản mới đã chạy: đóng cửa sổ (dừng server và Stockfish) để trình cài thay file."""
+    EXIT_FOR_UPDATE.wait()
+    time.sleep(UPDATE_CLOSE_DELAY_S)  # để giao diện kịp nhận phản hồi của /api/updates/install
+    log.info("closing_for_update")
+    window.destroy()  # type: ignore[attr-defined]
+
+
 def _load(window: object, threads: list[ServerThread]) -> None:
     """Chạy ở luồng của pywebview sau khi cửa sổ hiện: chờ server rồi chuyển sang giao diện.
     ``threads[-1]`` là server hiện hành; nếu phiên bản kia tắt giữa chừng thì tự khởi động server mới."""
@@ -144,6 +154,7 @@ def _load(window: object, threads: list[ServerThread]) -> None:
     for _ in range(3):
         if thread.wait_ready(STARTUP_TIMEOUT_S, on_wait) and thread.url:
             window.load_url(thread.url)  # type: ignore[attr-defined]
+            threading.Thread(target=_close_for_update, args=(window,), daemon=True).start()
             return
         if not thread.other_gone:
             break

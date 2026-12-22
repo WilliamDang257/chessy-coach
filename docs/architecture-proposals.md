@@ -67,6 +67,10 @@ Ký số bằng chứng thư code-signing. Kiểm tra phiên bản mới qua Git
 
 **Chi phí.** Trung bình; chứng thư ký số tốn phí hằng năm.
 
+**Trạng thái (2026-12-22).** Đã làm: installer Inno Setup (`packaging/installer.iss`), kiểm tra và cài
+bản mới từ GitHub Releases trong app (`backend/core/updates.py`, `packaging/release.ps1`). Còn lại: ký số,
+tự ghi cấu hình Claude Desktop.
+
 ## P6. Khung tác vụ nền thống nhất
 
 **Vấn đề.** Có 4 loại việc nền với 4 cách quản lý tiến độ khác nhau: hàng đợi phân tích ván, nạp kho

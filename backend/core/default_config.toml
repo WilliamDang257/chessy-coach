@@ -223,8 +223,17 @@ rapid_max = 1499
 
 [sync]
 interval_hours = 6
-user_agent = "ChessCoach/0.1 (+https://github.com/WilliamDang257/chessy-coach)"
+user_agent = "ChessCoach (+https://github.com/WilliamDang257/chessy-coach)"
 retry_delays_s = [1, 2, 4, 8, 16]
 
 [server]
 dev_port = 8765
+
+# Kiểm tra bản mới trên GitHub Releases khi mở app (backend/core/updates.py).
+[updates]
+enabled = true
+repo = "WilliamDang257/chessy-coach"
+api_url = "https://api.github.com/repos/{repo}/releases/latest"
+asset_prefix = "ChessCoach-Setup-"
+timeout_s = 10
+notes_max_chars = 4000

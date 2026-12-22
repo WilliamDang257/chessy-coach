@@ -13,6 +13,8 @@ Tài liệu cho hai người: **người đóng gói** (có mã nguồn, tạo b
 | Python | 3.15 (64-bit, bản thường, không phải free-threaded) | Thêm vào PATH khi cài |
 | Node.js | LTS (đang dùng 24.x) | Để build giao diện React |
 | Git | bất kỳ | |
+| Inno Setup | 6.x | Tạo trình cài: `winget install JRSoftware.InnoSetup` |
+| GitHub CLI | bất kỳ | Đăng bản phát hành: `winget install GitHub.cli`, rồi `gh auth login` |
 
 ```powershell
 cd C:\Projects\Chessy-coach
@@ -21,6 +23,8 @@ py -3.15 -m venv .venv
 cd frontend; npm ci; cd ..
 .venv\Scripts\python.exe -m tools.fetch_assets      # tải Stockfish vào assets\stockfish
 ```
+
+Phiên bản app chỉ khai ở một chỗ: `__version__` trong `backend/__init__.py` (`pyproject.toml` đọc từ đó).
 
 > Lưu ý khi chạy test frontend trên Windows: mở terminal ở `C:\...` (chữ **C hoa**). Nếu đường dẫn
 > làm việc là `c:\...` (chữ thường, thường gặp khi mở từ một số công cụ), Vitest nạp module hai lần và
@@ -37,8 +41,9 @@ cd frontend; npx tsc -b; npx eslint src; npm test; cd ..
 ### A3. Bảng mức chuẩn (tùy chọn nhưng nên có)
 
 Trang **Hồ sơ** và trang **Cải thiện** so sánh chỉ số với người chơi Lichess cùng dải Elo. Dữ liệu này
-nằm ở `assets\benchmarks.sqlite`, do `tools.benchmark_builder` tạo (mất nhiều giờ CPU). Nếu file
-có mặt lúc build, nó được đóng gói kèm; nếu không, app vẫn chạy nhưng hiện “chưa có dữ liệu so sánh”.
+nằm ở `assets\benchmarks.sqlite` (có trong git), do `tools.benchmark_builder` tạo (mất nhiều giờ CPU).
+Nếu file có mặt lúc build, nó được đóng gói kèm; nếu không, app vẫn chạy nhưng hiện “chưa có dữ liệu so
+sánh”. Dựng lại bảng thì commit file mới trước khi phát hành.
 
 ```powershell
 .venv\Scripts\python.exe -m tools.benchmark_builder status          # xem tiến độ
@@ -53,19 +58,38 @@ có mặt lúc build, nó được đóng gói kèm; nếu không, app vẫn ch�
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-Kết quả: thư mục `dist\ChessCoach\` (~170 MB) gồm
+Kết quả:
 
-- `ChessCoach.exe` — app (cửa sổ desktop, server chạy nền ở `127.0.0.1`).
-- `chesscoach-mcp.exe` — cầu nối cho Claude Desktop (MCP qua stdio).
-- `_internal\` — Python runtime, giao diện đã build, migration, quy tắc coach, Stockfish, danh mục khai cuộc, `benchmarks.sqlite` (nếu có).
+- `dist\ChessCoach\` (~170 MB): `ChessCoach.exe` (cửa sổ desktop, server chạy nền ở `127.0.0.1`),
+  `chesscoach-mcp.exe` (cầu nối Claude Desktop, MCP qua stdio), `LICENSE`, `THIRD_PARTY_NOTICES.txt`
+  (giấy phép mọi thư viện Python/npm đi kèm, do `tools.third_party_notices` sinh) và `_internal\`
+  (Python runtime, giao diện, migration, quy tắc coach, Stockfish, danh mục khai cuộc, `benchmarks.sqlite`).
+- `dist\ChessCoach-Setup-<phiên bản>.exe`: trình cài Inno Setup (`packaging\installer.iss`). Bỏ qua nếu
+  máy chưa có Inno Setup, hoặc khi chạy `build.ps1 -NoInstaller`.
 
-### A5. Phát hành
+Bản build không chứa dữ liệu cá nhân: ván cờ, cài đặt, token nằm ở `%LOCALAPPDATA%\ChessCoach` (và
+Credential Manager) của máy build, không nằm trong `dist\`. Máy mới mở app lần đầu với dữ liệu trống.
 
-Nén **cả thư mục** `dist\ChessCoach` thành `ChessCoach-<phiên bản>.zip` và gửi đi. Không gửi kèm
-thư mục dữ liệu `%LOCALAPPDATA%\ChessCoach` của bạn (chứa ván cờ, token, cài đặt cá nhân).
+### A5. Phát hành và cập nhật
 
-Không có trình cài đặt (installer) và chưa ký số: Windows SmartScreen có thể cảnh báo lần chạy đầu
-(“More info” → “Run anyway”). Đề xuất bổ sung installer/ký số ở `docs/architecture-proposals.md`.
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\release.ps1 -Version 0.2.0 -Notes "Những thay đổi chính"
+```
+
+Script kiểm tra (pytest, ruff, mypy, tsc, eslint, npm test), ghi phiên bản mới vào `backend/__init__.py`,
+build, commit “Phát hành v0.2.0”, gắn tag `v0.2.0`, push, rồi tạo GitHub Release đính kèm trình cài.
+GitHub tự đính kèm mã nguồn của tag, đáp ứng yêu cầu cung cấp mã nguồn của GPL.
+
+App của người dùng gọi `GET https://api.github.com/repos/<repo>/releases/latest` mỗi lần mở (mục
+`[updates]` trong config). Có bản mới thì hiện banner “Cập nhật ngay”: app tải trình cài vào
+`%LOCALAPPDATA%\ChessCoach\updates`, kiểm SHA-256 (GitHub cung cấp), chạy ở chế độ im lặng rồi tự đóng.
+Trình cài thay file và mở lại app; dữ liệu không bị đụng tới, database tự migration như B6.
+
+Quy ước bắt buộc để updater nhận ra bản mới: tag `vX.Y.Z` (không phải pre-release), asset tên đúng
+`ChessCoach-Setup-X.Y.Z.exe`. Không xoá hay sửa Release cũ đã có người tải.
+
+Trình cài chưa ký số: Windows SmartScreen cảnh báo lần chạy đầu (“More info” → “Run anyway”). Cập nhật
+từ trong app thường không bị hỏi lại. Ký số: xem `docs/architecture-proposals.md` (P5).
 
 ---
 
@@ -84,9 +108,9 @@ Cấu hình gợi ý: CPU 4 nhân trở lên, RAM 8 GB, ổ trống ≥ 3 GB (kh
 
 ### B2. Cài và chạy
 
-1. Giải nén `ChessCoach-<phiên bản>.zip` vào một thư mục cố định, ví dụ `C:\Apps\ChessCoach`
-   (không để trong `Downloads` rồi xoá — đường dẫn này được ghi vào cấu hình Claude Desktop).
-2. Chạy `ChessCoach.exe`. Tuỳ chọn: tạo lối tắt Desktop (chuột phải → Send to → Desktop).
+1. Tải `ChessCoach-Setup-<phiên bản>.exe` ở https://github.com/WilliamDang257/chessy-coach/releases/latest.
+2. Chạy file cài (không cần quyền Admin). SmartScreen cảnh báo thì bấm “More info” → “Run anyway”.
+   App được cài vào `%LOCALAPPDATA%\Programs\ChessCoach`, có lối tắt Start Menu và Desktop, rồi tự mở.
 3. Lần đầu app tạo thư mục dữ liệu `%LOCALAPPDATA%\ChessCoach` (database, nhật ký, `runtime.json`).
 
 ### B3. Thiết lập lần đầu (trong app, trang **Cài đặt**)
@@ -102,7 +126,7 @@ Cấu hình gợi ý: CPU 4 nhân trở lên, RAM 8 GB, ổ trống ≥ 3 GB (kh
 
 1. Cài và đăng nhập Claude Desktop.
 2. Trong ChessCoach: **Cài đặt → Claude** → “Chép cấu hình MCP”. Đoạn chép được trỏ tới
-   `chesscoach-mcp.exe` trong thư mục đã giải nén.
+   `chesscoach-mcp.exe` trong thư mục cài (`%LOCALAPPDATA%\Programs\ChessCoach`).
 3. Mở file cấu hình Claude Desktop (Claude Desktop: Settings → Developer → Edit Config) và dán vào mục
    `"mcpServers"`. Vị trí file:
    - Bản cài thường: `%APPDATA%\Claude\claude_desktop_config.json`
@@ -119,13 +143,17 @@ database và phải thiết lập lại: token Lichess (Credential Manager), c�
 
 ### B6. Cập nhật lên bản mới
 
-Đóng app → giải nén bản mới đè lên thư mục cũ (hoặc thư mục mới cùng đường dẫn) → mở app. Database tự
-nâng cấp (migration); trước khi nâng cấp app tự sao lưu thành `chesscoach.db.bak-<phiên bản>` cạnh file gốc (có thể xoá khi app đã chạy ổn). Nếu đổi đường dẫn thư
-mục, chép lại cấu hình MCP vào Claude Desktop.
+Khi có bản mới, app hiện banner đầu trang: bấm **Cập nhật ngay**. App tải trình cài, tự đóng, cài đè rồi
+mở lại (khoảng một phút). Bấm “Để sau” thì banner hiện lại ở lần mở sau. Kiểm tra thủ công: **Cài đặt →
+Giới thiệu → Kiểm tra cập nhật**. Cách khác: tải trình cài mới ở trang Releases và chạy, kết quả như nhau.
+
+Database tự nâng cấp (migration); trước khi nâng cấp app tự sao lưu thành `chesscoach.db.bak-<phiên bản>`
+cạnh file gốc (có thể xoá khi app đã chạy ổn). Đường dẫn cài không đổi giữa các bản nên cấu hình MCP trong
+Claude Desktop vẫn dùng được.
 
 ### B7. Gỡ cài đặt
 
-Xoá thư mục app; xoá `%LOCALAPPDATA%\ChessCoach` nếu muốn bỏ cả dữ liệu; xoá mục `chess-coach` trong
+Windows Settings → Apps → ChessCoach → Uninstall (trình gỡ giữ nguyên dữ liệu); xoá `%LOCALAPPDATA%\ChessCoach` nếu muốn bỏ cả dữ liệu; xoá mục `chess-coach` trong
 cấu hình Claude Desktop; xoá thông tin đăng nhập “ChessCoach” trong Credential Manager.
 
 ### B8. Sự cố thường gặp
@@ -149,4 +177,4 @@ mà không sửa file gốc, tạo `_internal\config.toml` chỉ chứa các kho
 threads_background = 2   # Stockfish phân tích nền dùng 2 luồng (mặc định: số nhân - 2)
 ```
 
-File này bị ghi đè khi giải nén bản mới đè lên — sao lưu nếu có tuỳ chỉnh.
+Trình cài giữ lại file này khi cập nhật. Tắt kiểm tra cập nhật: thêm `[updates]` với `enabled = false`.

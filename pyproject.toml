@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chesscoach"
-version = "0.1.0"
+dynamic = ["version"]  # nguồn duy nhất: backend/__init__.py (__version__)
 description = "Huấn luyện viên cờ vua cá nhân chạy trên máy (Windows)"
 requires-python = ">=3.15"
 license = "GPL-3.0-or-later"
@@ -35,6 +35,9 @@ dev = [
 package = [
   "pyinstaller>=6.22",
 ]
+
+[tool.setuptools.dynamic]
+version = { attr = "backend.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["backend*", "mcp_server*", "tools*"]

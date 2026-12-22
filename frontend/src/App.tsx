@@ -10,6 +10,7 @@ import { ProfilePage } from './profile/ProfilePage'
 import { PuzzlePage } from './puzzles/PuzzlePage'
 import { ReviewPage } from './review/ReviewPage'
 import { SettingsPage } from './settings/SettingsPage'
+import { UpdateBanner } from './settings/Updates'
 import { TipsPage } from './tips/TipsPage'
 import { Icon } from './lib/icons'
 
@@ -97,6 +98,7 @@ export default function App() {
       </aside>
       <div className="content">
         {unauthorized && <p className="error banner">{t('app.unauthorized')}</p>}
+        {!unauthorized && <UpdateBanner />}
         {health && !health.engine.available && (
           <p className="error banner">{t('app.engineMissing', { error: health.engine.error ?? '' })}</p>
         )}

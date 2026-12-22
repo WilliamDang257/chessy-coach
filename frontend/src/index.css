@@ -202,6 +202,13 @@ p.error.banner, .banner {
   background: rgba(240, 83, 63, 0.12);
 }
 
+/* Banner bản cập nhật (teal, cùng chỗ với banner lỗi) */
+.update-banner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  background: var(--accent-soft); border-bottom-color: var(--accent-line); font-size: var(--fs-sm);
+}
+.release-notes { white-space: pre-wrap; font-size: var(--fs-sm); max-height: 240px; overflow: auto; }
+
 /* Nhãn trạng thái nhỏ */
 .pill {
   display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600;

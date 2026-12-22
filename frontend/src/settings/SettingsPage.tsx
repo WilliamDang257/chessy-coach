@@ -5,6 +5,7 @@ import type { Settings, SettingsUpdate, SyncStatus, CoachPrefs } from '../api/ty
 import { LANGUAGES, type Language } from '../i18n'
 import { BenchmarkStatus } from './BenchmarkStatus'
 import { ClaudeSetup } from './ClaudeSetup'
+import { AboutSection } from './Updates'
 import { errorText } from '../lib/errors'
 
 export function SettingsPage() {
@@ -157,6 +158,8 @@ export function SettingsPage() {
           {settings.classification.blunder}%
         </p>
       </section>
+
+      <AboutSection />
     </div>
   )
 }

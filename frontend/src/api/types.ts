@@ -226,6 +226,18 @@ export interface Health {
   engine: { available: boolean; version: string | null; error: string | null }
 }
 
+export interface UpdateInfo {
+  current: string
+  latest: string | null
+  available: boolean
+  page_url: string | null
+  notes: string | null
+  asset_name: string | null
+  error: string | null
+  can_install: boolean
+  repo_url: string
+}
+
 export type ExplainDepth = 'short' | 'medium' | 'deep'
 export type PieceRef = { piece: string; square: string }
 export type Fact = { type: string; [key: string]: unknown }
