@@ -13,6 +13,7 @@ import { toWhite } from '../lib/evaluation'
 import { checkRetryMove, commentParams, fenAt, moveNumberLabel, uciSquares } from '../lib/game'
 import { errorText } from '../lib/errors'
 import { analysisStatusText } from '../lib/status'
+import { Icon } from '../lib/icons'
 
 type Arrow = { startSquare: string; endSquare: string; color: string }
 type Retry = { ply: number; feedback: { kind: 'correct' | 'wrong'; san: string } | null; revealed: boolean }
@@ -30,7 +31,7 @@ function AddCardButton({ gameId, ply }: { gameId: number; ply: number }) {
     )
   return (
     <p className="add-card">
-      <button onClick={() => void add()}>{t('review.addCard')}</button>
+      <button className="sm" onClick={() => void add()}>{t('review.addCard')}</button>
       {message && <span className="muted"> {message}</span>}
     </p>
   )
@@ -154,14 +155,22 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   return (
     <div className="game-view">
       <div className="toolbar">
-        <a href="#/games">{t('game.back')}</a>
+        <a href="#/games" className="button ghost icon-only" aria-label={t('game.back')} title={t('game.back')}>
+          <Icon name="back" />
+        </a>
         <span className="title">
-          {game.white_name ?? '?'} – {game.black_name ?? '?'} · {t(`result.${game.result}`)} · {game.played_at.slice(0, 10)}
+          {game.white_name ?? '?'} – {game.black_name ?? '?'}{' '}
+          <span className={`result-${game.result}`}>· {t(`result.${game.result}`)}</span>{' '}
+          <span className="muted">· {game.played_at.slice(0, 10)}</span>
         </span>
-        <button onClick={() => setFlipped((f) => !f)}>{t('game.flip')}</button>
-        <button onClick={() => setLive((l) => !l)}>{live ? t('analysis.hide') : t('analysis.show')}</button>
-        <button onClick={() => api.reanalyze(game.id).then(load, (e: unknown) => setError(errorText(t, e)))}>
-          {t('game.reanalyze')}
+        <button className="ghost" onClick={() => api.reanalyze(game.id).then(load, (e: unknown) => setError(errorText(t, e)))}>
+          <Icon name="refresh" size={16} /> {t('game.reanalyze')}
+        </button>
+        <button className="ghost" onClick={() => setFlipped((f) => !f)}>
+          <Icon name="flip" size={16} /> {t('game.flip')}
+        </button>
+        <button className="toggle" aria-pressed={live} onClick={() => setLive((l) => !l)}>
+          <Icon name="engine" size={16} /> {live ? t('analysis.hide') : t('analysis.show')}
         </button>
       </div>
 
@@ -219,7 +228,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
             currentMistake && (
               <section className={`comment kind-${currentMistake.kind}`}>
                 <p>{t(currentMistake.comment.template, commentParams(currentMistake.comment))}</p>
-                <button onClick={() => startRetry(currentMistake.ply)}>{t('retry.button')}</button>
+                <button className="primary sm" onClick={() => startRetry(currentMistake.ply)}>{t('retry.button')}</button>
               </section>
             )
           )}

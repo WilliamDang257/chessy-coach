@@ -53,11 +53,11 @@ export function GameList() {
     <div className="game-list">
       <div className="toolbar">
         <h2>{t('games.title')}</h2>
-        <button onClick={() => setImporting(true)}>{t('games.import')}</button>
-        <button onClick={() => void syncNow()}>{t('games.syncNow')}</button>
         {!!sync?.games_pending_analysis && (
-          <span className="muted">{t('games.pendingAnalysis', { count: sync.games_pending_analysis })}</span>
+          <span className="pill status-pending">{t('games.pendingAnalysis', { count: sync.games_pending_analysis })}</span>
         )}
+        <button onClick={() => setImporting(true)}>{t('games.import')}</button>
+        <button className="primary" onClick={() => void syncNow()}>{t('games.syncNow')}</button>
       </div>
       {sync?.progress.map((p) => (
         <p key={p.platform} className="notice" role="status">
@@ -68,7 +68,14 @@ export function GameList() {
       ))}
       {notice && !syncing && <p className="notice">{notice}</p>}
       {error && <p className="error">{error}</p>}
-      {data && data.total === 0 && <p className="muted">{t('games.empty')}</p>}
+      {data && data.total === 0 && (
+        <div className="empty">
+          <p>{t('games.empty')}</p>
+          <p>
+            <a className="button" href="#/settings">{t('nav.settings')}</a> <button onClick={() => setImporting(true)}>{t('games.import')}</button>
+          </p>
+        </div>
+      )}
       {data && data.total > 0 && (
         <>
           <table>
@@ -86,7 +93,8 @@ export function GameList() {
               {data.items.map((g) => (
                 <tr key={g.id} onClick={() => (window.location.hash = `#/games/${g.id}`)} className="clickable">
                   <td>
-                    <a href={`#/games/${g.id}`}>{g.played_at.slice(0, 10)}</a> <span className="muted">{g.time_class}</span>
+                    <a className="row-link" href={`#/games/${g.id}`}>{g.played_at.slice(0, 10)}</a>
+                    <span className="sub">{g.time_class}</span>
                   </td>
                   <td>
                     <span className={`piece-${g.color}`} /> {opponent(g)}
@@ -102,16 +110,24 @@ export function GameList() {
                       ) : null,
                     )}
                   </td>
-                  <td>{analysisStatusText(t, g)}</td>
+                  <td>
+                    {g.analysis_status === 'done' ? (
+                      <span className="muted">{analysisStatusText(t, g)}</span>
+                    ) : (
+                      <span className={`pill status-${g.analysis_status}`}>{analysisStatusText(t, g)}</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="pager">
-            <button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('games.prev')}</button>
-            <span>{t('games.page', { page: page + 1, pages })}</span>
-            <button disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('games.next')}</button>
-          </div>
+          {pages > 1 && (
+            <div className="pager">
+              <button className="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('games.prev')}</button>
+              <span className="muted small">{t('games.page', { page: page + 1, pages })}</span>
+              <button className="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('games.next')}</button>
+            </div>
+          )}
         </>
       )}
       {importing && <ImportDialog onClose={() => setImporting(false)} onImported={load} />}

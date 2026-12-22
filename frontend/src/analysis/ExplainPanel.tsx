@@ -222,9 +222,9 @@ export function ExplainPanel({
     <section className="explain" aria-label={t('explain.title')}>
       <div className="explain-head">
         <h3>{t('explain.title')}</h3>
-        <div role="group" aria-label={t('explain.title')}>
+        <div className="segmented" role="group" aria-label={t('explain.title')}>
           {DEPTHS.map((d) => (
-            <button key={d} className={d === depth ? 'active' : ''} aria-pressed={d === depth} onClick={() => setChosen(d)}>
+            <button key={d} aria-pressed={d === depth} onClick={() => setChosen(d)}>
               {t(`explain.depth.${d}`)}
             </button>
           ))}

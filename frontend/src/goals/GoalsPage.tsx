@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { GapAnalysis, GapMetric, Goal, GoalInput } from '../api/types'
 import { errorText } from '../lib/errors'
+import { ConfirmDialog } from '../lib/Dialog'
 import { formatMetric } from '../lib/metrics'
 
 function defaultDeadline(): string {
@@ -181,7 +182,7 @@ function GoalView({ goal, onAbandon }: { goal: Goal; onAbandon: () => void }) {
           <p className="muted small">{t('goals.legend')}</p>
         </>
       )}
-      <button className="link" onClick={onAbandon}>{t('goals.abandon')}</button>
+      <button className="danger sm" onClick={onAbandon}>{t('goals.abandon')}</button>
     </div>
   )
 }
@@ -196,8 +197,9 @@ export function GoalsPage() {
   }, [t])
   useEffect(load, [load])
 
+  const [confirming, setConfirming] = useState<number | null>(null)
   const abandon = async (id: number) => {
-    if (!window.confirm(t('goals.abandonConfirm'))) return
+    setConfirming(null)
     await api.abandonGoal(id).catch(() => {})
     load()
   }
@@ -208,8 +210,17 @@ export function GoalsPage() {
       <p className="muted">{t('goals.intro')}</p>
       {error && <p className="error">{error}</p>}
       {goals === null && !error && <p>{t('common.loading')}</p>}
-      {goals?.map((g) => <GoalView key={g.goal_id} goal={g} onAbandon={() => void abandon(g.goal_id)} />)}
+      {goals?.map((g) => <GoalView key={g.goal_id} goal={g} onAbandon={() => setConfirming(g.goal_id)} />)}
       {goals !== null && goals.length === 0 && <GoalForm onCreated={(g) => setGoals([g])} />}
+      {confirming !== null && (
+        <ConfirmDialog
+          danger
+          title={t('goals.abandonConfirm')}
+          confirmLabel={t('goals.abandon')}
+          onConfirm={() => void abandon(confirming)}
+          onCancel={() => setConfirming(null)}
+        />
+      )}
     </div>
   )
 }
