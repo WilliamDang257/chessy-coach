@@ -26,6 +26,19 @@ class MigrationError(RuntimeError):
     pass
 
 
+class SchemaTooNew(MigrationError):
+    """DB do bản app mới hơn tạo (schema cao hơn migration cuối cùng bản này biết): không mở để tránh hỏng
+    dữ liệu, ví dụ khi người dùng cài lại bản cũ sau khi đã cập nhật."""
+
+    def __init__(self, found: int, known: int) -> None:
+        super().__init__(
+            f"Dữ liệu được tạo bởi bản ChessCoach mới hơn (schema {found}, bản này chỉ biết tới {known})."
+            " Hãy cài bản mới nhất."
+        )
+        self.found = found
+        self.known = known
+
+
 @dataclass(frozen=True)
 class Migration:
     version: int
@@ -92,6 +105,9 @@ def migrate(
     """Chạy các migration còn thiếu; trả về phiên bản schema sau khi chạy."""
     pending_all = migrations if migrations is not None else list_migrations()
     current = schema_version(conn)
+    known = max((m.version for m in pending_all), default=0)
+    if current > known:
+        raise SchemaTooNew(current, known)
     pending = [m for m in pending_all if m.version > current]
     if not pending:
         return current
@@ -139,6 +155,21 @@ def _split_sql(sql: str) -> list[str]:
 def _strip_comments(sql: str) -> str:
     lines = [ln for ln in sql.splitlines() if not ln.strip().startswith("--")]
     return "\n".join(lines).strip()
+
+
+def check_schema(db_path: Path) -> None:
+    """Ném ``SchemaTooNew`` nếu DB có sẵn do bản app mới hơn tạo. Gọi trước khi khởi động server để
+    lỗi hiện lên cửa sổ app (lỗi trong lifespan của uvicorn chỉ được ghi log)."""
+    if not db_path.is_file():
+        return
+    conn = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
+    try:
+        current = schema_version(conn)
+    finally:
+        conn.close()
+    known = max((m.version for m in list_migrations()), default=0)
+    if current > known:
+        raise SchemaTooNew(current, known)
 
 
 def open_database(db_path: Path) -> sqlite3.Connection:

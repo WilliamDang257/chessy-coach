@@ -85,7 +85,7 @@ chesscoach/
 4. `npm run build` xuất giao diện vào `backend/ui/` (không commit); backend phục vụ thư mục này khi chạy không qua Vite và khi đóng gói.
 5. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `<repo>\\.venv\\Scripts\\python.exe` với `args: ["-m", "mcp_server", "--dev"]` (`--dev` đọc `runtime.json` trong `.devdata`; `--lang en` chọn ngôn ngữ mẫu câu lệnh khi app chưa mở). Bản đóng gói: `dist\\ChessCoach\\chesscoach-mcp.exe`, cùng thư mục `_internal` với app. Khi app chưa mở, `tools/list` vẫn trả danh mục đóng gói kèm và mọi lời gọi trả lỗi `app_not_running`; app mở lại (cổng, token mới) thì lời gọi kế tiếp tự nhận `runtime.json` mới.
 6. `pytest` cho backend; `npm test`, `npm run lint`, `npm run typecheck` cho frontend.
-7. Đóng gói: `pip install -e .[package]` rồi `powershell -ExecutionPolicy Bypass -File packaging/build.ps1` (build frontend, PyInstaller `--onedir` → `dist/ChessCoach/ChessCoach.exe`, cổng ngẫu nhiên, cửa sổ pywebview). `packaging/shortcut.ps1` tạo lối tắt trên Desktop. Chạy thử bản desktop từ mã nguồn: `python -m backend.desktop`.
+7. Đóng gói: `pip install -e .[package]` rồi `powershell -ExecutionPolicy Bypass -File packaging/build.ps1` (build frontend, PyInstaller `--onedir` → `dist/ChessCoach/ChessCoach.exe`, cổng ngẫu nhiên, cửa sổ pywebview). `packaging/installer.iss` tạo trình cài (lối tắt Start Menu và Desktop). Chạy thử bản desktop từ mã nguồn: `python -m backend.desktop`.
 
 ## Mô hình tiến trình và luồng
 

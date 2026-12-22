@@ -38,6 +38,7 @@ from backend.core.paths import (
     write_runtime,
 )
 from backend.core.secrets_store import KeyringStore
+from backend.db.database import SchemaTooNew, check_schema
 
 log = logging.getLogger(__name__)
 UI_DIR = APP_ROOT / "backend" / "ui"  # frontend đã build (vite build) đặt ở đây khi đóng gói
@@ -132,6 +133,11 @@ async def serve(dev: bool, port: int | None, on_ready: ReadyCallback | None = No
         else:
             print("ChessCoach đang chạy.", file=sys.stderr)
         return
+    try:
+        check_schema(ddir / "chesscoach.db")
+    except SchemaTooNew:
+        lock.release()
+        raise
     token = os.environ.get("CHESSCOACH_DEV_TOKEN") if dev else None
     ctx = AppContext(cfg=cfg, data_dir=ddir, secrets=KeyringStore(), token=token or new_token())
     sock = _bind(port if port is not None else (cfg.server.dev_port if dev else 0))

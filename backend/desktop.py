@@ -22,8 +22,10 @@ import uvicorn
 
 from backend import __version__
 from backend.app import serve
+from backend.core.config import get_config
 from backend.core.paths import data_dir, read_runtime
 from backend.core.updates import EXIT_FOR_UPDATE
+from backend.db.database import SchemaTooNew
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +34,7 @@ TITLE = "ChessCoach"
 STARTUP_TIMEOUT_S = 30 * 60
 STATUS_EVERY_S = 5
 UPDATE_CLOSE_DELAY_S = 1.0
+RELEASES_URL = f"https://github.com/{get_config().updates.repo}/releases/latest"
 
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
 body{{font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;
@@ -162,6 +165,16 @@ def _load(window: object, threads: list[ServerThread]) -> None:
         thread = ServerThread()
         threads.append(thread)
         thread.start()
+    if isinstance(thread.error, SchemaTooNew):
+        window.load_html(  # type: ignore[attr-defined]
+            _page(
+                f"<h2>Cần cài bản ChessCoach mới hơn</h2><p>{html.escape(str(thread.error))}</p>"
+                f'<p>Tải bản mới nhất tại <code>{RELEASES_URL}</code>. Dữ liệu của bạn vẫn còn nguyên.</p>'
+                "<p><i>Your data was created by a newer ChessCoach. Install the latest version from the"
+                " link above; your data is safe.</i></p>"
+            )
+        )
+        return
     logs = html.escape(str(data_dir() / "logs" / "app.log"))
     reason = html.escape(repr(thread.error)) if thread.error else "timeout"
     window.load_html(  # type: ignore[attr-defined]

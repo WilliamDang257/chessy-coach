@@ -115,3 +115,37 @@ def test_server_thread_notices_existing_instance_exit(data_dir: Path) -> None:
         finally:
             lock.release()
     assert thread.other_gone
+
+
+async def test_serve_refuses_db_from_newer_app(data_dir: Path) -> None:
+    """DB do bản mới hơn tạo: serve() ném ``SchemaTooNew`` (hiện lên cửa sổ) và nhả khóa."""
+    import sqlite3
+
+    from backend.db.database import SchemaTooNew, list_migrations
+
+    conn = sqlite3.connect(data_dir / "chesscoach.db")
+    conn.execute(f"PRAGMA user_version = {len(list_migrations()) + 5}")
+    conn.close()
+    with pytest.raises(SchemaTooNew):
+        await app_module.serve(False, None, on_ready=lambda *_: None)
+    lock = InstanceLock(data_dir)
+    lock.acquire()  # khóa đã được nhả
+    lock.release()
+
+
+def test_load_shows_newer_version_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend import desktop
+    from backend.db.database import SchemaTooNew
+
+    class Window:
+        html = ""
+
+        def load_html(self, text: str) -> None:
+            self.html = text
+
+    thread = ServerThread()
+    thread.error = SchemaTooNew(9, 8)
+    monkeypatch.setattr(thread, "wait_ready", lambda *_a, **_k: False)
+    window = Window()
+    desktop._load(window, [thread])
+    assert "bản ChessCoach mới hơn" in window.html and desktop.RELEASES_URL in window.html

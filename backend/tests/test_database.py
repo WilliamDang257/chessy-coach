@@ -6,6 +6,8 @@ import pytest
 from backend.db.database import (
     Migration,
     MigrationError,
+    SchemaTooNew,
+    check_schema,
     connect,
     list_migrations,
     migrate,
@@ -34,6 +36,23 @@ def test_migrate_is_idempotent(tmp_path: Path) -> None:
     v1 = schema_version(open_database(db))
     assert migrate(connect(db), db) == v1
     assert not list(tmp_path.glob("*.bak-*"))  # không có gì để chạy thì không sao lưu
+
+
+def test_refuses_db_from_newer_app(tmp_path: Path) -> None:
+    db = tmp_path / "chesscoach.db"
+    check_schema(db)  # chưa có DB: không sao
+    conn = open_database(db)
+    check_schema(db)  # đúng phiên bản: không sao
+    newer = len(list_migrations()) + 1
+    conn.execute(f"PRAGMA user_version = {newer}")
+    conn.close()
+    with pytest.raises(SchemaTooNew) as exc:
+        check_schema(db)
+    assert exc.value.found == newer and "mới hơn" in str(exc.value)
+    with pytest.raises(SchemaTooNew):
+        open_database(db)
+    assert schema_version(connect(db)) == newer  # không đụng vào dữ liệu
+    assert not list(tmp_path.glob("*.bak-*"))
 
 
 def test_backup_before_upgrade_and_restore_on_failure(tmp_path: Path) -> None:
