@@ -87,7 +87,8 @@ export function CoachPanel({
       <h3>{t('coach.title')}</h3>
       <button className="primary" onClick={() => void copy(t('coach.opener', { id: gameId }))}>
         {t('coach.ask')}
-      </button>
+      </button>{' '}
+      <span className="muted">{t('coach.gameId', { id: gameId })}</span>
       {copied &&
         (copied.ok ? (
           <p className="muted">{t('coach.copied', { text: copied.text })}</p>
@@ -114,7 +115,6 @@ export function CoachPanel({
         )}
       </p>
       {pack && <p className={pack.ok ? 'muted' : 'notice'}>{pack.text}</p>}
-
 
       {questions.length > 0 && (
         <>

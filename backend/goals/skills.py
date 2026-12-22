@@ -10,6 +10,7 @@ import asyncio
 import io
 import logging
 import sqlite3
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,23 @@ log = logging.getLogger(__name__)
 
 SNAPSHOT_TIME_CLASSES = ("blitz", "rapid", "classical")
 SNAPSHOT_PLATFORMS = ("chesscom", "lichess", "all")
+
+# Cache kết quả ``user_skills`` (phát lại PGN + bootstrap: ~1 s). Khóa gồm danh sách ván trong cửa sổ nên ván
+# mới vào cửa sổ tự đổi khóa; ván phân tích lại (cùng id) thì ``invalidate_skills_cache`` từ sự kiện
+# ``game_analyzed``. DB trong bộ nhớ (test) không cache.
+_SKILLS_CACHE: dict[tuple[Any, ...], tuple[list[SkillValue], int]] = {}
+_SKILLS_CACHE_MAX = 32
+_SKILLS_LOCK = threading.Lock()
+
+
+def invalidate_skills_cache() -> None:
+    with _SKILLS_LOCK:
+        _SKILLS_CACHE.clear()
+
+
+def _db_file(conn: sqlite3.Connection) -> str:
+    row = conn.execute("PRAGMA database_list").fetchone()
+    return str(row[2] or "")
 
 
 @dataclass(frozen=True)
@@ -162,10 +180,31 @@ def stats_from_rows(
 
 
 def user_skills(
-    conn: sqlite3.Connection, cfg: AppConfig, *, platform: str, time_class: str
+    conn: sqlite3.Connection, cfg: AppConfig, *, platform: str, time_class: str, size: int | None = None
 ) -> tuple[list[SkillValue], int]:
-    """Chỉ số hiện tại kèm khoảng tin cậy 80%; trả (chỉ số, số ván trong cửa sổ)."""
-    ids = window_game_ids(conn, platform=platform, time_class=time_class, size=cfg.metrics.window_games)
+    """Chỉ số hiện tại kèm khoảng tin cậy 80%; trả (chỉ số, số ván trong cửa sổ).
+
+    ``size``: số ván của cửa sổ, mặc định ``metrics.window_games`` (cửa sổ chuẩn để so với mức chuẩn).
+    """
+    window = cfg.metrics.window_games if size is None else size
+    ids = window_game_ids(conn, platform=platform, time_class=time_class, size=window)
+    db_file = _db_file(conn)
+    key = (db_file, id(cfg), platform, time_class, tuple(ids))
+    if db_file:
+        with _SKILLS_LOCK:
+            hit = _SKILLS_CACHE.get(key)
+        if hit is not None:
+            return list(hit[0]), hit[1]
+    result = _compute_skills(conn, cfg, ids)
+    if db_file:
+        with _SKILLS_LOCK:
+            if len(_SKILLS_CACHE) >= _SKILLS_CACHE_MAX:
+                _SKILLS_CACHE.pop(next(iter(_SKILLS_CACHE)))
+            _SKILLS_CACHE[key] = result
+    return list(result[0]), result[1]
+
+
+def _compute_skills(conn: sqlite3.Connection, cfg: AppConfig, ids: list[int]) -> tuple[list[SkillValue], int]:
     stats = [s for s in (stats_for_game(conn, gid, cfg) for gid in ids) if s is not None]
     values = window_metrics(stats)
     ci = bootstrap(stats, size=len(stats), draws=cfg.metrics.bootstrap_draws, quantiles=(0.1, 0.9))
@@ -222,6 +261,7 @@ class SkillService:
         bus.subscribe("game_analyzed", self.on_game_analyzed)
 
     async def on_game_analyzed(self, data: dict[str, Any]) -> None:
+        invalidate_skills_cache()
         await asyncio.to_thread(self.snapshot_for_game, int(data["game_id"]))
 
     def snapshot_for_game(self, game_id: int) -> None:

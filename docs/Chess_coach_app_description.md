@@ -18,6 +18,8 @@ Dec 8, 2026 · @Willy
 - Bảng phân tích top 3 nước kèm chuỗi nước và thanh đánh giá, như bảng phân tích của Lichess, khi xem lại ván hoặc bất kỳ thế cờ nào.
 - Đặt mục tiêu Elo và đo khoảng cách theo từng kỹ năng và từng giai đoạn ván so với mức chuẩn (giá trị cốt lõi).
 - Trang “Cải thiện” trả lời ba câu: tôi kém phần nào, nên cải thiện gì trước, luyện puzzle nào; kèm thẻ ôn lặp lại giãn cách cho các thế cờ từng sai.
+- Ghi chú nước đi: trên trang ván, người dùng ghi lại mục đích (tấn công, phòng thủ, kế hoạch…), mức tự tin và suy nghĩ khi đi một nước. App đối chiếu ghi chú với đánh giá của Stockfish để chỉ ra lối chơi (thiên về loại nước nào), loại ý định hay dẫn tới sai lầm, và chênh lệch giữa mức tự tin với kết quả; Claude đọc ghi chú để chẩn đoán tư duy sát hơn.
+- Trang “Hồ sơ” (Profile) tổng hợp thông số của người chơi trên các ván đã phân tích gần nhất (mặc định 100 ván): Elo, độ chính xác, tỷ lệ blunder, chất lượng nước đi theo giai đoạn, các chỉ số kỹ năng so với mức chuẩn, xu hướng, kết quả theo màu quân và khai cuộc. App không phân tích bù ván cũ cho trang này: số liệu đến từ ván đã phân tích và các ván mới.
 - Phiên hỏi đáp riêng cho mỗi ván trong Claude Desktop; Claude biết người dùng đang xem ván nào, nước thứ mấy, và ghi bài học ngược vào app.
 - Giao diện tiếng Việt và tiếng Anh; thuật ngữ cờ giữ nguyên tiếng Anh khi cần.
 
@@ -327,7 +329,7 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `get_progress` | Mục tiêu | `goal_id`, `period` | Xu hướng chỉ số, Elo trên từng nền tảng, số bài đã làm so với gợi ý của tuần, dự báo so với thời hạn |
 | `get_current_view` | Phiên | (không) | Ván và nước đang xem trong app: `game_id`, `ply`, FEN, nước đã đi, điểm |
 | `get_game` | Phiên | `game_id`, `full?` | Game digest (mặc định) hoặc PGN đầy đủ khi `full=true`; kèm `platform`, Elo hai bên |
-| `list_mistakes` | Phiên | `game_id`, `limit?` (mặc định 5) | Sai lầm lớn nhất: nước, mức tụt điểm, nước tốt nhất, motif |
+| `list_mistakes` | Phiên | `game_id`, `limit?` (mặc định 5) | Sai lầm lớn nhất: nước, mức tụt điểm, nước tốt nhất, motif; ghi chú của người dùng tại nước đó nếu có |
 | `save_session_note` | Phiên | `game_id`, `summary`, `lessons[]`, `review_plies[]?`, `asked_questions[]?`, `mindset_updates[]?` (ply, nhãn, xác nhận/sửa) | Mã ghi chú; tạo thẻ ôn cho các nước được chọn; cập nhật nhãn tư duy |
 | `get_engine_lines` | Phân tích | `fen` hoặc `game_id` + `ply`; `move?`; `n` (1–5) | Top n biến (≤ 8 nước) kèm điểm; nếu có `move` thì kèm đánh giá nước đó và mức tụt điểm |
 | `explain_move` | Phân tích | game\_id + ply, hoặc fen + move; depth (short / medium / deep) | Sự kiện theo 5 tầng (trực tiếp, chiến thuật, thế cờ, kế hoạch, nguyên tắc) và nhãn tư duy nếu là nước sai; khoảng 500–900 token |
@@ -335,7 +337,7 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `verify_line` | Kiến thức | moves (SAN); fen? (mặc định thế ban đầu) | Từng nước: hợp lệ, tên khai cuộc, độ phổ biến; đánh giá engine cuối chuỗi; nước đầu tiên bị coi là sai |
 | `detect_motifs` | Phân tích | `fen`, `line` | Motif kèm ô và quân liên quan |
 | `lookup_knowledge` | Kiến thức | `fen?`, `question?`, `parts[]` (opening, stats, books, tablebase), `elo_band?` | Kết quả đã gộp: tên khai cuộc/biến/ECO, nước rời lý thuyết, thống kê nước và tỷ lệ thắng, ≤ 3 đoạn sách kèm nguồn, kết quả tablebase |
-| `get_player_profile` | Cá nhân | `platform?` | Điểm yếu chính, khai cuộc hay thua, lịch sử Elo rút gọn trên từng nền tảng; `coach_prefs`, `rules_version` |
+| `get_player_profile` | Cá nhân | `platform?` | Điểm yếu chính, khai cuộc hay thua, lịch sử Elo rút gọn trên từng nền tảng; tóm tắt ghi chú nước đi (lối chơi, nhận định); `coach_prefs`, `rules_version` |
 | `compare_with_past` | Cá nhân | `game_id` | Ván trước cùng khai cuộc hoặc cùng loại sai lầm, số lần lặp lại |
 | `get_puzzles` | Cá nhân | `themes[]`, `rating_min`, `rating_max`, `count` | Bài tập: FEN, lời giải, độ khó, chủ đề |
 
@@ -354,6 +356,8 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `GET` | `/benchmarks?band=` | Mức chuẩn của một dải Elo |
 | `POST` | `/sync?platform=chesscom\|lichess` | Đồng bộ ván và Elo từ một hoặc cả hai nền tảng |
 | `GET` | `/ratings?platform=&time_class=` | Lịch sử Elo |
+| `GET` | `/games?limit=&offset=&platform=&exclude_time_class=&bookmarked=` | Danh sách ván, mới nhất trước; `exclude_time_class` (lặp được) ẩn thể thức khỏi danh sách, ván vẫn ở DB; `bookmarked=true` chỉ lấy ván đã đánh dấu; trả `total`, `hidden` (số ván bị ẩn), `items` (mỗi ván có `bookmark`) |
+| `PUT/DELETE` | `/games/{id}/bookmark` | Đánh dấu ván để xem lại hoặc phân tích sâu sau (kèm ghi chú ngắn) / bỏ đánh dấu |
 | `POST` | `/games/import` | Nhập một hoặc nhiều ván từ file PGN (chống trùng như đồng bộ) |
 | `WS` | `/analysis/stream` | Top 3 biến cập nhật liên tục |
 | `GET` | `/moves/explain?game_id=&ply=&depth=` hoặc `?fen=&move=&depth=` | Giải thích 5 tầng và nhãn tư duy (nguồn cho explain\_move) |
@@ -373,7 +377,9 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `GET/POST` | `/puzzles/status` · `/puzzles/import` | Trạng thái kho puzzle; nạp file puzzle Lichess (chạy nền, có tiến độ) |
 | `GET` | `/puzzles?themes=&exclude=&rating_min=&rating_max=&count=` | Bộ puzzle theo bộ lọc (nguồn cho get\_puzzles) |
 | `POST` | `/puzzles/{id}/attempt` · `GET` `/puzzles/ratings` | Ghi lượt giải, cập nhật Elo puzzle theo nhóm chủ đề |
-| `GET` | `/profile` | Hồ sơ người chơi |
+| `GET/PUT/DELETE` | `/games/{id}/move-notes` · `/games/{id}/move-notes/{ply}` | Ghi chú nước đi của người dùng (mục đích, mức tự tin, suy nghĩ) |
+| `GET` | `/move-notes/summary?platform=&time_class=&games=` | Tổng hợp ghi chú: lối chơi, ý định hay sai, tự tin so với kết quả, đề xuất |
+| `GET` | `/profile?platform=&time_class=&games=` | Hồ sơ người chơi (trang “Hồ sơ”): Elo, độ chính xác, chất lượng nước đi, chỉ số kỹ năng so với mức chuẩn, xu hướng, kết quả, khai cuộc |
 | `GET/PUT` | `/settings` | Username Chess.com và Lichess, token, ngôn ngữ (vi/en), ngưỡng phân loại nước, trọng số kỹ năng, coach\_prefs (độ sâu giải thích, phong cách luyện, giọng), bộ lọc puzzle |
 | `GET` | `/tips/params` | Các ngưỡng đang dùng (độ sâu, ngưỡng phân loại, giai đoạn, nhãn tư duy…) để trang “Mẹo & thuật ngữ” giải thích bằng số thật |
 
@@ -430,6 +436,7 @@ Bảng dưới là tóm tắt; DDL trong `docs/technical-design.md` là chuẩn.
 | `move_analysis` | Kết quả Stockfish của app cho từng nước | `game_id`, `ply`, `is_user_move`, `phase`, `epd_before`, `move_uci`, `best_uci`, `cp_*`/`mate_*` (tốt nhất, tốt thứ hai, đã đi), `wp_best`, `wp_second`, `wp_played`, `wp_drop`, `class`, `missed_tactic`, `motifs`, `top_lines`, `clock_ms`, `engine_version`, `depth` |
 | `game_digests` | Bản tóm tắt ván tính sẵn cho Claude | `game_id`, `json` (khai cuộc, nước rời lý thuyết, diễn biến điểm, bước ngoặt, sai lầm, kiến thức liên quan), `built_at` |
 | `mistakes` | Sai lầm đã gắn nhãn | `id`, `game_id`, `ply`, `phase`, `eco`, `motif`, `kind` (inaccuracy/mistake/blunder/missed\_tactic), `mindset`, `mindset_confidence`, `mindset_feedback`, `mindset_user_label`, `mindset_user_note`, `comment` |
+| `game_bookmarks` | Ván người dùng đánh dấu để xem lại hoặc phân tích sâu sau | `game_id`, `note`, `created_at`, `updated_at` |
 | `session_notes` | Bài học từ phiên hỏi đáp | `id`, `game_id`, `created_at`, `summary`, `lessons`, `review_plies`, `asked_questions`, `chat_url` |
 | `current_view` | Thế cờ đang xem | kind (game / puzzle / analysis), ref\_id, ply, fen, updated\_at |
 | `review_cards` | Thẻ ôn tập FSRS | `id`, `epd`, `answer_moves`, `kind` (mistake/opening/puzzle), `source` (app/claude/coach), `mistake_id`, `repertoire_id`, `due`, `stability`, `difficulty`, `reps`, `lapses` |
@@ -681,7 +688,7 @@ Xây theo 7 giai đoạn; mỗi giai đoạn kết thúc bằng một bản dùn
 2. **Kiểm chứng giá trị (M6 bản thô):** bộ trích đặc trưng, `explain_move` tầng 1–3 và nhãn tư duy chạy bằng script trên 20 blunder thật, so với Chess.com Coach; kiểm tra quy tắc tư duy trên khoảng 50 sai lầm gắn nhãn tay. **Cổng quyết định:** lời giải thích phải rõ ràng hơn thì mới đầu tư tiếp vào hướng này; nếu không, chỉnh bộ trích đặc trưng trước.
 3. **Chỉ số, mức chuẩn và hồ sơ khai cuộc (M11 phần 1):** bộ chỉ số kỹ năng theo giai đoạn; `tools/benchmark_builder` dựng bảng mức chuẩn và hồ sơ khai cuộc từ kho Lichess; trang “Mục tiêu” (đặt mục tiêu trong app, hiện tại so với mức chuẩn).
 4. **Kết nối Claude (M3):** tool registry trong backend, MCP server (proxy) với 17 công cụ và ngân sách token, game digest, câu hỏi gợi ý, `explain_move` đủ 5 tầng, bộ quy tắc AI coach có phiên bản (`backend/coach/rules/`, `GET /coach/rules`), Project “Huấn luyện cờ” và các mẫu câu lệnh.
-5. **Cải thiện và luyện tập (M11 phần 2, M6, M9):** bộ chọn trọng tâm theo quy tắc, trang “Cải thiện”, kho puzzle với bộ lọc, Elo puzzle theo chủ đề, repertoire suy ra từ ván, thẻ ôn FSRS, hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, tùy biến `coach_prefs`. Vòng lặp cốt lõi hoàn chỉnh.
+5. **Cải thiện và luyện tập (M11 phần 2, M6, M9):** bộ chọn trọng tâm theo quy tắc, trang “Cải thiện”, trang “Hồ sơ”, kho puzzle với bộ lọc, Elo puzzle theo chủ đề, repertoire suy ra từ ván, thẻ ôn FSRS, hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, tùy biến `coach_prefs`. Vòng lặp cốt lõi hoàn chỉnh.
 6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase.
 7. **Chia sẻ và phát hành (M12):** chat trong app với API key riêng, kiểm tra câu trả lời tự động, giới hạn chi phí, chế độ không dùng LLM; kiểm tra bản mới qua GitHub Releases; file `.mcpb`; đóng gói kèm giấy phép GPLv3 và link mã nguồn.
 

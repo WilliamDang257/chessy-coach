@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chessboard } from 'react-chessboard'
+import { BOARD_THEME } from '../board/theme'
+import { useClickMove } from '../board/useClickMove'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { GameDetail, Mistake, MoveAnalysis, Score } from '../api/types'
+import type { GameDetail, MoveNote, Mistake, MoveAnalysis, Score } from '../api/types'
 import { AnalysisPanel } from '../analysis/AnalysisPanel'
 import { ExplainPanel } from '../analysis/ExplainPanel'
 import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
 import { EvalBar } from '../board/EvalBar'
+import { BookmarkControl } from './BookmarkControl'
 import { CoachPanel } from './CoachPanel'
 import { MindsetFeedback } from './MindsetFeedback'
+import { MoveNotePanel } from './MoveNotePanel'
 import { toWhite } from '../lib/evaluation'
 import { checkRetryMove, commentParams, fenAt, moveNumberLabel, uciSquares } from '../lib/game'
 import { errorText } from '../lib/errors'
@@ -16,7 +20,13 @@ import { analysisStatusText } from '../lib/status'
 import { Icon } from '../lib/icons'
 
 type Arrow = { startSquare: string; endSquare: string; color: string }
-type Retry = { ply: number; feedback: { kind: 'correct' | 'wrong'; san: string } | null; revealed: boolean }
+type RetryFeedback = { kind: 'correct' | 'wrong'; san: string; uci: string; fen: string }
+/** `shown`: nước vừa thử đang hiện trên bàn (nước sai tự trả về thế cũ sau RETRY_UNDO_MS). */
+type Retry = { ply: number; feedback: RetryFeedback | null; shown: boolean; revealed: boolean }
+
+const RETRY_UNDO_MS = 1200
+/** Cuộn chuột trên bàn: tối thiểu giữa hai lần chuyển nước (ms). */
+const WHEEL_STEP_MS = 70
 
 const BAD = new Set(['inaccuracy', 'mistake', 'blunder'])
 
@@ -45,6 +55,25 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   const [flipped, setFlipped] = useState(false)
   const [live, setLive] = useState(false)
   const [retry, setRetry] = useState<Retry | null>(null)
+  const [notes, setNotes] = useState<Map<number, MoveNote>>(new Map())
+
+  useEffect(() => {
+    let cancelled = false
+    api.moveNotes(id).then(
+      (list) => !cancelled && setNotes(new Map(list.map((n) => [n.ply, n]))),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+  const onNoteSaved = (p: number, note: MoveNote | null) =>
+    setNotes((prev) => {
+      const next = new Map(prev)
+      if (note) next.set(p, note)
+      else next.delete(p)
+      return next
+    })
 
   const load = useCallback(() => {
     api.game(id).then(setGame, (e: unknown) => setError(errorText(t, e)))
@@ -82,8 +111,17 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   const byPly = useMemo(() => new Map((game?.analysis ?? []).map((a) => [a.ply, a])), [game])
   const mistakeByPly = useMemo(() => new Map((game?.mistakes ?? []).map((m) => [m.ply, m])), [game])
 
-  const boardFen = game ? fenAt(game, retry ? retry.ply - 1 : ply) : null
+  const baseFen = game ? fenAt(game, retry ? retry.ply - 1 : ply) : null
+  const boardFen = retry?.shown && retry.feedback ? retry.feedback.fen : baseFen
   const liveState = useLiveAnalysis(live && boardFen ? boardFen : null)
+
+  // Nước sai: để người dùng thấy quân đã đi rồi trả về thế cũ để thử tiếp.
+  const undoWrong = retry?.shown && retry.feedback?.kind === 'wrong'
+  useEffect(() => {
+    if (!undoWrong) return
+    const timer = window.setTimeout(() => setRetry((r) => (r ? { ...r, shown: false } : r)), RETRY_UNDO_MS)
+    return () => window.clearTimeout(timer)
+  }, [undoWrong, retry?.feedback])
 
   // Báo cho backend thế cờ đang xem (để coach biết ngữ cảnh); bỏ qua lỗi.
   useEffect(() => {
@@ -106,12 +144,55 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
     return () => window.removeEventListener('keydown', onKey)
   }, [total, retry])
 
+  const retryAnalysis = retry ? byPly.get(retry.ply) : undefined
+  // Thả quân: chấm nước tại thế trước nước sai (không phải thế đang hiện), rồi hiện nước vừa đi trên bàn.
+  const onPieceDrop = ({ sourceSquare, targetSquare }: { sourceSquare: string; targetSquare: string | null }) => {
+    if (!retry || !retryAnalysis || !targetSquare || !baseFen) return false
+    const outcome = checkRetryMove(baseFen, sourceSquare, targetSquare, retryAnalysis)
+    if (outcome.kind === 'illegal') return false
+    setRetry({ ...retry, feedback: outcome, shown: true })
+    return true
+  }
+  const click = useClickMove(baseFen ?? '', retry !== null && !retry.shown, onPieceDrop)
+
+  // Cuộn chuột trên bàn cờ để đi tới/lùi nước (không áp dụng khi đang thử lại).
+  const boardRef = useRef<HTMLDivElement>(null)
+  const wheelAt = useRef(0)
+  const hasBoard = game !== null
+  useEffect(() => {
+    const el = boardRef.current
+    if (!el || retry) return
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY === 0) return
+      e.preventDefault()
+      const now = performance.now()
+      if (now - wheelAt.current < WHEEL_STEP_MS) return
+      wheelAt.current = now
+      setPly((p) => (e.deltaY > 0 ? Math.min(total, p + 1) : Math.max(0, p - 1)))
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [hasBoard, retry, total])
+
+  // Giữ nước đang xem trong tầm nhìn của danh sách nước (chỉ cuộn danh sách, không cuộn cả cột).
+  const moveListRef = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const list = moveListRef.current
+    const item = list?.querySelector<HTMLElement>('.move.current')
+    if (!list || !item) {
+      if (list && ply === 0) list.scrollTop = 0
+      return
+    }
+    const top = item.offsetTop - list.offsetTop
+    if (top < list.scrollTop) list.scrollTop = top - 6
+    else if (top + item.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + item.offsetHeight - list.clientHeight + 6
+  }, [ply, hasBoard])
+
   if (error) return <p className="error">{error}</p>
   if (!game || !boardFen) return <p className="muted">{t('common.loading')}</p>
 
   const current: MoveAnalysis | undefined = byPly.get(ply)
   const currentMistake: Mistake | undefined = mistakeByPly.get(ply)
-  const retryAnalysis = retry ? byPly.get(retry.ply) : undefined
 
   let evalScore: Score | null = null
   if (live && liveState.status === 'lines' && liveState.lines[0]) evalScore = liveState.lines[0]
@@ -134,23 +215,22 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   const squareStyles: Record<string, React.CSSProperties> = {}
   if (!retry && ply > 0) {
     const { from, to } = uciSquares(game.moves[ply - 1].uci)
-    squareStyles[from] = squareStyles[to] = { background: 'rgba(255,214,0,0.4)' }
+    squareStyles[from] = squareStyles[to] = { background: 'var(--sq-last-move)' }
   }
+  if (retry?.shown && retry.feedback) {
+    const { from, to } = uciSquares(retry.feedback.uci)
+    const background = retry.feedback.kind === 'correct' ? 'var(--sq-correct)' : 'var(--sq-wrong)'
+    squareStyles[from] = squareStyles[to] = { background }
+  }
+  Object.assign(squareStyles, click.squareStyles)
 
   const orientation = flipped ? (game.color === 'white' ? 'black' : 'white') : game.color
 
-  const onPieceDrop = ({ sourceSquare, targetSquare }: { sourceSquare: string; targetSquare: string | null }) => {
-    if (!retry || !retryAnalysis || !targetSquare) return false
-    const outcome = checkRetryMove(boardFen, sourceSquare, targetSquare, retryAnalysis)
-    if (outcome.kind === 'illegal') return false
-    setRetry({ ...retry, feedback: { kind: outcome.kind, san: outcome.san } })
-    return false // giữ nguyên thế cờ để người dùng thử tiếp
-  }
-
   const startRetry = (p: number) => {
     setPly(p)
-    setRetry({ ply: p, feedback: null, revealed: false })
+    setRetry({ ply: p, feedback: null, shown: false, revealed: false })
   }
+  const retrySolved = retry?.shown === true && retry.feedback?.kind === 'correct'
 
   return (
     <div className="game-view">
@@ -161,8 +241,13 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
         <span className="title">
           {game.white_name ?? '?'} – {game.black_name ?? '?'}{' '}
           <span className={`result-${game.result}`}>· {t(`result.${game.result}`)}</span>{' '}
-          <span className="muted">· {game.played_at.slice(0, 10)}</span>
+          <span className="muted">· {game.played_at.slice(0, 10)} · {t('game.gameId', { id: game.id })}</span>
         </span>
+        <BookmarkControl
+          gameId={game.id}
+          bookmark={game.bookmark}
+          onChange={(b) => setGame((g) => (g ? { ...g, bookmark: b } : g))}
+        />
         <button className="ghost" onClick={() => api.reanalyze(game.id).then(load, (e: unknown) => setError(errorText(t, e)))}>
           <Icon name="refresh" size={16} /> {t('game.reanalyze')}
         </button>
@@ -178,16 +263,19 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
         <div className="board-col">
           <div className="board-wrap">
             <EvalBar score={evalScore} orientation={orientation} />
-            <div className="board">
+            <div className="board" ref={boardRef}>
               <Chessboard
                 options={{
+                  ...BOARD_THEME,
                   id: 'review',
                   position: boardFen,
                   boardOrientation: orientation,
                   arrows,
                   squareStyles,
-                  allowDragging: retry !== null,
-                  onPieceDrop,
+                  allowDragging: retry !== null && !retry.shown,
+                  onPieceDrop: click.onPieceDrop,
+                  onSquareClick: click.onSquareClick,
+                  onPieceDrag: click.onPieceDrag,
                 }}
               />
             </div>
@@ -221,7 +309,11 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               {retry.feedback?.kind === 'correct' && <p className="ok">{t('retry.correct', { best: retryAnalysis.best_san })}</p>}
               {retry.feedback?.kind === 'wrong' && <p className="bad">{t('retry.wrong', { move: retry.feedback.san })}</p>}
               {retry.revealed && <p>{retryAnalysis.best_san}</p>}
-              <button onClick={() => setRetry({ ...retry, revealed: true })}>{t('retry.reveal')}</button>{' '}
+              {retrySolved ? (
+                <button onClick={() => setRetry({ ...retry, feedback: null, shown: false })}>{t('retry.again')}</button>
+              ) : (
+                <button onClick={() => setRetry({ ...retry, revealed: true })}>{t('retry.reveal')}</button>
+              )}{' '}
               <button onClick={() => setRetry(null)}>{t('retry.exit')}</button>
             </section>
           ) : (
@@ -234,9 +326,12 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
           )}
 
           {!retry && current?.is_user_move && <AddCardButton key={ply} gameId={game.id} ply={ply} />}
+          {!retry && current?.is_user_move && (
+            <MoveNotePanel key={`note-${ply}`} gameId={game.id} ply={ply} note={notes.get(ply)} onSaved={(n) => onNoteSaved(ply, n)} />
+          )}
           {!retry && ply > 0 && <ExplainPanel gameId={game.id} ply={ply} userIsWhite={game.color === 'white'} onRetry={startRetry} />}
 
-          <ol className="move-list">
+          <ol className="move-list" ref={moveListRef}>
             {game.moves.map((m) => {
               const a = byPly.get(m.ply)
               const badge = a?.is_user_move ? (a.missed_tactic ? 'missed_tactic' : BAD.has(a.class) ? a.class : null) : null
@@ -250,6 +345,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
                     title={badge ? t(`class.${badge}`) : undefined}
                   >
                     {m.san}
+                    {notes.has(m.ply) && <span className="note-mark" aria-label={t('notes.hasNote')}>✎</span>}
                   </button>
                 </li>
               )

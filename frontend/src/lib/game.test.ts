@@ -21,7 +21,7 @@ describe('game helpers', () => {
   it('grades retry moves against the stored best move', () => {
     const before = fenAt(GAME, 5)
     const a = GAME.analysis[0]
-    expect(checkRetryMove(before, 'd8', 'e7', a)).toEqual({ kind: 'correct', san: 'Qe7', uci: 'd8e7' })
+    expect(checkRetryMove(before, 'd8', 'e7', a)).toMatchObject({ kind: 'correct', san: 'Qe7', uci: 'd8e7' })
     expect(checkRetryMove(before, 'g8', 'f6', a)).toMatchObject({ kind: 'wrong', san: 'Nf6' })
     expect(checkRetryMove(before, 'e8', 'e6', a)).toEqual({ kind: 'illegal' })
   })

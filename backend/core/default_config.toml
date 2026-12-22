@@ -69,6 +69,22 @@ get_gap_analysis = 900
 get_engine_lines = 700
 get_progress = 800
 
+[profile]
+# Trang Hồ sơ (chỉ để hiển thị, không vào bảng mức chuẩn).
+default_games = 100                      # số ván đã phân tích gần nhất mặc định
+opening_min_games = 3                    # họ khai cuộc cần ít nhất x ván mới xếp hạng
+elo_history_days = 180                   # biểu đồ Elo
+trend_days = 90                          # xu hướng chỉ số (skill_snapshots)
+
+[notes]
+# Ghi chú nước đi: ngưỡng của các nhận định trong phần tổng hợp (backend/profile/move_notes.py).
+max_text_chars = 1000
+min_notes = 5                            # nhóm cần ít nhất x ghi chú mới nêu nhận định
+risky_error_rate = 0.25                  # intent có tỷ lệ mistake+blunder >= x
+overconfident_rate = 0.2                 # ghi "chắc chắn" mà tỷ lệ mistake+blunder >= x
+underconfident_good_rate = 0.8           # ghi "chưa chắc/đoán" mà tỷ lệ best+good >= x
+style_share = 0.4                        # intent chiếm >= x số ghi chú: lối chơi nổi bật
+
 [mindset]
 # Nhãn tư duy (backend/tactics/mindset.py). Nhãn chính = quy tắc khớp đầu tiên theo priority.
 priority = ["time_panic", "no_threat_check", "miscalculation", "greedy", "no_blunder_check",
@@ -124,7 +140,8 @@ weights.low_time_blunder_rate = [0.8, 0.8]
 
 [puzzles]
 url = "https://database.lichess.org/lichess_db_puzzle.csv.zst"  # kho puzzle Lichess (CC0), tải một lần
-batch_size = 20000                        # số puzzle mỗi transaction khi nạp
+batch_size = 50000                        # số puzzle mỗi transaction khi ghi vào file làm việc
+merge_chunk = 200000                     # số dòng mỗi transaction khi gộp vào DB chính (ngắn để app vẫn ghi được)
 rating_window = 150                       # lấy bài trong khoảng Elo puzzle của nhóm ± x
 min_popularity = 80                       # thang -100..100
 min_plays = 1000

@@ -1,12 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { GameList as GameListData, GameListItem, SyncStatus } from '../api/types'
+import type { GameBookmark, GameList as GameListData, GameListItem, SyncStatus } from '../api/types'
 import { errorText } from '../lib/errors'
 import { analysisStatusText } from '../lib/status'
+import { Icon } from '../lib/icons'
+import { BookmarkStar } from './BookmarkControl'
 import { ImportDialog } from './ImportDialog'
 
 const PAGE = 50
+const TIME_CLASSES = ['ultrabullet', 'bullet', 'blitz', 'rapid', 'classical', 'daily'] as const
+const HIDDEN_KEY = 'games.hiddenTimeClasses'
+const DEFAULT_HIDDEN = ['ultrabullet', 'bullet']
+
+/** Thể thức đang ẩn, lưu trong localStorage; mặc định ẩn bullet và ultrabullet. */
+function loadHidden(): string[] {
+  try {
+    const raw = window.localStorage.getItem(HIDDEN_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string')
+  } catch {
+    // localStorage hỏng hoặc không dùng được: về mặc định
+  }
+  return DEFAULT_HIDDEN
+}
 
 function opponent(g: GameListItem): string {
   const name = g.color === 'white' ? g.black_name : g.white_name
@@ -21,11 +38,32 @@ export function GameList() {
   const [notice, setNotice] = useState<string | null>(null)
   const [sync, setSync] = useState<SyncStatus | null>(null)
   const [importing, setImporting] = useState(false)
+  const [hidden, setHidden] = useState<string[]>(loadHidden)
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false)
 
   const load = useCallback(() => {
-    api.games({ limit: PAGE, offset: page * PAGE }).then(setData, (e: unknown) => setError(errorText(t, e)))
+    api
+      .games({ limit: PAGE, offset: page * PAGE, excludeTimeClasses: hidden, bookmarked: onlyBookmarked || undefined })
+      .then(setData, (e: unknown) => setError(errorText(t, e)))
     api.syncStatus().then(setSync, () => {})
-  }, [page, t])
+  }, [page, hidden, onlyBookmarked, t])
+
+  const setBookmark = (id: number, b: GameBookmark | null) => {
+    // Đang lọc “chỉ ván đã đánh dấu”: bỏ dấu thì tải lại để ván rời khỏi danh sách.
+    if (onlyBookmarked && !b) return load()
+    setData((d) => d && { ...d, items: d.items.map((g) => (g.id === id ? { ...g, bookmark: b } : g)) })
+  }
+
+  const toggleTimeClass = (tc: string) => {
+    const next = hidden.includes(tc) ? hidden.filter((x) => x !== tc) : [...hidden, tc]
+    setHidden(next)
+    setPage(0)
+    try {
+      window.localStorage.setItem(HIDDEN_KEY, JSON.stringify(next))
+    } catch {
+      // không lưu được thì chỉ áp dụng trong phiên này
+    }
+  }
 
   // Đang đồng bộ hoặc có ván đang phân tích trên trang: làm mới dày hơn để thấy tiến độ; bình thường 10 s.
   const syncing = (sync?.progress.length ?? 0) > 0
@@ -66,9 +104,41 @@ export function GameList() {
             : t('games.syncProgressGames', { platform: p.platform, done: p.done, added: p.added })}
         </p>
       ))}
+      <div className="chips time-class-filter" role="group" aria-label={t('games.timeClassFilter')}>
+        <button
+          type="button"
+          className={`chip-btn${onlyBookmarked ? ' active' : ''}`}
+          aria-pressed={onlyBookmarked}
+          onClick={() => {
+            setOnlyBookmarked((v) => !v)
+            setPage(0)
+          }}
+        >
+          <Icon name="star" size={12} /> {t('bookmark.onlyMarked')}
+        </button>
+        <span className="muted small">{t('games.timeClassFilter')}</span>
+        {TIME_CLASSES.map((tc) => (
+          <button
+            key={tc}
+            type="button"
+            className={`chip-btn${hidden.includes(tc) ? '' : ' active'}`}
+            aria-pressed={!hidden.includes(tc)}
+            onClick={() => toggleTimeClass(tc)}
+          >
+            {tc}
+          </button>
+        ))}
+        {!!data?.hidden && data.total > 0 && (
+          <span className="muted small">{t('games.hiddenCount', { count: data.hidden })}</span>
+        )}
+      </div>
       {notice && !syncing && <p className="notice">{notice}</p>}
       {error && <p className="error">{error}</p>}
-      {data && data.total === 0 && (
+      {data && data.total === 0 && onlyBookmarked && <p className="empty">{t('bookmark.empty')}</p>}
+      {data && data.total === 0 && !onlyBookmarked && data.hidden > 0 && (
+        <p className="empty">{t('games.emptyFiltered', { count: data.hidden })}</p>
+      )}
+      {data && data.total === 0 && !onlyBookmarked && data.hidden === 0 && (
         <div className="empty">
           <p>{t('games.empty')}</p>
           <p>
@@ -81,6 +151,8 @@ export function GameList() {
           <table>
             <thead>
               <tr>
+                <th aria-label={t('bookmark.column')} />
+                <th>{t('games.colId')}</th>
                 <th>{t('games.colPlayed')}</th>
                 <th>{t('games.colOpponent')}</th>
                 <th>{t('games.colResult')}</th>
@@ -92,6 +164,10 @@ export function GameList() {
             <tbody>
               {data.items.map((g) => (
                 <tr key={g.id} onClick={() => (window.location.hash = `#/games/${g.id}`)} className="clickable">
+                  <td className="star-cell">
+                    <BookmarkStar gameId={g.id} bookmark={g.bookmark} onChange={(b) => setBookmark(g.id, b)} />
+                  </td>
+                  <td className="muted">#{g.id}</td>
                   <td>
                     <a className="row-link" href={`#/games/${g.id}`}>{g.played_at.slice(0, 10)}</a>
                     <span className="sub">{g.time_class}</span>
@@ -100,7 +176,10 @@ export function GameList() {
                     <span className={`piece-${g.color}`} /> {opponent(g)}
                   </td>
                   <td className={`result-${g.result}`}>{t(`result.${g.result}`)}</td>
-                  <td>{g.opening_name ?? g.eco ?? ''}</td>
+                  <td>
+                    {g.opening_name ?? g.eco ?? ''}
+                    {g.bookmark?.note && <span className="sub bookmark-note">{g.bookmark.note}</span>}
+                  </td>
                   <td>
                     {(['blunder', 'mistake', 'missed_tactic'] as const).map((k) =>
                       g.mistake_counts[k] ? (

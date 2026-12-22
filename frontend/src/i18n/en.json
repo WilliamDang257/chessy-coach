@@ -11,7 +11,8 @@
     "tips": "Tips & glossary",
     "puzzles": "Puzzles",
     "review": "Review",
-    "improve": "Improve"
+    "improve": "Improve",
+    "profile": "Profile"
   },
   "common": {
     "loading": "Loading…",
@@ -31,6 +32,7 @@
     "syncRunning": "Syncing",
     "pendingAnalysis": "{{count}} games waiting for analysis",
     "vs": "vs",
+    "colId": "ID",
     "colPlayed": "Date",
     "colOpponent": "Opponent",
     "colResult": "Result",
@@ -41,7 +43,20 @@
     "prev": "Previous",
     "next": "Next",
     "syncProgressMonths": "Syncing {{platform}}: {{done}}/{{total}} months, {{added}} games added",
-    "syncProgressGames": "Syncing {{platform}}: {{done}} games read, {{added}} added"
+    "syncProgressGames": "Syncing {{platform}}: {{done}} games read, {{added}} added",
+    "timeClassFilter": "Time control",
+    "emptyFiltered": "No games match the selected time controls ({{count}} games hidden).",
+    "hiddenCount": "{{count}} games hidden"
+  },
+  "bookmark": {
+    "add": "Mark for review",
+    "remove": "Remove mark",
+    "marked": "Marked",
+    "column": "Marked for review",
+    "onlyMarked": "Marked only",
+    "empty": "No marked games yet. Use the star to mark games to review or analyse in depth later.",
+    "notePlaceholder": "Why review this game? (optional)",
+    "noteLabel": "Mark note"
   },
   "result": {
     "win": "Win",
@@ -74,6 +89,7 @@
   },
   "game": {
     "back": "← Games",
+    "gameId": "Game #{{id}}",
     "notAnalyzed": "This game has not been analysed yet.",
     "reanalyze": "Analyse again",
     "flip": "Flip board",
@@ -111,6 +127,7 @@
     "correct": "Correct! {{best}} is the best move.",
     "wrong": "{{move}} is not the best move. Try again.",
     "reveal": "Show answer",
+    "again": "Start over",
     "exit": "Leave retry mode"
   },
   "analysis": {
@@ -649,6 +666,7 @@
   "coach": {
     "title": "Ask Claude",
     "ask": "Ask about this game",
+    "gameId": "Game ID: #{{id}}",
     "opener": "Q&A session for game #{{id}}",
     "copied": "Copied: “{{text}}”",
     "copyFailed": "Could not copy, please copy by hand:",
@@ -680,7 +698,15 @@
   "puzzles": {
     "emptyStore": "The puzzle store has not been loaded. The app downloads the Lichess puzzle file (CC0, about 300 MB compressed, over 5 million puzzles) once and keeps it on this computer (about 1.5 GB).",
     "import": "Load puzzle store",
-    "importing": "Loading: downloaded {{mb}}/{{total}} MB, saved {{puzzles}} puzzles…",
+    "importStage": {
+      "download": "Step 1/4 – Downloading: {{mb}}/{{total}} MB",
+      "import": "Step 2/4 – Reading file: {{pct}}%, {{puzzles}} puzzles",
+      "sort": "Step 3/4 – Sorting {{puzzles}} puzzles (a few minutes)",
+      "merge": "Step 4/4 – Saving to the store: {{pct}}%"
+    },
+    "importResumeNote": "Closing the app does not lose progress: it continues next time the app opens.",
+    "importPaused": "The previous load stopped part-way.",
+    "importResume": "Continue loading",
     "importError": "Load failed: {{error}}",
     "themes": "Themes",
     "load": "Get puzzles",
@@ -861,6 +887,152 @@
     "band": "Band",
     "done": "Done",
     "failed": "{{n}} failed"
+  },
+  "profile": {
+    "title": "Profile",
+    "platform": "Platform",
+    "allPlatforms": "All",
+    "timeClass": "Time control",
+    "window": "Range",
+    "lastN": "Last {{n}} games",
+    "allAnalyzed": "All analyzed games",
+    "tc": {
+      "blitz": "Blitz",
+      "rapid": "Rapid",
+      "classical": "Classical"
+    },
+    "windowInfo": "Based on {{n}} analyzed games, from {{from}} to {{to}}.",
+    "empty": "No analyzed games match the filters yet.",
+    "noBackfill": "Old games are not analyzed retroactively; new games are analyzed automatically after syncing.",
+    "accuracy": "Accuracy",
+    "accuracyHint": "Lichess per-move formula",
+    "blunderRate": "Blunder rate",
+    "ofMoves": "of {{n}} moves",
+    "peak": "peak {{n}}",
+    "accuracyByPhase": "Accuracy by phase",
+    "moveQuality": "Move quality",
+    "phase": {
+      "all": "Whole game",
+      "opening": "Opening",
+      "middlegame": "Middlegame",
+      "endgame": "Endgame"
+    },
+    "class": {
+      "best": "Best",
+      "good": "Good",
+      "inaccuracy": "Inaccuracy",
+      "mistake": "Mistake",
+      "blunder": "Blunder"
+    },
+    "noMoves": "No moves yet",
+    "tableView": "Show as table",
+    "phaseCol": "Phase",
+    "moves": "Moves",
+    "elo": "Elo",
+    "noElo": "No rating history yet (link your accounts in Settings).",
+    "skills": "Skill metrics",
+    "metric": "Metric",
+    "you": "You (80% range)",
+    "band": "Band median",
+    "compare": "Vs band",
+    "verdict": {
+      "better": "Better",
+      "worse": "Worse",
+      "even": "Even"
+    },
+    "bench": {
+      "ok": "Compared with Lichess players in the {{band}} band",
+      "missing": "Benchmark table not built yet.",
+      "benchmark_mismatch": "Benchmark table was built with a different Stockfish or depth; rebuild needed.",
+      "unsupported": "Pick one platform and rapid or classical to compare with benchmarks.",
+      "no_rating": "No rating yet to pick a benchmark band."
+    },
+    "trend": "Trend",
+    "noTrend": "Not enough metric snapshots to draw a trend yet.",
+    "results": "Results",
+    "win": "Win",
+    "draw": "Draw",
+    "loss": "Loss",
+    "color": {
+      "white": "White",
+      "black": "Black"
+    },
+    "openings": {
+      "best": "Best openings",
+      "worst": "Openings to improve",
+      "none": "Not enough games (at least 3 per opening)."
+    },
+    "gamesN": "{{n}} games",
+    "mindset": "Thinking habits",
+    "noMindset": "No mistakes with a mindset label yet.",
+    "notEnough": "not enough data",
+    "toImprove": "Open the Improve page",
+    "puzzles": "Puzzle rating",
+    "noPuzzles": "No puzzles solved yet.",
+    "attempts": "{{n}} attempts",
+    "notes": {
+      "title": "Move notes & playing style",
+      "empty": "No notes yet. Open a game, select one of your moves and click “✎ Add a note” to record its purpose and your thinking. From {{n}} notes on, the app analyses your style.",
+      "few": "Only {{count}} notes so far — at least {{n}} are needed for insights.",
+      "count": "{{count}} notes",
+      "style": "Style by recorded intent",
+      "dominant": "Leans towards: {{intent}}",
+      "balanced": "No dominant tendency.",
+      "colIntent": "Intent",
+      "colConfidence": "Confidence",
+      "colN": "Moves",
+      "colShare": "Share",
+      "colAccuracy": "Accuracy",
+      "colErrors": "Mistake/blunder",
+      "colGood": "Good moves",
+      "byConfidence": "Confidence vs. outcome",
+      "insights": "Insights & suggestions",
+      "recent": "Recent notes",
+      "openMove": "Open move",
+      "ply": "Game #{{game}} · move {{move}}",
+      "insight": {
+        "risky_intent": "When playing for “{{intent}}”, {{rate}} of moves are mistakes/blunders.",
+        "overconfident": "{{rate}} of the moves you were “sure” about were mistakes/blunders — a sign of overconfidence.",
+        "underconfident": "{{rate}} of the moves you were unsure about were actually good — trust your calculation more.",
+        "mindset_link": "Your notes match a frequent thinking error: {{label}}."
+      },
+      "suggest": {
+        "risky_intent": "Before such moves, run a blunder check: which pieces are loose, what checks/captures/threats does the opponent have?",
+        "overconfident": "Even for “sure” moves, spend 10 seconds looking for the opponent's strongest reply.",
+        "underconfident": "Practise timed puzzles to build trust in your judgement.",
+        "mindset_link": "See the Thinking section on the Improve page to train this weakness."
+      },
+      "practice": "Practise puzzles on this theme"
+    }
+  },
+  "notes": {
+    "add": "Add a note to this move",
+    "title": "Move note",
+    "savedAt": "Saved {{at}}",
+    "intentLabel": "What was the move for?",
+    "confidenceLabel": "How sure were you?",
+    "intent": {
+      "attack": "Attack",
+      "defense": "Defense",
+      "tactic": "Tactic",
+      "plan": "Plan",
+      "development": "Development",
+      "prophylaxis": "Prophylaxis",
+      "trade": "Trade",
+      "time_pressure": "Time pressure",
+      "other": "Other"
+    },
+    "confidence": {
+      "sure": "Sure",
+      "unsure": "Unsure",
+      "guess": "Guess / gut feeling"
+    },
+    "textLabel": "Your thoughts on this move",
+    "placeholder": "What were you trying to do? Which alternatives did you consider?",
+    "save": "Save note",
+    "delete": "Delete note",
+    "saved": "Saved",
+    "hasNote": "Has a note"
   },
   "chatPack": {
     "title": "Game #{{id}} analysis — data from the ChessCoach app (Stockfish)",

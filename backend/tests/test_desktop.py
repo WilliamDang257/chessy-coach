@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import logging
+import socket
 from pathlib import Path
 
 import pytest
 import uvicorn
 
 from backend import app as app_module
-from backend.core.paths import InstanceLock, RuntimeInfo, write_runtime
+from backend.core.paths import InstanceLock, RuntimeInfo, remove_runtime, write_runtime
 from backend.desktop import ServerThread
 
 
@@ -47,16 +48,39 @@ async def test_serve_running_instance_without_runtime(data_dir: Path) -> None:
 def test_server_thread_uses_existing_instance(data_dir: Path) -> None:
     lock = InstanceLock(data_dir)
     lock.acquire()
-    write_runtime(data_dir, RuntimeInfo(51234, "tok", 1))
-    try:
-        thread = ServerThread()
-        thread.start()
-        assert thread.wait_ready(10)
-        thread.join(10)
-    finally:
-        lock.release()
-    assert thread.url == "http://127.0.0.1:51234/auth?token=tok"
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        port = listener.getsockname()[1]
+        write_runtime(data_dir, RuntimeInfo(port, "tok", 1))
+        try:
+            thread = ServerThread()
+            thread.start()
+            assert thread.wait_ready(10)
+            thread.join(10)
+        finally:
+            lock.release()
+    assert thread.url == f"http://127.0.0.1:{port}/auth?token=tok"
     assert thread.server is None
+
+
+def test_server_thread_waits_for_existing_instance_to_listen(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Phiên bản kia còn đang nâng cấp DB (cổng chưa mở): chờ và báo trạng thái thay vì mở trang lỗi."""
+    monkeypatch.setattr("backend.desktop.STATUS_EVERY_S", 0)
+    lock = InstanceLock(data_dir)
+    lock.acquire()
+    with socket.socket() as reserved:  # cổng đã giữ nhưng chưa listen, như lúc server đang khởi động
+        reserved.bind(("127.0.0.1", 0))
+        write_runtime(data_dir, RuntimeInfo(reserved.getsockname()[1], "tok", 1))
+        waits: list[bool] = []
+        try:
+            thread = ServerThread()
+            thread.start()
+            assert not thread.wait_ready(1.5, lambda _elapsed, other: waits.append(other))
+            thread.join(10)
+        finally:
+            lock.release()
+    assert waits and all(waits)
 
 
 def test_server_thread_reports_crash(
@@ -73,3 +97,21 @@ def test_server_thread_reports_crash(
         thread.join(5)
     assert isinstance(thread.error, RuntimeError)
     assert "server_crashed" in caplog.text
+
+
+def test_server_thread_notices_existing_instance_exit(data_dir: Path) -> None:
+    """Phiên bản kia tắt (xoá runtime.json) khi đang chờ: báo ``other_gone`` để cửa sổ tự chạy server."""
+    lock = InstanceLock(data_dir)
+    lock.acquire()
+    with socket.socket() as reserved:
+        reserved.bind(("127.0.0.1", 0))
+        write_runtime(data_dir, RuntimeInfo(reserved.getsockname()[1], "tok", 1))
+        try:
+            thread = ServerThread()
+            thread.start()
+            thread.join(10)
+            remove_runtime(data_dir)
+            assert not thread.wait_ready(5)
+        finally:
+            lock.release()
+    assert thread.other_gone

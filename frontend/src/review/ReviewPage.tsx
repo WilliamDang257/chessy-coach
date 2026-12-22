@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Chessboard } from 'react-chessboard'
+import { BOARD_THEME } from '../board/theme'
+import { useClickMove } from '../board/useClickMove'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { CardAnswer, DueCards, ReviewCard } from '../api/types'
@@ -73,6 +75,7 @@ function CardBoard({ card, onDone }: { card: ReviewCard; onDone: (answer: CardAn
     return true
   }
 
+  const click = useClickMove(progress.fen, progress.status === 'playing' && !revealed, onPieceDrop)
   const failed = progress.status === 'failed' || revealed
   const arrows: { startSquare: string; endSquare: string; color: string }[] = []
   if (failed && progress.step < card.answer.length) {
@@ -86,12 +89,16 @@ function CardBoard({ card, onDone }: { card: ReviewCard; onDone: (answer: CardAn
         <div className="board">
           <Chessboard
             options={{
+              ...BOARD_THEME,
               id: 'review-card',
               position: progress.fen,
               boardOrientation: card.to_move,
               arrows,
+              squareStyles: click.squareStyles,
               allowDragging: progress.status === 'playing' && !revealed,
-              onPieceDrop,
+              onPieceDrop: click.onPieceDrop,
+              onSquareClick: click.onSquareClick,
+              onPieceDrag: click.onPieceDrag,
             }}
           />
         </div>

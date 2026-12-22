@@ -21,8 +21,8 @@ export function commentParams(comment: CommentTemplate): Record<string, string |
 
 export type RetryOutcome =
   | { kind: 'illegal' }
-  | { kind: 'correct'; san: string; uci: string }
-  | { kind: 'wrong'; san: string; uci: string }
+  | { kind: 'correct'; san: string; uci: string; fen: string }
+  | { kind: 'wrong'; san: string; uci: string; fen: string }
 
 /**
  * Chấm một nước thử lại tại thế cờ `fen`. Chỉ nước tốt nhất của Stockfish (đã lưu trong phân tích)
@@ -37,7 +37,10 @@ export function checkRetryMove(fen: string, from: string, to: string, analysis: 
     return { kind: 'illegal' }
   }
   const uci = move.from + move.to + (move.promotion ?? '')
-  return uci === analysis.best_uci ? { kind: 'correct', san: move.san, uci } : { kind: 'wrong', san: move.san, uci }
+  const fenAfter = chess.fen()
+  return uci === analysis.best_uci
+    ? { kind: 'correct', san: move.san, uci, fen: fenAfter }
+    : { kind: 'wrong', san: move.san, uci, fen: fenAfter }
 }
 
 /** Mũi tên cho một nước dạng UCI. */

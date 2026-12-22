@@ -49,6 +49,9 @@ def list_migrations(directory: Path = MIGRATIONS_DIR) -> list[Migration]:
     return found
 
 
+WAL_SIZE_LIMIT = 64 * 1024 * 1024  # byte; file -wal được cắt về cỡ này sau mỗi checkpoint
+
+
 def connect(path: Path | str) -> sqlite3.Connection:
     """Mở kết nối; transaction do mã gọi tự quản lý (``with conn:`` hoặc BEGIN/COMMIT)."""
     conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
@@ -56,6 +59,7 @@ def connect(path: Path | str) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     if str(path) != ":memory:":
         conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute(f"PRAGMA journal_size_limit = {WAL_SIZE_LIMIT}")
     conn.execute("PRAGMA busy_timeout = 5000")
     return conn
 
@@ -142,4 +146,6 @@ def open_database(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = connect(db_path)
     migrate(conn, db_path)
+    # File -wal không tự co lại; nạp puzzle có thể để lại hàng trăm MB làm chậm mọi lần đọc.
+    conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     return conn

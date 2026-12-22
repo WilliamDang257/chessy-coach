@@ -132,6 +132,12 @@ def import_rows(
         done += len(batch)
         if on_batch is not None:
             on_batch(done)
+    save_state(conn, source)
+    return done
+
+
+def save_state(conn: sqlite3.Connection, source: str) -> dict[str, Any]:
+    """Ghi trạng thái kho (số bài, lúc nạp, nguồn) vào ``settings``: kho được coi là đã nạp xong."""
     total = int(conn.execute("SELECT COUNT(*) FROM puzzles").fetchone()[0])
     state = {"count": total, "imported_at": utcnow(), "source": source}
     conn.execute(
@@ -139,7 +145,7 @@ def import_rows(
         " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
         (STATE_KEY, json.dumps(state)),
     )
-    return done
+    return state
 
 
 def store_state(conn: sqlite3.Connection) -> dict[str, Any] | None:

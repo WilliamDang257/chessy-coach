@@ -34,6 +34,14 @@ export interface GameSummary {
   analysis_status: 'none' | 'pending' | 'running' | 'done' | 'failed'
   // Chỉ khi đang phân tích trong app: positions = thế cờ ở độ sâu đo, mistakes = phân tích thêm nước sai
   analysis_progress?: AnalysisProgress | null
+  /** Dấu “xem lại sau” của người dùng; null khi chưa đánh dấu. */
+  bookmark?: GameBookmark | null
+}
+
+export interface GameBookmark {
+  note: string
+  created_at: string
+  updated_at: string
 }
 
 export interface AnalysisProgress {
@@ -48,6 +56,8 @@ export interface GameListItem extends GameSummary {
 
 export interface GameList {
   total: number
+  /** Số ván bị ẩn bởi bộ lọc thể thức (vẫn ở DB). */
+  hidden: number
   items: GameListItem[]
 }
 
@@ -377,7 +387,16 @@ export interface PuzzleSet {
 export interface PuzzleStoreStatus {
   count: number
   imported_at: string | null
-  importing: { stage: string; bytes: number; total_bytes: number | null; puzzles: number } | null
+  importing: {
+    stage: 'download' | 'import' | 'sort' | 'merge'
+    bytes: number
+    total_bytes: number | null
+    puzzles: number
+    merged: number
+    merge_total: number | null
+  } | null
+  /** Có lần nạp dở dang (app tắt giữa chừng) chưa chạy tiếp. */
+  paused?: boolean
   error: string | null
 }
 export interface ThemeRating {
@@ -517,7 +536,8 @@ export interface ImproveData {
   puzzles_imported: boolean
   mindset: MindsetProfile
 }
-
+
+
 export interface CoachPrefs {
   explain_depth: 'short' | 'medium' | 'deep'
   show_mindset: boolean
@@ -576,4 +596,72 @@ export interface BenchmarkStatus {
     target: number
     bands: BenchmarkBand[]
   } | null
+}
+
+// --- Trang Hồ sơ (GET /api/profile) ---
+export type ProfilePhase = 'all' | 'opening' | 'middlegame' | 'endgame'
+export interface MoveQuality extends Record<MoveClass, number> {
+  moves: number
+  blunder_rate: number
+}
+export interface ProfileSkill {
+  metric: string
+  phase: string
+  value: number
+  low: number | null
+  high: number | null
+  sample_games: number
+  dir: number
+  benchmark: { p25: number | null; median: number; p75: number | null } | null
+}
+export interface ProfileData {
+  platform: 'all' | 'chesscom' | 'lichess'
+  time_class: 'blitz' | 'rapid' | 'classical'
+  games_requested: number | null
+  window: { games: number; from: string | null; to: string | null }
+  elo: { platform: 'chesscom' | 'lichess'; current: number; peak: number; history: { date: string; rating: number }[] }[]
+  accuracy: Record<ProfilePhase, number | null>
+  move_quality: Record<ProfilePhase, MoveQuality | null>
+  skills: ProfileSkill[]
+  benchmark: { status: 'ok' | 'missing' | 'benchmark_mismatch' | 'unsupported' | 'no_rating'; band: string | null }
+  trend: { taken_at: string; metric: string; value: number }[]
+  results: Record<'white' | 'black', { win: number; draw: number; loss: number }>
+  openings: Record<'best' | 'worst', { family: string; color: 'white' | 'black'; games: number; score: number }[]>
+  mindset: { games: number; top: { label: string; share: number; enough: boolean }[] }
+  puzzle_ratings: ThemeRating[]
+  move_notes: MoveNotesSummary
+}
+
+// --- Ghi chú nước đi ---
+export type NoteIntent = 'attack' | 'defense' | 'tactic' | 'plan' | 'development' | 'prophylaxis' | 'trade' | 'time_pressure' | 'other'
+export type NoteConfidence = 'sure' | 'unsure' | 'guess'
+export interface MoveNote {
+  ply: number
+  intent: NoteIntent | null
+  confidence: NoteConfidence | null
+  text: string
+  updated_at: string
+}
+export interface NoteGroup {
+  n: number
+  accuracy: number
+  error_rate: number
+  good_rate: number
+}
+export interface NoteInsight {
+  kind: 'risky_intent' | 'overconfident' | 'underconfident' | 'mindset_link'
+  intent?: NoteIntent
+  label?: string
+  n: number
+  value: number
+  puzzle_themes?: string[]
+}
+export interface MoveNotesSummary {
+  count: number
+  min_notes: number
+  by_intent: Partial<Record<NoteIntent, NoteGroup>>
+  by_confidence: Partial<Record<NoteConfidence, NoteGroup>>
+  style: { shares: Partial<Record<NoteIntent, number>>; dominant: NoteIntent | null }
+  insights: NoteInsight[]
+  recent: { game_id: number; ply: number; class: string | null; intent: NoteIntent | null; confidence: NoteConfidence | null; text: string }[]
 }

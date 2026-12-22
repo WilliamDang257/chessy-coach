@@ -18,6 +18,7 @@ import chess
 from backend.coach.questions import Lang, user_language
 from backend.core.errors import AppError
 from backend.goals.metrics import PhaseTracker, Score, classify_move, win_probability
+from backend.profile import move_notes
 from backend.tactics.features import direct_facts, positional_facts
 from backend.tactics.motifs import detect_motifs
 from backend.tactics.plan import plan_facts, principle_facts
@@ -269,6 +270,8 @@ def explain_in_game(ctx: AppContext, game_id: int, ply: int, depth: Depth) -> di
         out["source"] = {"engine": a["engine_version"], "depth": a["depth"]}
         if a["top_lines"]:
             out["source"]["lines_depth"] = cfg.engine.display_depth
+    if note := move_notes.note_at(conn, game_id, ply):
+        out["user_note"] = note  # quy tắc T8: ý định người dùng ghi, đối chiếu với biến của engine
     return _finish(out, depth, variant)
 
 

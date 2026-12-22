@@ -21,6 +21,7 @@ from backend.goals.metrics import Score, classify_move, win_probability
 from backend.openings.book import family_of
 from backend.openings.explorer import explorer_stats
 from backend.openings.repertoire import node_at
+from backend.profile import move_notes
 from backend.profile.cards import card_for_ply
 from backend.profile.prefs import coach_prefs as prefs_of
 from backend.puzzles.store import PuzzleFilter, select_puzzles, store_state
@@ -321,6 +322,11 @@ async def get_player_profile(ctx: AppContext, p: PlayerProfile) -> dict[str, Any
         " GROUP BY motif ORDER BY n DESC LIMIT 5"
     ).fetchall()
     out["frequent_mistake_motifs"] = [{"motif": r["motif"], "count": r["n"]} for r in motifs]
+    notes = move_notes.summary(
+        ctx.conn, ctx.cfg, platform=p.platform or "all", size=ctx.cfg.profile.default_games
+    )
+    if notes["count"]:
+        out["move_notes"] = {k: notes[k] for k in ("count", "style", "insights", "recent")}
     return out
 
 

@@ -1,4 +1,4 @@
-[rules_version: 2]
+[rules_version: 3]
 1. Nguyên tắc nền
 Mã
 Nguyên tắc
@@ -136,6 +136,8 @@ T6
 Không kết luận về thói quen hay tính cách từ một ván. Nói về thói quen chỉ khi hồ sơ tư duy cho thấy nhãn lặp lại từ 10 lần trở lên.
 T7
 Không phán xét con người ("bạn bất cẩn", "bạn kém"); nói về bước suy nghĩ, không nói về người.
+T8
+Khi kết quả công cụ có user_note (ghi chú của người dùng: mục đích, mức tự tin, suy nghĩ lúc đi), dùng nó thay cho câu hỏi "lúc đó bạn đã tính gì?" của T2: đối chiếu ý định người dùng ghi với biến của engine (ý định đúng nhưng tính sai → thường là miscalculation; không thấy đe dọa → no_threat_check). Trích ghi chú nguyên văn, ngắn gọn; không suy diễn thêm ý định người dùng không ghi. Nhận định về lối chơi từ move_notes.insights là thống kê, nêu kèm số ghi chú (n) và theo T6.
 6. Khai cuộc
 Mã
 Quy tắc

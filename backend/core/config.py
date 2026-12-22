@@ -166,6 +166,7 @@ class GoalsConfig(_Strict):
 class PuzzlesConfig(_Strict):
     url: str
     batch_size: int = Field(gt=0)
+    merge_chunk: int = Field(default=200_000, gt=0)
     rating_window: int = Field(gt=0)
     min_popularity: int
     min_plays: int = Field(ge=0)
@@ -257,6 +258,22 @@ class ServerConfig(_Strict):
     dev_port: int
 
 
+class NotesConfig(_Strict):
+    max_text_chars: int = Field(default=1000, gt=0)
+    min_notes: int = Field(default=5, gt=0)
+    risky_error_rate: float = Field(default=0.25, gt=0, le=1)
+    overconfident_rate: float = Field(default=0.2, gt=0, le=1)
+    underconfident_good_rate: float = Field(default=0.8, gt=0, le=1)
+    style_share: float = Field(default=0.4, gt=0, le=1)
+
+
+class ProfileConfig(_Strict):
+    default_games: int = Field(default=100, gt=0)
+    opening_min_games: int = Field(default=3, gt=0)
+    elo_history_days: int = Field(default=180, gt=0)
+    trend_days: int = Field(default=90, gt=0)
+
+
 class AppConfig(_Strict):
     engine: EngineConfig
     analysis: AnalysisConfig
@@ -266,6 +283,8 @@ class AppConfig(_Strict):
     coach: CoachConfig
     explorer: ExplorerConfig
     mindset: MindsetConfig
+    profile: ProfileConfig = Field(default_factory=ProfileConfig)
+    notes: NotesConfig = Field(default_factory=NotesConfig)
     benchmark: BenchmarkConfig
     goals: GoalsConfig
     puzzles: PuzzlesConfig

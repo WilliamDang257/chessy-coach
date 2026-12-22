@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import date
 from typing import Annotated, Any, Literal
@@ -18,15 +19,17 @@ from backend.coach.questions import suggested_questions, user_language
 from backend.coach.rules import coach_rules, project_instructions, prompt_list, rules_version
 from backend.context import AppContext
 from backend.core.paths import mcp_launch
-from backend.db.database import schema_version, utcnow
+from backend.db.database import connect, schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import plan as plans
 from backend.goals import service as goals_service
 from backend.goals.benchmark_status import benchmark_status
+from backend.goals.metrics import TimeClass
 from backend.openings import repertoire as repertoire_mod
-from backend.profile import cards
+from backend.profile import bookmarks, cards, move_notes
 from backend.profile import mindset as mindset_profile
+from backend.profile.overview import profile_overview
 from backend.profile.prefs import coach_prefs
 from backend.puzzles import store as puzzle_store
 from backend.sync.service import import_pgn
@@ -104,8 +107,17 @@ async def games(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
     platform: Literal["chesscom", "lichess", "local"] | None = None,
+    exclude_time_class: Annotated[list[TimeClass] | None, Query()] = None,
+    bookmarked: bool = False,
 ) -> dict[str, Any]:
-    result = list_games(ctx.conn, limit=limit, offset=offset, platform=platform)
+    result = list_games(
+        ctx.conn,
+        limit=limit,
+        offset=offset,
+        platform=platform,
+        exclude_time_classes=exclude_time_class or (),
+        bookmarked=bookmarked,
+    )
     for g in result["items"]:
         g["analysis_progress"] = _progress(ctx, g)
     return result
@@ -179,6 +191,52 @@ async def game_notes(ctx: Ctx, game_id: int) -> list[dict[str, Any]]:
         }
         for r in rows
     ]
+
+
+class MoveNoteIn(BaseModel):
+    intent: move_notes.Intent | None = None
+    confidence: move_notes.Confidence | None = None
+    text: str | None = Field(default=None, max_length=10_000)  # giới hạn thật: notes.max_text_chars
+
+
+class BookmarkIn(BaseModel):
+    note: str | None = Field(default=None, max_length=10_000)  # giới hạn thật: notes.max_text_chars
+
+
+@router.put("/games/{game_id}/bookmark")
+async def put_bookmark(ctx: Ctx, game_id: int, body: BookmarkIn) -> dict[str, Any]:
+    return bookmarks.save_bookmark(ctx.conn, ctx.cfg, game_id, note=body.note)
+
+
+@router.delete("/games/{game_id}/bookmark")
+async def delete_bookmark(ctx: Ctx, game_id: int) -> dict[str, Any]:
+    return {"deleted": bookmarks.delete_bookmark(ctx.conn, game_id)}
+
+
+@router.get("/games/{game_id}/move-notes")
+async def game_move_notes(ctx: Ctx, game_id: int) -> list[dict[str, Any]]:
+    return move_notes.list_notes(ctx.conn, game_id)
+
+
+@router.put("/games/{game_id}/move-notes/{ply}")
+async def put_move_note(ctx: Ctx, game_id: int, ply: int, body: MoveNoteIn) -> dict[str, Any]:
+    return move_notes.save_note(ctx.conn, ctx.cfg, game_id, ply, **body.model_dump())
+
+
+@router.delete("/games/{game_id}/move-notes/{ply}")
+async def delete_move_note(ctx: Ctx, game_id: int, ply: int) -> dict[str, Any]:
+    return {"deleted": move_notes.delete_note(ctx.conn, game_id, ply)}
+
+
+@router.get("/move-notes/summary")
+async def move_notes_summary(
+    ctx: Ctx,
+    platform: Literal["all", "chesscom", "lichess"] = "all",
+    time_class: Literal["blitz", "rapid", "classical"] | None = None,
+    games: Literal["30", "100", "all"] | None = None,
+) -> dict[str, Any]:
+    size = ctx.cfg.profile.default_games if games is None else (1_000_000 if games == "all" else int(games))
+    return move_notes.summary(ctx.conn, ctx.cfg, platform=platform, time_class=time_class, size=size)
 
 
 @router.get("/games/{game_id}/mistakes")
@@ -622,6 +680,29 @@ async def mindset_feedback(ctx: Ctx, mistake_id: int, body: FeedbackIn) -> dict[
     return mindset_profile.set_feedback(
         ctx.conn, mistake_id, verdict=body.verdict, label=body.label, note=body.note
     )
+
+
+@router.get("/profile")
+async def profile_view(
+    ctx: Ctx,
+    platform: Literal["all", "chesscom", "lichess"] = "all",
+    time_class: Literal["blitz", "rapid", "classical"] | None = None,
+    games: Literal["30", "100", "all"] | None = None,
+) -> dict[str, Any]:
+    """Trang Hồ sơ; tính trong thread với kết nối riêng (WAL) để không chặn các request khác."""
+    window = None if games is None else (0 if games == "all" else int(games))
+    bench = goals_service.benchmarks(ctx.cfg, ctx.engine_bg.version)
+
+    def compute() -> dict[str, Any]:
+        conn = connect(ctx.data_dir / "chesscoach.db")
+        try:
+            return profile_overview(
+                conn, ctx.cfg, bench, platform=platform, time_class=time_class, games=window
+            )
+        finally:
+            conn.close()
+
+    return await asyncio.to_thread(compute)
 
 
 @router.get("/mindset/profile")

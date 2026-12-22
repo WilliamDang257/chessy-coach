@@ -12,6 +12,7 @@ const PATHS: Record<string, string[]> = {
   flip: ['M7 4v16', 'M3 8l4-4l4 4', 'M17 20V4', 'M13 16l4 4l4-4'],
   engine: ['M4 19h16', 'M4 15l4-5l4 3l5-7l3 4'],
   refresh: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 4v7h-7'],
+  star: ['M12 3l2.8 5.7l6.2.9l-4.5 4.4l1.1 6.2L12 17.3l-5.6 2.9l1.1-6.2L3 9.6l6.2-.9z'],
 }
 
 export function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: number }) {

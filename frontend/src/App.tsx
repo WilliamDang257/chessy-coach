@@ -6,10 +6,12 @@ import { GameList } from './games/GameList'
 import { GameView } from './games/GameView'
 import { GoalsPage } from './goals/GoalsPage'
 import { ImprovePage } from './goals/ImprovePage'
+import { ProfilePage } from './profile/ProfilePage'
 import { PuzzlePage } from './puzzles/PuzzlePage'
 import { ReviewPage } from './review/ReviewPage'
 import { SettingsPage } from './settings/SettingsPage'
 import { TipsPage } from './tips/TipsPage'
+import { Icon } from './lib/icons'
 
 export type Route =
   | { page: 'games' }
@@ -20,11 +22,13 @@ export type Route =
   | { page: 'puzzles'; themes: string[] }
   | { page: 'review' }
   | { page: 'improve' }
+  | { page: 'profile' }
 
 export function parseRoute(hash: string): Route {
   const game = /^#\/games\/(\d+)(?:\?ply=(\d+))?$/.exec(hash)
   if (game) return game[2] ? { page: 'game', id: Number(game[1]), ply: Number(game[2]) } : { page: 'game', id: Number(game[1]) }
   if (hash === '#/improve') return { page: 'improve' }
+  if (hash === '#/profile') return { page: 'profile' }
   if (hash === '#/settings') return { page: 'settings' }
   if (hash === '#/tips') return { page: 'tips' }
   if (hash === '#/goals') return { page: 'goals' }
@@ -32,6 +36,21 @@ export function parseRoute(hash: string): Route {
   const puzzles = /^#\/puzzles(?:\?themes=([\w,]*))?$/.exec(hash)
   if (puzzles) return { page: 'puzzles', themes: (puzzles[1] ?? '').split(',').filter(Boolean) }
   return { page: 'games' }
+}
+
+const NAV = [
+  { page: 'games', icon: 'games' },
+  { page: 'profile', icon: 'profile' },
+  { page: 'goals', icon: 'goals' },
+  { page: 'improve', icon: 'improve' },
+  { page: 'puzzles', icon: 'puzzles' },
+  { page: 'review', icon: 'review' },
+  { page: 'tips', icon: 'tips' },
+  { page: 'settings', icon: 'settings' },
+] as const
+
+function activePage(route: Route): string {
+  return route.page === 'game' ? 'games' : route.page
 }
 
 function useHashRoute(): Route {
@@ -62,25 +81,26 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
-        <span className="brand">{t('app.title')}</span>
+      <aside className="sidebar">
+        <a href="#/games" className="brand">
+          <span className="brand-mark" aria-hidden="true">♞</span>
+          <span className="brand-name">{t('app.title')}</span>
+        </a>
         <nav>
-          <a href="#/games" className={route.page === 'games' || route.page === 'game' ? 'active' : ''}>
-            {t('nav.games')}
-          </a>
-          <a href="#/goals" className={route.page === 'goals' ? 'active' : ''}>{t('nav.goals')}</a>
-          <a href="#/improve" className={route.page === 'improve' ? 'active' : ''}>{t('nav.improve')}</a>
-          <a href="#/puzzles" className={route.page === 'puzzles' ? 'active' : ''}>{t('nav.puzzles')}</a>
-          <a href="#/review" className={route.page === 'review' ? 'active' : ''}>{t('nav.review')}</a>
-          <a href="#/tips" className={route.page === 'tips' ? 'active' : ''}>{t('nav.tips')}</a>
-          <a href="#/settings" className={route.page === 'settings' ? 'active' : ''}>{t('nav.settings')}</a>
+          {NAV.map(({ page, icon }) => (
+            <a key={page} href={`#/${page}`} className={activePage(route) === page ? 'active' : ''} title={t(`nav.${page}`)}>
+              <Icon name={icon} />
+              <span className="label">{t(`nav.${page}`)}</span>
+            </a>
+          ))}
         </nav>
-      </header>
-      {unauthorized && <p className="error banner">{t('app.unauthorized')}</p>}
-      {health && !health.engine.available && (
-        <p className="error banner">{t('app.engineMissing', { error: health.engine.error ?? '' })}</p>
-      )}
-      <main>
+      </aside>
+      <div className="content">
+        {unauthorized && <p className="error banner">{t('app.unauthorized')}</p>}
+        {health && !health.engine.available && (
+          <p className="error banner">{t('app.engineMissing', { error: health.engine.error ?? '' })}</p>
+        )}
+        <main className={route.page === 'game' ? 'fill' : ''}>
         {route.page === 'games' && <GameList />}
         {route.page === 'game' && <GameView key={`${route.id}-${route.ply ?? ''}`} id={route.id} initialPly={route.ply} />}
         {route.page === 'settings' && <SettingsPage />}
@@ -88,8 +108,10 @@ export default function App() {
         {route.page === 'goals' && <GoalsPage />}
         {route.page === 'review' && <ReviewPage />}
         {route.page === 'improve' && <ImprovePage />}
+        {route.page === 'profile' && <ProfilePage />}
         {route.page === 'puzzles' && <PuzzlePage key={route.themes.join(',')} themes={route.themes} />}
-      </main>
+        </main>
+      </div>
     </div>
   )
 }

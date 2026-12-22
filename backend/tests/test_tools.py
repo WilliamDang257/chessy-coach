@@ -455,7 +455,7 @@ def test_player_profile_and_compare_with_past(scholar: tuple[TestClient, int]) -
         {"motif": "mate", "times_before": 1, "examples": [{"game_id": old, "ply": 12, "number": "6..."}]}
     ]
     prof = call(c, "get_player_profile")
-    assert prof["rules_version"] == 2
+    assert prof["rules_version"] == 3
     assert prof["coach_prefs"] == {
         "explain_depth": "medium",
         "show_mindset": True,

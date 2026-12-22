@@ -195,6 +195,49 @@ def test_explain_endpoint(client: TestClient) -> None:
     assert client.get("/api/games/77/explain", params={"ply": 1}).status_code == 404
 
 
+def test_list_games_hides_excluded_time_classes(client: TestClient) -> None:
+    client.put("/api/settings", json={"lichess_username": "willy"})
+    added = client.post("/api/games/import", json={"pgn": LICHESS_GAME + "\n" + LOCAL_GAME}).json()["added"]
+    ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
+    ctx.conn.execute("UPDATE games SET time_class = 'bullet' WHERE id = ?", (added[0],))
+    ctx.conn.execute("UPDATE games SET time_class = 'rapid' WHERE id = ?", (added[1],))
+
+    def ids(**params: object) -> tuple[int, int, list[int]]:
+        body = client.get("/api/games", params=params).json()
+        return body["total"], body["hidden"], sorted(g["id"] for g in body["items"])
+
+    assert ids() == (2, 0, sorted(added))
+    # ván bullet bị ẩn khỏi danh sách nhưng vẫn còn trong DB
+    assert ids(exclude_time_class=["bullet", "ultrabullet"]) == (1, 1, [added[1]])
+    assert client.get(f"/api/games/{added[0]}").status_code == 200
+    assert client.get("/api/games", params={"exclude_time_class": "nope"}).status_code in (400, 422)
+
+
+def test_bookmark_game(client: TestClient) -> None:
+    client.put("/api/settings", json={"lichess_username": "willy"})
+    added = client.post("/api/games/import", json={"pgn": LICHESS_GAME + "\n" + LOCAL_GAME}).json()["added"]
+    game_id = added[0]
+    assert client.get(f"/api/games/{game_id}").json()["bookmark"] is None
+
+    saved = client.put(f"/api/games/{game_id}/bookmark", json={"note": "  xem lại tàn cuộc  "}).json()
+    assert saved["note"] == "xem lại tàn cuộc"
+    again = client.put(f"/api/games/{game_id}/bookmark", json={}).json()
+    assert again["note"] == "" and again["created_at"] == saved["created_at"]
+    assert client.get(f"/api/games/{game_id}").json()["bookmark"]["note"] == ""
+
+    listing = client.get("/api/games", params={"bookmarked": "true"}).json()
+    assert listing["total"] == 1 and listing["items"][0]["id"] == game_id
+    assert listing["items"][0]["bookmark"] is not None
+    others = [g for g in client.get("/api/games").json()["items"] if g["id"] != game_id]
+    assert others and all(g["bookmark"] is None for g in others)
+
+    assert client.put("/api/games/999/bookmark", json={}).status_code == 404
+    assert client.put(f"/api/games/{game_id}/bookmark", json={"note": "x" * 5000}).status_code == 422
+    assert client.delete(f"/api/games/{game_id}/bookmark").json() == {"deleted": True}
+    assert client.delete(f"/api/games/{game_id}/bookmark").json() == {"deleted": False}
+    assert client.get("/api/games", params={"bookmarked": "true"}).json()["total"] == 0
+
+
 def test_analysis_progress_for_running_game(client: TestClient) -> None:
     client.put("/api/settings", json={"lichess_username": "willy"})
     game_id = client.post("/api/games/import", json={"pgn": LICHESS_GAME}).json()["added"][0]

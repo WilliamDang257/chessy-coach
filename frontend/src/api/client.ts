@@ -9,6 +9,7 @@ import type {
   DueCards,
   ExplainDepth,
   Explanation,
+  GameBookmark,
   GameDetail,
   GameDigest,
   GameList,
@@ -17,6 +18,8 @@ import type {
   GoalInput,
   Health,
   ImproveData,
+  ProfileData,
+  MoveNote,
   PlanFocusInput,
   RepertoireNode,
   WeeklyPlan,
@@ -65,9 +68,13 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const api = {
   health: () => request<Health>('GET', '/api/health'),
-  games: (params: { limit?: number; offset?: number; platform?: string } = {}) => {
+  games: (
+    params: { limit?: number; offset?: number; platform?: string; bookmarked?: boolean; excludeTimeClasses?: string[] } = {},
+  ) => {
+    const { excludeTimeClasses = [], ...rest } = params
     const q = new URLSearchParams()
-    for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v))
+    for (const [k, v] of Object.entries(rest)) if (v !== undefined) q.set(k, String(v))
+    for (const tc of excludeTimeClasses) q.append('exclude_time_class', tc)
     const qs = q.toString()
     return request<GameList>('GET', `/api/games${qs ? `?${qs}` : ''}`)
   },
@@ -80,7 +87,13 @@ export const api = {
   chatPack: (id: number, lang: string, ply?: number) =>
     request<ChatPack>('GET', `/api/games/${id}/chat-pack?lang=${lang}${ply ? `&ply=${ply}` : ''}`),
   notes: (id: number) => request<SessionNote[]>('GET', `/api/games/${id}/notes`),
+  moveNotes: (id: number) => request<MoveNote[]>('GET', `/api/games/${id}/move-notes`),
+  saveMoveNote: (id: number, ply: number, body: Pick<MoveNote, 'intent' | 'confidence' | 'text'>) =>
+    request<MoveNote>('PUT', `/api/games/${id}/move-notes/${ply}`, body),
+  deleteMoveNote: (id: number, ply: number) => request<{ deleted: boolean }>('DELETE', `/api/games/${id}/move-notes/${ply}`),
   coachRules: (lang: string) => request<CoachRules>('GET', `/api/coach/rules?lang=${lang}`),
+  saveBookmark: (id: number, note = '') => request<GameBookmark>('PUT', `/api/games/${id}/bookmark`, { note }),
+  deleteBookmark: (id: number) => request<{ deleted: boolean }>('DELETE', `/api/games/${id}/bookmark`),
   reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),
   settings: () => request<Settings>('GET', '/api/settings'),
   benchmarkStatus: () => request<BenchmarkStatus>('GET', '/api/benchmark/status'),
@@ -93,6 +106,10 @@ export const api = {
     request<{ id: number; mindset: MindsetLabel | null; mindset_feedback: 'confirm' | 'reject' | 'relabel' | null; mindset_user_label: MindsetLabel | null; mindset_user_note: string | null }>('POST', `/api/mistakes/${id}/mindset-feedback`, body),
   drill: (cardId: number, body: DrillInput) => request<DrillResult>('POST', `/api/training/${cardId}/drill`, body),
   improve: () => request<ImproveData>('GET', '/api/improve'),
+  profile: (params: { platform?: string; time_class?: string; games?: string } = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString()
+    return request<ProfileData>('GET', `/api/profile${qs ? `?${qs}` : ''}`)
+  },
   planProposal: (goalId: number) => request<{ focus: PlanFocusInput[] }>('GET', `/api/goals/${goalId}/plan/proposal`),
   savePlan: (goalId: number, focus: PlanFocusInput[]) => request<WeeklyPlan>('PUT', `/api/goals/${goalId}/plan`, { focus }),
   setRepertoireStatus: (id: number, status: 'pinned' | 'removed' | null) =>

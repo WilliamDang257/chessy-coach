@@ -8,11 +8,13 @@ from __future__ import annotations
 import io
 import json
 import sqlite3
+from collections.abc import Sequence
 from typing import Any
 
 import chess
 import chess.pgn
 
+from backend.profile.bookmarks import get_bookmark
 from backend.tactics.explain import Depth, explain_move
 
 GAME_FIELDS = (
@@ -32,12 +34,38 @@ def _game_summary(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def list_games(
-    conn: sqlite3.Connection, *, limit: int, offset: int, platform: str | None = None
+    conn: sqlite3.Connection,
+    *,
+    limit: int,
+    offset: int,
+    platform: str | None = None,
+    exclude_time_classes: Sequence[str] = (),
+    bookmarked: bool = False,
 ) -> dict[str, Any]:
-    where, params = "", []
+    """Danh sách ván, mới nhất trước.
+
+    ``exclude_time_classes`` ẩn các thể thức đó (ván vẫn ở DB); ``bookmarked`` chỉ lấy ván đã đánh dấu.
+    ``hidden`` là số ván bị ẩn chỉ vì bộ lọc thể thức.
+    """
+    base: list[str] = []
+    params: list[Any] = []
     if platform:
-        where, params = "WHERE platform = ?", [platform]
+        base.append("platform = ?")
+        params.append(platform)
+    if bookmarked:
+        base.append("id IN (SELECT game_id FROM game_bookmarks)")
+    conds = list(base)
+    if exclude_time_classes:
+        marks = ",".join("?" * len(exclude_time_classes))
+        conds.append(f"time_class NOT IN ({marks})")
+        params.extend(exclude_time_classes)
+    where = f"WHERE {' AND '.join(conds)}" if conds else ""
     total = conn.execute(f"SELECT COUNT(*) FROM games {where}", params).fetchone()[0]
+    hidden = 0
+    if exclude_time_classes:
+        base_where = f"WHERE {' AND '.join(base)}" if base else ""
+        base_params = [platform] if platform else []
+        hidden = conn.execute(f"SELECT COUNT(*) FROM games {base_where}", base_params).fetchone()[0] - total
     rows = conn.execute(
         f"SELECT {GAME_FIELDS} FROM games {where} ORDER BY played_at DESC, id DESC LIMIT ? OFFSET ?",
         [*params, limit, offset],
@@ -52,8 +80,19 @@ def list_games(
             ids,
         ):
             counts[r["game_id"]][r["kind"]] = r["n"]
-    items = [{**_game_summary(r), "mistake_counts": counts[r["id"]]} for r in rows]
-    return {"total": total, "items": items}
+    marks_by_game: dict[int, dict[str, Any]] = {}
+    if ids:
+        marks = ",".join("?" * len(ids))
+        for r in conn.execute(
+            f"SELECT game_id, note, created_at, updated_at FROM game_bookmarks WHERE game_id IN ({marks})",
+            ids,
+        ):
+            marks_by_game[r["game_id"]] = {k: r[k] for k in ("note", "created_at", "updated_at")}
+    items = [
+        {**_game_summary(r), "mistake_counts": counts[r["id"]], "bookmark": marks_by_game.get(r["id"])}
+        for r in rows
+    ]
+    return {"total": total, "hidden": hidden, "items": items}
 
 
 def _score(cp: int | None, mate: int | None, flip: bool) -> dict[str, int | None]:
@@ -134,6 +173,7 @@ def game_detail(conn: sqlite3.Connection, game_id: int) -> dict[str, Any] | None
     detail.pop("pgn", None)
     return {
         **detail,
+        "bookmark": get_bookmark(conn, game_id),
         "headers": dict(game.headers),
         "start_fen": start_fen,
         "moves": moves,

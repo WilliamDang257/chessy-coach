@@ -16,6 +16,7 @@ from backend.coach.questions import suggested_questions, user_language
 from backend.engine.digest import get_digest
 from backend.goals import plan as plans
 from backend.goals import service as goals_service
+from backend.profile import move_notes
 from backend.tools import handlers
 from backend.tools.explain_tool import explain_fen, explain_in_game
 from backend.tools.game_facts import compact_pgn, load_game, move_number
@@ -224,6 +225,8 @@ async def list_mistakes(ctx: AppContext, p: ListMistakes) -> dict[str, Any]:
             item["motif"] = r["motif"]
         if r["mindset"]:
             item["mindset"] = {"label": r["mindset"], "confidence": r["mindset_confidence"]}
+        if note := move_notes.note_at(ctx.conn, p.game_id, r["ply"]):
+            item["user_note"] = note
         out.append(item)
     out.sort(key=lambda m: m["ply"])
     return {"game_id": p.game_id, "mistakes": out}

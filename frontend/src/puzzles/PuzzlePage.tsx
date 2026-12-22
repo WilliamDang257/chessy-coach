@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Chessboard } from 'react-chessboard'
+import { BOARD_THEME } from '../board/theme'
+import { useClickMove } from '../board/useClickMove'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { AttemptResult, Puzzle, PuzzleStoreStatus, ThemeRating } from '../api/types'
@@ -16,7 +18,20 @@ function parseThemes(text: string): string[] {
     .filter(Boolean)
 }
 
-/** Nạp kho puzzle lần đầu (khoảng 300 MB nén), hiện tiến độ. */
+type ImportProgress = NonNullable<PuzzleStoreStatus['importing']>
+
+/** Tỷ lệ hoàn thành của bước hiện tại (0..1); null khi chưa biết (bước sắp xếp). */
+function fraction(p: ImportProgress): number | null {
+  if (p.stage === 'merge') return p.merge_total ? p.merged / p.merge_total : null
+  if (p.stage === 'sort') return null
+  return p.total_bytes ? p.bytes / p.total_bytes : null
+}
+
+function pct(p: ImportProgress): number {
+  return Math.floor((fraction(p) ?? 0) * 100)
+}
+
+/** Nạp kho puzzle lần đầu (khoảng 300 MB nén), hiện tiến độ theo bước. */
 function ImportPanel({ status, onStarted }: { status: PuzzleStoreStatus; onStarted: () => void }) {
   const { t } = useTranslation()
   const importing = status.importing
@@ -25,17 +40,25 @@ function ImportPanel({ status, onStarted }: { status: PuzzleStoreStatus; onStart
     <section className="puzzle-import">
       <p>{t('puzzles.emptyStore')}</p>
       {importing ? (
-        <p className="notice">
-          {t('puzzles.importing', {
-            mb: mb(importing.bytes),
-            total: importing.total_bytes ? mb(importing.total_bytes) : '?',
-            puzzles: importing.puzzles.toLocaleString(),
-          })}
-        </p>
+        <>
+          <p className="notice">
+            {t(`puzzles.importStage.${importing.stage}`, {
+              mb: mb(importing.bytes),
+              total: importing.total_bytes ? mb(importing.total_bytes) : '?',
+              puzzles: importing.puzzles.toLocaleString(),
+              pct: pct(importing),
+            })}
+          </p>
+          <progress max={1} value={fraction(importing) ?? undefined} />
+          <p className="muted">{t('puzzles.importResumeNote')}</p>
+        </>
       ) : (
-        <button className="primary" onClick={() => api.importPuzzles().then(onStarted, onStarted)}>
-          {t('puzzles.import')}
-        </button>
+        <>
+          {status.paused && <p className="notice">{t('puzzles.importPaused')}</p>}
+          <button className="primary" onClick={() => api.importPuzzles().then(onStarted, onStarted)}>
+            {t(status.paused ? 'puzzles.importResume' : 'puzzles.import')}
+          </button>
+        </>
       )}
       {status.error && <p className="error">{t('puzzles.importError', { error: status.error })}</p>}
     </section>
@@ -90,6 +113,8 @@ function PuzzleBoard({
     return true
   }
 
+  const click = useClickMove(progress.fen, progress.status === 'playing', onPieceDrop)
+
   const reveal = () => {
     setRevealed(true)
     record(false, true)
@@ -105,8 +130,9 @@ function PuzzleBoard({
   const squareStyles: Record<string, React.CSSProperties> = {}
   if (progress.lastMove) {
     const { from, to } = uciSquares(progress.lastMove)
-    squareStyles[from] = squareStyles[to] = { background: 'rgba(255,214,0,0.4)' }
+    squareStyles[from] = squareStyles[to] = { background: 'var(--sq-last-move)' }
   }
+  Object.assign(squareStyles, click.squareStyles)
 
   return (
     <div className="review">
@@ -114,13 +140,16 @@ function PuzzleBoard({
         <div className="board">
           <Chessboard
             options={{
+              ...BOARD_THEME,
               id: 'puzzle',
               position: progress.fen,
               boardOrientation: puzzle.to_move,
               arrows,
               squareStyles,
               allowDragging: progress.status === 'playing',
-              onPieceDrop,
+              onPieceDrop: click.onPieceDrop,
+              onSquareClick: click.onSquareClick,
+              onPieceDrag: click.onPieceDrag,
             }}
           />
         </div>

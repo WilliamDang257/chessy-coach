@@ -147,3 +147,79 @@ def test_import_error_is_reported(client: TestClient, tmp_path: Path) -> None:  
     client.post("/api/puzzles/import", json={"source": str(tmp_path / "missing.csv")})
     status = wait_import(client)
     assert status["error"] and "FileNotFoundError" in status["error"]
+
+
+# --- nạp lớn qua stage.db (chạy tiếp sau khi tắt app) -----------------------------------------------------
+
+
+def _theme_rows(c: Any) -> list[tuple[Any, ...]]:
+    return [tuple(r) for r in c.execute("SELECT * FROM puzzle_theme ORDER BY puzzle_id, theme")]
+
+
+def test_bulk_import_resumes_after_stop_and_matches_direct_import(tmp_path: Path, conn: Any) -> None:
+    from backend.puzzles.bulk import Stage, merge_stage, sort_stage, stage_rows
+
+    main = open_database(tmp_path / "bulk.db")
+    stage = Stage(tmp_path / "stage.db")
+    calls = {"n": 0}
+
+    def stop_after_first() -> bool:
+        calls["n"] += 1
+        return calls["n"] == 1
+
+    with pytest.raises(InterruptedError):
+        stage_rows(stage, parse_rows(PUZZLE_CSV.splitlines()), batch_size=2, cancelled=stop_after_first)
+    assert stage.get("rows_done") == 2
+    stage.close()
+
+    stage = Stage(tmp_path / "stage.db")  # "mở lại app": bỏ qua 2 dòng đã ghi
+    assert stage_rows(stage, parse_rows(PUZZLE_CSV.splitlines()), batch_size=2) == 6
+    sort_stage(stage)
+    with pytest.raises(InterruptedError):  # dừng sau khúc gộp đầu
+        merge_stage(main, stage, chunk=2, replace=False, cancelled=lambda: True)
+    merge_stage(main, stage, chunk=2, replace=False)
+    stage.close()
+
+    assert main.execute("SELECT COUNT(*) FROM puzzles").fetchone()[0] == 6
+    assert _theme_rows(main) == _theme_rows(conn)
+    main.close()
+
+
+def test_bulk_replace_rewrites_theme_keys(tmp_path: Path, conn: Any) -> None:
+    from backend.puzzles.bulk import Stage, merge_stage, sort_stage, stage_rows
+
+    changed = PUZZLE_CSV.replace("e8d7 e2e4,1520", "e8d7 e2e4,1600")
+    stage = Stage(tmp_path / "stage.db")
+    stage_rows(stage, parse_rows(changed.splitlines()), batch_size=10)
+    sort_stage(stage)
+    merge_stage(conn, stage, chunk=3, replace=True)
+    stage.close()
+    rows = conn.execute("SELECT DISTINCT rating FROM puzzle_theme WHERE puzzle_id = '00002'").fetchall()
+    assert [r[0] for r in rows] == [1600]
+
+
+def test_importer_resumes_pending_work_on_start(tmp_path: Path) -> None:
+    import asyncio
+    from compression import zstd
+
+    from backend.puzzles.service import PuzzleImporter
+
+    src = tmp_path / "lichess_db_puzzle.csv.zst"
+    src.write_bytes(zstd.compress(PUZZLE_CSV.encode()))
+    db = tmp_path / "app.db"
+    open_database(db).close()
+
+    async def run() -> dict[str, Any]:
+        imp = PuzzleImporter(db, CFG)
+        imp.start(str(src))
+        imp.cancel()  # dừng ở điểm kiểm tra đầu tiên: còn việc dở trong puzzle_import/
+        await imp.stop()
+        assert imp.pending_source() == str(src)
+        assert imp.resume_pending() is True
+        assert imp._task is not None
+        await imp._task
+        return imp.status(store_state(open_database(db)))
+
+    status = asyncio.run(run())
+    assert status["count"] == 6 and status["error"] is None and status["paused"] is False
+    assert not (tmp_path / "puzzle_import").exists()

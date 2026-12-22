@@ -7,6 +7,15 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 ## Nhật ký thay đổi
 
 - 2026-12-22: gói dữ liệu cho chat AI bất kỳ (không MCP, không API key): `GET /games/{id}/chat-pack`, `backend/coach/chat_pack.py`, hướng dẫn `backend/coach/rules/chat_pack.{vi,en}.md`, cấu hình `digest.chat_pack_moves`; trang ván có nút “Chép phân tích cho AI”, “Tải file .md”, “Chép nước này cho AI” (văn bản dựng ở `frontend/src/lib/chatPack.ts`); bản desktop bật `ALLOW_DOWNLOADS` của pywebview.
+- 2026-12-22: đánh dấu ván để xem lại (migration 015 `game_bookmarks`): `PUT/DELETE /games/{id}/bookmark` (`{"note"}`, giới hạn `notes.max_text_chars`); `GET /games` nhận `bookmarked=true` và mỗi ván trả `bookmark` (`{note, created_at, updated_at}` hoặc `null`), `GET /games/{id}` cũng trả `bookmark`. Danh sách ván có cột ngôi sao và bộ lọc “Chỉ ván đã đánh dấu”; trang ván có nút đánh dấu kèm ô ghi chú.
+- 2026-12-22: `GET /games` nhận `exclude_time_class` (lặp được) và trả thêm `hidden`; danh sách ván có bộ lọc thể thức, mặc định ẩn bullet và ultrabullet (lưu ở localStorage của trình duyệt). Chỉ ẩn khi hiển thị: đồng bộ, chỉ số và hàng đợi phân tích không đổi.
+- 2026-12-20: bản desktop chờ server tối đa 30 phút (sao lưu + migration DB lớn) và hiện thời gian chờ; cửa sổ mở lần hai chỉ vào giao diện khi phiên bản đang chạy đã nhận kết nối (trước đây báo `ERR_CONNECTION_REFUSED`).
+- 2026-12-19: tương tác bàn cờ: bấm-để-đi kèm chấm ô đi hợp lệ (`board/useClickMove.ts`, dùng ở thử lại nước, Puzzle, Ôn tập; chỉ dùng luật chess.js, chấm đúng/sai vẫn theo Stockfish/lời giải), cuộn chuột trên bàn để chuyển nước, danh sách nước tự cuộn tới nước đang xem; trang Hồ sơ thêm mục tổng hợp ghi chú nước đi; `/move-notes/summary` trả thêm `min_notes`. Tài liệu mới: `docs/packaging-guide.md`, `docs/architecture-proposals.md` (đề xuất, chưa duyệt).
+- 2026-12-19: ghi chú nước đi (migration 014 `move_notes`): API `/games/{id}/move-notes`, `/move-notes/summary`; `list_mistakes`, `explain_move` (theo ván) trả `user_note`; `get_player_profile` trả `move_notes`; cấu hình `[notes]`; quy tắc coach v3 (T8).
+- 2026-12-19: trang “Hồ sơ” (Profile): `GET /profile`, chỉ số hiển thị `accuracy` (công thức từng nước của Lichess), phân bố chất lượng nước theo giai đoạn; cấu hình `[profile]`; `user_skills` nhận cỡ cửa sổ.
+- 2026-12-19: migration 013: chỉ mục riêng phần `idx_games_metrics_window`, `idx_games_metrics_recent` (ván đã phân tích, tính chỉ số) cho cửa sổ chỉ số và hồ sơ tư duy; cache `user_skills` trong bộ nhớ, xóa khi có `game_analyzed`; `open_database` checkpoint `TRUNCATE` file WAL, `journal_size_limit` 64 MB.
+- 2026-12-19: nạp kho puzzle qua thư mục làm việc `puzzle_import/` (tải về đĩa có tải tiếp, `stage.db`, sắp xếp, gộp theo khúc), chạy tiếp khi mở lại app; cấu hình `puzzles.merge_chunk`, `batch_size` 50000; `/puzzles/status` thêm `paused`, `importing.stage` có `sort`, `merge`.
+- 2026-12-19: giao diện: thanh điều hướng bên trái, giao diện tối, màu ô cờ dùng chung (`board/theme.ts`); trang ván cố định theo chiều cao màn hình (bàn cờ luôn hiện, cột bên cuộn riêng); thử lại nước đi hiện quân trên bàn (nước sai tự trả về sau 1,2 s); mã ván hiện trên danh sách, tiêu đề ván và mục Hỏi Claude.
 - 2026-12-18: tiến trình dựng bảng mức chuẩn trong Cài đặt: `benchmark_progress.json`, `GET /benchmark/status`, cấu hình `benchmark.progress_stale_min`.
 - 2026-12-18: `GET /games/{id}/explain` trả định dạng `explain_move` (bỏ định dạng giai đoạn 2); sự kiện mới `unstoppable_pawn`, `unstoppable_pawn_lost`, `passed_pawn_advanced` (luật ô vuông khi chỉ còn vua và tốt); `capture` và `moves_into_attack` có `by` (quân ăn lại rẻ nhất) khi trao đổi thiệt; bỏ sự kiện `defends` khi nước đi tự thiệt quân.
 - 2026-12-18: hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy (migration 012 `mindset_drills`), coach_prefs chỉnh trong Cài đặt; cấu hình `mindset.profile_games`, `profile_min_count`, `drill_weight`.
@@ -112,6 +121,7 @@ erDiagram
   games ||--o| game_digests : "có"
   games ||--o{ mistakes : "có"
   games ||--o{ session_notes : "có"
+  games ||--o| game_bookmarks : "được đánh dấu"
   games ||--o{ chat_messages : "có"
   mistakes ||--o| review_cards : "tạo"
   repertoire ||--o| review_cards : "tạo"
@@ -151,6 +161,11 @@ CREATE TABLE games (
 CREATE UNIQUE INDEX idx_games_fp ON games(fingerprint) WHERE fingerprint IS NOT NULL;
 CREATE INDEX idx_games_played ON games(played_at DESC);
 CREATE INDEX idx_games_eco ON games(eco);
+-- 013: ván đã phân tích và được tính chỉ số (cửa sổ chỉ số, hồ sơ tư duy) không phải quét cả bảng
+CREATE INDEX idx_games_metrics_window ON games(time_class, platform, played_at DESC, id DESC)
+  WHERE counts_for_metrics = 1 AND analysis_status = 'done';
+CREATE INDEX idx_games_metrics_recent ON games(played_at DESC)
+  WHERE counts_for_metrics = 1 AND analysis_status = 'done';
 
 CREATE TABLE move_analysis (
   game_id        INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
@@ -262,6 +277,19 @@ CREATE TABLE mindset_drills (            -- migration 012: kết quả chế đ�
   move_ok       INTEGER NOT NULL,
   safety_ok     INTEGER,
   answers       TEXT NOT NULL            -- JSON (UCI)
+);
+
+CREATE TABLE move_notes (                -- migration 014: ghi chú của người dùng cho một nước của mình
+  id          INTEGER PRIMARY KEY,
+  game_id     INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  ply         INTEGER NOT NULL,
+  intent      TEXT CHECK (intent IN ('attack','defense','tactic','plan','development','prophylaxis',
+                                     'trade','time_pressure','other')),
+  confidence  TEXT CHECK (confidence IN ('sure','unsure','guess')),
+  text        TEXT NOT NULL DEFAULT '',  -- tối đa notes.max_text_chars ký tự; không ghi vào log
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL,
+  UNIQUE (game_id, ply)
 );
 
 CREATE TABLE goals (
@@ -549,6 +577,7 @@ Chi tiết cách tính (`goals/metrics.py`: `game_stats` cho từng ván từ g�
 - Khoảng tin cậy 80% của người dùng: bootstrap theo ván (`metrics.bootstrap_draws` lần), phân vị 10 và 90.
 - Phân vị của bảng mức chuẩn tính trên **cửa sổ 30 ván** lấy ngẫu nhiên có hoàn lại từ ván của dải (cùng `bootstrap`), không phải trên từng ván lẻ, để cùng thang với chỉ số của người dùng (vốn là trung bình 30 ván). Hạn chế: ván của nhiều người trong dải bị trộn nên p25–p75 hẹp hơn độ chênh thật giữa các người chơi.
 - `SkillService` chụp `skill_snapshots` (nền tảng của ván và `all`, thể thức của ván) sau mỗi sự kiện `game_analyzed`, trong thread riêng với kết nối DB riêng.
+- `user_skills` (phát lại PGN và bootstrap, khoảng 1 s) được cache trong bộ nhớ theo (file DB, nền tảng, thể thức, danh sách ván của cửa sổ); sự kiện `game_analyzed` xóa cache vì ván phân tích lại giữ nguyên id. Vì vậy trang Mục tiêu, Cải thiện và kế hoạch tuần không tính lại khi chưa có ván mới.
 
 ### Dựng bảng mức chuẩn (`tools/benchmark_builder`)
 
@@ -608,7 +637,13 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Mỗi lượt giải là một “ván” với đối thủ có rating và RD của puzzle; cập nhật `overall` và mọi nhóm mà puzzle thuộc về. Giải sai nước đầu hoặc xem đáp án tính là thua.
 - Puzzle được chọn trong khoảng rating nhóm ±150 (mặc định, chỉnh được trong Cài đặt), lọc theo độ phổ biến tối thiểu 80 và số lượt giải tối thiểu 1.000, ưu tiên `popularity` cao, bỏ bài đã giải đúng trong 30 ngày.
 - Mã nguồn: `backend/puzzles/` (`glicko2.py` theo bài của Glickman 2012, `themes.py` 18 nhóm gộp từ nhãn Lichess, `store.py` nạp/chọn/ghi lượt giải, `service.py` nạp nền). Cấu hình `[puzzles]`. Nhóm của bộ lọc = nhóm của chủ đề đầu tiên có nhóm, không có thì `overall`. Nhiều chủ đề = giao (ví dụ `fork` + `middlegame`). Lấy `count × candidate_factor` bài phổ biến nhất trong bộ lọc rồi chọn ngẫu nhiên `count` bài.
-- Nạp kho (`POST /puzzles/import`): tải `puzzles.url` (khoảng 300 MB nén) theo luồng, giải nén `.zst` và ghi theo lô `batch_size` trong luồng riêng với kết nối SQLite riêng; không đi qua hàng đợi `jobs` (một worker) để không chặn phân tích ván. Nạp lại ghi đè theo `PuzzleId`. Trạng thái kho lưu ở `settings.puzzle_store` (`count`, `imported_at`, `source`).
+- Nạp kho (`POST /puzzles/import`, `backend/puzzles/service.py`, `bulk.py`) chạy trong luồng riêng với kết nối SQLite riêng, không đi qua hàng đợi `jobs` (một worker) để không chặn phân tích ván. Mọi file làm việc nằm trong `puzzle_import/` cạnh DB (`source.json` ghi nguồn); xong thì xóa thư mục. Bốn bước (`importing.stage`):
+  1. `download`: tải `puzzles.url` (khoảng 300 MB nén) về `puzzle_import/<tên file>`; phần dở dang ở `.part`, lần sau tải tiếp bằng `Range`. Nguồn là file trên máy thì bỏ bước này.
+  2. `import`: giải nén theo luồng, ghi nối đuôi vào `puzzle_import/stage.db` (bảng `p`, `t`; không thuộc schema app) theo lô `batch_size`; số dòng đã xong (`rows_done`) ghi trong cùng transaction với lô, chạy tiếp thì bỏ qua chừng ấy dòng.
+  3. `sort`: chép sang `ps`/`ts` theo đúng thứ tự khóa của `puzzles`/`puzzle_theme` (rowid = thứ tự khóa).
+  4. `merge`: chèn vào DB chính theo khúc `merge_chunk` dòng, mỗi khúc một transaction ngắn (app vẫn ghi được); `INSERT OR REPLACE` cho `puzzles`, `INSERT OR IGNORE` cho `puzzle_theme`, nên làm lại một khúc không sai dữ liệu. Nạp lại khi kho đã đầy đủ thì xóa `puzzle_theme` trước bước gộp chủ đề (khóa chứa rating/popularity/nb_plays có thể đã đổi).
+
+  Lý do: chèn thẳng theo thứ tự file vào `puzzle_theme` (khoảng 25 triệu dòng, khóa bắt đầu bằng chủ đề) là chèn ngẫu nhiên vào B-tree lớn hơn bộ nhớ đệm, càng về sau càng chậm. Mở app khi còn `puzzle_import/source.json` thì tự chạy tiếp (`resume_pending`); `/puzzles/status` trả `paused: true` khi có việc dở mà không chạy. Trạng thái kho lưu ở `settings.puzzle_store` (`count`, `imported_at`, `source`), chỉ ghi khi gộp xong.
 
 ### Thẻ ôn FSRS
 
@@ -625,6 +660,36 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Tính lại (`backend/openings/repertoire.py`, `RepertoireService`) chạy ở luồng riêng sau sự kiện `sync_finished` và khi khởi động; nút suy luận không còn đạt ngưỡng bị xóa cùng thẻ; dòng có `user_status` hoặc `origin = 'user'` không bị ghi đè hay xóa. Người dùng ghim (`pinned`) hoặc bỏ (`removed`, ẩn khỏi danh sách).
 - API: `GET /repertoire?weak=` (danh sách nút: `id`, `color`, `fen`, `ply`, `move_uci`, `move_san`, `times`, `share`, `score`, `engine_ok`, `wp_drop`, `best_uci`, `best_san`, `user_status`; `weak=true` chỉ nút yếu), `POST /repertoire/rebuild` (tính lại ngay, trả số nút thêm/cập nhật/xóa), `PUT /repertoire/{id}` với `{"status": "pinned" | "removed" | null}` (lỗi `repertoire_not_found`).
 - `lookup_knowledge` phần `opening` trả `in_repertoire` và, nếu có, `repertoire` (`move_san`, `times`, `share`, `score`, `engine_ok`, `best_san`) của thế cờ đó.
+
+### Ghi chú nước đi (`backend/profile/move_notes.py`)
+
+Người dùng ghi chú một nước **của mình** trên trang ván: `intent` (mục đích: `attack`, `defense`, `tactic`, `plan`, `development`, `prophylaxis`, `trade`, `time_pressure`, `other`), `confidence` (`sure`, `unsure`, `guess`) và `text` (suy nghĩ lúc đi). Cần ít nhất một trong ba; ghi lại cùng nước thì ghi đè. Ghi chú không thay đổi phân tích hay chỉ số.
+
+**Tổng hợp** (`GET /move-notes/summary`, cũng nằm trong `GET /profile` và `get_player_profile`): trên ghi chú thuộc cửa sổ ván của trang Hồ sơ (cùng bộ lọc), ghép với `move_analysis` của nước đó:
+
+- Theo `intent` và theo `confidence`: số ghi chú `n`, `accuracy` trung bình (công thức của trang Hồ sơ), `error_rate` = tỷ lệ nước `mistake` hoặc `blunder`.
+- `style`: tỷ trọng từng `intent` trên mọi ghi chú có `intent`; `dominant` = intent có tỷ trọng ≥ `notes.style_share` (nếu có).
+- `insights` (quy tắc cố định, chỉ xét nhóm có `n` ≥ `notes.min_notes`; ít hơn thì không nêu):
+  - `risky_intent`: một `intent` có `error_rate` ≥ `notes.risky_error_rate`; kèm chủ đề puzzle gợi ý theo intent (`attack` → `attackingF2F7`, `kingsideAttack`, `sacrifice`; `defense` → `defensiveMove`; `tactic` → `fork`, `pin`, `discoveredAttack`; `development` → `opening`; `prophylaxis` → `defensiveMove`, `quietMove`; `trade` → `endgame`; `time_pressure` → `short`; `plan`, `other` → không có, nên xem lại ván).
+  - `overconfident`: nhóm `sure` có `error_rate` ≥ `notes.overconfident_rate`; gợi ý thói quen kiểm tra an toàn (nhãn `no_blunder_check`, chủ đề `hangingPiece`).
+  - `underconfident`: nhóm `unsure` + `guess` có tỷ lệ nước `best`/`good` ≥ `notes.underconfident_good_rate`.
+  - `mindset_link`: cặp (`intent`, nhãn tư duy hiệu lực) xuất hiện ở ít nhất `notes.min_notes` sai lầm có ghi chú.
+- `recent`: tối đa 10 ghi chú mới nhất có `text` (để hiển thị và để Claude đọc nguyên văn).
+
+Nhận định là thống kê, không phải kết luận về tính cách (quy tắc T6, T8 trong `docs/coach-rules.md`). Nội dung `text` không ghi vào log.
+
+### Trang Hồ sơ (`backend/profile/overview.py`)
+
+Tổng hợp chỉ để hiển thị, không vào bảng mức chuẩn (không đổi `metrics_version`). Cửa sổ = `games` ván đã phân tích gần nhất cùng bộ lọc (nền tảng, thể thức), cùng điều kiện với cửa sổ chỉ số (`counts_for_metrics = 1`, `analysis_status = 'done'`); mặc định `profile.default_games`. App không tự phân tích bù ván cũ cho trang này.
+
+- **Độ chính xác từng nước** (công thức công khai của Lichess, theo mức giảm xác suất thắng đã lưu): `acc = clamp(103.1668 · e^(−0.04354 · wp_drop) − 3.1669, 0, 100)`, `wp_drop` theo điểm %. `accuracy` của một giai đoạn = trung bình cộng `acc` trên mọi nước của người dùng trong giai đoạn đó, trên cả cửa sổ (không lấy trung bình theo ván, không dùng trọng số độ biến động như Lichess, nên có thể lệch vài điểm so với số Lichess hiển thị).
+- **Chất lượng nước**: số nước của người dùng theo `class` (`best`, `good`, `inaccuracy`, `mistake`, `blunder`) cho `all` và từng giai đoạn; `blunder_rate` = blunder / số nước (0–1). `missed_tactic` không phải một `class` nên nằm trong chỉ số `missed_tactic_rate`.
+- **Chỉ số kỹ năng**: `user_skills` với cỡ cửa sổ của trang (khoảng tin cậy 80% như trang Mục tiêu). So mức chuẩn khi nền tảng khác `all`, thể thức có bảng mức chuẩn (`rapid`, `classical`) và `Benchmarks.status = ok`: dải = `band_for(to_lichess(Elo hiện tại))`.
+- **Xu hướng**: `skill_snapshots` (phase `all`) của nền tảng và thể thức trong `profile.trend_days` ngày gần nhất.
+- **Elo**: mỗi nền tảng (theo bộ lọc) Elo hiện tại, cao nhất và chuỗi `rating_history` trong `profile.elo_history_days` ngày.
+- **Kết quả**: thắng/hòa/thua theo màu quân trong cửa sổ; khai cuộc gộp theo họ (`family_of`, cùng cách gắn tên như `get_player_profile`), chỉ họ có ít nhất `profile.opening_min_games` ván, điểm = (thắng + 0,5 × hòa) / số ván; `best` = tối đa 5 họ điểm cao nhất có điểm ≥ 0,5, `worst` = tối đa 5 họ điểm thấp nhất có điểm < 0,5.
+- Kèm tóm tắt hồ sơ tư duy (`mindset.profile`) và Elo puzzle theo nhóm (`/puzzles/ratings`).
+- Tính trong thread riêng với kết nối DB riêng (WAL) để không chặn vòng lặp sự kiện.
 
 ### Hồ sơ tư duy, phản hồi nhãn và chế độ luyện tư duy (`backend/profile/mindset.py`)
 
@@ -735,6 +800,17 @@ CREATE TABLE sync_archive (                -- chỉ Chess.com
 );
 ```
 
+```sql
+CREATE TABLE game_bookmarks (             -- 015: ván người dùng đánh dấu để xem lại / phân tích sâu sau
+  game_id     INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+  note        TEXT NOT NULL DEFAULT '',    -- vì sao cần xem lại; tối đa notes.max_text_chars, không ghi log
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+```
+
+Đánh dấu nằm ở bảng riêng, không thêm cột vào `games`: đồng bộ lại chỉ cập nhật kết quả và Elo của ván, không chạm tới dấu.
+
 `games.fingerprint` (chỉ mục duy nhất `idx_games_fp`) và `jobs.dedupe_key` (chỉ mục duy nhất `idx_jobs_dedupe`) đã có trong DDL cốt lõi ở trên; `001_init.sql` tạo đủ các bảng này ngay từ đầu, không cần `ALTER`.
 
 Khi đổi username trên một nền tảng, app xóa `sync_state` và `sync_archive` của nền tảng đó rồi đồng bộ lại từ đầu; các ván cũ vẫn giữ nguyên.
@@ -780,7 +856,7 @@ Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai 
 | `detect_motifs` | Có | Motif của chuỗi nước, sự kiện trực tiếp của nước đầu |
 | `save_session_note` | Có | Kiểm tra ply trong ván, nhãn tư duy hợp lệ, nước có trong `mistakes`; cập nhật `mistakes.mindset_feedback/_user_label/_user_note`; `review_plies` lưu lại, thẻ ôn tạo ở giai đoạn 5 (`cards_created: false`) |
 | `lookup_knowledge` | Một phần | `opening` (cây `chess-openings`); `stats` (Lichess Explorer, cần token, cache `explorer_cache` `explorer.cache_days` ngày; lỗi trả trong `stats.error`); `books`, `tablebase` trả `not_implemented` |
-| `get_player_profile` | Có | `coach_prefs` (mặc định `[coach]` trong config, ghi đè bằng `settings.coach_prefs`; `language` từ cài đặt), `rules_version`, Elo rút gọn (hiện tại, cao nhất, 6 tháng gần nhất), 5 họ khai cuộc điểm thấp nhất (≥ 3 ván), mục tiêu đang theo + top điểm yếu, motif sai hay gặp |
+| `get_player_profile` | Có | `coach_prefs` (mặc định `[coach]` trong config, ghi đè bằng `settings.coach_prefs`; `language` từ cài đặt), `rules_version`, Elo rút gọn (hiện tại, cao nhất, 6 tháng gần nhất), 5 họ khai cuộc điểm thấp nhất (≥ 3 ván), mục tiêu đang theo + top điểm yếu, motif sai hay gặp, `move_notes` (tóm tắt ghi chú: `count`, `style`, `insights`, `recent`) |
 | `compare_with_past` | Có | Ván cùng họ khai cuộc và cùng màu quân (điểm, 3 ván gần nhất); motif sai của ván này đã gặp ở ván khác |
 | `get_puzzles` | Có | `themes[]` (giao, có thể rỗng), `rating_min`/`rating_max` tùy chọn (mặc định Elo nhóm ± `puzzles.rating_window`), `count` ≤ 20; trả `start_fen`, `to_move`, `opponent_move`, `solution_san`, `rating`, `themes`; kho chưa nạp: `puzzles_not_imported` |
 | `save_plan`, `get_progress` | Có | Dùng chung `backend/goals/plan.py` với REST; `save_plan` ghi `author = claude`, xem mục “Trọng tâm tuần” |
@@ -877,6 +953,39 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - `turning_points`: tối đa `digest.turning_points` nước mistake/blunder của **cả hai bên** mất nhiều xác suất thắng nhất, xếp theo thứ tự nước.
 - Bản lưu còn trường nội bộ `signals` (sai lầm lớn nhất, bỏ lỡ đòn, sai lầm khi thiếu giờ, motif sai) để chọn câu hỏi; `get_game` không trả trường này. `related_knowledge` để sau khi có M7.
 - **Câu hỏi gợi ý** (`backend/coach/questions.py`, mẫu ở `backend/coach/question_bank.{vi,en}.json`): luôn có `overview` (đầu) và `training` (cuối); ở giữa tối đa `questions_max − 2` câu theo thứ tự ưu tiên: `mistake:<ply>` (sai lầm lớn nhất), `missed:<ply>`, `opening:<ply>` (rời lý thuyết trước ply `opening_question_ply`), `middlegame` (giai đoạn mất nhiều nhất), `endgame:<ply>` (từng có xác suất thắng ≥ `metrics.conversion_wp` mà không thắng), `time` (sai lầm khi còn dưới `low_time_fraction` thời gian, hoặc thua do hết giờ), `repeat:<motif>` (motif sai đã gặp ở ván khác). Câu có mã nằm trong `session_notes.asked_questions` của ván bị bỏ (trừ tổng quan và luyện tập).
+
+**Ghi chú nước đi** (cách tổng hợp ở mục Ghi chú nước đi):
+
+- `GET /games/{id}/move-notes` → `[{ "ply", "intent", "confidence", "text", "updated_at" }]` theo `ply`.
+- `PUT /games/{id}/move-notes/{ply}` với `{ "intent"?, "confidence"?, "text"? }` → ghi chú đã lưu. Lỗi: `game_not_found`; `not_user_move` (ply không phải nước của người dùng hoặc ngoài ván); `invalid_request` (giá trị `intent`/`confidence` lạ); `invalid_params` (`text` dài quá `notes.max_text_chars`, hoặc cả ba trường đều trống).
+- `DELETE /games/{id}/move-notes/{ply}` → `{ "deleted": true|false }`.
+- `GET /move-notes/summary?platform=&time_class=&games=` (tham số như `/profile`) → `{ "count", "min_notes", "by_intent": {intent: {n, accuracy, error_rate, good_rate}}, "by_confidence": {...}, "style": {"shares": {intent: share}, "dominant": intent|null}, "insights": [{ "kind", "intent"?, "label"?, "n", "value", "puzzle_themes"? }], "recent": [{ "game_id", "ply", "class", "intent", "confidence", "text" }] }`. `GET /profile` trả cùng khối này ở khóa `move_notes`.
+
+**`GET /profile?platform=all|chesscom|lichess&time_class=blitz|rapid|classical&games=30|100|all`**: trang “Hồ sơ” (cách tính ở mục Trang Hồ sơ). Mặc định `platform=all`, `time_class` = thể thức có nhiều ván đã phân tích nhất (không có thì `rapid`), `games` = `profile.default_games`. Giai đoạn không có nước nào thì giá trị là `null`.
+
+```json
+{
+  "platform": "chesscom", "time_class": "blitz", "games_requested": 100,
+  "window": {"games": 28, "from": "2026-11-02", "to": "2026-12-18"},
+  "elo": [{"platform": "chesscom", "current": 1713, "peak": 1760,
+           "history": [{"date": "2026-07-01", "rating": 1650}]}],
+  "accuracy": {"all": 81.4, "opening": 90.2, "middlegame": 77.5, "endgame": 79.0},
+  "move_quality": {
+    "all": {"moves": 1012, "best": 402, "good": 471, "inaccuracy": 78, "mistake": 39, "blunder": 22, "blunder_rate": 0.0217},
+    "opening": {"...": "..."}, "middlegame": {"...": "..."}, "endgame": {"...": "..."}
+  },
+  "skills": [{"metric": "blunders_per_game", "phase": "all", "value": 0.79, "low": 0.6, "high": 1.0,
+              "sample_games": 28, "dir": -1, "benchmark": {"p25": 0.5, "median": 0.8, "p75": 1.2}}],
+  "benchmark": {"status": "ok", "band": "1900-2000"},
+  "trend": [{"taken_at": "2026-12-18T18:34:33Z", "metric": "blunders_per_game", "value": 0.8}],
+  "results": {"white": {"win": 8, "draw": 1, "loss": 5}, "black": {"win": 6, "draw": 0, "loss": 8}},
+  "openings": {"best": [{"family": "Italian Game", "color": "white", "games": 5, "score": 0.8}], "worst": []},
+  "mindset": {"top": [{"label": "no_threat_check", "share": 0.45, "enough": true}]},
+  "puzzle_ratings": [{"group": "overall", "rating": 1612, "rd": 80, "attempts": 40}]
+}
+```
+
+`benchmark.status`: `ok`, `missing` (chưa có bảng), `benchmark_mismatch`, `unsupported` (thể thức không có mức chuẩn hoặc `platform=all`), `no_rating` (chưa có Elo); khác `ok` thì `band` và mọi `skills[].benchmark` là `null`. Tham số sai trả `invalid_request`.
 
 **`GET /games/{id}/chat-pack?lang=vi|en&depth=short|medium|deep&ply=N`**: gói dữ liệu để người dùng chép (hoặc tải file `.md`) rồi dán vào chat AI bất kỳ (claude.ai, ChatGPT, Gemini…), không cần MCP hay API key. `lang` và `depth` mặc định theo cài đặt (`coach_prefs.explain_depth`); có `ply` thì chỉ gói một nước.
 

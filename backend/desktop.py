@@ -11,20 +11,25 @@ import asyncio
 import html
 import logging
 import os
+import socket
 import sys
 import threading
 import time
+from collections.abc import Callable
+from urllib.parse import urlsplit
 
 import uvicorn
 
 from backend import __version__
 from backend.app import serve
-from backend.core.paths import data_dir
+from backend.core.paths import data_dir, read_runtime
 
 log = logging.getLogger(__name__)
 
 TITLE = "ChessCoach"
-STARTUP_TIMEOUT_S = 120  # lần chạy đầu nạp cây khai cuộc vào DB mất vài giây
+# Lần đầu sau khi cập nhật có thể phải sao lưu và nâng cấp DB lớn (kho puzzle ~1.5 GB): vài phút.
+STARTUP_TIMEOUT_S = 30 * 60
+STATUS_EVERY_S = 5
 
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
 body{{font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;
@@ -44,6 +49,7 @@ class ServerThread(threading.Thread):
         self.url: str | None = None
         self.server: uvicorn.Server | None = None
         self.error: BaseException | None = None
+        self.other_gone = False  # phiên bản kia đã tắt trong lúc chờ: nên tự khởi động server
         self._announced = threading.Event()
 
     def _on_ready(self, url: str, server: uvicorn.Server | None) -> None:
@@ -59,16 +65,35 @@ class ServerThread(threading.Thread):
         finally:
             self._announced.set()
 
-    def wait_ready(self, timeout: float) -> bool:
-        """True khi có URL dùng được: server của mình đã khởi động xong, hoặc phiên bản khác đang chạy."""
-        deadline = time.monotonic() + timeout
+    def wait_ready(self, timeout: float, on_wait: Callable[[float, bool], None] | None = None) -> bool:
+        """True khi có URL dùng được: server của mình đã khởi động xong, hoặc phiên bản khác đang chạy
+        đã nhận kết nối. ``on_wait(giây_đã_chờ, là_phiên_bản_khác)`` được gọi định kỳ khi còn phải chờ."""
+        start = time.monotonic()
+        deadline = start + timeout
         if not self._announced.wait(timeout):
             return False
-        while self.server is not None and not self.server.started:
-            if self.error is not None or not self.is_alive() or time.monotonic() > deadline:
+        last = start
+        while not self._serving():
+            if self.error is not None or time.monotonic() > deadline:
                 return False
-            time.sleep(0.05)
+            if self.server is not None and not self.is_alive():
+                return False
+            if self.server is None and not self.url:
+                return False
+            if self.server is None and self.url and not _same_instance(self.url):
+                self.other_gone = True
+                return False
+            now = time.monotonic()
+            if on_wait is not None and now - last >= STATUS_EVERY_S:
+                last = now
+                on_wait(now - start, self.server is None)
+            time.sleep(0.2)
         return bool(self.url) and self.error is None
+
+    def _serving(self) -> bool:
+        if self.server is not None:
+            return bool(self.server.started)
+        return self.url is not None and _accepts(self.url)
 
     def stop(self, timeout: float = 15) -> None:
         if self.server is not None:
@@ -76,11 +101,56 @@ class ServerThread(threading.Thread):
         self.join(timeout)
 
 
-def _load(window: object, thread: ServerThread) -> None:
-    """Chạy ở luồng của pywebview sau khi cửa sổ hiện: chờ server rồi chuyển sang giao diện."""
-    if thread.wait_ready(STARTUP_TIMEOUT_S) and thread.url:
-        window.load_url(thread.url)  # type: ignore[attr-defined]
-        return
+def _accepts(url: str) -> bool:
+    """Phiên bản đang chạy đã nhận kết nối chưa (cổng chỉ mở sau khi khởi động xong, kể cả nâng cấp DB)."""
+    port = urlsplit(url).port
+    if port is None:
+        return False
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def _same_instance(url: str) -> bool:
+    """``runtime.json`` vẫn trỏ vào cổng của ``url`` (phiên bản kia chưa tắt và chưa bị thay)."""
+    info = read_runtime(data_dir())
+    return info is not None and info.port == urlsplit(url).port
+
+
+def _waiting_page(elapsed: float, other_instance: bool) -> str:
+    minutes = int(elapsed // 60)
+    seconds = int(elapsed % 60)
+    who = "Phiên bản ChessCoach đang chạy chưa khởi động xong" if other_instance else "Đang khởi động"
+    return _page(
+        f"<h2>ChessCoach {html.escape(__version__)}</h2><p>{who}… ({minutes}:{seconds:02d})</p>"
+        "<p>Lần mở đầu sau khi cập nhật, app sao lưu và nâng cấp dữ liệu; với kho puzzle lớn việc này"
+        " có thể mất vài phút. <b>Đừng đóng cửa sổ.</b></p>"
+    )
+
+
+def _load(window: object, threads: list[ServerThread]) -> None:
+    """Chạy ở luồng của pywebview sau khi cửa sổ hiện: chờ server rồi chuyển sang giao diện.
+    ``threads[-1]`` là server hiện hành; nếu phiên bản kia tắt giữa chừng thì tự khởi động server mới."""
+
+    def on_wait(elapsed: float, other: bool) -> None:
+        try:
+            window.load_html(_waiting_page(elapsed, other))  # type: ignore[attr-defined]
+        except Exception:  # cửa sổ đang đóng: bỏ qua, vòng chờ tự kết thúc
+            log.warning("waiting_page_failed")
+
+    thread = threads[-1]
+    for _ in range(3):
+        if thread.wait_ready(STARTUP_TIMEOUT_S, on_wait) and thread.url:
+            window.load_url(thread.url)  # type: ignore[attr-defined]
+            return
+        if not thread.other_gone:
+            break
+        log.info("other_instance_gone")
+        thread = ServerThread()
+        threads.append(thread)
+        thread.start()
     logs = html.escape(str(data_dir() / "logs" / "app.log"))
     reason = html.escape(repr(thread.error)) if thread.error else "timeout"
     window.load_html(  # type: ignore[attr-defined]
@@ -99,8 +169,8 @@ def main() -> int:
 
     # Cho phép tải file từ trang (nút "Tải file .md" của gói dữ liệu cho chat AI); pywebview mặc định chặn.
     webview.settings["ALLOW_DOWNLOADS"] = True
-    thread = ServerThread()
-    thread.start()
+    threads = [ServerThread()]
+    threads[0].start()
     window = webview.create_window(
         TITLE,
         html=_page(f"<h2>ChessCoach {html.escape(__version__)}</h2><p>Đang khởi động…</p>"),
@@ -109,9 +179,10 @@ def main() -> int:
         min_size=(900, 640),
     )
     try:
-        webview.start(_load, (window, thread))
+        webview.start(_load, (window, threads))
     finally:
-        thread.stop()
+        for thread in threads:
+            thread.stop()
     return 0
 
 

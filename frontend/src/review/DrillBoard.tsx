@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js'
 import { useState } from 'react'
 import { Chessboard } from 'react-chessboard'
+import { BOARD_THEME } from '../board/theme'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { CardAnswer, DrillResult, ReviewCard } from '../api/types'
@@ -118,6 +119,7 @@ export function DrillBoard({ card, onDone }: { card: ReviewCard; onDone: (answer
         <div className="board">
           <Chessboard
             options={{
+              ...BOARD_THEME,
               id: 'drill-card',
               position: fen,
               boardOrientation: card.to_move,

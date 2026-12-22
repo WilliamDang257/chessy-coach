@@ -136,6 +136,7 @@ class AppContext:
             self._tasks.append(asyncio.create_task(self.worker.run_forever(), name="job-worker"))
             self._tasks.append(asyncio.create_task(self._sync_scheduler(), name="sync-scheduler"))
             self._tasks.append(asyncio.create_task(self.repertoire.refresh(), name="repertoire"))
+            self.puzzles.resume_pending()  # lần nạp kho puzzle dở dang trước khi tắt app
 
     async def _sync_scheduler(self) -> None:
         while True:

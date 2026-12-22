@@ -25,14 +25,16 @@ def http_chunks(
     client: httpx.Client | None = None,
     backoff_s: float = 5.0,
     on_progress: Progress | None = None,
+    start: int = 0,
 ) -> Iterator[bytes]:
     """Tải theo luồng; mất kết nối giữa chừng thì nối lại từ byte đã nhận (``Range``), tối đa RETRIES lần.
 
-    Bộ giải nén phía sau nhận các byte liền mạch nên không biết là đã nối lại.
+    Bộ giải nén phía sau nhận các byte liền mạch nên không biết là đã nối lại. ``start``: bắt đầu từ byte
+    này (tải tiếp file dở dang trên đĩa); byte đếm trong ``on_progress`` tính cả phần đã có.
     """
     own = client is None
     client = client or httpx.Client(timeout=60.0, follow_redirects=True)
-    received = 0
+    received = start
     total: int | None = None
     failures = 0
     try:
@@ -45,8 +47,12 @@ def http_chunks(
                     resp.raise_for_status()
                     if received and resp.status_code != 206:
                         raise RuntimeError("Máy chủ không hỗ trợ tải tiếp (Range); chạy lại từ đầu")
-                    if total is None and (length := resp.headers.get("Content-Length")):
-                        total = int(length)
+                    if total is None:
+                        if (crange := resp.headers.get("Content-Range")) and "/" in crange:
+                            size = crange.rsplit("/", 1)[1]
+                            total = int(size) if size.isdigit() else None
+                        elif length := resp.headers.get("Content-Length"):
+                            total = received + int(length)
                     for chunk in resp.iter_bytes(CHUNK):
                         received += len(chunk)
                         failures = 0
@@ -62,6 +68,39 @@ def http_chunks(
     finally:
         if own:
             client.close()
+
+
+def download_file(
+    url: str,
+    dest: Path,
+    user_agent: str,
+    *,
+    on_progress: Progress | None = None,
+    cancelled: Callable[[], bool] | None = None,
+    client: httpx.Client | None = None,
+) -> Path:
+    """Tải ``url`` về ``dest``; phần dở dang nằm ở ``dest.part`` và lần sau tải tiếp từ đó (``Range``).
+
+    ``dest`` đã có thì không tải lại. ``cancelled()`` trả True thì dừng (giữ ``.part``, ném InterruptedError).
+    """
+    if dest.exists():
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    start = part.stat().st_size if part.exists() else 0
+    try:
+        with part.open("ab") as fh:
+            for chunk in http_chunks(url, user_agent, client=client, on_progress=on_progress, start=start):
+                fh.write(chunk)
+                if cancelled is not None and cancelled():
+                    raise InterruptedError("Đã dừng tải")
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 416 and start:  # đã đủ byte từ lần trước
+            pass
+        else:
+            raise
+    part.replace(dest)
+    return dest
 
 
 def raw_chunks(source: str, user_agent: str, on_progress: Progress | None = None) -> Iterator[bytes]:

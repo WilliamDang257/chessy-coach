@@ -11,7 +11,8 @@
     "tips": "Mẹo & thuật ngữ",
     "puzzles": "Puzzle",
     "review": "Ôn tập",
-    "improve": "Cải thiện"
+    "improve": "Cải thiện",
+    "profile": "Hồ sơ"
   },
   "common": {
     "loading": "Đang tải…",
@@ -31,6 +32,7 @@
     "syncRunning": "Đang đồng bộ",
     "pendingAnalysis": "{{count}} ván đang chờ phân tích",
     "vs": "với",
+    "colId": "Mã",
     "colPlayed": "Ngày",
     "colOpponent": "Đối thủ",
     "colResult": "Kết quả",
@@ -41,7 +43,20 @@
     "prev": "Trước",
     "next": "Sau",
     "syncProgressMonths": "Đang đồng bộ {{platform}}: {{done}}/{{total}} tháng, đã thêm {{added}} ván",
-    "syncProgressGames": "Đang đồng bộ {{platform}}: đã đọc {{done}} ván, đã thêm {{added}} ván"
+    "syncProgressGames": "Đang đồng bộ {{platform}}: đã đọc {{done}} ván, đã thêm {{added}} ván",
+    "timeClassFilter": "Thể thức",
+    "emptyFiltered": "Không có ván nào thuộc các thể thức đang chọn (đang ẩn {{count}} ván).",
+    "hiddenCount": "Đang ẩn {{count}} ván"
+  },
+  "bookmark": {
+    "add": "Đánh dấu xem lại",
+    "remove": "Bỏ đánh dấu",
+    "marked": "Đã đánh dấu",
+    "column": "Đánh dấu xem lại",
+    "onlyMarked": "Chỉ ván đã đánh dấu",
+    "empty": "Chưa có ván nào được đánh dấu. Bấm ngôi sao để đánh dấu ván cần xem lại hoặc phân tích sâu sau.",
+    "notePlaceholder": "Vì sao cần xem lại? (không bắt buộc)",
+    "noteLabel": "Ghi chú đánh dấu"
   },
   "result": {
     "win": "Thắng",
@@ -74,6 +89,7 @@
   },
   "game": {
     "back": "← Danh sách",
+    "gameId": "Ván #{{id}}",
     "notAnalyzed": "Ván chưa được phân tích xong.",
     "reanalyze": "Phân tích lại",
     "flip": "Lật bàn cờ",
@@ -111,6 +127,7 @@
     "correct": "Chính xác! {{best}} là nước tốt nhất.",
     "wrong": "{{move}} chưa phải nước tốt nhất. Thử lại nhé.",
     "reveal": "Xem đáp án",
+    "again": "Làm lại từ đầu",
     "exit": "Thoát chế độ thử lại"
   },
   "analysis": {
@@ -649,6 +666,7 @@
   "coach": {
     "title": "Hỏi Claude",
     "ask": "Hỏi về ván này",
+    "gameId": "Mã ván: #{{id}}",
     "opener": "Phiên hỏi đáp ván #{{id}}",
     "copied": "Đã chép: “{{text}}”",
     "copyFailed": "Không chép được, hãy chép tay:",
@@ -680,7 +698,15 @@
   "puzzles": {
     "emptyStore": "Kho puzzle chưa được nạp. App tải file puzzle của Lichess (CC0, khoảng 300 MB nén, hơn 5 triệu bài) một lần và lưu trên máy (khoảng 1,5 GB).",
     "import": "Nạp kho puzzle",
-    "importing": "Đang nạp: đã tải {{mb}}/{{total}} MB, đã lưu {{puzzles}} bài…",
+    "importStage": {
+      "download": "Bước 1/4 – Đang tải file: {{mb}}/{{total}} MB",
+      "import": "Bước 2/4 – Đang đọc file: {{pct}}%, {{puzzles}} bài",
+      "sort": "Bước 3/4 – Đang sắp xếp {{puzzles}} bài (vài phút)",
+      "merge": "Bước 4/4 – Đang lưu vào kho: {{pct}}%"
+    },
+    "importResumeNote": "Tắt app giữa chừng không mất tiến trình: lần mở sau app tự chạy tiếp.",
+    "importPaused": "Lần nạp trước đang dừng giữa chừng.",
+    "importResume": "Tiếp tục nạp",
     "importError": "Nạp lỗi: {{error}}",
     "themes": "Chủ đề",
     "load": "Lấy bộ bài",
@@ -861,6 +887,152 @@
     "band": "Dải",
     "done": "Xong",
     "failed": "{{n}} lỗi"
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "platform": "Nền tảng",
+    "allPlatforms": "Tất cả",
+    "timeClass": "Thể thức",
+    "window": "Phạm vi",
+    "lastN": "{{n}} ván gần nhất",
+    "allAnalyzed": "Mọi ván đã phân tích",
+    "tc": {
+      "blitz": "Blitz",
+      "rapid": "Rapid",
+      "classical": "Classical"
+    },
+    "windowInfo": "Tính trên {{n}} ván đã phân tích, từ {{from}} đến {{to}}.",
+    "empty": "Chưa có ván đã phân tích nào khớp bộ lọc.",
+    "noBackfill": "App không phân tích bù ván cũ; ván mới được phân tích tự động sau khi đồng bộ.",
+    "accuracy": "Độ chính xác",
+    "accuracyHint": "công thức từng nước của Lichess",
+    "blunderRate": "Tỷ lệ blunder",
+    "ofMoves": "trên {{n}} nước",
+    "peak": "cao nhất {{n}}",
+    "accuracyByPhase": "Độ chính xác theo giai đoạn",
+    "moveQuality": "Chất lượng nước đi",
+    "phase": {
+      "all": "Cả ván",
+      "opening": "Khai cuộc",
+      "middlegame": "Trung cuộc",
+      "endgame": "Tàn cuộc"
+    },
+    "class": {
+      "best": "Best",
+      "good": "Good",
+      "inaccuracy": "Inaccuracy",
+      "mistake": "Mistake",
+      "blunder": "Blunder"
+    },
+    "noMoves": "Chưa có nước nào",
+    "tableView": "Xem dạng bảng",
+    "phaseCol": "Giai đoạn",
+    "moves": "Số nước",
+    "elo": "Elo",
+    "noElo": "Chưa có lịch sử Elo (đồng bộ tài khoản trong Cài đặt).",
+    "skills": "Chỉ số kỹ năng",
+    "metric": "Chỉ số",
+    "you": "Bạn (khoảng 80%)",
+    "band": "Trung vị dải",
+    "compare": "So với dải",
+    "verdict": {
+      "better": "Tốt hơn",
+      "worse": "Kém hơn",
+      "even": "Ngang"
+    },
+    "bench": {
+      "ok": "So với người chơi Lichess dải {{band}}",
+      "missing": "Chưa có bảng mức chuẩn (đang dựng).",
+      "benchmark_mismatch": "Bảng mức chuẩn dựng bằng bản Stockfish hoặc độ sâu khác; cần dựng lại.",
+      "unsupported": "Chọn một nền tảng và thể thức rapid hoặc classical để so với mức chuẩn.",
+      "no_rating": "Chưa có Elo để chọn dải mức chuẩn."
+    },
+    "trend": "Xu hướng",
+    "noTrend": "Chưa đủ ảnh chụp chỉ số để vẽ xu hướng.",
+    "results": "Kết quả",
+    "win": "Thắng",
+    "draw": "Hòa",
+    "loss": "Thua",
+    "color": {
+      "white": "Trắng",
+      "black": "Đen"
+    },
+    "openings": {
+      "best": "Khai cuộc tốt nhất",
+      "worst": "Khai cuộc cần cải thiện",
+      "none": "Chưa đủ ván (cần ít nhất 3 ván mỗi khai cuộc)."
+    },
+    "gamesN": "{{n}} ván",
+    "mindset": "Thói quen tư duy",
+    "noMindset": "Chưa có sai lầm được gắn nhãn tư duy.",
+    "notEnough": "chưa đủ dữ liệu",
+    "toImprove": "Xem trang Cải thiện",
+    "puzzles": "Elo puzzle",
+    "noPuzzles": "Chưa giải puzzle nào.",
+    "attempts": "{{n}} lượt",
+    "notes": {
+      "title": "Ghi chú nước đi & lối chơi",
+      "empty": "Chưa có ghi chú. Mở một ván, chọn nước của bạn và bấm “✎ Thêm ghi chú” để ghi lại mục đích và suy nghĩ. Từ {{n}} ghi chú trở lên, app sẽ phân tích lối chơi.",
+      "few": "Mới có {{count}} ghi chú — cần ít nhất {{n}} để rút ra nhận xét.",
+      "count": "{{count}} ghi chú",
+      "style": "Lối chơi theo mục đích ghi nhận",
+      "dominant": "Thiên về: {{intent}}",
+      "balanced": "Không có xu hướng nổi trội.",
+      "colIntent": "Mục đích",
+      "colConfidence": "Mức tự tin",
+      "colN": "Số nước",
+      "colShare": "Tỉ lệ",
+      "colAccuracy": "Accuracy",
+      "colErrors": "Mistake/blunder",
+      "colGood": "Nước tốt",
+      "byConfidence": "Tự tin so với kết quả",
+      "insights": "Nhận xét & đề xuất",
+      "recent": "Ghi chú gần đây",
+      "openMove": "Xem nước",
+      "ply": "Ván #{{game}} · nước {{move}}",
+      "insight": {
+        "risky_intent": "Khi đi với mục đích “{{intent}}”, {{rate}} số nước là mistake/blunder.",
+        "overconfident": "{{rate}} số nước bạn “chắc chắn” lại là mistake/blunder — dấu hiệu tự tin quá mức.",
+        "underconfident": "{{rate}} số nước bạn “không chắc / đoán” thực ra là nước tốt — hãy tin vào tính toán của mình hơn.",
+        "mindset_link": "Ghi chú khớp với lỗi tư duy thường gặp: {{label}}."
+      },
+      "suggest": {
+        "risky_intent": "Trước những nước kiểu này, làm blunder-check: quân nào bị bỏ trống, đối phương có nước chiếu/ăn/doạ nào?",
+        "overconfident": "Với nước “chắc chắn”, vẫn dành 10 giây tìm nước đáp trả mạnh nhất của đối phương.",
+        "underconfident": "Luyện puzzle có tính giờ để tăng tự tin vào phán đoán.",
+        "mindset_link": "Xem mục Tư duy trên trang Cải thiện để luyện đúng điểm yếu này."
+      },
+      "practice": "Luyện puzzle chủ đề này"
+    }
+  },
+  "notes": {
+    "add": "Thêm ghi chú cho nước này",
+    "title": "Ghi chú nước đi",
+    "savedAt": "Lưu lúc {{at}}",
+    "intentLabel": "Mục đích của nước đi",
+    "confidenceLabel": "Mức tự tin khi đi",
+    "intent": {
+      "attack": "Tấn công",
+      "defense": "Phòng thủ",
+      "tactic": "Tactic",
+      "plan": "Kế hoạch",
+      "development": "Phát triển quân",
+      "prophylaxis": "Prophylaxis",
+      "trade": "Đổi quân",
+      "time_pressure": "Đi vội (thời gian)",
+      "other": "Khác"
+    },
+    "confidence": {
+      "sure": "Chắc chắn",
+      "unsure": "Không chắc",
+      "guess": "Đoán / cảm tính"
+    },
+    "textLabel": "Suy nghĩ khi đi nước này",
+    "placeholder": "Bạn định làm gì? Đã cân nhắc những phương án nào?",
+    "save": "Lưu ghi chú",
+    "delete": "Xoá ghi chú",
+    "saved": "Đã lưu",
+    "hasNote": "Có ghi chú"
   },
   "chatPack": {
     "title": "Phân tích ván #{{id}} — dữ liệu từ app ChessCoach (Stockfish)",
