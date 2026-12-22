@@ -223,7 +223,7 @@ rapid_max = 1499
 
 [sync]
 interval_hours = 6
-user_agent = "ChessCoach/0.1 (personal training app)"
+user_agent = "ChessCoach/0.1 (+https://github.com/WilliamDang257/chessy-coach)"
 retry_delays_s = [1, 2, 4, 8, 16]
 
 [server]
