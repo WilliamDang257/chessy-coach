@@ -23,5 +23,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Test bấm bàn cờ (userEvent) chậm khi máy bận, ví dụ release.ps1 chạy ngay sau pytest/build:
+    // mốc mặc định 5 s gây lỗi chập chờn.
+    testTimeout: 20_000,
   },
 })

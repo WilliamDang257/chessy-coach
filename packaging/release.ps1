@@ -40,8 +40,10 @@ if (-not $SkipTests) {
 }
 
 $init = 'backend\__init__.py'
-(Get-Content $init -Raw -Encoding utf8) -replace '__version__ = "[^"]+"', "__version__ = `"$Version`"" |
-    Set-Content $init -NoNewline -Encoding utf8
+# Ghi UTF-8 không BOM (Set-Content -Encoding utf8 của PowerShell 5.1 thêm BOM).
+$initPath = Join-Path $root $init
+$text = [IO.File]::ReadAllText($initPath).TrimStart([char]0xFEFF) -replace '__version__ = "[^"]+"', "__version__ = `"$Version`""
+[IO.File]::WriteAllText($initPath, $text, (New-Object Text.UTF8Encoding $false))
 
 & (Join-Path $PSScriptRoot 'build.ps1')
 $setup = "dist\ChessCoach-Setup-$Version.exe"
