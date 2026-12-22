@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from backend import __version__
 from backend.api.common import AppError, get_ctx, require_token
 from backend.api.games_query import game_detail, list_games
+from backend.coach.chat_pack import build_chat_pack
 from backend.coach.questions import suggested_questions, user_language
 from backend.coach.rules import coach_rules, project_instructions, prompt_list, rules_version
 from backend.context import AppContext
@@ -142,6 +143,19 @@ async def digest(ctx: Ctx, game_id: int, lang: Literal["vi", "en"] | None = None
     result = get_digest(ctx.conn, ctx.cfg, game_id)
     language = lang or user_language(ctx.conn)
     return {**result, "suggested_questions": suggested_questions(ctx.conn, ctx.cfg, result, language)}
+
+
+@router.get("/games/{game_id}/chat-pack")
+async def chat_pack(
+    ctx: Ctx,
+    game_id: int,
+    lang: Literal["vi", "en"] | None = None,
+    depth: Literal["short", "medium", "deep"] | None = None,
+    ply: Annotated[int | None, Query(ge=1)] = None,
+) -> dict[str, Any]:
+    """Gói dữ liệu ván để chép vào chat AI bất kỳ (không MCP/API): hướng dẫn, digest, PGN, giải thích các nước
+    sai nặng nhất của người dùng; ``ply`` = chỉ một nước. Mặc định ngôn ngữ và độ sâu theo cài đặt."""
+    return build_chat_pack(ctx, game_id, lang=lang or user_language(ctx.conn), depth=depth, ply=ply)
 
 
 @router.get("/games/{game_id}/notes")

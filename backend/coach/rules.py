@@ -40,6 +40,12 @@ def project_instructions(lang: Lang) -> str:
     return _read(f"project_instructions.{lang}.md")
 
 
+def chat_pack_instructions(lang: Lang) -> str:
+    """Hướng dẫn đầu gói dữ liệu ván để dán vào chat AI bất kỳ (không MCP, không API); bỏ dòng phiên bản."""
+    text = _read(f"chat_pack.{lang}.md")
+    return text.split("\n", 1)[1].strip()
+
+
 def coach_rules(lang: Lang) -> tuple[str, Lang]:
     """Bản đầy đủ (system prompt của chat trong app). Bản tiếng Anh làm cùng M12; tới lúc đó dùng bản vi."""
     path = RULES_DIR / f"coach_rules.{lang}.md"

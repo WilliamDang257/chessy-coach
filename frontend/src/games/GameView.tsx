@@ -269,6 +269,8 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
           <CoachPanel
             gameId={game.id}
             analyzed={game.analysis_status === 'done'}
+            ply={ply}
+            moveLabel={ply > 0 ? `${moveNumberLabel(ply)} ${game.moves[ply - 1].san}` : undefined}
             onJump={(p) => {
               setRetry(null)
               setPly(Math.min(p, total))

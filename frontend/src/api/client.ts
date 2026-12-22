@@ -1,6 +1,7 @@
 import type {
   AttemptResult,
   CardAnswer,
+  ChatPack,
   CoachRules,
   DrillInput,
   DrillResult,
@@ -76,6 +77,8 @@ export const api = {
   explain: (id: number, ply: number, depth: ExplainDepth) =>
     request<Explanation>('GET', `/api/games/${id}/explain?ply=${ply}&depth=${depth}`),
   digest: (id: number, lang: string) => request<GameDigest>('GET', `/api/games/${id}/digest?lang=${lang}`),
+  chatPack: (id: number, lang: string, ply?: number) =>
+    request<ChatPack>('GET', `/api/games/${id}/chat-pack?lang=${lang}${ply ? `&ply=${ply}` : ''}`),
   notes: (id: number) => request<SessionNote[]>('GET', `/api/games/${id}/notes`),
   coachRules: (lang: string) => request<CoachRules>('GET', `/api/coach/rules?lang=${lang}`),
   reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),

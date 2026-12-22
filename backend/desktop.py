@@ -97,6 +97,8 @@ def main() -> int:
 
     import webview  # nạp muộn: chỉ bản desktop cần pywebview/pythonnet
 
+    # Cho phép tải file từ trang (nút "Tải file .md" của gói dữ liệu cho chat AI); pywebview mặc định chặn.
+    webview.settings["ALLOW_DOWNLOADS"] = True
     thread = ServerThread()
     thread.start()
     window = webview.create_window(

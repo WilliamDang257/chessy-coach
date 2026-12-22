@@ -2,20 +2,28 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { SessionNote, SuggestedQuestion } from '../api/types'
+import { renderChatPack } from '../lib/chatPack'
 import { appLanguage, copyText } from '../lib/clipboard'
+import { errorText } from '../lib/errors'
 import { moveNumberLabel } from '../lib/game'
 
 /**
  * Phiên hỏi đáp với Claude Desktop cho một ván (docs: Luồng 3): nút chép câu mở đầu, câu hỏi gợi ý từ game digest
  * (bấm: nhảy tới nước liên quan và chép câu hỏi) và ghi chú Claude đã lưu qua save_session_note.
+ * Thêm chế độ không cần kết nối: chép/tải gói dữ liệu ván (GET /games/{id}/chat-pack) để dán vào chat AI bất kỳ.
  */
 export function CoachPanel({
   gameId,
   analyzed,
+  ply = 0,
+  moveLabel,
   onJump,
 }: {
   gameId: number
   analyzed: boolean
+  /** Nước đang xem (0 = thế đầu) và nhãn của nó, cho nút "Chép nước này cho AI". */
+  ply?: number
+  moveLabel?: string
   onJump: (ply: number) => void
 }) {
   const { t, i18n } = useTranslation()
@@ -41,7 +49,38 @@ export function CoachPanel({
     }
   }, [gameId, lang, analyzed])
 
+  const [pack, setPack] = useState<{ text: string; ok: boolean } | null>(null)
+  const [busy, setBusy] = useState(false)
+
   const copy = async (text: string) => setCopied({ text, ok: await copyText(text) })
+
+  // Gói dữ liệu cho chat AI: cả ván, hoặc một nước (atPly).
+  const withPack = async (atPly: number | undefined, finish: (text: string) => Promise<string>) => {
+    setBusy(true)
+    try {
+      const text = renderChatPack(t, await api.chatPack(gameId, lang, atPly))
+      setPack({ text: await finish(text), ok: true })
+    } catch (e) {
+      setPack({ text: t('coach.packFailed', { error: errorText(t, e) }), ok: false })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const copyPack = (atPly?: number) =>
+    withPack(atPly, async (text) =>
+      (await copyText(text)) ? t('coach.packCopied', { chars: text.length }) : t('coach.packCopyFailed'),
+    )
+  const downloadPack = () =>
+    withPack(undefined, async (text) => {
+      const name = `chesscoach-game-${gameId}.md`
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = name
+      a.click()
+      URL.revokeObjectURL(url)
+      return t('coach.packDownloaded', { name })
+    })
 
   return (
     <section className="coach">
@@ -58,6 +97,24 @@ export function CoachPanel({
           </p>
         ))}
       <p className="muted">{t('coach.howTo')}</p>
+
+      <h4>{t('coach.aiChatTitle')}</h4>
+      <p className="muted">{t('coach.aiChatHint')}</p>
+      <p className="pack-actions">
+        <button disabled={busy} onClick={() => void copyPack()}>
+          {t('coach.copyPack')}
+        </button>
+        <button disabled={busy} onClick={() => void downloadPack()}>
+          {t('coach.downloadPack')}
+        </button>
+        {ply > 0 && (
+          <button disabled={busy} onClick={() => void copyPack(ply)}>
+            {t('coach.copyMovePack', { move: moveLabel ?? moveNumberLabel(ply) })}
+          </button>
+        )}
+      </p>
+      {pack && <p className={pack.ok ? 'muted' : 'notice'}>{pack.text}</p>}
+
 
       {questions.length > 0 && (
         <>

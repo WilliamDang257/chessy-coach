@@ -42,6 +42,16 @@ class LoadedGame:
         return out
 
 
+PGN_KEEP_HEADERS = ("White", "Black", "WhiteElo", "BlackElo", "Result", "TimeControl", "Termination", "Date")
+
+
+def compact_pgn(game: LoadedGame) -> str:
+    """PGN gọn: tag chính + nước đi SAN, không bình luận/đồng hồ."""
+    headers = "".join(f'[{k} "{game.headers[k]}"]\n' for k in PGN_KEEP_HEADERS if k in game.headers)
+    body = game.start.copy().variation_san(game.moves)
+    return f"{headers}\n{body} {game.headers.get('Result', '*')}"
+
+
 def load_game(conn: sqlite3.Connection, game_id: int) -> LoadedGame:
     row = conn.execute("SELECT * FROM games WHERE id = ?", (game_id,)).fetchone()
     if row is None:

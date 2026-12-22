@@ -85,6 +85,7 @@ class DigestConfig(_Strict):
     turning_points: int
     opening_question_ply: int
     questions_max: int
+    chat_pack_moves: int
 
 
 class ToolsConfig(_Strict):

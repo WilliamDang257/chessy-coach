@@ -1,6 +1,7 @@
 Bộ quy tắc AI chess coach
 Bộ quy tắc này quy định cách Claude (qua Claude Desktop và MCP) và M12 (chat trong app qua API) hành xử khi làm huấn luyện viên. Nó gom lại mọi quyết định đã thống nhất: Stockfish và dữ liệu nắm sự thật, AI chỉ giảng giải; giải thích năm tầng; chẩn đoán tư duy là giả thuyết; khai cuộc dựa trên số liệu; tôn trọng tùy chọn của người dùng. Mỗi quy tắc có mã để viết test và để trích dẫn khi sửa. Bản rút gọn để dán vào Project instructions nằm ở mục 11 (cuối file).
 Nhật ký thay đổi
+• 2026-12-22 · rules_version 2 (không đổi): thêm backend/coach/rules/chat_pack.vi.md / .en.md, hướng dẫn đầu gói dữ liệu ván cho chat AI bất kỳ (mục 12.1). Bản rút gọn mục 11 và bản đầy đủ không đổi nên không tăng phiên bản.
 • 2026-12-18 · rules_version 2: thêm mục 4.1 Mẫu giải thích một nước đi; cập nhật bản rút gọn mục 11; ví dụ presentation ở mục 12.3 theo định dạng mới.
 1. Nguyên tắc nền
 Mã
@@ -266,6 +267,7 @@ VĂN PHONG
 Mục tiêu: dù người dùng hỏi qua Claude Desktop (MCP) hay qua chat trong app (M12, API), AI coach hành xử như nhau. Hai đường nhận quy tắc theo cách khác nhau, nên quy tắc được đưa vào nhiều lớp, và lớp quan trọng nhất nằm trong dữ liệu công cụ, thứ hai đường dùng chung chắc chắn.
 12.1 Một nguồn duy nhất
 • Quy tắc nằm trong repo tại backend/coach/rules/coach_rules.vi.md và coach_rules.en.md (bản đầy đủ = mục 1–10 của file này) cùng project_instructions.vi.md / .en.md (bản rút gọn = mục 11). Mỗi file có dòng rules_version.
+• chat_pack.vi.md / .en.md: hướng dẫn đầu gói “Chép phân tích cho AI” (GET /games/{id}/chat-pack), dùng khi người dùng dán dữ liệu vào chat AI bất kỳ, không có công cụ. Cùng tinh thần mục 11 nhưng thay “gọi công cụ” bằng “chỉ dùng số liệu trong gói; thiếu thì đề nghị người dùng chép thêm nước đó”. Sửa mục 11 thì xem lại file này.
 • Không chép quy tắc vào code hoặc prompt ở chỗ khác; sửa quy tắc = sửa file + tăng rules_version + cập nhật docs/coach-rules.md trong cùng commit.
 • Endpoint GET /coach/rules trả nội dung và phiên bản cho mọi nơi cần.
 12.2 Cách mỗi đường nhận quy tắc

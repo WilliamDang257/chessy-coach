@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { Fact, PieceRef } from '../api/types'
+import type { ExplainLine, Explanation, Fact, PieceRef } from '../api/types'
 
 // Ký hiệu quân dạng hình (không phụ thuộc ngôn ngữ): chữ hoa = Trắng, chữ thường = Đen.
 const FIGURINE: Record<string, string> = {
@@ -100,6 +100,36 @@ export function planText(t: TFunction, item: { piece?: string; target?: string; 
     const key = `explain.idea.${item.idea}`
     const text = t(key, { files: (item.files ?? []).join(', '), squares: (item.squares ?? []).join(', ') })
     return text === key ? null : text
+  }
+  return null
+}
+
+export function asFact(line: ExplainLine): Fact {
+  return { type: 'line', ...line }
+}
+
+// Sự kiện trực tiếp/thế cờ đáng đưa lên câu tóm tắt của một nước sai, theo thứ tự ưu tiên.
+const KEY_FACTS = ['moves_into_attack', 'leaves_hanging', 'capture', 'unstoppable_pawn_lost', 'king_shield_weakened']
+
+/** Mục 1 của mẫu giải thích: một câu quan trọng nhất, ghép từ dữ liệu đã có (không viết lời chung chung). */
+export function explainSummary(t: TFunction, data: Explanation, isUser: boolean): string | null {
+  const variant = data.presentation.variant
+  if (variant === 'theory') {
+    return data.opening ? t('explain.summary.theory', { name: data.opening.name, eco: data.opening.eco }) : null
+  }
+  if (variant === 'good') return t('explain.summary.good', { move: data.move.san })
+  if (variant === 'mistake' || variant === 'missed_tactic') {
+    const facts = [...(data.layers.direct ?? []), ...(data.layers.positional?.deltas ?? [])]
+    for (const type of KEY_FACTS) {
+      const f = facts.find((x) => x.type === type && (type !== 'capture' || Number(x.see ?? 0) < 0))
+      const text = f && renderFact(t, f, isUser)
+      if (text) return text
+    }
+    const tac = data.layers.tactical
+    if (variant === 'missed_tactic' && tac?.missed) {
+      return t('explain.summary.missed', { line: lineText(t, asFact(tac.missed)) })
+    }
+    if (tac?.refutation) return t('explain.summary.refuted', { line: lineText(t, asFact(tac.refutation)) })
   }
   return null
 }

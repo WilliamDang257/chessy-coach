@@ -58,6 +58,7 @@ curve_cap_cp = 1000                       # chặn điểm ở ±x centipawn (ch
 turning_points = 5                        # số bước ngoặt (nước mistake/blunder của hai bên, mất nhiều nhất)
 opening_question_ply = 20                 # câu hỏi khai cuộc khi rời lý thuyết trước ply x (nước 10)
 questions_max = 6                         # số câu hỏi gợi ý tối đa (luôn có tổng quan và luyện tập)
+chat_pack_moves = 6                       # gói dữ liệu cho chat AI: số nước sai của người dùng được giải thích chi tiết (mất nhiều nhất)
 
 [tools.budgets]                           # ngân sách token theo công cụ
 explain_move = 900

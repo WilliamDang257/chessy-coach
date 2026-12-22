@@ -92,4 +92,34 @@ describe('GameView', () => {
       screen.getByText('Blunder: Nf6 drops your winning chances by 49.9%. Better was Qe7 (-0.3).'),
     ).toBeInTheDocument()
   })
+
+  it('copies the AI chat data pack for the game and for the current move', async () => {
+    const pack = vi.spyOn(api, 'chatPack').mockResolvedValue({
+      scope: 'game',
+      game_id: 7,
+      language: 'en',
+      depth: 'medium',
+      instructions: 'Stockfish data is the truth.',
+      game: {
+        game_id: 7, platform: 'lichess', played_at: '2026-12-01T10:00:00Z', result: 'loss', termination: 'checkmate',
+        color: 'black', time_class: 'rapid', time_control: '600',
+        players: { user: { name: 'me', elo: null }, opponent: { name: 'you', elo: null } },
+        opening: { eco: null, name: null, left_theory_at_ply: null }, plies: 7, analysis_status: 'done',
+      },
+      pgn: '1. e4 e5 *',
+      moves: [],
+    })
+    const user = userEvent.setup()
+    render(<GameView id={7} />)
+    await user.click(await screen.findByRole('button', { name: 'Copy analysis for AI' }))
+    expect(pack).toHaveBeenCalledWith(7, 'en', undefined)
+    const text = await navigator.clipboard.readText()
+    expect(text).toContain('# Game #7 analysis')
+    expect(text).toContain('Stockfish data is the truth.')
+    expect(await screen.findByText(/Data pack copied \(\d+ characters\)/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /3\.\.\. Nf6 — blunder/ }))
+    await user.click(screen.getByRole('button', { name: 'Copy this move for AI (3... Nf6)' }))
+    expect(pack).toHaveBeenLastCalledWith(7, 'en', 6)
+  })
 })

@@ -18,7 +18,7 @@ from backend.goals import plan as plans
 from backend.goals import service as goals_service
 from backend.tools import handlers
 from backend.tools.explain_tool import explain_fen, explain_in_game
-from backend.tools.game_facts import load_game, move_number
+from backend.tools.game_facts import compact_pgn, load_game, move_number
 from backend.tools.registry import Params, Tool
 
 if TYPE_CHECKING:
@@ -232,12 +232,8 @@ async def list_mistakes(ctx: AppContext, p: ListMistakes) -> dict[str, Any]:
 async def get_game(ctx: AppContext, p: GetGame) -> dict[str, Any]:
     if p.full:
         game = load_game(ctx.conn, p.game_id)
-        keep = ("White", "Black", "WhiteElo", "BlackElo", "Result", "TimeControl", "Termination", "Date")
-        headers = "".join(f'[{k} "{game.headers[k]}"]\n' for k in keep if k in game.headers)
-        board = game.start.copy()
-        body = board.variation_san(game.moves)
         return {"game_id": p.game_id, "platform": game.row["platform"], "color": game.row["color"],
-                "pgn": f"{headers}\n{body} {game.headers.get('Result', '*')}"}  # fmt: skip
+                "pgn": compact_pgn(game)}  # fmt: skip
     digest = get_digest(ctx.conn, ctx.cfg, p.game_id)
     if digest.get("analysis_status") != "done":
         digest["hint"] = "Not analysed yet, numbers missing: ask the user to analyse the game in the app."

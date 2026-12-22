@@ -1,45 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { ExplainDepth, ExplainLine, Explanation, Fact } from '../api/types'
+import type { ExplainDepth, Explanation, Fact } from '../api/types'
 import { errorText } from '../lib/errors'
-import { lineText, planText, renderFact } from '../lib/explain'
+import { asFact, explainSummary as summary, lineText, planText, renderFact } from '../lib/explain'
 
 const DEPTHS: ExplainDepth[] = ['short', 'medium', 'deep']
-// Sự kiện trực tiếp/thế cờ đáng đưa lên câu tóm tắt của một nước sai, theo thứ tự ưu tiên.
-const KEY_FACTS = ['moves_into_attack', 'leaves_hanging', 'capture', 'unstoppable_pawn_lost', 'king_shield_weakened']
-
 function puzzleHref(themes: string[]): string {
   return themes.length ? `#/puzzles?themes=${themes.join(',')}` : '#/puzzles'
-}
-
-function asFact(line: ExplainLine): Fact {
-  return { type: 'line', ...line }
-}
-
-/** Mục 1: một câu quan trọng nhất, ghép từ dữ liệu đã có (không viết lời chung chung). */
-function summary(t: TFunction, data: Explanation, isUser: boolean): string | null {
-  const variant = data.presentation.variant
-  if (variant === 'theory') {
-    return data.opening ? t('explain.summary.theory', { name: data.opening.name, eco: data.opening.eco }) : null
-  }
-  if (variant === 'good') return t('explain.summary.good', { move: data.move.san })
-  if (variant === 'mistake' || variant === 'missed_tactic') {
-    const facts = [...(data.layers.direct ?? []), ...(data.layers.positional?.deltas ?? [])]
-    for (const type of KEY_FACTS) {
-      const f = facts.find((x) => x.type === type && (type !== 'capture' || Number(x.see ?? 0) < 0))
-      const text = f && renderFact(t, f, isUser)
-      if (text) return text
-    }
-    const tac = data.layers.tactical
-    if (variant === 'missed_tactic' && tac?.missed) {
-      return t('explain.summary.missed', { line: lineText(t, asFact(tac.missed)) })
-    }
-    if (tac?.refutation) return t('explain.summary.refuted', { line: lineText(t, asFact(tac.refutation)) })
-  }
-  return null
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

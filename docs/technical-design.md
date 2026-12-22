@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-22: gói dữ liệu cho chat AI bất kỳ (không MCP, không API key): `GET /games/{id}/chat-pack`, `backend/coach/chat_pack.py`, hướng dẫn `backend/coach/rules/chat_pack.{vi,en}.md`, cấu hình `digest.chat_pack_moves`; trang ván có nút “Chép phân tích cho AI”, “Tải file .md”, “Chép nước này cho AI” (văn bản dựng ở `frontend/src/lib/chatPack.ts`); bản desktop bật `ALLOW_DOWNLOADS` của pywebview.
 - 2026-12-18: tiến trình dựng bảng mức chuẩn trong Cài đặt: `benchmark_progress.json`, `GET /benchmark/status`, cấu hình `benchmark.progress_stale_min`.
 - 2026-12-18: `GET /games/{id}/explain` trả định dạng `explain_move` (bỏ định dạng giai đoạn 2); sự kiện mới `unstoppable_pawn`, `unstoppable_pawn_lost`, `passed_pawn_advanced` (luật ô vuông khi chỉ còn vua và tốt); `capture` và `moves_into_attack` có `by` (quân ăn lại rẻ nhất) khi trao đổi thiệt; bỏ sự kiện `defends` khi nước đi tự thiệt quân.
 - 2026-12-18: hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy (migration 012 `mindset_drills`), coach_prefs chỉnh trong Cài đặt; cấu hình `mindset.profile_games`, `profile_min_count`, `drill_weight`.
@@ -43,7 +44,8 @@ chesscoach/
 │  ├─ endgame/                   # M10: client Lichess Tablebase
 │  ├─ goals/                     # M11: chỉ số, mức chuẩn, gap, kế hoạch, bài tập
 │  ├─ coach/                     # M12: LLMProvider + adapter anthropic/openai/gemini,
-│  │                              #      rules/ (coach_rules.*.md, project_instructions.*.md), validator.py
+│  │                              #      rules/ (coach_rules.*.md, project_instructions.*.md, chat_pack.*.md), validator.py,
+│  │                              #      chat_pack.py (gói dữ liệu ván cho chat AI bất kỳ)
 │  ├─ db/
 │  │  ├─ schema.sql              # schema đầy đủ phiên bản hiện tại
 │  │  └─ migrations/             # 001_init.sql, 002_…sql
@@ -875,6 +877,22 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - `turning_points`: tối đa `digest.turning_points` nước mistake/blunder của **cả hai bên** mất nhiều xác suất thắng nhất, xếp theo thứ tự nước.
 - Bản lưu còn trường nội bộ `signals` (sai lầm lớn nhất, bỏ lỡ đòn, sai lầm khi thiếu giờ, motif sai) để chọn câu hỏi; `get_game` không trả trường này. `related_knowledge` để sau khi có M7.
 - **Câu hỏi gợi ý** (`backend/coach/questions.py`, mẫu ở `backend/coach/question_bank.{vi,en}.json`): luôn có `overview` (đầu) và `training` (cuối); ở giữa tối đa `questions_max − 2` câu theo thứ tự ưu tiên: `mistake:<ply>` (sai lầm lớn nhất), `missed:<ply>`, `opening:<ply>` (rời lý thuyết trước ply `opening_question_ply`), `middlegame` (giai đoạn mất nhiều nhất), `endgame:<ply>` (từng có xác suất thắng ≥ `metrics.conversion_wp` mà không thắng), `time` (sai lầm khi còn dưới `low_time_fraction` thời gian, hoặc thua do hết giờ), `repeat:<motif>` (motif sai đã gặp ở ván khác). Câu có mã nằm trong `session_notes.asked_questions` của ván bị bỏ (trừ tổng quan và luyện tập).
+
+**`GET /games/{id}/chat-pack?lang=vi|en&depth=short|medium|deep&ply=N`**: gói dữ liệu để người dùng chép (hoặc tải file `.md`) rồi dán vào chat AI bất kỳ (claude.ai, ChatGPT, Gemini…), không cần MCP hay API key. `lang` và `depth` mặc định theo cài đặt (`coach_prefs.explain_depth`); có `ply` thì chỉ gói một nước.
+
+```json
+{ "scope": "game", "game_id": 142, "language": "vi", "depth": "medium",
+  "instructions": "Bạn là huấn luyện viên cờ vua cá nhân…",
+  "game": { "…": "game digest, không có signals" },
+  "pgn": "[White \"…\"]\n…\n1. e4 d5 … 1-0",
+  "moves": [ { "…": "kết quả explain_move", "fen_before": "r1b2rk1/… b - - 6 13", "clock_ms": 162700 } ],
+  "suggested_questions": [ { "id": "overview", "ply": null, "text": "…" } ] }
+```
+
+- `instructions`: nội dung `backend/coach/rules/chat_pack.{lang}.md` (bỏ dòng `[rules_version: N]`): quy tắc rút gọn cho trường hợp AI không gọi được công cụ: chỉ dùng số liệu trong gói, thiếu thì đề nghị người dùng chép thêm nước đó.
+- `moves` (`scope: "game"`): tối đa `digest.chat_pack_moves` nước của người dùng là mistake/blunder hoặc bỏ lỡ đòn, chọn theo `wp_drop` lớn nhất rồi xếp theo thứ tự nước; mỗi nước là kết quả `explain_in_game` (cùng dữ liệu với `explain_move`) cộng `fen_before` và `clock_ms` (nếu có). `coach_prefs.show_mindset = false` thì bỏ `mindset`. Ván chưa phân tích: `moves` rỗng, không có `suggested_questions`.
+- `scope: "move"`: `moves` chỉ có nước `ply` (của bên nào cũng được), không có `suggested_questions`; `ply` ngoài ván trả `invalid_ply`.
+- Backend chỉ gom dữ liệu; giao diện dựng markdown theo ngôn ngữ (`frontend/src/lib/chatPack.ts`), dùng chung cách diễn đạt sự kiện với bảng Giải thích (`lib/explain.ts`).
 
 **`GET /games/{id}/notes`**: ghi chú phiên hỏi đáp của ván, mới nhất trước: `[{ "id", "created_at", "summary", "lessons": [...], "review_plies": [...], "source": "claude" }]`. Trang ván hiện các ghi chú này cùng nút “Hỏi về ván này” (chép câu mở đầu “Phiên hỏi đáp ván #id”) và danh sách câu hỏi gợi ý (bấm: nhảy tới nước liên quan và chép câu hỏi). `POST` (ghi chú tay trong app) để sau.
 

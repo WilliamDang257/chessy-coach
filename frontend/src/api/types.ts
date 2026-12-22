@@ -257,6 +257,8 @@ export interface Explanation {
   mindset?: { label?: string; confidence?: string; phrasing?: string; question?: string; habit?: string; for?: string }
   training?: { retry_ply?: number; puzzle_themes: string[] }
   source?: { engine: string; depth: number; lines_depth?: number }
+  /** Ghi chú nước đi của người dùng (quy tắc T8). */
+  user_note?: { intent?: string; confidence?: string; text?: string }
   presentation: { template: string; sections: number[]; variant: 'mistake' | 'missed_tactic' | 'good' | 'opponent' | 'theory'; depth: ExplainDepth }
 }
 
@@ -284,6 +286,52 @@ export interface GameDigest {
   game_id: number
   analysis_status: string
   suggested_questions: SuggestedQuestion[]
+}
+// GET /api/games/{id}/chat-pack — gói dữ liệu để chép vào chat AI bất kỳ (backend/coach/chat_pack.py)
+export interface ChatPackTurningPoint {
+  ply: number
+  number: string
+  by: 'user' | 'opponent'
+  san: string
+  best_san: string
+  phase: Phase
+  class: MoveClass
+  wp_drop: number
+  motif?: string
+}
+export interface ChatPackGame {
+  game_id: number
+  platform: Platform
+  played_at: string
+  result: 'win' | 'loss' | 'draw'
+  termination: string | null
+  color: Color
+  time_class: string
+  time_control: string | null
+  players: { user: { name: string | null; elo: number | null }; opponent: { name: string | null; elo: number | null } }
+  opening: { eco: string | null; name: string | null; left_theory_at_ply: number | null }
+  plies: number
+  analysis_status: string
+  turning_points?: ChatPackTurningPoint[]
+  eval_curve?: [number, number][]
+  user_wp_loss_by_phase?: Record<Phase, number>
+  weakest_phase?: Phase | null
+  user_best_position?: { ply: number; number: string; user_win_pct: number }
+}
+export interface ChatPackMove extends Explanation {
+  fen_before: string
+  clock_ms?: number
+}
+export interface ChatPack {
+  scope: 'game' | 'move'
+  game_id: number
+  language: 'vi' | 'en'
+  depth: ExplainDepth
+  instructions: string
+  game: ChatPackGame
+  pgn: string
+  moves: ChatPackMove[]
+  suggested_questions?: SuggestedQuestion[]
 }
 export interface SessionNote {
   id: number
