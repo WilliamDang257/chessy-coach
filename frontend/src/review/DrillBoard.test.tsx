@@ -65,7 +65,7 @@ describe('DrillBoard', () => {
     expect(screen.getByText(/best move: g6/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next card' }))
     expect(onDone).toHaveBeenCalledWith(RESULT.card)
-  })
+  }, 15_000) // ~14 lần bấm trên bàn cờ: chạy cùng cả bộ test thì vượt mốc mặc định 5 s
 
   it('accepts "no threat" and "safe" answers', async () => {
     const drill = vi.spyOn(api, 'drill').mockResolvedValue(RESULT)
