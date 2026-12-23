@@ -20,10 +20,13 @@ from backend.db.database import utcnow
 PROGRESS_FILE = "benchmark_progress.json"
 
 
-def default_targets() -> list[Path]:
+def default_data_dirs() -> list[Path]:
     """Thư mục dữ liệu của app bản cài và bản phát triển (bỏ trùng)."""
-    paths = [data_dir(dev=False) / PROGRESS_FILE, data_dir(dev=True) / PROGRESS_FILE]
-    return list(dict.fromkeys(paths))
+    return list(dict.fromkeys([data_dir(dev=False), data_dir(dev=True)]))
+
+
+def default_targets() -> list[Path]:
+    return [d / PROGRESS_FILE for d in default_data_dirs()]
 
 
 def band_counts(

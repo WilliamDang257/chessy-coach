@@ -421,6 +421,16 @@ a.row-link { color: inherit; }
 .benchmark-status .benchmark-bands caption { text-align: left; font-weight: 650; }
 .benchmark-status .benchmark-bands td, .benchmark-status .benchmark-bands th { padding: 0.15rem 0.7rem 0.15rem 0; text-align: left; background: none; border: none; }
 
+/* --- Mức chuẩn --------------------------------------------------------------------------------------------- */
+.benchmarks { max-width: 1400px; }
+.benchmarks .benchmark-status { margin-top: 24px; }
+.table-scroll { overflow-x: auto; margin: 12px 0; }
+.benchmark-table { width: auto; min-width: 100%; }
+.benchmark-table th, .benchmark-table td { white-space: nowrap; text-align: right; vertical-align: top; }
+.benchmark-table th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface-2); z-index: 1; }
+.benchmark-table thead th .small, .benchmark-table td .small { display: block; }
+.benchmark-table .goal-band { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
 /* --- Hồ sơ ------------------------------------------------------------------------------------------------- */
 .profile { max-width: 1180px; }
 label.inline { flex-direction: row; align-items: center; gap: 8px; margin: 0; color: var(--text-muted); font-size: 0.9em; }

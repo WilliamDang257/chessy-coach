@@ -61,7 +61,7 @@ def test_profile_filters_and_validation(scholar: tuple[TestClient, int]) -> None
 
     other = c.get("/api/profile", params={"platform": "chesscom", "time_class": "blitz"}).json()
     assert other["window"]["games"] == 0 and other["accuracy"]["all"] is None and other["skills"] == []
-    assert other["benchmark"]["status"] == "unsupported"  # blitz không có mức chuẩn
+    assert other["benchmark"]["status"] != "unsupported"  # blitz có mức chuẩn (từ 1500)
 
     bad = c.get("/api/profile", params={"games": "7"})
     assert bad.status_code in (400, 422)

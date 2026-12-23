@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, api } from './api/client'
 import type { Health } from './api/types'
+import { BenchmarksPage } from './benchmarks/BenchmarksPage'
 import { GameList } from './games/GameList'
 import { GameView } from './games/GameView'
 import { GoalsPage } from './goals/GoalsPage'
@@ -24,6 +25,7 @@ export type Route =
   | { page: 'review' }
   | { page: 'improve' }
   | { page: 'profile' }
+  | { page: 'benchmarks' }
 
 export function parseRoute(hash: string): Route {
   const game = /^#\/games\/(\d+)(?:\?ply=(\d+))?$/.exec(hash)
@@ -34,6 +36,7 @@ export function parseRoute(hash: string): Route {
   if (hash === '#/tips') return { page: 'tips' }
   if (hash === '#/goals') return { page: 'goals' }
   if (hash === '#/review') return { page: 'review' }
+  if (hash === '#/benchmarks') return { page: 'benchmarks' }
   const puzzles = /^#\/puzzles(?:\?themes=([\w,]*))?$/.exec(hash)
   if (puzzles) return { page: 'puzzles', themes: (puzzles[1] ?? '').split(',').filter(Boolean) }
   return { page: 'games' }
@@ -43,6 +46,7 @@ const NAV = [
   { page: 'games', icon: 'games' },
   { page: 'profile', icon: 'profile' },
   { page: 'goals', icon: 'goals' },
+  { page: 'benchmarks', icon: 'benchmarks' },
   { page: 'improve', icon: 'improve' },
   { page: 'puzzles', icon: 'puzzles' },
   { page: 'review', icon: 'review' },
@@ -111,6 +115,7 @@ export default function App() {
         {route.page === 'review' && <ReviewPage />}
         {route.page === 'improve' && <ImprovePage />}
         {route.page === 'profile' && <ProfilePage />}
+        {route.page === 'benchmarks' && <BenchmarksPage />}
         {route.page === 'puzzles' && <PuzzlePage key={route.themes.join(',')} themes={route.themes} />}
         </main>
       </div>

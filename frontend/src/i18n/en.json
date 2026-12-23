@@ -12,7 +12,8 @@
     "puzzles": "Puzzles",
     "review": "Review",
     "improve": "Improve",
-    "profile": "Profile"
+    "profile": "Profile",
+    "benchmarks": "Benchmarks"
   },
   "common": {
     "loading": "Loading…",
@@ -648,7 +649,7 @@
     "abandonConfirm": "Abandon this goal?",
     "insufficient": {
       "few_games": "Only {{have}} analysed games; at least {{need}} are needed for reliable numbers.",
-      "no_benchmark_for_time_class": "No benchmark for {{time_class}} yet (benchmarks cover rapid and classical).",
+      "no_benchmark_for_time_class": "The installed benchmark table has no {{time_class}} data yet (rebuild the benchmarks).",
       "missing": "The benchmark table has not been built yet, so only your own numbers are shown.",
       "benchmark_mismatch": "The benchmark table was built with a different engine or depth than your analyses, so it is not compared."
     }
@@ -887,6 +888,22 @@
     "band": "Band",
     "done": "Done",
     "failed": "{{n}} failed"
+  },
+  "benchmarks": {
+    "title": "Benchmarks",
+    "intro": "Skill metrics of Lichess players by rating band, aggregated from sample games analysed with Stockfish (measured the same way as your games). Each cell: median, with the P25–P75 range below. The table updates as more sample games finish analysing.",
+    "sourceLive": "Latest table from the benchmark builder, built {{when}}",
+    "sourceBundled": "Table bundled with the app, built {{when}}",
+    "sample": "sample games: {{source}}",
+    "engine": "{{engine}}, depth {{depth}}",
+    "missing": "No benchmark table yet.",
+    "mismatch": "This table was built with a different engine or depth than your analyses: shown for reference only, not used for comparison.",
+    "noTimeClass": "No {{tc}} data yet: no sample games of this time control have finished analysing.",
+    "colMetric": "Metric",
+    "games": "{{n}} games",
+    "legend": "↑ higher is better, ↓ lower is better. Bands with no analysed sample games are not shown.",
+    "bandMin": "Blitz is only sampled from {{elo}} Lichess rating up.",
+    "goalBand": "The highlighted column is your current goal's band."
   },
   "profile": {
     "title": "Profile",

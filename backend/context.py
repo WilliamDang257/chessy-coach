@@ -27,6 +27,7 @@ from backend.engine.digest import get_digest
 from backend.engine.live import LiveAnalyzer
 from backend.engine.service import AnalysisService
 from backend.engine.stockfish import EngineUnavailable, StockfishProcess
+from backend.goals.gap import use_data_dir
 from backend.goals.skills import SkillService
 from backend.openings.book import OpeningBook, load_into_db
 from backend.openings.repertoire import RepertoireService
@@ -83,6 +84,7 @@ class AppContext:
     async def start(self, *, run_background: bool = True) -> None:
         cfg = self.cfg
         self.conn = open_database(self.data_dir / "chesscoach.db")
+        use_data_dir(self.data_dir)  # bảng mức chuẩn mới nhất do công cụ dựng bảng xuất vào đây
         load_into_db(self.conn)
         sync_mistake_cards(self.conn, cfg.review)  # thẻ ôn cho sai lầm của các ván đã phân tích trước đó
         self.book = OpeningBook.from_db(self.conn)

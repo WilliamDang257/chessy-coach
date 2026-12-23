@@ -176,7 +176,7 @@ def profile_overview(
         if not elo:
             bench["status"] = "no_rating"
         else:
-            bench["band"] = band_for(to_lichess(elo[0]["current"], platform, tc, cfg), cfg)
+            bench["band"] = band_for(to_lichess(elo[0]["current"], platform, tc, cfg), cfg, tc)
 
     skill_rows = []
     for s in skills:

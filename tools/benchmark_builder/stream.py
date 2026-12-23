@@ -12,10 +12,11 @@ from dataclasses import dataclass
 from backend.core.config import AppConfig
 from backend.core.download import http_chunks, raw_chunks
 from backend.core.download import text_chunks as text_chunks  # dùng lại trong work.py, profiles.py
+from backend.goals.gap import BENCHMARK_TIME_CLASSES
 from backend.goals.metrics import time_class_from_control
 
 _HEADER = re.compile(r'^\[(\w+) "(.*)"\]$', re.MULTILINE)
-SAMPLED_TIME_CLASSES = ("rapid", "classical")
+SAMPLED_TIME_CLASSES = BENCHMARK_TIME_CLASSES
 
 
 # Tải và giải nén theo luồng dùng chung với app (backend/core/download.py).
@@ -65,7 +66,7 @@ def band_of(elo: int, cfg: AppConfig) -> str | None:
 
 
 def accept(game_text: str, cfg: AppConfig) -> Candidate | None:
-    """Ván rated cờ tiêu chuẩn, rapid/classical, kết thúc bình thường hoặc hết giờ, không phải bot,
+    """Ván rated cờ tiêu chuẩn, blitz/rapid/classical, kết thúc bình thường hoặc hết giờ, không phải bot,
     cả hai người cùng dải Elo, đủ số nước tối thiểu."""
     h = headers_of(game_text)
     if not h.get("Event", "").startswith("Rated") or h.get("Variant", "Standard") != "Standard":

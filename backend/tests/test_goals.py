@@ -26,6 +26,9 @@ def test_rating_conversion_and_band() -> None:
     assert to_lichess(3000, "chesscom", "rapid", CFG) == 3000  # ngoài bảng: giữ độ chênh của điểm cuối
     assert band_for(1650, CFG) == "1600-1700"
     assert band_for(500, CFG) == "800-900" and band_for(2900, CFG) == "2100-2200"
+    blitz_min = CFG.benchmark.time_class_band_min["blitz"]
+    assert band_for(1200, CFG, "blitz") == f"{blitz_min}-{blitz_min + CFG.benchmark.band_width}"
+    assert band_for(1200, CFG, "rapid") == "1200-1300"
 
 
 def test_weight_interpolates_by_band() -> None:

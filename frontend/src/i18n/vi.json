@@ -12,7 +12,8 @@
     "puzzles": "Puzzle",
     "review": "Ôn tập",
     "improve": "Cải thiện",
-    "profile": "Hồ sơ"
+    "profile": "Hồ sơ",
+    "benchmarks": "Mức chuẩn"
   },
   "common": {
     "loading": "Đang tải…",
@@ -648,7 +649,7 @@
     "abandonConfirm": "Bỏ mục tiêu này?",
     "insufficient": {
       "few_games": "Mới có {{have}} ván đã phân tích; cần ít nhất {{need}} ván để số liệu đáng tin.",
-      "no_benchmark_for_time_class": "Chưa có bảng mức chuẩn cho {{time_class}} (bảng chỉ có rapid và classical).",
+      "no_benchmark_for_time_class": "Bảng mức chuẩn hiện có chưa có dữ liệu {{time_class}} (cần dựng lại bảng mức chuẩn).",
       "missing": "Bảng mức chuẩn chưa được dựng, nên chỉ hiện số liệu của bạn.",
       "benchmark_mismatch": "Bảng mức chuẩn được dựng bằng engine hoặc độ sâu khác với phân tích của bạn, nên không so sánh."
     }
@@ -887,6 +888,22 @@
     "band": "Dải",
     "done": "Xong",
     "failed": "{{n}} lỗi"
+  },
+  "benchmarks": {
+    "title": "Mức chuẩn",
+    "intro": "Chỉ số kỹ năng của người chơi Lichess theo từng dải Elo, tổng hợp từ các ván mẫu đã phân tích bằng Stockfish (cùng cách đo với ván của bạn). Mỗi ô: trung vị, dưới là khoảng P25–P75. Bảng tự cập nhật khi có thêm ván mẫu phân tích xong.",
+    "sourceLive": "Bảng mới nhất từ công cụ dựng bảng, dựng lúc {{when}}",
+    "sourceBundled": "Bảng đóng gói kèm app, dựng lúc {{when}}",
+    "sample": "ván mẫu: {{source}}",
+    "engine": "{{engine}}, độ sâu {{depth}}",
+    "missing": "Chưa có bảng mức chuẩn.",
+    "mismatch": "Bảng được dựng bằng engine hoặc độ sâu khác với phân tích của bạn: số liệu chỉ để xem, app không dùng để so sánh.",
+    "noTimeClass": "Bảng chưa có số liệu {{tc}}: chưa có ván mẫu nào của thể thức này phân tích xong.",
+    "colMetric": "Chỉ số",
+    "games": "{{n}} ván",
+    "legend": "↑ càng cao càng tốt, ↓ càng thấp càng tốt. Dải chưa có ván mẫu phân tích xong thì không hiện.",
+    "bandMin": "Blitz chỉ lấy mẫu từ {{elo}} Elo Lichess trở lên.",
+    "goalBand": "Cột tô màu là dải của mục tiêu hiện tại."
   },
   "profile": {
     "title": "Hồ sơ",

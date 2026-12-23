@@ -4,12 +4,20 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any, Literal
 
 from backend.core.config import AppConfig
 from backend.core.errors import AppError
 from backend.db.database import utcnow
-from backend.goals.gap import BENCHMARKS_PATH, Benchmarks, band_for, gap_analysis, to_lichess
+from backend.goals.gap import (
+    BENCHMARKS_PATH,
+    Benchmarks,
+    band_for,
+    gap_analysis,
+    live_benchmarks_path,
+    to_lichess,
+)
 from backend.goals.skills import take_snapshot
 
 GoalPlatform = Literal["chesscom", "lichess"]
@@ -38,12 +46,17 @@ def goal_view(conn: sqlite3.Connection, cfg: AppConfig, row: sqlite3.Row) -> dic
         "created_at": row["created_at"],
         "current_elo": current_elo(conn, row["platform"], row["time_class"]),
         "target_lichess_elo": target_lichess,
-        "target_band": band_for(target_lichess, cfg),
+        "target_band": band_for(target_lichess, cfg, row["time_class"]),
     }
 
 
+def benchmarks_path() -> Path:
+    """Bảng xuất vào thư mục dữ liệu (mới nhất) nếu có, không thì bảng đóng gói."""
+    return live_benchmarks_path() or BENCHMARKS_PATH
+
+
 def benchmarks(cfg: AppConfig, engine_version: str | None) -> Benchmarks:
-    return Benchmarks(BENCHMARKS_PATH, engine_version=engine_version or None, depth=cfg.engine.metric_depth)
+    return Benchmarks(benchmarks_path(), engine_version=engine_version or None, depth=cfg.engine.metric_depth)
 
 
 def goal_row(conn: sqlite3.Connection, goal_id: int) -> sqlite3.Row:

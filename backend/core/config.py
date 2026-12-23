@@ -133,6 +133,7 @@ class BenchmarkConfig(_Strict):
     band_max: int
     band_width: int
     games_per_band: int
+    time_class_band_min: dict[str, int] = {}
     profile_games_per_family_band: int
     profile_max_elo_diff: int
     profile_families: int
@@ -144,6 +145,7 @@ class BenchmarkConfig(_Strict):
     profile_branch_share: float
     profile_early_finish_move: int
     profile_eval_depth: int
+    publish_every: int
     progress_stale_min: int
 
 

@@ -3,6 +3,7 @@
   python -m tools.benchmark_builder sample  --source https://database.lichess.org/standard/lichess_db_standard_rated_2025-01.pgn.zst
   python -m tools.benchmark_builder analyse --workers 3 --threads 2   # Ctrl+C để dừng, chạy lại để tiếp
   python -m tools.benchmark_builder analyse --time-classes rapid --per-band 100   # bản nhỏ trước
+  python -m tools.benchmark_builder sample  --source <URL> --time-classes blitz   # chỉ thêm blitz (từ 1500)
   python -m tools.benchmark_builder profiles --source <URL kho Lichess>   # hồ sơ khai cuộc, không cần engine
   python -m tools.benchmark_builder status
   python -m tools.benchmark_builder build
@@ -22,7 +23,8 @@ from pathlib import Path
 from backend.core.config import APP_ROOT, AppConfig, get_config
 from backend.engine.stockfish import StockfishProcess
 from tools.benchmark_builder.profiles import collect, evaluate_mainlines
-from tools.benchmark_builder.progress import ProgressWriter
+from tools.benchmark_builder.progress import ProgressWriter, default_data_dirs
+from tools.benchmark_builder.publish import Publisher, publish
 from tools.benchmark_builder.work import analyse_samples, build, open_work, sample
 
 DEFAULT_WORK = APP_ROOT / ".devdata" / "benchmark_work.sqlite"
@@ -54,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("sample", help="lấy ván mẫu từ kho Lichess")
     sp.add_argument("--source", required=True, help="URL hoặc file .pgn.zst / .pgn")
-    sp.add_argument("--time-classes", default="rapid,classical")
+    sp.add_argument("--time-classes", default="blitz,rapid,classical")
     sp.add_argument("--max-games", type=int, default=20_000_000, help="dừng sau khi xem chừng này ván")
     ap = sub.add_parser("analyse", help="phân tích ván mẫu (chạy tiếp từ chỗ dừng)")
     cpus = os.cpu_count() or 4
@@ -65,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None, help="chỉ phân tích chừng này ván rồi dừng")
     ap.add_argument("--time-classes", default=None, help="vd. rapid hoặc rapid,classical (mặc định: tất cả)")
     ap.add_argument("--per-band", type=int, default=None, help="tối đa chừng này ván đã xong mỗi dải")
+    ap.add_argument("--high-first", action="store_true", help="làm hết dải Elo cao trước rồi mới xuống thấp")
     pp = sub.add_parser("profiles", help="thu thập ván cho hồ sơ khai cuộc, rồi chấm biến chính")
     pp.add_argument("--source", default=None, help="URL hoặc file .pgn.zst / .pgn (bỏ trống: chỉ chấm)")
     pp.add_argument("--time-classes", default="rapid,classical")
@@ -73,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="số ván mẫu theo dải và trạng thái")
     bp = sub.add_parser("build", help="ghi benchmarks.sqlite")
     bp.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    bp.add_argument("--no-publish", action="store_true", help="không chép bảng vào thư mục dữ liệu của app")
     args = parser.parse_args(argv)
 
     cfg = get_config()
@@ -90,11 +94,13 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "analyse":
         time_classes = args.time_classes.split(",") if args.time_classes else None
         writer = ProgressWriter(conn, time_classes, args.per_band, args.workers)
+        publisher = Publisher(args.work, cfg, default_data_dirs(), every=cfg.benchmark.publish_every, log=log)
         last = [0, 0]
 
         def progress(done: int, total: int) -> None:
             last[:] = [done, total]
             writer.write("running", done, total)
+            publisher.maybe(done)
 
         state = "failed"
         try:
@@ -109,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
                     time_classes=time_classes,
                     per_band=args.per_band,
                     on_progress=progress,
+                    high_first=args.high_first,
                 )
             )
             state = "finished"
@@ -117,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
             log("Đã dừng; chạy lại lệnh analyse để tiếp tục.")
         finally:
             writer.write(state, *last)
+            if last[0]:
+                publisher.final()
     elif args.cmd == "profiles":
         if args.source:
             try:
@@ -143,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
         except RuntimeError as exc:
             print(exc, file=sys.stderr)
             return 1
+        if not args.no_publish:
+            n = publish(args.work, cfg, default_data_dirs(), log=log)
+            log(f"Đã xuất bảng cho app vào {n} thư mục dữ liệu (trang Mức chuẩn).")
     return 0
 
 

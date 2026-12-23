@@ -596,7 +596,7 @@ export interface BenchmarkBand {
   target: number
 }
 export interface BenchmarkStatus {
-  table: { installed: boolean; built_at?: string | null; groups?: number }
+  table: { installed: boolean; built_at?: string | null; groups?: number; source?: 'live' | 'bundled' }
   analysis: {
     state: 'running' | 'finished' | 'stopped' | 'failed' | 'stalled'
     started_at: string
@@ -608,6 +608,35 @@ export interface BenchmarkStatus {
     target: number
     bands: BenchmarkBand[]
   } | null
+}
+
+// GET /api/benchmarks?time_class= (backend/goals/benchmark_status.py, benchmark_table)
+export type BenchmarkTimeClass = 'blitz' | 'rapid' | 'classical'
+export interface BenchmarkQuantiles {
+  p25: number | null
+  median: number
+  p75: number | null
+}
+export interface BenchmarkTable {
+  status: 'ok' | 'missing' | 'benchmark_mismatch'
+  detail?: Record<string, unknown>
+  time_class: BenchmarkTimeClass
+  band_min: number
+  table: {
+    installed: boolean
+    built_at?: string | null
+    groups?: number
+    source?: 'live' | 'bundled'
+    sample_source?: string | null
+    window_games?: string | null
+    engine_version?: string
+    depth?: number
+    metrics_version?: number
+  }
+  current?: { engine_version: string | null; depth: number; metrics_version: number }
+  time_classes: BenchmarkTimeClass[]
+  bands: { band: string; games: number }[]
+  metrics: { metric: string; phase: string; dir: number; values: Record<string, BenchmarkQuantiles> }[]
 }
 
 // --- Trang Hồ sơ (GET /api/profile) ---

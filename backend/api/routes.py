@@ -26,7 +26,7 @@ from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import plan as plans
 from backend.goals import service as goals_service
-from backend.goals.benchmark_status import benchmark_status
+from backend.goals.benchmark_status import benchmark_status, benchmark_table
 from backend.goals.metrics import TimeClass
 from backend.openings import repertoire as repertoire_mod
 from backend.profile import bookmarks, cards, move_notes
@@ -445,6 +445,14 @@ async def get_settings(ctx: Ctx) -> dict[str, Any]:
 async def get_benchmark_status(ctx: Ctx) -> dict[str, Any]:
     """Bảng mức chuẩn đang cài và tiến trình phân tích của công cụ dựng bảng (nếu đang chạy)."""
     return benchmark_status(ctx.data_dir, ctx.cfg)
+
+
+@router.get("/benchmarks")
+async def get_benchmarks(
+    ctx: Ctx, time_class: Literal["blitz", "rapid", "classical"] = "rapid"
+) -> dict[str, Any]:
+    """Trang Mức chuẩn: bảng p25/trung vị/p75 theo dải Elo của một thể thức (bảng mới nhất app đang dùng)."""
+    return benchmark_table(ctx.cfg, ctx.engine_bg.version, time_class)
 
 
 @router.put("/settings")

@@ -4,6 +4,7 @@ const PATHS: Record<string, string[]> = {
   profile: ['M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M4 21c0-4 3.6-7 8-7s8 3 8 7'],
   goals: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z', 'M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z'],
   improve: ['M3 17l6-6l4 4l8-8', 'M15 7h6v6'],
+  benchmarks: ['M3 21h18', 'M6 21V13', 'M10 21V9', 'M14 21V11', 'M18 21V5'],
   puzzles: ['M13 2L4 14h7l-1 8l9-12h-7z'],
   review: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5'],
   tips: ['M9 18h6', 'M10 21h4', 'M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z'],

@@ -118,6 +118,28 @@ def test_benchmark_status(client: TestClient, tmp_path: Path) -> None:
     assert client.get("/api/benchmark/status").json()["analysis"] is None
 
 
+def test_benchmarks_table_prefers_live_file(client: TestClient, tmp_path: Path) -> None:
+    from backend.tests.test_goals import write_benchmarks
+
+    live = tmp_path / "benchmarks.sqlite"  # công cụ dựng bảng xuất vào thư mục dữ liệu
+    write_benchmarks(live)
+    try:
+        body = client.get("/api/benchmarks", params={"time_class": "rapid"}).json()
+        assert body["table"]["source"] == "live" and body["time_classes"] == ["rapid"]
+        assert body["bands"] == [{"band": "1600-1700", "games": 300}]
+        blunders = body["metrics"][0]
+        assert (
+            blunders["metric"] == "blunders_per_game" and blunders["phase"] == "all" and blunders["dir"] == -1
+        )
+        assert blunders["values"]["1600-1700"] == {"p25": 0.4, "median": 0.6, "p75": 0.8}
+        assert client.get("/api/benchmark/status").json()["table"]["source"] == "live"
+        blitz = client.get("/api/benchmarks", params={"time_class": "blitz"}).json()
+        assert blitz["bands"] == [] and blitz["band_min"] == 1500
+        assert client.get("/api/benchmarks", params={"time_class": "bullet"}).status_code == 422
+    finally:
+        live.unlink()
+
+
 def test_sync_endpoints(client: TestClient) -> None:
     resp = client.post("/api/sync", params={"platform": "lichess"})
     assert resp.status_code == 400 and resp.json()["error"]["code"] == "sync_not_configured"

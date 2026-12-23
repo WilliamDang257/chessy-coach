@@ -45,6 +45,10 @@ nằm ở `assets\benchmarks.sqlite` (có trong git), do `tools.benchmark_builde
 Nếu file có mặt lúc build, nó được đóng gói kèm; nếu không, app vẫn chạy nhưng hiện “chưa có dữ liệu so
 sánh”. Dựng lại bảng thì commit file mới trước khi phát hành.
 
+Trên máy đang chạy công cụ dựng bảng, app không cần đóng gói lại để thấy số mới: `analyse` (mỗi
+`benchmark.publish_every` ván) và `build` chép bảng vào `%LOCALAPPDATA%\ChessCoach\benchmarks.sqlite`, app
+ưu tiên file này hơn bảng đóng gói. Xem bảng ở trang **Mức chuẩn** (p25/trung vị/p75 theo dải, từng thể thức).
+
 ```powershell
 .venv\Scripts\python.exe -m tools.benchmark_builder status          # xem tiến độ
 .venv\Scripts\python.exe -m tools.benchmark_builder build           # ghi assets\benchmarks.sqlite

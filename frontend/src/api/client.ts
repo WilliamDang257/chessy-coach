@@ -29,6 +29,8 @@ import type {
   SessionNote,
   Settings,
   BenchmarkStatus,
+  BenchmarkTable,
+  BenchmarkTimeClass,
   SettingsUpdate,
   SyncStatus,
   ThemeRating,
@@ -100,6 +102,8 @@ export const api = {
   reanalyze: (id: number) => request<{ queued: boolean }>('POST', `/api/games/${id}/analyze`),
   settings: () => request<Settings>('GET', '/api/settings'),
   benchmarkStatus: () => request<BenchmarkStatus>('GET', '/api/benchmark/status'),
+  benchmarks: (timeClass: BenchmarkTimeClass) =>
+    request<BenchmarkTable>('GET', `/api/benchmarks?time_class=${encodeURIComponent(timeClass)}`),
   tipsParams: () => request<TipsParams>('GET', '/api/tips/params'),
   goals: () => request<Goal[]>('GET', '/api/goals'),
   createGoal: (goal: GoalInput) => request<Goal>('POST', '/api/goals', goal),

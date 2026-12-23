@@ -18,8 +18,26 @@ from backend.core.config import APP_ROOT, AppConfig
 from backend.goals.metrics import METRIC_DIR, METRICS_VERSION
 from backend.goals.skills import user_skills, window_game_ids
 
-BENCHMARKS_PATH = APP_ROOT / "assets" / "benchmarks.sqlite"
-BENCHMARK_TIME_CLASSES = ("rapid", "classical")
+BENCHMARKS_FILE = "benchmarks.sqlite"
+BENCHMARKS_PATH = APP_ROOT / "assets" / BENCHMARKS_FILE  # bảng đóng gói kèm bộ cài
+BENCHMARK_TIME_CLASSES = ("blitz", "rapid", "classical")
+
+# Thư mục dữ liệu của app; ``tools.benchmark_builder`` xuất bảng mới nhất vào đây trong lúc phân tích.
+_live_dir: Path | None = None
+
+
+def use_data_dir(directory: Path | None) -> None:
+    """Gọi một lần khi app khởi động để ưu tiên bảng do công cụ dựng bảng xuất vào thư mục dữ liệu."""
+    global _live_dir
+    _live_dir = directory
+
+
+def live_benchmarks_path() -> Path | None:
+    """Bảng trong thư mục dữ liệu (cập nhật liên tục khi đang phân tích ván mẫu), nếu có."""
+    if _live_dir is None:
+        return None
+    path = _live_dir / BENCHMARKS_FILE
+    return path if path.is_file() else None
 
 
 def to_lichess(elo: int, platform: str, time_class: str, cfg: AppConfig) -> int:
@@ -37,10 +55,16 @@ def to_lichess(elo: int, platform: str, time_class: str, cfg: AppConfig) -> int:
     return round(points[-1][1] + (elo - points[-1][0]))
 
 
-def band_for(lichess_elo: int, cfg: AppConfig) -> str:
-    """Dải mức chuẩn chứa Elo này; ngoài phạm vi thì lấy dải gần nhất."""
+def band_min_for(time_class: str | None, cfg: AppConfig) -> int:
+    """Elo thấp nhất có mức chuẩn của thể thức (``benchmark.time_class_band_min``, mặc định ``band_min``)."""
     b = cfg.benchmark
-    low = min(max(lichess_elo, b.band_min), b.band_max - 1)
+    return max(b.band_min, b.time_class_band_min.get(time_class or "", b.band_min))
+
+
+def band_for(lichess_elo: int, cfg: AppConfig, time_class: str | None = None) -> str:
+    """Dải mức chuẩn chứa Elo này; ngoài phạm vi (của thể thức, nếu có) thì lấy dải gần nhất."""
+    b = cfg.benchmark
+    low = min(max(lichess_elo, band_min_for(time_class, cfg)), b.band_max - 1)
     low = b.band_min + (low - b.band_min) // b.band_width * b.band_width
     return f"{low}-{low + b.band_width}"
 
@@ -132,7 +156,7 @@ def gap_analysis(
 ) -> dict[str, Any]:
     """Chỉ số hiện tại so với dải mục tiêu, độ ưu tiên và top điểm yếu."""
     target_lichess = to_lichess(target_elo, platform, time_class, cfg)
-    band = band_for(target_lichess, cfg)
+    band = band_for(target_lichess, cfg, time_class)
     skills, n = user_skills(conn, cfg, platform=platform, time_class=time_class)
     ids = window_game_ids(conn, platform=platform, time_class=time_class, size=cfg.metrics.window_games)
     marks = ",".join("?" * len(ids)) or "NULL"
@@ -155,6 +179,8 @@ def gap_analysis(
         reasons.append({"reason": "no_benchmark_for_time_class", "time_class": time_class})
     elif benchmarks.status != "ok":
         reasons.append({"reason": benchmarks.status, **benchmarks.detail})
+    elif not benchmarks.bands(time_class):  # bảng dựng trước khi có thể thức này
+        reasons.append({"reason": "no_benchmark_for_time_class", "time_class": time_class})
     metrics: list[dict[str, Any]] = []
     for s in skills:
         item = s.to_json()

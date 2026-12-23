@@ -24,6 +24,7 @@ from backend.core.config import AppConfig
 from backend.db.database import utcnow
 from backend.engine.analysis import build_rows, evaluate_positions, parse_pgn
 from backend.engine.stockfish import Line, StockfishProcess
+from backend.goals.gap import band_min_for
 from backend.goals.metrics import METRICS_VERSION, GameStats, bootstrap, initial_time_ms
 from backend.goals.skills import stats_from_rows
 from backend.openings.book import OpeningBook
@@ -96,7 +97,7 @@ def source_label(source: str) -> str:
 def quotas(
     conn: sqlite3.Connection, cfg: AppConfig, time_classes: Iterable[str]
 ) -> dict[tuple[str, str], int]:
-    """Số ván còn thiếu cho mỗi (dải, thể thức)."""
+    """Số ván còn thiếu cho mỗi (dải, thể thức); bỏ dải dưới ``time_class_band_min`` của thể thức."""
     b = cfg.benchmark
     have = {
         (r["band"], r["time_class"]): r["n"]
@@ -105,6 +106,8 @@ def quotas(
     out = {}
     for low in range(b.band_min, b.band_max, b.band_width):
         for tc in time_classes:
+            if low < band_min_for(tc, cfg):
+                continue
             key = (f"{low}-{low + b.band_width}", tc)
             out[key] = max(0, b.games_per_band - have.get(key, 0))
     return out
@@ -204,11 +207,13 @@ async def analyse_samples(
     time_classes: list[str] | None = None,
     per_band: int | None = None,
     on_progress: Callable[[int, int], None] | None = None,
+    high_first: bool = False,
 ) -> int:
     """Phân tích ván ``pending``, xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối.
 
     ``time_classes`` chỉ lấy các thể loại này; ``per_band`` dừng một dải khi số ván đã xong
-    cộng ván sắp phân tích đạt mức đó (để chạy bản nhỏ trước, bổ sung sau).
+    cộng ván sắp phân tích đạt mức đó (để chạy bản nhỏ trước, bổ sung sau). ``high_first``: làm hết
+    dải Elo cao trước rồi mới xuống dải thấp (trong một dải vẫn xen kẽ các thể thức).
     """
     where = ["status = 'pending'"]
     params: list[Any] = []
@@ -216,7 +221,7 @@ async def analyse_samples(
         where.append(f"time_class IN ({','.join('?' * len(time_classes))})")
         params.extend(time_classes)
     sql = (
-        "SELECT id, pgn FROM (SELECT s.id, s.pgn,"
+        "SELECT id, pgn FROM (SELECT s.id, s.pgn, s.band,"
         " ROW_NUMBER() OVER (PARTITION BY s.band, s.time_class ORDER BY s.id) AS k,"
         " (SELECT COUNT(*) FROM samples d WHERE d.status = 'done'"
         "  AND d.band = s.band AND d.time_class = s.time_class) AS done"
@@ -225,7 +230,8 @@ async def analyse_samples(
     if per_band is not None:
         sql += " WHERE k + done <= ?"
         params.append(per_band)
-    sql += " ORDER BY k, id"
+    band_low = "CAST(substr(band, 1, instr(band, '-') - 1) AS INTEGER)"
+    sql += f" ORDER BY {band_low} DESC, k, id" if high_first else " ORDER BY k, id"
     if limit:
         sql += " LIMIT ?"
         params.append(limit)

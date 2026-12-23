@@ -14,6 +14,7 @@ from backend.goals.benchmark_status import PROGRESS_FILE, read_progress
 from backend.goals.metrics import METRICS_VERSION, Score
 from backend.tests.test_analysis import CFG
 from tools.benchmark_builder.progress import ProgressWriter
+from tools.benchmark_builder.publish import Publisher, publish
 from tools.benchmark_builder.stream import accept, band_of, iter_games, text_chunks
 from tools.benchmark_builder.work import analyse_samples, build, open_work, quotas, sample, source_label
 
@@ -60,7 +61,9 @@ def test_accept_filters() -> None:
     ok = accept(lichess_game("s"), CFG)
     assert ok is not None and ok.band == "1500-1600" and ok.time_class == "rapid"
     assert accept(lichess_game("s", black=1650), CFG) is None  # khác dải
-    assert accept(lichess_game("s", tc="180+2"), CFG) is None  # blitz
+    blitz = accept(lichess_game("s", tc="180+2"), CFG)
+    assert blitz is not None and blitz.time_class == "blitz"
+    assert accept(lichess_game("s", tc="60+0"), CFG) is None  # bullet
     assert accept(lichess_game("s", Event="Casual Rapid game"), CFG) is None
     assert accept(lichess_game("s", Termination="Abandoned"), CFG) is None
     assert accept(lichess_game("s", WhiteTitle="BOT"), CFG) is None
@@ -97,6 +100,10 @@ async def test_sample_analyse_build(tmp_path: Path) -> None:
     assert added == 4
     need = quotas(conn, CFG, ["rapid"])
     assert need[("1500-1600", "rapid")] == CFG.benchmark.games_per_band - 3
+    blitz_need = quotas(conn, CFG, ["blitz"])
+    blitz_min = CFG.benchmark.time_class_band_min["blitz"]
+    assert min(int(band.split("-")[0]) for band, _ in blitz_need) == blitz_min
+    assert sum(blitz_need.values()) == len(blitz_need) * CFG.benchmark.games_per_band
 
     # bản nhỏ: tối đa 1 ván mỗi dải; chạy lại không làm thêm; lọc thể loại không có ván nào
     writer = ProgressWriter(conn, None, 1, 2, targets=[tmp_path / "app" / PROGRESS_FILE])
@@ -137,3 +144,27 @@ async def test_sample_analyse_build(tmp_path: Path) -> None:
         "SELECT median FROM benchmarks WHERE band = '1500-1600' AND metric = 'theory_depth'"
     ).fetchone()[0]
     assert theory > 10  # Ruy Lopez đóng: nhiều nước trong cây khai cuộc
+    db.close()
+
+    # Xuất bảng cho app (thư mục dữ liệu); Publisher chỉ dựng lại sau mỗi publish_every ván
+    app_dir = tmp_path / "appdata"
+    assert publish(tmp_path / "work.sqlite", CFG, [app_dir], log=print) == 1
+    assert (app_dir / "benchmarks.sqlite").is_file()
+    pub = Publisher(tmp_path / "work.sqlite", CFG, [tmp_path / "pub"], every=3, log=print)
+    pub.maybe(2)
+    assert pub._thread is None
+    pub.maybe(3)
+    pub.final()
+    assert (tmp_path / "pub" / "benchmarks.sqlite").is_file()
+
+
+async def test_analyse_high_first(tmp_path: Path) -> None:
+    conn = open_work(tmp_path / "work.sqlite")
+    games = [lichess_game("https://lichess.org/lo", white=900, black=950),
+             lichess_game("https://lichess.org/hi", white=2100, black=2150),
+             lichess_game("https://lichess.org/mid", white=1510, black=1550)]  # fmt: skip
+    sample(conn, CFG, source="x.pgn", time_classes=["rapid"], max_games=10, log=print, games=games)
+    assert await analyse_samples(conn, CFG, workers=1, threads=1, limit=1, log=print,
+                                 engine_factory=FakeEngine, high_first=True) == 1  # fmt: skip
+    done = conn.execute("SELECT band FROM samples WHERE status = 'done'").fetchall()
+    assert [r["band"] for r in done] == ["2100-2200"]

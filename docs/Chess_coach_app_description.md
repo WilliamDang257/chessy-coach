@@ -80,8 +80,8 @@ App dùng bảng này để: biết người dùng đang ở đâu theo từng k
 
 Mức chuẩn được dựng một lần từ [kho ván cờ mở của Lichess](https://database.lichess.org/) (giấy phép CC0) bằng công cụ `benchmark-builder` chạy phía nhà phát triển (không nằm trong app); bảng kết quả vài trăm KB được đóng gói sẵn và cập nhật 6–12 tháng một lần.
 
-1. Tải một tháng ván rated, chỉ giữ ván rapid và classical.
-2. Chia dải 100 Elo từ 800 đến 2200; mỗi dải lấy mẫu 300–500 ván mà cả hai người chơi đều nằm trong dải.
+1. Tải một tháng ván rated, chỉ giữ ván blitz, rapid và classical.
+2. Chia dải 100 Elo từ 800 đến 2200 (blitz chỉ từ 1500, vì ván blitz ở trình thấp ít phản ánh kỹ năng); mỗi dải và mỗi thể thức lấy mẫu 300–500 ván mà cả hai người chơi đều nằm trong dải.
 3. Phân tích mọi ván mẫu bằng đúng phiên bản Stockfish và cấu hình đo chỉ số dùng cho người dùng (cùng độ sâu), không dùng điểm engine có sẵn trong file; nếu khác cấu hình, mức giảm xác suất thắng và số blunder của người dùng sẽ không so sánh được với mức chuẩn. Ước tính mất vài giờ đến 1–2 ngày trên laptop 4 nhân, tùy số ván phải tự phân tích.
 4. Tính trung vị, phân vị 25 và 75 của từng chỉ số (theo giai đoạn nếu có) cho mỗi dải, lưu vào bảng `benchmarks` trong file `benchmarks.sqlite`, kèm `engine_version`, `depth`, `metrics_version`. Bản dựng sẵn có thể đóng gói kèm app để không phải chạy lại.
 5. Quy đổi Elo Chess.com ↔ Lichess bằng bảng gần đúng người dùng chỉnh được. Quy đổi giữa các nền tảng vốn không chính xác, nhưng vì kế hoạch bám theo chỉ số kỹ năng nên sai lệch quy đổi ít ảnh hưởng.
