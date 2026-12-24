@@ -5,6 +5,10 @@ Server chạy ở luồng nền, giao diện trong cửa sổ pywebview.
 Cổng ngẫu nhiên, token mới mỗi lần chạy; cửa sổ mở ``/auth?token=...`` để nhận cookie rồi vào giao diện.
 Đóng cửa sổ là dừng server (và Stockfish). Mở lần thứ hai khi app đang chạy: cửa sổ mới trỏ vào phiên bản
 đang chạy (đọc ``runtime.json``), không khởi động server thứ hai.
+
+Giao diện gọi ``window.pywebview.api.open_claude()`` để ghép khung chat claude.ai vào cạnh bàn cờ (tài khoản
+claude.ai của người dùng; máy đã kết nối thiết bị thì Claude gọi được công cụ MCP của app). Cookie của WebView
+được lưu trong thư mục dữ liệu nên đăng nhập claude.ai còn giữ giữa các lần mở app.
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from typing import Any
 from urllib.parse import urlsplit
 
 import uvicorn
@@ -37,6 +42,12 @@ STARTUP_TIMEOUT_S = 30 * 60
 STATUS_EVERY_S = 5
 UPDATE_CLOSE_DELAY_S = 1.0
 RELEASES_URL = f"https://github.com/{get_config().updates.repo}/releases/latest"
+CLAUDE_URL = "https://claude.ai/new"
+CLAUDE_TITLE = "Claude — ChessCoach"
+CLAUDE_WIDTH = 600
+CLAUDE_MIN_SIZE = (420, 480)
+TASKBAR_ALLOWANCE = 48  # chừa thanh tác vụ khi không đọc được vùng làm việc của màn hình
+MAIN_MIN_SIZE = (900, 640)
 
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
 body{{font-family:-apple-system,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;
@@ -137,6 +148,167 @@ def _waiting_page(elapsed: float, other_instance: bool) -> str:
     )
 
 
+class DesktopApi:
+    """Hàm giao diện gọi được qua ``window.pywebview.api`` (chỉ có ở bản desktop).
+
+    ``open_claude`` ghép cửa sổ claude.ai vào cạnh phải cửa sổ chính như một khung chat bên bàn cờ
+    (claude.ai cấm nhúng iframe: ``X-Frame-Options: SAMEORIGIN``). Cửa sổ chat bám theo cửa sổ chính khi
+    di chuyển, đổi cỡ, thu nhỏ, khôi phục; đóng khung chat thì cửa sổ chính trở lại kích thước trước khi ghép.
+
+    pywebview công bố mọi thuộc tính công khai cho trang, nên trạng thái để ở thuộc tính bắt đầu bằng ``_``.
+    Chỉ gắn vào cửa sổ chính; cửa sổ claude.ai không có ``js_api``.
+    """
+
+    def __init__(self, webview: Any) -> None:
+        self._webview = webview
+        self._main: Any = None
+        self._claude: Any = None
+        self._main_before: tuple[int, int, int, int] | None = None  # x, y, rộng, cao trước khi ghép
+        self._maximized = False
+        self._closing = False
+        self._lock = threading.RLock()
+
+    def _bind(self, main: Any) -> None:
+        """Gắn cửa sổ chính (gọi một lần trong ``main()``, trước ``webview.start``)."""
+        self._main = main
+        events = main.events
+        events.moved += self._follow
+        events.resized += self._follow
+        events.maximized += self._on_maximized
+        events.minimized += self._on_minimized
+        events.restored += self._on_restored
+        events.closed += self.close_claude  # đóng app thì đóng luôn khung chat
+
+    def open_claude(self) -> bool:
+        """Mở khung chat claude.ai cạnh bàn cờ, hoặc đưa khung đang mở lên trước. True khi thành công."""
+        with self._lock:
+            if self._claude is not None:
+                try:
+                    self._claude.restore()
+                    self._claude.show()
+                    self._claude.on_top = True  # đưa lên trước rồi trả lại như cũ
+                    self._claude.on_top = False
+                    self._follow()
+                    return True
+                except Exception:  # cửa sổ vừa đóng mà chưa kịp báo: tạo cửa sổ mới
+                    log.warning("claude_window_focus_failed")
+                    self._claude = None
+            try:
+                geometry = self._tile()
+                self._claude = self._webview.create_window(
+                    CLAUDE_TITLE, CLAUDE_URL, min_size=CLAUDE_MIN_SIZE, **geometry
+                )
+            except Exception:
+                log.exception("claude_window_failed")
+                return False
+            window = self._claude
+            window.events.closed += lambda: self._on_claude_closed(window)
+            log.info("claude_window_opened")
+            return True
+
+    def close_claude(self) -> None:
+        with self._lock:
+            self._closing = True  # app đang đóng: không trả lại kích thước cửa sổ chính
+            window, self._claude = self._claude, None
+        if window is not None:
+            try:
+                window.destroy()
+            except Exception:
+                log.warning("claude_window_close_failed")
+
+    def _tile(self) -> dict[str, int]:
+        """Chia vùng làm việc của màn hình chứa cửa sổ chính: bàn cờ bên trái, khung chat bên phải.
+        Trả vị trí, cỡ cho cửa sổ chat."""
+        main = self._main
+        if main is None:  # chưa gắn cửa sổ chính (test, hoặc lỗi khởi tạo): đặt mép phải màn hình chính
+            x, y, width, height = self._work_area(None)
+            chat = min(CLAUDE_WIDTH, max(CLAUDE_MIN_SIZE[0], width // 2))
+            return {"x": x + width - chat, "y": y, "width": chat, "height": height}
+        if self._maximized:
+            main.restore()
+            self._maximized = False
+        self._main_before = (main.x, main.y, main.width, main.height)
+        x, y, width, height = self._work_area(main)
+        chat = min(CLAUDE_WIDTH, max(CLAUDE_MIN_SIZE[0], width // 3))
+        board = max(MAIN_MIN_SIZE[0], width - chat)
+        chat = max(CLAUDE_MIN_SIZE[0], width - board)  # màn hình hẹp: khung chat đè lên mép phải bàn cờ
+        main.move(x, y)
+        main.resize(board, height)
+        return {"x": x + width - chat, "y": y, "width": chat, "height": height}
+
+    def _work_area(self, main: Any) -> tuple[int, int, int, int]:
+        """Vùng làm việc (trừ thanh tác vụ) của màn hình chứa ``main``; không đọc được thì vùng mặc định."""
+        try:
+            screens = list(self._webview.screens)
+        except Exception:
+            return 0, 0, 1920, 1040
+        screen = screens[0]
+        if main is not None:
+            cx, cy = main.x + main.width // 2, main.y + main.height // 2
+            for s in screens:
+                if s.x <= cx < s.x + s.width and s.y <= cy < s.y + s.height:
+                    screen = s
+                    break
+        frame = getattr(screen, "frame", None)
+        try:  # WinForms: WorkingArea (Rectangle .NET)
+            return int(frame.X), int(frame.Y), int(frame.Width), int(frame.Height)  # type: ignore[union-attr]
+        except Exception:
+            return screen.x, screen.y, screen.width, screen.height - TASKBAR_ALLOWANCE
+
+    def _follow(self, *_args: object) -> None:
+        """Đặt khung chat sát cạnh phải cửa sổ chính, cao bằng cửa sổ chính."""
+        with self._lock:
+            claude, main = self._claude, self._main
+            if claude is None or main is None or self._maximized:
+                return
+            try:
+                x, y, width, height = main.x, main.y, main.width, main.height
+                claude.move(x + width, y)
+                claude.resize(claude.width, height)
+            except Exception:
+                log.warning("claude_window_follow_failed")
+
+    def _on_maximized(self) -> None:
+        with self._lock:
+            self._maximized = True
+            if self._claude is not None:
+                self._tile()  # phóng to khi đang ghép: chia màn hình thay vì che khung chat
+                self._follow()
+
+    def _on_minimized(self) -> None:
+        with self._lock:
+            if self._claude is not None:
+                try:
+                    self._claude.minimize()
+                except Exception:
+                    log.warning("claude_window_minimize_failed")
+
+    def _on_restored(self) -> None:
+        with self._lock:
+            self._maximized = False
+            if self._claude is not None:
+                try:
+                    self._claude.restore()
+                except Exception:
+                    log.warning("claude_window_restore_failed")
+        self._follow()
+
+    def _on_claude_closed(self, window: Any) -> None:
+        with self._lock:
+            if self._claude is not window:
+                return
+            self._claude = None
+            before, self._main_before = self._main_before, None
+            if self._closing or before is None or self._main is None:
+                return
+            try:
+                x, y, width, height = before
+                self._main.move(x, y)
+                self._main.resize(width, height)
+            except Exception:
+                log.warning("main_window_restore_failed")
+
+
 def _close_for_update(window: object) -> None:
     """Trình cài bản mới đã chạy: đóng cửa sổ (dừng server và Stockfish) để trình cài thay file."""
     EXIT_FOR_UPDATE.wait()
@@ -197,15 +369,22 @@ def main() -> int:
     webview.settings["ALLOW_DOWNLOADS"] = True
     threads = [ServerThread()]
     threads[0].start()
+    desktop_api = DesktopApi(webview)
     window = webview.create_window(
         TITLE,
         html=_page(f"<h2>ChessCoach {html.escape(__version__)}</h2><p>Đang khởi động…</p>"),
         width=1320,
         height=900,
-        min_size=(900, 640),
+        min_size=MAIN_MIN_SIZE,
+        js_api=desktop_api,
     )
+    assert window is not None  # create_window chỉ trả None khi không tạo được cửa sổ GUI
+    desktop_api._bind(window)
+    # Lưu cookie/localStorage (pywebview mặc định chạy riêng tư): giữ đăng nhập claude.ai giữa các lần mở.
+    storage = data_dir() / "webview"
+    storage.mkdir(parents=True, exist_ok=True)
     try:
-        webview.start(_load, (window, threads))
+        webview.start(_load, (window, threads), private_mode=False, storage_path=str(storage))
     finally:
         for thread in threads:
             thread.stop()

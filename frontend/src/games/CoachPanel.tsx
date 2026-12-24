@@ -4,13 +4,15 @@ import { api } from '../api/client'
 import type { SessionNote, SuggestedQuestion } from '../api/types'
 import { renderChatPack } from '../lib/chatPack'
 import { appLanguage, copyText } from '../lib/clipboard'
+import { openClaude } from '../lib/desktop'
 import { errorText } from '../lib/errors'
 import { moveNumberLabel } from '../lib/game'
 
 /**
  * Phiên hỏi đáp với Claude Desktop cho một ván (docs: Luồng 3): nút chép câu mở đầu, câu hỏi gợi ý từ game digest
  * (bấm: nhảy tới nước liên quan và chép câu hỏi) và ghi chú Claude đã lưu qua save_session_note.
- * Thêm chế độ không cần kết nối: chép/tải gói dữ liệu ván (GET /games/{id}/chat-pack) để dán vào chat AI bất kỳ.
+ * Thêm chế độ không cần kết nối: chép/tải gói dữ liệu ván (GET /games/{id}/chat-pack) để dán vào chat AI bất kỳ;
+ * nút "Hỏi trên claude.ai" chép câu mở đầu rồi mở cửa sổ claude.ai cạnh bàn cờ (bản desktop) hoặc tab mới (trình duyệt).
  */
 export function CoachPanel({
   gameId,
@@ -70,6 +72,13 @@ export function CoachPanel({
     withPack(atPly, async (text) =>
       (await copyText(text)) ? t('coach.packCopied', { chars: text.length }) : t('coach.packCopyFailed'),
     )
+  // Claude trên claude.ai (máy đã kết nối thiết bị) tự lấy số liệu qua công cụ MCP: chỉ cần câu mở đầu.
+  // Chép trước khi mở cửa sổ: cửa sổ mới lấy focus, clipboard có thể từ chối trang không còn focus.
+  const [claudeOpened, setClaudeOpened] = useState<'window' | 'browser' | null>(null)
+  const askOnClaude = async () => {
+    await copy(t('coach.opener', { id: gameId }))
+    setClaudeOpened(await openClaude())
+  }
   const downloadPack = () =>
     withPack(undefined, async (text) => {
       const name = `chesscoach-game-${gameId}.md`
@@ -85,9 +94,10 @@ export function CoachPanel({
   return (
     <section className="coach">
       <h3>{t('coach.title')}</h3>
-      <button className="primary" onClick={() => void copy(t('coach.opener', { id: gameId }))}>
-        {t('coach.ask')}
+      <button className="primary" onClick={() => void askOnClaude()}>
+        {t('coach.askOnClaude')}
       </button>{' '}
+      <button onClick={() => void copy(t('coach.opener', { id: gameId }))}>{t('coach.ask')}</button>{' '}
       <span className="muted">{t('coach.gameId', { id: gameId })}</span>
       {copied &&
         (copied.ok ? (
@@ -97,6 +107,9 @@ export function CoachPanel({
             {t('coach.copyFailed')} <code>{copied.text}</code>
           </p>
         ))}
+      {claudeOpened && (
+        <p className="muted">{t(claudeOpened === 'window' ? 'coach.claudeWindowOpened' : 'coach.claudeTabOpened')}</p>
+      )}
       <p className="muted">{t('coach.howTo')}</p>
 
       <h4>{t('coach.aiChatTitle')}</h4>

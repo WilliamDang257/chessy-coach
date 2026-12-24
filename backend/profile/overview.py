@@ -1,6 +1,7 @@
 """Trang Hồ sơ: tổng hợp thông số của người chơi trên cửa sổ ván đã phân tích gần nhất (chỉ để hiển thị).
 
-Độ chính xác từng nước theo công thức công khai của Lichess, tính từ ``wp_drop`` đã lưu (không gọi engine).
+Độ chính xác từng nước theo công thức công khai của Lichess, tính từ ``wp_drop`` đã lưu (không gọi engine);
+gộp theo ván như Lichess (trọng số độ biến động + trung bình điều hòa) rồi lấy trung bình các ván.
 Chi tiết và hợp đồng API: ``docs/technical-design.md``, mục Trang Hồ sơ và ``GET /profile``.
 """
 
@@ -8,6 +9,7 @@ from __future__ import annotations
 
 import math
 import sqlite3
+import statistics
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -62,33 +64,91 @@ def _single_platform(conn: sqlite3.Connection, ids: list[int]) -> str | None:
     return str(rows[0][0])
 
 
+def volatility_weights(wp_white: list[float]) -> list[float]:
+    """Trọng số từng nước theo độ biến động xác suất thắng quanh nước đó (cách của Lichess).
+
+    ``wp_white``: xác suất thắng theo góc nhìn Trắng của mọi thế cờ (trước mỗi nước và thế cuối),
+    nên có ``len(wp_white) - 1`` nước. Cửa sổ trượt cỡ ``clamp(số nước / 10, 2, 8)``; trọng số =
+    độ lệch chuẩn của cửa sổ, kẹp trong [0,5; 12]. Các nước đầu dùng cửa sổ đầu tiên.
+    """
+    moves = len(wp_white) - 1
+    if moves < 1:
+        return []
+    size = min(max(2, moves // 10), 8, len(wp_white))
+    windows = [wp_white[:size]] * (size - 2) + [
+        wp_white[i : i + size] for i in range(len(wp_white) - size + 1)
+    ]
+    return [min(12.0, max(0.5, statistics.pstdev(w))) for w in windows[:moves]]
+
+
+def game_accuracy(moves: list[tuple[float, float]]) -> float | None:
+    """Độ chính xác của một nhóm nước trong một ván: (trung bình có trọng số + trung bình điều hòa) / 2.
+
+    ``moves``: (``wp_drop``, trọng số độ biến động). Như Lichess, mỗi nước được cộng 1 điểm (bù sai số
+    của phân tích) rồi kẹp 0..100; trung bình điều hòa làm nước hỏng kéo điểm xuống mạnh.
+    """
+    if not moves:
+        return None
+    accs = [min(100.0, move_accuracy(drop) + 1.0) for drop, _ in moves]
+    weights = [w for _, w in moves]
+    weighted = sum(a * w for a, w in zip(accs, weights, strict=True)) / sum(weights)
+    harmonic = len(accs) / sum(1.0 / max(a, 1e-6) for a in accs)
+    return (weighted + harmonic) / 2
+
+
 def move_quality(conn: sqlite3.Connection, ids: list[int]) -> tuple[dict[str, Any], dict[str, float | None]]:
-    """Phân bố ``class`` và độ chính xác trên nước của người dùng, cho cả ván và từng giai đoạn."""
+    """Phân bố ``class`` và độ chính xác trên nước của người dùng, cho cả ván và từng giai đoạn.
+
+    Độ chính xác của giai đoạn = trung bình theo ván của ``game_accuracy`` trên nước của người dùng
+    thuộc giai đoạn đó (ván không có nước nào trong giai đoạn thì không tính).
+    """
     counts: dict[str, dict[str, int]] = {p: dict.fromkeys(CLASSES, 0) for p in PHASES}
-    acc_sum: dict[str, float] = dict.fromkeys(PHASES, 0.0)
-    acc_n: dict[str, int] = dict.fromkeys(PHASES, 0)
+    n_moves: dict[str, int] = dict.fromkeys(PHASES, 0)
+    games: dict[int, list[sqlite3.Row]] = defaultdict(list)
     rows = conn.execute(
-        "SELECT phase, class, wp_drop FROM move_analysis"
-        f" WHERE is_user_move = 1 AND game_id IN ({_marks(ids)})",
+        "SELECT m.game_id, m.is_user_move, m.phase, m.class, m.wp_best, m.wp_played, m.wp_drop, g.color"
+        f" FROM move_analysis m JOIN games g ON g.id = m.game_id WHERE m.game_id IN ({_marks(ids)})"
+        " ORDER BY m.game_id, m.ply",
         ids,
     )
     for r in rows:
-        acc = move_accuracy(float(r["wp_drop"] or 0.0))
-        for phase in ("all", r["phase"]):
-            if phase not in counts:
+        games[r["game_id"]].append(r)
+
+    acc_games: dict[str, list[float]] = {p: [] for p in PHASES}
+    for moves in games.values():
+        wp_white: list[float] = []
+        for r in moves:
+            white_moved = (r["color"] == "white") == bool(r["is_user_move"])
+            wp_white.append(float(r["wp_best"]) if white_moved else 100.0 - float(r["wp_best"]))
+        last = moves[-1]
+        last_white = (last["color"] == "white") == bool(last["is_user_move"])
+        wp_white.append(float(last["wp_played"]) if last_white else 100.0 - float(last["wp_played"]))
+        weights = volatility_weights(wp_white)
+
+        per_phase: dict[str, list[tuple[float, float]]] = {p: [] for p in PHASES}
+        for r, weight in zip(moves, weights, strict=True):
+            if not r["is_user_move"]:
                 continue
-            counts[phase][r["class"]] = counts[phase].get(r["class"], 0) + 1
-            acc_sum[phase] += acc
-            acc_n[phase] += 1
+            for phase in ("all", r["phase"]):
+                if phase not in counts:
+                    continue
+                counts[phase][r["class"]] = counts[phase].get(r["class"], 0) + 1
+                n_moves[phase] += 1
+                per_phase[phase].append((float(r["wp_drop"] or 0.0), weight))
+        for phase, items in per_phase.items():
+            acc = game_accuracy(items)
+            if acc is not None:
+                acc_games[phase].append(acc)
+
     quality: dict[str, Any] = {}
     for phase in PHASES:
-        n = acc_n[phase]
+        n = n_moves[phase]
         quality[phase] = (
             {"moves": n, **counts[phase], "blunder_rate": round(counts[phase]["blunder"] / n, 4)}
             if n
             else None
         )
-    accuracy = {p: (round(acc_sum[p] / acc_n[p], 1) if acc_n[p] else None) for p in PHASES}
+    accuracy = {p: (round(statistics.fmean(acc_games[p]), 1) if acc_games[p] else None) for p in PHASES}
     return quality, accuracy
 
 

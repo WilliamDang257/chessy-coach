@@ -125,6 +125,23 @@ describe('GameView', () => {
     expect(pack).toHaveBeenLastCalledWith(7, 'en', 6)
   })
 
+  it('copies the opener and opens the claude.ai window of the desktop app', async () => {
+    const pack = vi.spyOn(api, 'chatPack')
+    const openClaude = vi.fn().mockResolvedValue(true)
+    window.pywebview = { api: { open_claude: openClaude } }
+    try {
+      const user = userEvent.setup()
+      render(<GameView id={7} />)
+      await user.click(await screen.findByRole('button', { name: 'Ask on claude.ai' }))
+      expect(openClaude).toHaveBeenCalledOnce()
+      expect(await navigator.clipboard.readText()).toBe('Q&A session for game #7')
+      expect(pack).not.toHaveBeenCalled()
+      expect(await screen.findByText(/claude\.ai chat opened to the right of the board/)).toBeInTheDocument()
+    } finally {
+      delete window.pywebview
+    }
+  })
+
   it('jumps to the move clicked on the win chance chart', async () => {
     render(<GameView id={7} />)
     const chart = await screen.findByRole('slider', { name: /Win chance chart/ })

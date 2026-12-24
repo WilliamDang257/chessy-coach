@@ -341,6 +341,10 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               <button className="sm" onClick={() => setLinePick(null)}>{t('game.backToGame')}</button>
             </div>
           )}
+          {live && <AnalysisPanel state={liveState} />}
+        </div>
+
+        <div className="side-col">
           {game.analysis.length > 0 && (
             <WinChart
               points={winPoints}
@@ -350,10 +354,6 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               onSelect={setPly}
             />
           )}
-          {live && <AnalysisPanel state={liveState} />}
-        </div>
-
-        <div className="side-col">
           {game.analysis_status === 'none' && <p className="muted">{t('game.queuing')}</p>}
           {game.analysis_status !== 'done' && game.analysis_status !== 'none' && (
             <p className="muted">

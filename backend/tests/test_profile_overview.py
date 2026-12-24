@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.profile.overview import move_accuracy
+from backend.profile.overview import game_accuracy, move_accuracy, volatility_weights
 from backend.tests.test_api import client  # noqa: F401  (fixture)
 from backend.tests.test_tools import ctx_of, scholar  # noqa: F401  (fixture)
 
@@ -15,6 +15,28 @@ def test_move_accuracy_follows_lichess_curve() -> None:
     assert move_accuracy(10.0) == pytest.approx(103.1668 * 2.718281828 ** (-0.4354) - 3.1669, abs=1e-3)
     assert move_accuracy(100.0) == 0.0
     assert move_accuracy(-5.0) == move_accuracy(0.0)  # wp_drop âm (dữ liệu lỗi) coi như 0
+
+
+def test_volatility_weights_one_per_move_and_clamped() -> None:
+    assert volatility_weights([50.0]) == []
+    # 4 nước, cửa sổ cỡ 2: độ lệch chuẩn của từng cặp thế cờ liền nhau
+    assert volatility_weights([50.0, 50.0, 60.0, 0.0]) == [0.5, 5.0, 12.0]
+    # 30 nước: cửa sổ cỡ 3, nước đầu dùng cửa sổ đầu tiên
+    flat = [50.0] * 31
+    assert volatility_weights(flat) == [0.5] * 30
+
+
+def test_game_accuracy_punishes_blunders_harder_than_mean() -> None:
+    assert game_accuracy([]) is None
+    assert game_accuracy([(0.0, 1.0)] * 5) == pytest.approx(100.0)
+    moves = [(0.0, 1.0)] * 9 + [(30.0, 1.0)]
+    mean = sum(min(100.0, move_accuracy(d) + 1) for d, _ in moves) / 10
+    acc = game_accuracy(moves)
+    assert acc is not None and acc < mean
+    # nước sai ở đoạn biến động mạnh nặng ký hơn trong trung bình có trọng số
+    calm = game_accuracy([(0.0, 12.0), (30.0, 0.5)])
+    wild = game_accuracy([(0.0, 0.5), (30.0, 12.0)])
+    assert calm is not None and wild is not None and wild < calm
 
 
 def _counted(c: TestClient, game_id: int) -> None:
@@ -41,8 +63,20 @@ def test_profile_summarises_analyzed_window(scholar: tuple[TestClient, int]) -> 
     assert q["moves"] == len(user_moves) == 3
     assert q["blunder"] == sum(r["class"] == "blunder" for r in user_moves)
     assert q["blunder_rate"] == round(q["blunder"] / 3, 4)
-    expected = sum(move_accuracy(r["wp_drop"]) for r in user_moves) / 3
+    rows = conn.execute(
+        "SELECT is_user_move, wp_best, wp_played, wp_drop FROM move_analysis WHERE game_id = ? ORDER BY ply",
+        (game_id,),
+    ).fetchall()
+    # người dùng cầm Đen: nước của đối thủ là nước của Trắng
+    wp_white = [r["wp_best"] if not r["is_user_move"] else 100 - r["wp_best"] for r in rows]
+    wp_white.append(rows[-1]["wp_played"] if not rows[-1]["is_user_move"] else 100 - rows[-1]["wp_played"])
+    weights = volatility_weights(wp_white)
+    mine = [(r["wp_drop"], w) for r, w in zip(rows, weights, strict=True) if r["is_user_move"]]
+    expected = game_accuracy(mine)
+    assert expected is not None
     assert data["accuracy"]["all"] == round(expected, 1) == data["accuracy"]["opening"]
+    # có blunder: thấp hơn trung bình cộng từng nước (cách gộp cũ làm số bị cao)
+    assert expected < sum(move_accuracy(r["wp_drop"]) for r in user_moves) / 3
     assert data["accuracy"]["endgame"] is None and data["move_quality"]["endgame"] is None
 
     assert data["results"]["black"] == {"win": 0, "draw": 0, "loss": 1}

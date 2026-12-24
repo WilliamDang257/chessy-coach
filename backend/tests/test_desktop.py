@@ -11,7 +11,7 @@ import uvicorn
 
 from backend import app as app_module
 from backend.core.paths import InstanceLock, RuntimeInfo, remove_runtime, write_runtime
-from backend.desktop import ServerThread
+from backend.desktop import CLAUDE_URL, DesktopApi, ServerThread
 
 
 @pytest.fixture
@@ -171,3 +171,156 @@ def test_engine_path_adds_exe_only_on_windows(monkeypatch: pytest.MonkeyPatch) -
     assert engine.resolved_path().name == "stockfish"
     monkeypatch.setattr(config.sys, "platform", "win32")
     assert engine.resolved_path().name == "stockfish.exe"
+
+
+class _Event:
+    def __init__(self) -> None:
+        self.handlers: list[object] = []
+
+    def __iadd__(self, handler: object) -> _Event:
+        self.handlers.append(handler)
+        return self
+
+    def fire(self, *args: object) -> None:
+        for handler in self.handlers:
+            handler(*args)  # type: ignore[operator]
+
+
+class _Events:
+    def __init__(self) -> None:
+        for name in ("closed", "moved", "resized", "maximized", "minimized", "restored"):
+            setattr(self, name, _Event())
+
+
+class _FakeWindow:
+    def __init__(self, title: str, url: str, **kwargs: object) -> None:
+        self.title, self.url, self.kwargs = title, url, kwargs
+        self.events = _Events()
+        self.calls: list[str] = []
+        self.on_top = False
+        self.x = int(kwargs.get("x", 100))  # type: ignore[call-overload]
+        self.y = int(kwargs.get("y", 50))  # type: ignore[call-overload]
+        self.width = int(kwargs.get("width", 1320))  # type: ignore[call-overload]
+        self.height = int(kwargs.get("height", 900))  # type: ignore[call-overload]
+
+    def move(self, x: int, y: int) -> None:
+        self.x, self.y = x, y
+
+    def resize(self, width: int, height: int) -> None:
+        self.width, self.height = width, height
+
+    def restore(self) -> None:
+        self.calls.append("restore")
+
+    def show(self) -> None:
+        self.calls.append("show")
+
+    def minimize(self) -> None:
+        self.calls.append("minimize")
+
+    def destroy(self) -> None:
+        self.calls.append("destroy")
+
+
+class _WorkingArea:
+    X, Y, Width, Height = 0, 0, 1920, 1040
+
+
+class _FakeScreen:
+    x, y, width, height = 0, 0, 1920, 1080
+    frame: object = None
+
+
+class _FakeWebview:
+    def __init__(self, frame: object = None) -> None:
+        self.windows: list[_FakeWindow] = []
+        screen = _FakeScreen()
+        screen.frame = frame
+        self.screens = [screen]
+
+    def create_window(self, title: str, url: str, **kwargs: object) -> _FakeWindow:
+        window = _FakeWindow(title, url, **kwargs)
+        self.windows.append(window)
+        return window
+
+
+def _docked() -> tuple[DesktopApi, _FakeWindow, _FakeWebview]:
+    webview = _FakeWebview(_WorkingArea())
+    main = _FakeWindow("ChessCoach", "")
+    desktop_api = DesktopApi(webview)
+    desktop_api._bind(main)
+    assert desktop_api.open_claude()
+    return desktop_api, main, webview
+
+
+def test_open_claude_creates_one_window_at_right_edge() -> None:
+    webview = _FakeWebview()
+    desktop_api = DesktopApi(webview)
+    assert desktop_api.open_claude()
+    assert desktop_api.open_claude()  # lần hai chỉ đưa cửa sổ cũ lên trước
+    assert len(webview.windows) == 1
+    window = webview.windows[0]
+    assert window.url == CLAUDE_URL
+    assert window.x + window.width == 1920
+    assert "js_api" not in window.kwargs  # trang claude.ai không được gọi hàm của app
+    assert window.calls == ["restore", "show"]
+
+
+def test_open_claude_tiles_board_and_chat() -> None:
+    _api, main, webview = _docked()
+    chat = webview.windows[0]
+    assert (main.x, main.y, main.height) == (0, 0, 1040)  # vùng làm việc, trừ thanh tác vụ
+    assert chat.x == main.width
+    assert chat.x + chat.width == 1920
+    assert chat.height == 1040
+
+
+def test_chat_follows_main_window() -> None:
+    _api, main, webview = _docked()
+    chat = webview.windows[0]
+    main.move(200, 30)
+    main.events.moved.fire(200, 30)
+    main.resize(1000, 700)
+    main.events.resized.fire(1000, 700)
+    assert (chat.x, chat.y, chat.height) == (1200, 30, 700)
+    main.events.minimized.fire()
+    main.events.restored.fire()
+    assert chat.calls[-2:] == ["minimize", "restore"]
+
+
+def test_closing_chat_restores_main_size() -> None:
+    _api, main, webview = _docked()
+    webview.windows[0].events.closed.fire()
+    assert (main.x, main.y, main.width, main.height) == (100, 50, 1320, 900)
+
+
+def test_closing_app_keeps_main_size_and_closes_chat() -> None:
+    _api, main, webview = _docked()
+    chat = webview.windows[0]
+    main.events.closed.fire()
+    chat.events.closed.fire()
+    assert chat.calls == ["destroy"]
+    assert main.x == 0  # không kéo cửa sổ chính về chỗ cũ lúc app đang đóng
+
+
+def test_open_claude_after_close_makes_new_window() -> None:
+    webview = _FakeWebview()
+    desktop_api = DesktopApi(webview)
+    desktop_api.open_claude()
+    webview.windows[0].events.closed.fire()
+    desktop_api.open_claude()
+    assert len(webview.windows) == 2
+
+
+def test_close_claude_destroys_open_window() -> None:
+    webview = _FakeWebview()
+    desktop_api = DesktopApi(webview)
+    desktop_api.close_claude()  # chưa mở: không lỗi
+    desktop_api.open_claude()
+    desktop_api.close_claude()
+    assert webview.windows[0].calls == ["destroy"]
+
+
+def test_desktop_api_exposes_only_public_methods() -> None:
+    public = {name for name in dir(DesktopApi(_FakeWebview())) if not name.startswith("_")}
+    assert public == {"open_claude", "close_claude"}

@@ -333,6 +333,8 @@ a.row-link { color: inherit; }
 .nav-buttons button:hover:not(:disabled) { color: var(--text); }
 /* Biểu đồ tỷ lệ thắng dưới bàn cờ (trắng = phần của Trắng); bấm để nhảy tới nước. */
 .win-chart { position: relative; height: 48px; margin: 8px 0 0 32px; background: #2b2f34; border-radius: 4px; cursor: pointer; }
+.side-col .win-chart { margin: 0 0 12px; }
+.side-col .win-tip { bottom: auto; top: calc(100% + 4px); }
 .win-chart.disabled { cursor: default; opacity: 0.6; }
 .win-chart svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
 .win-area { fill: #f2f2f0; }
