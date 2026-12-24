@@ -11,6 +11,10 @@ on:
       tag:
         description: "Tag đã phát hành, ví dụ v0.3.0"
         required: true
+      runner:
+        description: "Runner macOS (arm64), vd. macos-15, macos-14, macos-latest"
+        required: false
+        default: macos-15
 
 permissions:
   contents: write # gh release upload
@@ -21,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15 # Apple Silicon (arm64)
+    runs-on: ${{ inputs.runner || 'macos-15' }} # Apple Silicon (arm64); runner bận thì chạy tay với runner khác
     timeout-minutes: 60
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
