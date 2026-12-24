@@ -32,6 +32,11 @@
     "syncQueued": "Đã xếp lịch đồng bộ: {{platforms}}",
     "syncRunning": "Đang đồng bộ",
     "pendingAnalysis": "{{count}} ván đang chờ phân tích",
+    "prioritize": "Ưu tiên",
+    "analyzeNow": "Phân tích",
+    "prioritizeHint": "Đưa ván lên đầu hàng đợi: phân tích ngay sau ván đang chạy",
+    "prioritized": "Đã ưu tiên",
+    "prioritizedHint": "Ván sẽ được phân tích trước các ván tự động trong hàng đợi",
     "vs": "với",
     "colId": "Mã",
     "colPlayed": "Ngày",
@@ -452,7 +457,7 @@
       },
       "status": {
         "name": "Trạng thái phân tích",
-        "desc": "Chưa phân tích: chưa xếp hàng (mở ván để phân tích). Chờ: đang trong hàng đợi. Đang chạy: Stockfish đang phân tích, kèm tiến độ từng thế cờ rồi từng nước sai. Xong. Lỗi: bấm Phân tích lại để thử lại."
+        "desc": "Chưa phân tích: chưa xếp hàng (mở ván hoặc bấm Phân tích trên danh sách). Chờ: đang trong hàng đợi; bấm Ưu tiên để ván được phân tích ngay sau ván đang chạy. Đã ưu tiên: chạy trước các ván tự động. Đang chạy: Stockfish đang phân tích, kèm tiến độ từng thế cờ rồi từng nước sai. Xong. Lỗi: bấm Phân tích lại để thử lại."
       },
       "layers": {
         "name": "Các tầng giải thích",

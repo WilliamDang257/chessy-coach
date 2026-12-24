@@ -34,6 +34,8 @@ export interface GameSummary {
   left_theory_ply: number | null
   // 'none': chưa phân tích và chưa xếp hàng (ván đồng bộ cũ ngoài N ván gần nhất); mở ván sẽ xếp phân tích
   analysis_status: 'none' | 'pending' | 'running' | 'done' | 'failed'
+  /** Đang chờ với ưu tiên của người dùng (bấm “Ưu tiên” hoặc mở ván): chạy trước ván tự động. */
+  analysis_prioritized?: boolean
   // Chỉ khi đang phân tích trong app: positions = thế cờ ở độ sâu đo, mistakes = phân tích thêm nước sai
   analysis_progress?: AnalysisProgress | null
   /** Dấu “xem lại sau” của người dùng; null khi chưa đánh dấu. */

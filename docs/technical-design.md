@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-25: “Ưu tiên phân tích” trên danh sách ván: `GET /games` và `GET /games/{id}` trả thêm `analysis_prioritized` (có job `analyze` đang chờ với ưu tiên người dùng). Ván “Chờ” có nút “Ưu tiên”, ván “Chưa phân tích” có nút “Phân tích”; cả hai gọi `POST /games/{id}/analyze` như khi mở ván, không phải mở ván. Ván đang chạy không bị ngắt.
 - 2026-12-22: gói dữ liệu cho chat AI bất kỳ (không MCP, không API key): `GET /games/{id}/chat-pack`, `backend/coach/chat_pack.py`, hướng dẫn `backend/coach/rules/chat_pack.{vi,en}.md`, cấu hình `digest.chat_pack_moves`; trang ván có nút “Chép phân tích cho AI”, “Tải file .md”, “Chép nước này cho AI” (văn bản dựng ở `frontend/src/lib/chatPack.ts`); bản desktop bật `ALLOW_DOWNLOADS` của pywebview.
 - 2026-12-23: bảng mức chuẩn có thêm blitz (chỉ từ `benchmark.time_class_band_min.blitz` = 1500 Elo Lichess; mục tiêu thấp hơn so với dải thấp nhất có sẵn); `analyse --high-first`. Trang “Mức chuẩn” (`GET /benchmarks?time_class=`): p25/trung vị/p75 mọi chỉ số theo dải của một thể thức. `analyse` tự dựng lại bảng mỗi `benchmark.publish_every` ván và khi kết thúc, xuất `benchmarks.sqlite` vào thư mục dữ liệu của app (`build` cũng xuất, trừ khi `--no-publish`); app ưu tiên bảng trong thư mục dữ liệu hơn bảng đóng gói, cho cả trang Mức chuẩn lẫn so sánh mục tiêu/hồ sơ.
 - 2026-12-22: đánh dấu ván để xem lại (migration 015 `game_bookmarks`): `PUT/DELETE /games/{id}/bookmark` (`{"note"}`, giới hạn `notes.max_text_chars`); `GET /games` nhận `bookmarked=true` và mỗi ván trả `bookmark` (`{note, created_at, updated_at}` hoặc `null`), `GET /games/{id}` cũng trả `bookmark`. Danh sách ván có cột ngôi sao và bộ lọc “Chỉ ván đã đánh dấu”; trang ván có nút đánh dấu kèm ô ghi chú.
@@ -776,7 +777,7 @@ Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app 
 | --- | --- | --- |
 | Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1`, chơi trong `analysis.auto_max_age_days` ngày gần đây (mặc định 90), thời gian ban đầu mỗi bên ≥ `analysis.auto_min_base_s` (mặc định 180 s, đọc từ `TimeControl`, không tính increment; ván không rõ thời gian bị bỏ qua) gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
 | Nhập PGN | Ngay khi nhập (người dùng chủ động đưa vào) | 3 |
-| Người dùng mở ván / bấm “Phân tích lại” | Ngay; ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
+| Người dùng mở ván / bấm “Phân tích lại” / bấm “Ưu tiên” hoặc “Phân tích” trên danh sách ván | Ngay (sau ván đang chạy); ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
 
 API trả `analysis_status = 'none'` cho ván `pending` không có job `analyze` đang chờ/chạy (suy ra lúc đọc, không lưu); `games_pending_analysis` trong `GET /sync/status` đếm job `analyze` đang chờ/chạy.
 

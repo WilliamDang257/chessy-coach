@@ -32,6 +32,11 @@
     "syncQueued": "Sync scheduled: {{platforms}}",
     "syncRunning": "Syncing",
     "pendingAnalysis": "{{count}} games waiting for analysis",
+    "prioritize": "Prioritise",
+    "analyzeNow": "Analyse",
+    "prioritizeHint": "Move this game to the front of the queue: analysed right after the current game",
+    "prioritized": "Prioritised",
+    "prioritizedHint": "This game is analysed before the automatic games in the queue",
     "vs": "vs",
     "colId": "ID",
     "colPlayed": "Date",
@@ -452,7 +457,7 @@
       },
       "status": {
         "name": "Analysis status",
-        "desc": "Not analysed: not queued yet (open the game to analyse it). Queued: waiting in the queue. Running: Stockfish is working, with progress per position and then per mistake. Done. Failed: press Analyse again to retry."
+        "desc": "Not analysed: not queued yet (open the game or press Analyse in the list). Queued: waiting in the queue; press Prioritise to analyse it right after the current game. Prioritised: runs before the automatic games. Running: Stockfish is working, with progress per position and then per mistake. Done. Failed: press Analyse again to retry."
       },
       "layers": {
         "name": "Explanation layers",

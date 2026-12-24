@@ -54,6 +54,20 @@ export function GameList() {
     setData((d) => d && { ...d, items: d.items.map((g) => (g.id === id ? { ...g, bookmark: b } : g)) })
   }
 
+  // Đưa ván lên đầu hàng đợi (ưu tiên của người dùng, như khi mở ván); ván đang chạy không bị ngắt.
+  const [prioritizing, setPrioritizing] = useState<number | null>(null)
+  const prioritize = async (id: number) => {
+    setPrioritizing(id)
+    try {
+      await api.reanalyze(id)
+      load()
+    } catch (e: unknown) {
+      setError(errorText(t, e))
+    } finally {
+      setPrioritizing(null)
+    }
+  }
+
   const toggleTimeClass = (tc: string) => {
     const next = hidden.includes(tc) ? hidden.filter((x) => x !== tc) : [...hidden, tc]
     setHidden(next)
@@ -192,8 +206,25 @@ export function GameList() {
                   <td>
                     {g.analysis_status === 'done' ? (
                       <span className="muted">{analysisStatusText(t, g)}</span>
+                    ) : g.analysis_status === 'pending' && g.analysis_prioritized ? (
+                      <span className="pill status-prioritized" title={t('games.prioritizedHint')}>
+                        {t('games.prioritized')}
+                      </span>
                     ) : (
                       <span className={`pill status-${g.analysis_status}`}>{analysisStatusText(t, g)}</span>
+                    )}
+                    {(g.analysis_status === 'none' || (g.analysis_status === 'pending' && !g.analysis_prioritized)) && (
+                      <button
+                        className="sm prioritize"
+                        disabled={prioritizing === g.id}
+                        title={t('games.prioritizeHint')}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          void prioritize(g.id)
+                        }}
+                      >
+                        {t(g.analysis_status === 'none' ? 'games.analyzeNow' : 'games.prioritize')}
+                      </button>
                     )}
                   </td>
                 </tr>

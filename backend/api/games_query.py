@@ -14,6 +14,7 @@ from typing import Any
 import chess
 import chess.pgn
 
+from backend.engine.service import USER_PRIORITY
 from backend.profile.bookmarks import get_bookmark
 from backend.tactics.explain import Depth, explain_move
 
@@ -23,13 +24,18 @@ GAME_FIELDS = (
     # 'none': chưa phân tích và không có việc nào đang chờ (ván đồng bộ cũ ngoài N ván gần nhất).
     " CASE WHEN analysis_status = 'pending' AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.kind = 'analyze'"
     " AND j.status IN ('queued', 'running') AND json_extract(j.payload, '$.game_id') = games.id)"
-    " THEN 'none' ELSE analysis_status END AS analysis_status"
+    " THEN 'none' ELSE analysis_status END AS analysis_status,"
+    # Đang chờ với ưu tiên của người dùng (đã bấm “Ưu tiên” hoặc mở ván): chạy trước ván tự động.
+    " EXISTS (SELECT 1 FROM jobs j WHERE j.kind = 'analyze' AND j.status = 'queued'"
+    f" AND j.priority <= {USER_PRIORITY} AND json_extract(j.payload, '$.game_id') = games.id)"
+    " AS analysis_prioritized"
 )
 
 
 def _game_summary(row: sqlite3.Row) -> dict[str, Any]:
     d = dict(row)
     d["counts_for_metrics"] = bool(d["counts_for_metrics"])
+    d["analysis_prioritized"] = bool(d["analysis_prioritized"])
     return d
 
 

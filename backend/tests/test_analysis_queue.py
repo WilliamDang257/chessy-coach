@@ -113,6 +113,21 @@ async def test_opening_a_queued_game_raises_its_priority(setup) -> None:  # type
     assert prio.fetchone()[0] == USER_PRIORITY < ANALYZE_PRIORITY
 
 
+async def test_api_marks_user_prioritized_games(setup) -> None:  # type: ignore[no-untyped-def]
+    conn, bus, _queue, svc = setup
+    added, _ = await store_games(conn, bus, [record(n) for n in range(1, 4)])
+    svc.enqueue_recent()
+
+    def flags() -> dict[int, bool]:
+        return {g["id"]: g["analysis_prioritized"] for g in list_games(conn, limit=10, offset=0)["items"]}
+
+    assert flags() == dict.fromkeys(added, False)
+    svc.enqueue(added[0], priority=USER_PRIORITY)  # “Ưu tiên” trên danh sách
+    assert flags() == {added[0]: True, added[1]: False, added[2]: False}
+    detail = game_detail(conn, added[0])
+    assert detail is not None and detail["analysis_prioritized"] is True
+
+
 async def test_api_status_none_when_not_queued(setup) -> None:  # type: ignore[no-untyped-def]
     conn, bus, _queue, svc = setup
     added, _ = await store_games(conn, bus, [record(n) for n in range(1, 5)])

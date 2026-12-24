@@ -48,6 +48,37 @@ describe('GameList', () => {
     expect(JSON.parse(window.localStorage.getItem('games.hiddenTimeClasses') ?? '[]')).toEqual(['ultrabullet'])
   })
 
+  it('prioritises a queued game from the list without opening it', async () => {
+    vi.spyOn(api, 'syncStatus').mockResolvedValue({ platforms: [], jobs: {}, games_pending_analysis: 2, progress: [] })
+    const base = {
+      platform: 'lichess', platform_game_id: 'a', source: 'sync', played_at: '2026-12-01T10:00:00Z',
+      time_class: 'blitz', color: 'white', result: 'loss', termination: null, eco: 'D07', opening_name: null,
+      white_name: 'me', black_name: 'opp', user_elo: null, opp_elo: null, counts_for_metrics: true,
+      left_theory_ply: null, mistake_counts: {}, bookmark: null,
+    } as const
+    const games = vi.mocked(api.games).mockResolvedValue({
+      total: 2, hidden: 0,
+      items: [
+        { ...base, id: 7, analysis_status: 'pending', analysis_prioritized: false },
+        { ...base, id: 6, analysis_status: 'none', analysis_prioritized: false },
+      ],
+    })
+    const reanalyze = vi.spyOn(api, 'reanalyze').mockResolvedValue({ queued: false })
+    render(<GameList />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Prioritise' }))
+    await waitFor(() => expect(reanalyze).toHaveBeenCalledWith(7))
+    expect(window.location.hash).not.toBe('#/games/7') // nút không mở ván
+    expect(screen.getByRole('button', { name: 'Analyse' })).toBeInTheDocument() // ván chưa xếp hàng
+
+    games.mockResolvedValue({
+      total: 1, hidden: 0, items: [{ ...base, id: 7, analysis_status: 'pending', analysis_prioritized: true }],
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }))
+    expect(await screen.findByText('Prioritised')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Prioritise' })).not.toBeInTheDocument()
+  })
+
   it('filters to marked games and toggles a star in the list', async () => {
     vi.spyOn(api, 'syncStatus').mockResolvedValue({ platforms: [], jobs: {}, games_pending_analysis: 0, progress: [] })
     const item = {

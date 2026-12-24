@@ -272,6 +272,8 @@ p.error.banner, .banner {
 }
 .pill.status-running, .pill.status-pending { background: var(--accent-soft); color: var(--link); }
 .pill.status-running::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
+.pill.status-prioritized { background: var(--accent-soft); color: var(--link); outline: 1px solid currentColor; }
+button.prioritize { margin-left: var(--sp-2); }
 .pill.status-error, .pill.status-failed { background: var(--error-soft); color: var(--error-text); }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
