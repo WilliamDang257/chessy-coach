@@ -14,7 +14,7 @@ on:
       runner:
         description: "Runner macOS (arm64), vd. macos-15, macos-14, macos-latest"
         required: false
-        default: macos-15
+        default: macos-latest
 
 permissions:
   contents: write # gh release upload
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-15' }} # Apple Silicon (arm64); runner bận thì chạy tay với runner khác
+    runs-on: ${{ inputs.runner || 'macos-latest' }} # Apple Silicon (arm64); macos-15 hay hết chỗ (job không được nhận)
     timeout-minutes: 60
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
