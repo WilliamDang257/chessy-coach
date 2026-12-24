@@ -66,5 +66,44 @@ jobs:
       - name: Build app và dmg
         run: PYTHON=python bash packaging/build_macos.sh
 
+      # Mở app từ chính file dmg (như người dùng) rồi gọi /api/health: server lên, Stockfish chạy được.
+      - name: Chạy thử app từ dmg
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          dmg="$(ls dist/ChessCoach-macOS-*.dmg)"
+          mnt="$(mktemp -d)"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
+          runtime="$HOME/Library/Application Support/ChessCoach/runtime.json"
+          rm -f "$runtime"
+          "$mnt/ChessCoach.app/Contents/MacOS/ChessCoach" > app.log 2>&1 &
+          app=$!
+          for _ in $(seq 1 180); do
+            [[ -f "$runtime" ]] && break
+            kill -0 "$app" 2>/dev/null || { echo "::error::App thoát sớm"; cat app.log; exit 1; }
+            sleep 5
+          done
+          [[ -f "$runtime" ]] || { echo "::error::Không thấy runtime.json sau 15 phút"; cat app.log; exit 1; }
+          port="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["port"])' "$runtime")"
+          token="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"])' "$runtime")"
+          health="$(curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -H "Authorization: Bearer $token" "http://127.0.0.1:$port/api/health")"
+          echo "$health"
+          python - "$health" "${TAG#v}" <<'EOF'
+          import json, sys
+          h = json.loads(sys.argv[1])
+          assert h["status"] == "ok", h
+          assert h["version"] == sys.argv[2], h
+          assert h["engine"]["available"], h
+          EOF
+          curl -fsS "http://127.0.0.1:$port/" | grep -qi "<html" || { echo "::error::Không tải được giao diện"; exit 1; }
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}\n' |
+            "$mnt/ChessCoach.app/Contents/MacOS/chesscoach-mcp" > mcp.out 2>mcp.err &
+          mcp=$!
+          sleep 20; kill "$mcp" 2>/dev/null || true
+          grep -q '"serverInfo"' mcp.out || { echo "::error::chesscoach-mcp không trả lời initialize"; cat mcp.out mcp.err; exit 1; }
+          kill "$app" 2>/dev/null || true
+          sleep 3
+          hdiutil detach "$mnt" -force || true
+
       - name: Đính kèm dmg vào Release
         run: gh release upload "$TAG" dist/ChessCoach-macOS-*.dmg --clobber
