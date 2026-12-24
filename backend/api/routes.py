@@ -101,6 +101,7 @@ async def tips_params(ctx: Ctx) -> dict[str, Any]:
         "display_depth": cfg.engine.display_depth,
         "display_multipv": cfg.engine.display_multipv,
         "max_time_per_position_s": cfg.engine.max_time_per_position_s,
+        "display_time_per_position_s": cfg.engine.display_time_per_position_s,
         "inaccuracy": c.inaccuracy,
         "mistake": c.mistake,
         "blunder": c.blunder,
@@ -402,6 +403,7 @@ class CoachPrefsBody(BaseModel):
 
 class SettingsBody(BaseModel):
     language: Literal["vi", "en"] | None = None
+    theme: Literal["dark", "light", "system"] | None = None
     chesscom_username: str | None = Field(default=None, max_length=50)
     lichess_username: str | None = Field(default=None, max_length=50)
     lichess_token: str | None = Field(default=None, max_length=200)  # "" = xóa
@@ -428,6 +430,7 @@ def _settings_view(ctx: AppContext) -> dict[str, Any]:
     c = ctx.cfg.classification
     return {
         "language": _setting(ctx, "language", "vi"),
+        "theme": _setting(ctx, "theme", "dark"),
         "chesscom_username": users.get("chesscom"),
         "lichess_username": users.get("lichess"),
         "has_lichess_token": ctx.has_lichess_token(),
@@ -459,6 +462,8 @@ async def get_benchmarks(
 async def put_settings(ctx: Ctx, body: SettingsBody) -> dict[str, Any]:
     if body.language is not None:
         _set_setting(ctx, "language", body.language)
+    if body.theme is not None:
+        _set_setting(ctx, "theme", body.theme)
     if body.coach_prefs is not None:
         stored = _setting(ctx, "coach_prefs", {})
         stored.update(body.coach_prefs.model_dump(exclude_none=True))

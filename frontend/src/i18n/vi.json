@@ -100,6 +100,10 @@
     "nextMove": "Nước sau",
     "mistakes": "Sai lầm của bạn",
     "noMistakes": "Không có sai lầm nào được ghi nhận.",
+    "previewLine": "Đang xem biến:",
+    "backToGame": "Về ván cờ",
+    "winChart": "Biểu đồ tỷ lệ thắng — bấm để đến nước đó",
+    "winWhite": "Trắng {{pct}}%",
     "leftTheory": "Rời lý thuyết ở nước {{move}}",
     "phase": {
       "opening": "khai cuộc",
@@ -146,9 +150,11 @@
     "chesscom": "Username Chess.com",
     "lichess": "Username Lichess",
     "lichessToken": "Token Lichess (không bắt buộc, giúp tải nhanh hơn)",
-    "tokenSaved": "Đã lưu token trong Windows Credential Manager",
+    "tokenSaved": "Đã lưu token trong kho khóa của hệ điều hành (Windows Credential Manager / macOS Keychain)",
     "tokenRemove": "Xóa token",
     "language": "Ngôn ngữ",
+    "theme": "Giao diện",
+    "themes": { "dark": "Tối", "light": "Sáng", "system": "Theo hệ thống" },
     "sync": "Đồng bộ",
     "lastSync": "Lần đồng bộ cuối: {{when}}",
     "lastError": "Lỗi lần trước: {{error}}",
@@ -190,6 +196,7 @@
     "invalid_label": "Nhãn không hợp lệ."
   },
   "explain": {
+    "showOnBoard": "Xem trên bàn cờ",
     "title": "Giải thích",
     "depth": {
       "short": "Ngắn",
@@ -377,7 +384,7 @@
       },
       "depth": {
         "name": "Độ sâu (depth)",
-        "desc": "Số nửa nước Stockfish tính trước. Sâu hơn thì chính xác hơn nhưng chậm hơn. App đo chỉ số ở độ sâu {{metric_depth}} cho mọi nước, phân tích lại các nước sai ở độ sâu {{display_depth}} để lấy biến hiển thị. Bảng phân tích trực tiếp tăng độ sâu dần khi bạn đứng ở một thế cờ. Máy chậm (chạy pin) thì mỗi thế cờ dừng sau {{max_time_per_position_s}} giây ở độ sâu đã đạt."
+        "desc": "Số nửa nước Stockfish tính trước. Sâu hơn thì chính xác hơn nhưng chậm hơn. App đo chỉ số ở độ sâu {{metric_depth}} cho mọi nước, phân tích lại các nước sai ở độ sâu {{display_depth}} để lấy biến hiển thị. Bảng phân tích trực tiếp tăng độ sâu dần khi bạn đứng ở một thế cờ. Máy chậm (chạy pin) thì mỗi thế cờ dừng sau {{max_time_per_position_s}} giây ở độ sâu đã đạt; lượt phân tích lại nước sai dừng sau {{display_time_per_position_s}} giây mỗi thế (chỉ ảnh hưởng biến hiển thị, không ảnh hưởng chỉ số)."
       },
       "line": {
         "name": "Biến (line, PV)",
@@ -688,7 +695,7 @@
   "claude": {
     "title": "Kết nối Claude Desktop",
     "intro": "Claude Desktop dùng công cụ của ChessCoach qua MCP (tính vào hạn mức gói Claude, không cần API key). ChessCoach phải đang mở khi bạn hỏi.",
-    "step1": "Mở file %APPDATA%\\Claude\\claude_desktop_config.json (Claude Desktop: Settings > Developer > Edit Config) và thêm mục dưới đây vào \"mcpServers\", rồi khởi động lại Claude Desktop.",
+    "step1": "Mở file cấu hình Claude Desktop (Settings > Developer > Edit Config; Windows: %APPDATA%\\Claude\\claude_desktop_config.json, macOS: ~/Library/Application Support/Claude/claude_desktop_config.json) và thêm mục dưới đây vào \"mcpServers\", rồi khởi động lại Claude Desktop.",
     "copyConfig": "Chép cấu hình MCP",
     "step2": "Tạo Project “Huấn luyện cờ” trong Claude Desktop và dán hướng dẫn vào Project instructions. Khi app cập nhật quy tắc (rules_version đổi), chép lại.",
     "copyInstructions": "Chép hướng dẫn Project",
@@ -961,7 +968,7 @@
       "ok": "So với người chơi Lichess dải {{band}}",
       "missing": "Chưa có bảng mức chuẩn (đang dựng).",
       "benchmark_mismatch": "Bảng mức chuẩn dựng bằng bản Stockfish hoặc độ sâu khác; cần dựng lại.",
-      "unsupported": "Chọn một nền tảng và thể thức rapid hoặc classical để so với mức chuẩn.",
+      "unsupported": "Chọn một nền tảng (hoặc cửa sổ ván chỉ từ một nền tảng) và thể thức blitz, rapid hoặc classical để so với mức chuẩn.",
       "no_rating": "Chưa có Elo để chọn dải mức chuẩn."
     },
     "trend": "Xu hướng",

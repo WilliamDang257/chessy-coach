@@ -8,6 +8,7 @@ phải đến từ file cấu hình, để ngưỡng và độ sâu không bị 
 from __future__ import annotations
 
 import os
+import sys
 import tomllib
 from functools import lru_cache
 from pathlib import Path
@@ -36,15 +37,21 @@ class EngineConfig(_Strict):
     live_max_updates_per_sec: int
     request_timeout_s: float
     max_time_per_position_s: float
+    display_time_per_position_s: float
 
     @model_validator(mode="after")
     def _time_cap_below_watchdog(self) -> EngineConfig:
         if not 0 < self.max_time_per_position_s < self.request_timeout_s:
             raise ValueError("engine.max_time_per_position_s phải > 0 và < engine.request_timeout_s")
+        if not 0 < self.display_time_per_position_s < self.request_timeout_s:
+            raise ValueError("engine.display_time_per_position_s phải > 0 và < engine.request_timeout_s")
         return self
 
     def resolved_path(self) -> Path:
+        """Đường dẫn không có đuôi thì trên Windows thêm ``.exe`` (cùng một cấu hình cho Windows và macOS)."""
         p = Path(self.path)
+        if sys.platform == "win32" and not p.suffix:
+            p = p.with_suffix(".exe")
         return p if p.is_absolute() else APP_ROOT / p
 
     def background_threads(self) -> int:
@@ -265,6 +272,7 @@ class UpdatesConfig(_Strict):
     repo: str
     api_url: str
     asset_prefix: str
+    macos_asset_prefix: str
     timeout_s: float = Field(gt=0)
     notes_max_chars: int = Field(gt=0)
 

@@ -168,3 +168,25 @@ async def test_analyse_high_first(tmp_path: Path) -> None:
                                  engine_factory=FakeEngine, high_first=True) == 1  # fmt: skip
     done = conn.execute("SELECT band FROM samples WHERE status = 'done'").fetchall()
     assert [r["band"] for r in done] == ["2100-2200"]
+
+
+class HangingOnceEngine(FakeEngine):
+    """Treo (TimeoutError) ở ván đầu tiên, sau đó chạy bình thường."""
+
+    hung = False
+
+    async def analyse(self, board: chess.Board, *, depth: int, multipv: int, **kw: Any) -> list[Line]:
+        if not HangingOnceEngine.hung:
+            HangingOnceEngine.hung = True
+            raise TimeoutError
+        return await super().analyse(board, depth=depth, multipv=multipv, **kw)
+
+
+async def test_analyse_skips_hung_game(tmp_path: Path) -> None:
+    conn = open_work(tmp_path / "work.sqlite")
+    games = [lichess_game(f"https://lichess.org/h{k}") for k in range(2)]
+    sample(conn, CFG, source="x.pgn", time_classes=["rapid"], max_games=10, log=print, games=games)
+    assert await analyse_samples(conn, CFG, workers=1, threads=1, log=print,
+                                 limit=None, engine_factory=HangingOnceEngine) == 1  # fmt: skip
+    status = sorted(r["status"] for r in conn.execute("SELECT status FROM samples"))
+    assert status == ["done", "failed"]

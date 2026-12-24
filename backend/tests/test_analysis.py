@@ -162,6 +162,24 @@ def scholar_fake_engine(calls: list[tuple[str, int]] | None = None):  # type: ig
     return fake
 
 
+async def test_display_pass_uses_its_own_analyse() -> None:
+    """Lượt phụ (biến hiển thị + thế bỏ lượt) đi qua ``analyse_display`` để có giới hạn thời gian riêng."""
+    parsed = parse_pgn(SCHOLAR)
+    metric_calls: list[tuple[str, int]] = []
+    display_calls: list[tuple[str, int]] = []
+    await analyse_game(
+        parsed,
+        user_color=chess.BLACK,
+        analyse=scholar_fake_engine(metric_calls),
+        analyse_display=scholar_fake_engine(display_calls),
+        engine_version="fake",
+        cfg=CFG,
+    )
+    assert len(metric_calls) == 7 and {d for _, d in metric_calls} == {CFG.engine.metric_depth}
+    # Nf6: biến hiển thị ở display_depth + thế bỏ lượt (đe dọa) ở metric_depth
+    assert sorted(d for _, d in display_calls) == sorted([CFG.engine.display_depth, CFG.engine.metric_depth])
+
+
 async def test_analyse_game_with_fake_engine() -> None:
     parsed = parse_pgn(SCHOLAR)
     calls: list[tuple[str, int]] = []

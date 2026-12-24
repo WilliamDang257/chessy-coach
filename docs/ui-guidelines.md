@@ -10,6 +10,15 @@ Một trang, đủ để thêm màn hình mới mà không phải nghĩ lại v�
 - **Bản sắc riêng:** không dùng bảng màu, nút hay bố cục giống Chess.com hoặc Lichess (xem mục Rủi ro trong `Chess_coach_app_description.md`).
 - **Gọn:** không thêm thư viện UI. Component dùng chung chỉ có `Dialog`/`ConfirmDialog` (`lib/Dialog.tsx`) và `Icon` (`lib/icons.tsx`); còn lại là class CSS.
 
+## Giao diện sáng
+
+Cài đặt → Giao diện: **Tối** (mặc định) · **Sáng** · **Theo hệ thống**. Lựa chọn lưu ở `settings.theme`; `lib/theme.ts` đặt `data-theme="light|dark"` trên `<html>` (bản đệm trong localStorage để trang mở ra đúng màu ngay).
+
+- Giao diện sáng chỉ đổi **giá trị** token trong khối `:root[data-theme='light']`, không thêm class riêng. Component mới không cần làm gì thêm nếu chỉ dùng biến.
+- Giữ nguyên ở cả hai giao diện: màu ô cờ, thanh eval và nền biểu đồ tỷ lệ thắng (nghĩa Trắng/Đen), thang chất lượng `--q-*`.
+- Màu phân loại nước (`--blunder`…`--ok`) và teal được làm sẫm hơn trong giao diện sáng để chữ màu đọc được trên nền trắng.
+- Màu lỗi/phá hủy đi qua `--error-text`, `--error-text-strong`, `--danger-text`, `--error-soft`, `--error-line`; không viết mã đỏ trực tiếp.
+
 ## Token
 
 | Nhóm | Biến | Dùng cho |

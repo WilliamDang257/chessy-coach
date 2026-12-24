@@ -1,6 +1,6 @@
 # Hướng dẫn đóng gói và cài đặt ChessCoach
 
-Tài liệu cho hai người: **người đóng gói** (có mã nguồn, tạo bản cài) và **người dùng** (nhận bản đã đóng gói, chạy trên máy mới). Chỉ hỗ trợ Windows 10/11 64-bit.
+Tài liệu cho hai người: **người đóng gói** (có mã nguồn, tạo bản cài) và **người dùng** (nhận bản đã đóng gói, chạy trên máy mới). Hỗ trợ Windows 10/11 64-bit và macOS 12+ trên Apple Silicon (M1 trở lên). Bản macOS: xem A6 và B10.
 
 ---
 
@@ -95,6 +95,26 @@ Quy ước bắt buộc để updater nhận ra bản mới: tag `vX.Y.Z` (khôn
 Trình cài chưa ký số: Windows SmartScreen cảnh báo lần chạy đầu (“More info” → “Run anyway”). Cập nhật
 từ trong app thường không bị hỏi lại. Ký số: xem `docs/architecture-proposals.md` (P5).
 
+### A6. Bản macOS
+
+PyInstaller không build chéo được, nên bản macOS do GitHub Actions build trên máy Mac của GitHub
+(`.github/workflows/release-macos.yml`, miễn phí với repo public). Không cần làm gì thêm: khi
+`release.ps1` đăng Release `vX.Y.Z`, workflow tự chạy từ đúng tag đó. Nó chạy pytest và npm test trên
+macOS, rồi `packaging/build_macos.sh`, và đính kèm `ChessCoach-macOS-X.Y.Z.dmg` vào cùng Release sau
+khoảng 15–20 phút. Theo dõi: `gh run list --workflow release-macos.yml` hoặc tab **Actions**. Workflow
+lỗi thì sửa, rồi chạy lại tay (Actions → Release macOS → Run workflow, nhập tag) mà không cần tag mới,
+miễn là bản sửa không đụng tới mã của tag. Nếu cần sửa mã thì phát hành bản vá `X.Y.(Z+1)`.
+
+- Kiến trúc: arm64 (Apple Silicon). Mac Intel chưa có bản dựng sẵn. Stockfish đóng gói là bản
+  universal, nên muốn hỗ trợ Intel chỉ cần thêm một job chạy trên runner Intel.
+- Build tay trên máy Mac: cài Python 3.15 và Node 24, rồi
+  `python3 -m pip install -e ".[dev,package]" && (cd frontend && npm ci) && bash packaging/build_macos.sh`.
+- Chữ ký: app chỉ được ký ad-hoc (không có Apple Developer ID, 99 USD/năm), chưa notarize, nên
+  Gatekeeper chặn lần mở đầu (xem B10). Có Developer ID thì thêm bước `codesign` + `xcrun notarytool`
+  vào workflow là hết cảnh báo.
+- Cập nhật: app trên macOS không tự cài đè. Khi Release có `ChessCoach-macOS-X.Y.Z.dmg` (tiền tố
+  `updates.macos_asset_prefix`), banner hiện link **Tải bản mới** tới trang Release.
+
 ---
 
 ## Phần B — Người dùng: cài trên máy mới
@@ -182,3 +202,27 @@ threads_background = 2   # Stockfish phân tích nền dùng 2 luồng (mặc đ
 ```
 
 Trình cài giữ lại file này khi cập nhật. Tắt kiểm tra cập nhật: thêm `[updates]` với `enabled = false`.
+
+### B10. Cài và dùng trên macOS
+
+Cần macOS 12 trở lên trên Mac Apple Silicon (M1 trở lên). Không cần cài thêm gì vì macOS có sẵn WebKit.
+
+1. Tải `ChessCoach-macOS-<phiên bản>.dmg` ở trang Releases, mở file, kéo **ChessCoach** vào
+   **Applications**. Phải chạy app từ `/Applications`: nếu mở thẳng trong dmg hoặc Downloads, macOS
+   chạy app ở một đường dẫn tạm, làm cấu hình MCP trỏ sai.
+2. Lần mở đầu, macOS báo không xác minh được nhà phát triển (app chưa notarize). Mở **System
+   Settings → Privacy & Security**, kéo xuống, bấm **Open Anyway** rồi xác nhận. Cách khác bằng Terminal:
+   `xattr -dr com.apple.quarantine /Applications/ChessCoach.app`.
+3. Thiết lập như B3. Token Lichess lưu trong **Keychain**, nên macOS có thể hỏi quyền truy cập; chọn
+   “Always Allow”.
+
+Khác với Windows:
+
+| | macOS |
+|---|---|
+| Thư mục dữ liệu | `~/Library/Application Support/ChessCoach` (database, `logs/app.log`, `runtime.json`) |
+| Lệnh MCP cho Claude Desktop | `/Applications/ChessCoach.app/Contents/MacOS/chesscoach-mcp` (nút “Chép cấu hình MCP” điền sẵn) |
+| File cấu hình Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Cập nhật | Banner báo bản mới kèm link: tải dmg, kéo đè vào Applications (dữ liệu giữ nguyên, database tự migration) |
+| Gỡ cài đặt | Kéo `ChessCoach.app` vào Thùng rác; xoá `~/Library/Application Support/ChessCoach` nếu muốn bỏ dữ liệu; xoá mục “ChessCoach” trong Keychain Access |
+| Tuỳ chỉnh (B9) | Chưa có chỗ tiện: `config.toml` phải nằm trong bundle. Sửa bundle làm hỏng chữ ký ad-hoc (khi đó chạy `codesign --force --deep -s - /Applications/ChessCoach.app`), và bản cập nhật kéo đè sẽ xoá file |

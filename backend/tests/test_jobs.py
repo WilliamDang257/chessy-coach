@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -94,6 +95,51 @@ async def test_worker_runs_handler_and_records_errors(conn) -> None:  # type: ig
     errors = dict(conn.execute("SELECT kind, last_error FROM jobs").fetchall())
     assert "hỏng" in errors["bad"]
     assert "LookupError" in errors["unknown"]
+
+
+def test_lane_filters_claim_and_due(conn) -> None:  # type: ignore[no-untyped-def]
+    q = JobQueue(conn)
+    q.enqueue("analyze", {}, priority=1)
+    q.enqueue("sync", {}, priority=2)
+    assert q.next_due_in(skip=("analyze", "sync")) is None
+    sync_job = q.claim_next(only=("sync",))
+    assert sync_job is not None and sync_job.kind == "sync"
+    assert q.claim_next(only=("sync",)) is None
+    assert q.next_due_in(only=("sync",)) is None  # job đang chạy không tính
+    other = q.claim_next(skip=("sync",))
+    assert other is not None and other.kind == "analyze"
+
+
+async def test_sync_lane_runs_while_analysis_is_busy(conn) -> None:  # type: ignore[no-untyped-def]
+    """Job đồng bộ không phải chờ ván đang phân tích (mỗi ván có thể mất hơn 10 phút)."""
+    q = JobQueue(conn)
+    release = asyncio.Event()
+    synced = asyncio.Event()
+
+    async def analyze(payload: dict[str, Any]) -> None:
+        await release.wait()
+
+    async def sync(payload: dict[str, Any]) -> None:
+        synced.set()
+
+    handlers = {"analyze": analyze, "sync": sync}
+    main = JobWorker(q, handlers, skip=("sync",), idle_poll_s=5)
+    lane = JobWorker(q, handlers, only=("sync",), idle_poll_s=5)
+    q.enqueue("analyze", {}, priority=3)
+    tasks = [asyncio.create_task(main.run_forever()), asyncio.create_task(lane.run_forever())]
+    try:
+        await asyncio.sleep(0.05)  # worker chính đã nhận ván và đang chờ
+        q.enqueue("sync", {}, priority=2)  # bấm "Đồng bộ ngay"
+        await asyncio.wait_for(synced.wait(), timeout=2)
+        analyze_status = conn.execute("SELECT status FROM jobs WHERE kind = 'analyze'").fetchone()[0]
+        assert analyze_status == "running"  # đồng bộ chạy xong trong lúc ván vẫn đang phân tích
+        release.set()
+    finally:
+        main.stop()
+        lane.stop()
+        await asyncio.wait_for(asyncio.gather(*tasks), timeout=2)
+    statuses = dict(conn.execute("SELECT kind, status FROM jobs").fetchall())
+    assert statuses == {"analyze": "done", "sync": "done"}
 
 
 async def test_event_bus_isolates_failures() -> None:

@@ -57,11 +57,21 @@ def test_profile_filters_and_validation(scholar: tuple[TestClient, int]) -> None
     everything = c.get("/api/profile", params={"games": "all"}).json()
     assert everything["games_requested"] is None and everything["window"]["games"] == 1
     assert everything["time_class"] == "rapid"  # thể thức có nhiều ván đã phân tích nhất
-    assert everything["benchmark"]["status"] == "unsupported"  # platform=all
+    # platform=all nhưng mọi ván đều từ Lichess: so với mức chuẩn theo Lichess
+    assert everything["benchmark"]["platform"] == "lichess"
+    assert everything["benchmark"]["status"] != "unsupported"
 
     other = c.get("/api/profile", params={"platform": "chesscom", "time_class": "blitz"}).json()
     assert other["window"]["games"] == 0 and other["accuracy"]["all"] is None and other["skills"] == []
     assert other["benchmark"]["status"] != "unsupported"  # blitz có mức chuẩn (từ 1500)
+
+    # Ván không thuộc nền tảng nào (nhập tay) thì không biết dùng thang Elo nào
+    ctx_of(c).conn.execute(
+        "UPDATE games SET platform = 'local', platform_game_id = NULL, fingerprint = 'x' WHERE id = ?",
+        (game_id,),
+    )
+    local = c.get("/api/profile", params={"games": "all"}).json()
+    assert local["benchmark"]["status"] == "unsupported" and local["benchmark"]["platform"] is None
 
     bad = c.get("/api/profile", params={"games": "7"})
     assert bad.status_code in (400, 422)

@@ -1,6 +1,8 @@
 // Kiểu dữ liệu theo hợp đồng API của backend (docs/technical-design.md, "Hợp đồng API").
 // Điểm trong REST tính từ góc nhìn người dùng; WebSocket phân tích dùng góc nhìn Trắng.
 
+import type { ThemePref } from '../lib/theme'
+
 export type Platform = 'chesscom' | 'lichess' | 'local'
 export type Color = 'white' | 'black'
 export type MoveClass = 'best' | 'good' | 'inaccuracy' | 'mistake' | 'blunder'
@@ -136,6 +138,7 @@ export interface ImportResult {
 
 export interface Settings {
   language: 'vi' | 'en'
+  theme: ThemePref
   chesscom_username: string | null
   lichess_username: string | null
   has_lichess_token: boolean
@@ -145,6 +148,7 @@ export interface Settings {
 
 export interface SettingsUpdate {
   language?: 'vi' | 'en'
+  theme?: ThemePref
   chesscom_username?: string
   lichess_username?: string
   lichess_token?: string

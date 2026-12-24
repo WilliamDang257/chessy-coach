@@ -40,6 +40,9 @@ const BLUNDER: Explanation = {
   presentation: { template: 'move_explanation_v1', sections: [0, 1, 2, 3, 4, 6, 7, 9, 10, 11], variant: 'mistake', depth: 'medium' },
 }
 
+/** Phần tử có đúng nội dung này (ký hiệu nước là nút riêng nên câu bị tách thành nhiều phần tử). */
+const byText = (tag: string, text: string) => screen.getByText((_, el) => el?.tagName === tag && el.textContent === text)
+
 function mockSettings(depth: 'short' | 'medium' | 'deep' = 'medium') {
   vi.spyOn(api, 'settings').mockResolvedValue({ coach_prefs: { explain_depth: depth } } as unknown as Settings)
 }
@@ -60,8 +63,8 @@ describe('ExplainPanel', () => {
     expect(screen.getByText(/your winning chances 100% → 53.6%/)).toBeInTheDocument()
     // Tóm tắt dùng sự kiện quan trọng nhất, có quân ăn lại.
     expect(screen.getAllByText('♛d4 takes ♙d4 but ♔e5 recaptures, losing about 8 points.')).toHaveLength(2)
-    expect(screen.getByText('The opponent punishes with: Kxd4')).toBeInTheDocument()
-    expect(screen.getByText('e3 Kf6 e2')).toBeInTheDocument()
+    expect(byText('LI', 'The opponent punishes with: Kxd4')).toBeInTheDocument()
+    expect(byText('LI', 'e3 Kf6 e2 — 100%')).toBeInTheDocument()
     expect(screen.getByText('Your pawn on e4 can now be stopped.')).toBeInTheDocument()
     expect(screen.getByText('♟e4 → e3')).toBeInTheDocument()
     expect(screen.getByText('Push the passed pawn (e4).')).toBeInTheDocument()
@@ -104,5 +107,21 @@ describe('ExplainPanel', () => {
     expect(await screen.findByText(/not been analysed by Stockfish/)).toBeInTheDocument()
     expect(screen.getByText('Mobility of you: 20 → 14 moves.')).toBeInTheDocument()
     expect(screen.getByText('Ask yourself: What does my opponent want?')).toBeInTheDocument()
+  })
+
+  it('highlights move symbols and reports the clicked move with its starting position', async () => {
+    mockSettings()
+    vi.spyOn(api, 'explain').mockResolvedValue(BLUNDER)
+    const onPickMove = vi.fn()
+    const user = userEvent.setup()
+    const { rerender } = render(<ExplainPanel gameId={7} ply={114} userIsWhite={false} onPickMove={onPickMove} />)
+    await screen.findByText('57... Qxd4+')
+    await user.click(screen.getByRole('button', { name: 'Kxd4' }))
+    expect(onPickMove).toHaveBeenLastCalledWith({ id: 'refutation', from: 'after', san: ['Kxd4'], index: 0 })
+    await user.click(screen.getByRole('button', { name: 'Kf6' }))
+    expect(onPickMove).toHaveBeenLastCalledWith({ id: 'best-0', from: 'before', san: ['e3', 'Kf6', 'e2'], index: 1 })
+    rerender(<ExplainPanel gameId={7} ply={114} userIsWhite={false} onPickMove={onPickMove} picked={{ id: 'best-0', index: 1 }} />)
+    expect(screen.getByRole('button', { name: 'Kf6' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'e3' })).toHaveAttribute('aria-pressed', 'false')
   })
 })

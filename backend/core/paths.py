@@ -16,14 +16,19 @@ APP_NAME = "ChessCoach"
 
 
 def data_dir(dev: bool = False) -> Path:
-    """``%LOCALAPPDATA%\\ChessCoach``; chế độ phát triển dùng ``.devdata`` trong repo.
-    Ghi đè bằng biến môi trường ``CHESSCOACH_DATA_DIR``."""
+    """``%LOCALAPPDATA%\\ChessCoach`` (Windows), ``~/Library/Application Support/ChessCoach`` (macOS);
+    chế độ phát triển dùng ``.devdata`` trong repo. Ghi đè bằng biến môi trường ``CHESSCOACH_DATA_DIR``."""
     if override := os.environ.get("CHESSCOACH_DATA_DIR"):
         return Path(override)
     if dev:
         return APP_ROOT / ".devdata"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / APP_NAME
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     return Path(base) / APP_NAME
+
+
+MCP_EXECUTABLE = "chesscoach-mcp.exe" if sys.platform == "win32" else "chesscoach-mcp"
 
 
 @dataclass(frozen=True)
@@ -60,11 +65,11 @@ def read_runtime(directory: Path) -> RuntimeInfo | None:
 
 
 def mcp_launch(directory: Path) -> dict[str, Any]:
-    """Mục ``mcpServers`` cho ``claude_desktop_config.json``: bản đóng gói chạy ``chesscoach-mcp.exe``
-    cạnh app; khi chạy từ mã nguồn dùng python hiện tại.
+    """Mục ``mcpServers`` cho ``claude_desktop_config.json``: bản đóng gói chạy ``chesscoach-mcp(.exe)``
+    cạnh app (macOS: trong ``ChessCoach.app/Contents/MacOS``); khi chạy từ mã nguồn dùng python hiện tại.
     Dữ liệu không ở chỗ mặc định thì truyền qua biến môi trường."""
     if getattr(sys, "frozen", False):
-        entry: dict[str, Any] = {"command": str(Path(sys.executable).with_name("chesscoach-mcp.exe"))}
+        entry: dict[str, Any] = {"command": str(Path(sys.executable).with_name(MCP_EXECUTABLE))}
     else:
         entry = {"command": sys.executable, "args": ["-m", "mcp_server"]}
     if directory.resolve() != data_dir(False).resolve():

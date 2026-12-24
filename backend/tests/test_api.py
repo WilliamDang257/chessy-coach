@@ -107,6 +107,13 @@ def test_settings_roundtrip_never_returns_token(client: TestClient) -> None:
     assert client.put("/api/settings", json={"language": "fr"}).status_code == 422
 
 
+def test_settings_theme(client: TestClient) -> None:
+    assert client.get("/api/settings").json()["theme"] == "dark"
+    assert client.put("/api/settings", json={"theme": "light"}).json()["theme"] == "light"
+    assert client.get("/api/settings").json()["theme"] == "light"
+    assert client.put("/api/settings", json={"theme": "neon"}).status_code == 422
+
+
 def test_benchmark_status(client: TestClient, tmp_path: Path) -> None:
     body = client.get("/api/benchmark/status").json()
     assert body["analysis"] is None and "installed" in body["table"]

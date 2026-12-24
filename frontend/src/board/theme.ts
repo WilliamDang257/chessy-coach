@@ -6,7 +6,7 @@ export const BOARD_THEME: {
   lightSquareStyle: CSSProperties
   darkSquareStyle: CSSProperties
 } = {
-  boardStyle: { borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 18px rgba(0, 0, 0, 0.35)' },
+  boardStyle: { borderRadius: '6px', overflow: 'hidden', boxShadow: 'var(--board-shadow)' },
   lightSquareStyle: { backgroundColor: 'var(--board-light)' },
   darkSquareStyle: { backgroundColor: 'var(--board-dark)' },
 }

@@ -21,12 +21,15 @@ function isUser(side: unknown, isUserMove: boolean): boolean {
   return (side === 'own') === isUserMove
 }
 
+/** Tên các motif của một biến (bỏ "mate" thừa khi đã có "mateInN"). */
+export function lineMotifNames(t: TFunction, fact: Fact): string[] {
+  const all = (fact.motifs as string[] | undefined) ?? []
+  return all.filter((m) => !(m === 'mate' && all.some((x) => x.startsWith('mateIn')))).map((m) => t(`motif.${m}`))
+}
+
 export function lineText(t: TFunction, fact: Fact): string {
   const san = ((fact.pv_san ?? fact.san) as string[] | undefined) ?? []
-  const all = (fact.motifs as string[] | undefined) ?? []
-  // "mate" thừa khi đã có "mateInN"
-  const motifs = all.filter((m) => !(m === 'mate' && all.some((x) => x.startsWith('mateIn'))))
-  const names = motifs.map((m) => t(`motif.${m}`))
+  const names = lineMotifNames(t, fact)
   return names.length ? `${san.join(' ')} (${names.join(', ')})` : san.join(' ')
 }
 
@@ -112,7 +115,13 @@ export function asFact(line: ExplainLine): Fact {
 const KEY_FACTS = ['moves_into_attack', 'leaves_hanging', 'capture', 'unstoppable_pawn_lost', 'king_shield_weakened']
 
 /** Mục 1 của mẫu giải thích: một câu quan trọng nhất, ghép từ dữ liệu đã có (không viết lời chung chung). */
-export function explainSummary(t: TFunction, data: Explanation, isUser: boolean): string | null {
+/** `fmtLine`: cách chèn một biến vào câu (mặc định: chữ thường; ExplainPanel chèn mã chỗ để thay bằng nút). */
+export function explainSummary(
+  t: TFunction,
+  data: Explanation,
+  isUser: boolean,
+  fmtLine: (line: ExplainLine, kind: 'missed' | 'refutation') => string = (l) => lineText(t, asFact(l)),
+): string | null {
   const variant = data.presentation.variant
   if (variant === 'theory') {
     return data.opening ? t('explain.summary.theory', { name: data.opening.name, eco: data.opening.eco }) : null
@@ -127,9 +136,9 @@ export function explainSummary(t: TFunction, data: Explanation, isUser: boolean)
     }
     const tac = data.layers.tactical
     if (variant === 'missed_tactic' && tac?.missed) {
-      return t('explain.summary.missed', { line: lineText(t, asFact(tac.missed)) })
+      return t('explain.summary.missed', { line: fmtLine(tac.missed, 'missed') })
     }
-    if (tac?.refutation) return t('explain.summary.refuted', { line: lineText(t, asFact(tac.refutation)) })
+    if (tac?.refutation) return t('explain.summary.refuted', { line: fmtLine(tac.refutation, 'refutation') })
   }
   return null
 }

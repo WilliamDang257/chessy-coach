@@ -1,9 +1,11 @@
 """Kiểm tra và cài bản cập nhật từ GitHub Releases.
 
-Bản phát hành mới nhất (không tính pre-release) phải có tag dạng ``v1.2.3`` và một asset tên
-``<updates.asset_prefix><phiên bản>.exe`` (trình cài Inno Setup). Cài đặt: tải asset vào
-``<data_dir>/updates``, kiểm SHA-256 nếu GitHub cung cấp, chạy trình cài ở chế độ im lặng rồi báo
-cửa sổ app tự đóng (``EXIT_FOR_UPDATE``) để trình cài thay file; trình cài mở lại app khi xong.
+Bản phát hành mới nhất (không tính pre-release) phải có tag dạng ``v1.2.3`` và asset của hệ điều hành
+đang chạy: Windows ``<updates.asset_prefix><phiên bản>.exe`` (trình cài Inno Setup), macOS
+``<updates.macos_asset_prefix><phiên bản>.dmg`` (chỉ báo có bản mới kèm link tải).
+Cài đặt (Windows): tải asset vào ``<data_dir>/updates``, kiểm SHA-256 nếu GitHub cung cấp, chạy trình
+cài ở chế độ im lặng rồi báo cửa sổ app tự đóng (``EXIT_FOR_UPDATE``) để trình cài thay file;
+trình cài mở lại app khi xong.
 """
 
 from __future__ import annotations
@@ -61,7 +63,16 @@ def _download_prefix(cfg: UpdatesConfig) -> str:
     return f"https://github.com/{cfg.repo}/releases/download/"
 
 
-def parse_release(data: dict[str, Any], cfg: UpdatesConfig, current: str) -> UpdateInfo:
+def asset_name(cfg: UpdatesConfig, version: str, platform: str = sys.platform) -> str:
+    """Tên asset của bản phát hành cho hệ điều hành ``platform``."""
+    if platform == "darwin":
+        return f"{cfg.macos_asset_prefix}{version}.dmg"
+    return f"{cfg.asset_prefix}{version}.exe"
+
+
+def parse_release(
+    data: dict[str, Any], cfg: UpdatesConfig, current: str, platform: str = sys.platform
+) -> UpdateInfo:
     """Đọc JSON của ``GET /repos/{repo}/releases/latest``."""
     tag = str(data.get("tag_name") or "")
     latest = parse_version(tag)
@@ -69,7 +80,7 @@ def parse_release(data: dict[str, Any], cfg: UpdatesConfig, current: str) -> Upd
     if latest is None or mine is None:
         return UpdateInfo(current=current, latest=tag or None, error="bad_version")
     version = ".".join(map(str, latest))
-    wanted = f"{cfg.asset_prefix}{version}.exe"
+    wanted = asset_name(cfg, version, platform)
     asset = next((a for a in data.get("assets") or [] if a.get("name") == wanted), None)
     url = str(asset.get("browser_download_url") or "") if asset else ""
     digest = str(asset.get("digest") or "") if asset else ""

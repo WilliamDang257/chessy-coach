@@ -2,7 +2,7 @@
 # Mọi ngưỡng và độ sâu đo chỉ số nằm ở đây, không hard-code trong mã (CLAUDE.md).
 
 [engine]
-path = "assets/stockfish/stockfish.exe"   # tương đối với thư mục gốc app
+path = "assets/stockfish/stockfish"       # tương đối với thư mục gốc app; Windows tự thêm .exe
 threads_live = 2                          # Stockfish A: bảng phân tích, câu hỏi từ Claude
 threads_background = 0                    # Stockfish B: 0 = số nhân CPU - 2 (tối thiểu 1)
 hash_mb = 256
@@ -15,6 +15,9 @@ live_max_updates_per_sec = 4
 request_timeout_s = 60                    # watchdog: quá thời gian thì khởi động lại engine
 max_time_per_position_s = 20.0           # phân tích nền: dừng ở độ sâu đạt được sau x giây (máy chậm,
                                          # chạy pin); phải nhỏ hơn request_timeout_s
+display_time_per_position_s = 3.0        # lượt phụ (nước sai ở display_depth, thế bỏ lượt): dừng sau x giây.
+                                         # Chỉ để hiển thị và mindset, không vào chỉ số/mức chuẩn; phải nhỏ hơn
+                                         # request_timeout_s
 
 [analysis]
 # Tự phân tích nền sau đồng bộ: chỉ N ván gần nhất được tính chỉ số (counts_for_metrics), mới nhất trước.
@@ -238,6 +241,7 @@ dev_port = 8765
 enabled = true
 repo = "WilliamDang257/chessy-coach"
 api_url = "https://api.github.com/repos/{repo}/releases/latest"
-asset_prefix = "ChessCoach-Setup-"
+asset_prefix = "ChessCoach-Setup-"          # Windows: <asset_prefix><phiên bản>.exe (trình cài Inno Setup)
+macos_asset_prefix = "ChessCoach-macOS-"    # macOS: <macos_asset_prefix><phiên bản>.dmg
 timeout_s = 10
 notes_max_chars = 4000

@@ -13,7 +13,7 @@ import chess
 from backend.core.config import AppConfig
 from backend.core.events import EventBus
 from backend.core.jobs import JobQueue
-from backend.engine.analysis import analyse_game, parse_pgn
+from backend.engine.analysis import Analyse, analyse_game, parse_pgn
 from backend.engine.stockfish import Line
 from backend.engine.store import save_analysis
 from backend.goals.metrics import initial_time_ms
@@ -153,19 +153,19 @@ class AnalysisService:
             user_color = chess.WHITE if row["color"] == "white" else chess.BLACK
             game_key = object()  # ván mới => Stockfish nhận ucinewgame
 
-            async def analyse(board: chess.Board, depth: int, multipv: int) -> list[Line]:
-                return await self._engine.analyse(
-                    board,
-                    depth=depth,
-                    multipv=multipv,
-                    game_key=game_key,
-                    time_limit=self._cfg.engine.max_time_per_position_s,
-                )
+            def capped(time_limit: float) -> Analyse:
+                async def run(board: chess.Board, depth: int, multipv: int) -> list[Line]:
+                    return await self._engine.analyse(
+                        board, depth=depth, multipv=multipv, game_key=game_key, time_limit=time_limit
+                    )
+
+                return run
 
             result = await analyse_game(
                 parsed,
                 user_color=user_color,
-                analyse=analyse,
+                analyse=capped(self._cfg.engine.max_time_per_position_s),
+                analyse_display=capped(self._cfg.engine.display_time_per_position_s),
                 engine_version=self._engine.version,
                 cfg=self._cfg,
                 on_progress=lambda stage, done, total: self.progress.__setitem__(

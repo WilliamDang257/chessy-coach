@@ -608,6 +608,10 @@ Một bản cập nhật có thể gồm các phần sau; mỗi phần có số 
 
 **Cách phát hành:** bản build đặt trên GitHub Releases (miễn phí). Khi mở, app gọi API GitHub Releases xem có bản mới không và hiện thông báo kèm nút tải bộ cài; người dùng chạy bộ cài Inno Setup đè lên bản cũ, dữ liệu trong `%LOCALAPPDATA%` giữ nguyên. Cách này không tốn tiền và chỉ mất khoảng một ngày làm. Tự tải và cài ngầm hoàn toàn tốn công hơn nhiều (ký số gói cập nhật, xử lý lỗi giữa chừng, khởi động lại MCP server) nên không làm ở giai đoạn đầu. Chi phí tùy chọn duy nhất là chứng chỉ ký mã (code signing) trả phí theo năm, giúp bộ cài không bị Windows SmartScreen cảnh báo; với 1–3 người dùng có thể bỏ qua và hướng dẫn bạn bè bấm “Run anyway”.
 
+### Bản macOS
+
+Ngoài Windows, app có bản macOS 12+ cho Apple Silicon: `ChessCoach.app` trong file `.dmg`, cùng mã nguồn, cửa sổ dùng WebKit có sẵn của macOS, Stockfish bản universal, token lưu trong Keychain, dữ liệu ở `~/Library/Application Support/ChessCoach`. Bản này do GitHub Actions build trên máy Mac khi có Release mới (xem `docs/packaging-guide.md`, mục A6 và B10). App chỉ ký ad-hoc, chưa notarize, nên lần mở đầu phải chọn “Open Anyway”. Cập nhật trên macOS chỉ báo bản mới kèm link tải, không tự cài đè. Bản Mac Intel chưa làm.
+
 ## Yêu cầu phần cứng
 
 Một laptop văn phòng 4 nhân, 8 GB RAM là đủ dùng; không cần GPU vì Claude chạy trên đám mây qua gói Pro. Claude Desktop chạy song song cần thêm khoảng 0,5–1 GB RAM, nên 16 GB sẽ thoải mái khi vừa mở bảng phân tích vừa hỏi đáp. Các con số dưới đây là ước tính, cần đo lại khi chạy thử. Màn hình từ 14 inch trở lên giúp đặt app và Claude Desktop cạnh nhau.
@@ -615,6 +619,7 @@ Một laptop văn phòng 4 nhân, 8 GB RAM là đủ dùng; không cần GPU vì
 | Thành phần | Tối thiểu | Khuyến nghị | Ghi chú |
 | --- | --- | --- | --- |
 | Hệ điều hành | Windows 10 64-bit (bản 22H2) | Windows 11 64-bit | Cần Microsoft Edge WebView2 Runtime (Windows 11 có sẵn) |
+| Hệ điều hành (Mac) | macOS 12, Apple Silicon (M1) | macOS mới nhất, M2 trở lên | Không cần cài thêm; Mac Intel chưa hỗ trợ |
 | CPU | 4 nhân x86-64, hỗ trợ AVX2 (Intel thế hệ 4 / AMD Ryzen trở lên) | 6–8 nhân trở lên | Stockfish dùng CPU; nhiều nhân giúp phân tích nền nhanh hơn. Máy ARM (Snapdragon) cần bản Stockfish ARM riêng |
 | RAM | 8 GB | 16 GB | Backend + embedding khoảng 1–1,5 GB, Hash Stockfish 256–1024 MB |
 | Ổ cứng | 5 GB trống, SSD | 10 GB trống, SSD | App \~300 MB; kho puzzle sau khi nạp \~1–1,5 GB; mô hình embedding \~0,1–0,5 GB (chỉ khi bật kho sách); sách và ván cờ thêm tùy lượng |

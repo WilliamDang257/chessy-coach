@@ -289,8 +289,14 @@ async def analyse_game(
     engine_version: str,
     cfg: AppConfig,
     on_progress: OnProgress | None = None,
+    analyse_display: Analyse | None = None,
 ) -> GameAnalysis:
-    """Phân tích cả ván: một lần mỗi thế cờ ở độ sâu đo, rồi phân tích lại các nước sai."""
+    """Phân tích cả ván: một lần mỗi thế cờ ở độ sâu đo, rồi phân tích lại các nước sai.
+
+    ``analyse_display`` (mặc định = ``analyse``) chạy lượt phụ: biến hiển thị của nước sai và thế bỏ lượt.
+    Lượt này không vào chỉ số nên được giới hạn thời gian chặt hơn (``engine.display_time_per_position_s``).
+    """
+    display = analyse_display or analyse
 
     def progress(stage: str, done: int, total: int) -> None:
         if on_progress is not None:
@@ -313,7 +319,7 @@ async def analyse_game(
     progress("mistakes", 0, len(to_check))
     for done, row in enumerate(to_check, 1):
         pos = positions[row.ply - 1]
-        lines = await analyse(pos, ecfg.display_depth, ecfg.display_multipv)
+        lines = await display(pos, ecfg.display_depth, ecfg.display_multipv)
         row.top_lines = lines_to_json(pos, lines)
         after = evals[row.ply]  # thế cờ sau nước đã đi: biến tốt nhất của đối phương là biến phạt
         row.motifs = tactical_annotation(
@@ -324,7 +330,7 @@ async def analyse_game(
             max_plies=cfg.explain.line_plies,
         )
         # Luôn có khóa "threat" (None khi đang bị chiếu): phân biệt với kết quả phân tích bản cũ.
-        row.motifs["threat"] = await _threat(pos, row.wp_best, analyse, cfg)
+        row.motifs["threat"] = await _threat(pos, row.wp_best, display, cfg)
         progress("mistakes", done, len(to_check))
     assign_mindsets(rows, positions, parsed.headers.get("TimeControl"), cfg)
 

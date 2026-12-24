@@ -52,6 +52,16 @@ def _marks(ids: list[int]) -> str:
     return ",".join("?" * len(ids)) or "NULL"
 
 
+def _single_platform(conn: sqlite3.Connection, ids: list[int]) -> str | None:
+    """Nền tảng chung của mọi ván trong cửa sổ (chesscom/lichess); None nếu trộn, ván nhập tay hoặc rỗng."""
+    if not ids:
+        return None
+    rows = conn.execute(f"SELECT DISTINCT platform FROM games WHERE id IN ({_marks(ids)})", ids).fetchall()
+    if len(rows) != 1 or rows[0][0] not in PLATFORMS:
+        return None
+    return str(rows[0][0])
+
+
 def move_quality(conn: sqlite3.Connection, ids: list[int]) -> tuple[dict[str, Any], dict[str, float | None]]:
     """Phân bố ``class`` và độ chính xác trên nước của người dùng, cho cả ván và từng giai đoạn."""
     counts: dict[str, dict[str, int]] = {p: dict.fromkeys(CLASSES, 0) for p in PHASES}
@@ -169,14 +179,18 @@ def profile_overview(
     skills, _ = user_skills(conn, cfg, platform=platform, time_class=tc, size=size) if ids else ([], 0)
 
     elo = elo_summary(conn, PLATFORMS if platform == "all" else (platform,), tc, pc.elo_history_days)
-    bench: dict[str, Any] = {"status": benchmarks.status, "band": None}
-    if platform == "all" or tc not in BENCHMARK_TIME_CLASSES:
+    # Elo hai nền tảng khác thang: chỉ so với mức chuẩn khi cửa sổ ván thuộc đúng một nền tảng. Chọn "all"
+    # mà mọi ván đều từ một nền tảng (ví dụ chỉ chơi Chess.com) thì so theo nền tảng đó.
+    bench_platform = platform if platform != "all" else _single_platform(conn, ids)
+    bench: dict[str, Any] = {"status": benchmarks.status, "band": None, "platform": bench_platform}
+    if bench_platform is None or tc not in BENCHMARK_TIME_CLASSES:
         bench["status"] = "unsupported"
     elif benchmarks.status == "ok":
-        if not elo:
+        rating = next((e["current"] for e in elo if e["platform"] == bench_platform), None)
+        if rating is None:
             bench["status"] = "no_rating"
         else:
-            bench["band"] = band_for(to_lichess(elo[0]["current"], platform, tc, cfg), cfg, tc)
+            bench["band"] = band_for(to_lichess(rating, bench_platform, tc, cfg), cfg, tc)
 
     skill_rows = []
     for s in skills:

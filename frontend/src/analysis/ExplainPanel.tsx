@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { ExplainDepth, Explanation, Fact } from '../api/types'
+import type { ExplainDepth, ExplainLine, Explanation, Fact } from '../api/types'
 import { errorText } from '../lib/errors'
-import { asFact, explainSummary as summary, lineText, planText, renderFact } from '../lib/explain'
+import { asFact, explainSummary as summary, lineMotifNames, planText, renderFact } from '../lib/explain'
+
+/** Thế xuất phát của một biến: trước nước đang giải thích (nước nên đi) hoặc sau nó (cách đối thủ trừng phạt). */
+export type LineFrom = 'before' | 'after'
+/** Một nước được bấm trong biến: xem `san[0..index]` từ thế `from` trên bàn cờ. */
+export type LinePick = { id: string; from: LineFrom; san: string[]; index: number }
 
 const DEPTHS: ExplainDepth[] = ['short', 'medium', 'deep']
 function puzzleHref(themes: string[]): string {
@@ -18,6 +23,53 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       {children}
     </div>
   )
+}
+
+/** Biến dạng các nút ký hiệu nước; bấm để xem thế cờ sau nước đó trên bàn. */
+export function MoveLine({
+  id,
+  from,
+  line,
+  picked,
+  onPick,
+}: {
+  id: string
+  from: LineFrom
+  line: Pick<ExplainLine, 'san' | 'motifs'>
+  picked?: { id: string; index: number } | null
+  onPick?: (p: LinePick) => void
+}) {
+  const { t } = useTranslation()
+  const names = lineMotifNames(t, asFact(line))
+  return (
+    <span className="san-line">
+      {line.san.map((m, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          {onPick ? (
+            <button
+              type="button"
+              className={`san ${picked?.id === id && picked.index === i ? 'active' : ''}`}
+              aria-pressed={picked?.id === id && picked.index === i}
+              title={t('explain.showOnBoard')}
+              onClick={() => onPick({ id, from, san: line.san, index: i })}
+            >
+              {m}
+            </button>
+          ) : (
+            <span className="san">{m}</span>
+          )}
+        </Fragment>
+      ))}
+      {names.length > 0 && ` (${names.join(', ')})`}
+    </span>
+  )
+}
+
+// Mã chỗ cho một biến trong câu dịch, thay bằng <MoveLine> khi hiển thị.
+const slot = (id: string) => `\uE000${id}\uE000`
+function withLines(text: string, lines: Record<string, ReactNode>): ReactNode {
+  return text.split(/\uE000([^\uE000]+)\uE000/).map((part, i) => (i % 2 ? <Fragment key={i}>{lines[part]}</Fragment> : part))
 }
 
 function List({ items }: { items: string[] }) {
@@ -39,11 +91,16 @@ export function ExplainPanel({
   ply,
   userIsWhite,
   onRetry,
+  picked,
+  onPickMove,
 }: {
   gameId: number
   ply: number
   userIsWhite: boolean
   onRetry?: (ply: number) => void
+  /** Nước đang xem trên bàn (để tô đậm). */
+  picked?: { id: string; index: number } | null
+  onPickMove?: (p: LinePick) => void
 }) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<ExplainDepth | null>(null)
@@ -87,7 +144,18 @@ export function ExplainPanel({
   let body: ReactNode = null
   if (data) {
     const tac = data.layers.tactical
-    const sum = shown.has(1) ? summary(t, data, isUser) : null
+    const bestFrom: LineFrom = data.presentation.variant === 'opponent' ? 'after' : 'before'
+    const moves = (id: string, from: LineFrom, line: ExplainLine) => (
+      <MoveLine id={id} from={from} line={line} picked={picked} onPick={onPickMove} />
+    )
+    const tacFrom = (k: 'refutation' | 'missed' | 'proof'): LineFrom => (k === 'refutation' ? 'after' : 'before')
+    const sumText = shown.has(1) ? summary(t, data, isUser, (_l, kind) => slot(kind)) : null
+    const sum =
+      sumText &&
+      withLines(sumText, {
+        missed: tac?.missed && moves('missed', 'before', tac.missed),
+        refutation: tac?.refutation && moves('refutation', 'after', tac.refutation),
+      })
     const plan = (data.layers.plan ?? []).map((p) => planText(t, p, userIsWhite)).filter((s): s is string => !!s)
     const training = data.training
     const mindset = data.mindset
@@ -117,13 +185,13 @@ export function ExplainPanel({
         )}
         {shown.has(3) && tac && (
           <Section title={t(`explain.section.${data.presentation.variant === 'missed_tactic' ? 'missed' : 'tactical'}`)}>
-            <List
-              items={(['refutation', 'missed', 'proof'] as const).flatMap((k) => {
+            <ul>
+              {(['refutation', 'missed', 'proof'] as const).map((k) => {
                 const line = tac[k]
                 const name = k === 'refutation' && !isUser ? 'refutationReply' : k
-                return line ? [t(`explain.line.${name}`, { line: lineText(t, asFact(line)) })] : []
+                return line ? <li key={k}>{withLines(t(`explain.line.${name}`, { line: slot(k) }), { [k]: moves(k, tacFrom(k), line) })}</li> : null
               })}
-            />
+            </ul>
           </Section>
         )}
         {shown.has(4) && data.best_lines && (
@@ -131,7 +199,7 @@ export function ExplainPanel({
             <ol>
               {data.best_lines.map((l, i) => (
                 <li key={i}>
-                  {l.san.join(' ')}
+                  {moves(`best-${i}`, bestFrom, l)}
                   {l.wp != null && <span className="muted"> — {t('explain.wpOne', { wp: l.wp })}</span>}
                 </li>
               ))}

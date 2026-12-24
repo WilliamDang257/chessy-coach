@@ -1,9 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '../i18n'
 import { api } from '../api/client'
 import { GAME } from '../test/fixtures'
+import type { Explanation, Settings } from '../api/types'
+import { playLine } from '../lib/game'
 import { GameView } from './GameView'
 
 describe('GameView', () => {
@@ -121,5 +123,48 @@ describe('GameView', () => {
     await user.click(screen.getByRole('button', { name: /3\.\.\. Nf6 — blunder/ }))
     await user.click(screen.getByRole('button', { name: 'Copy this move for AI (3... Nf6)' }))
     expect(pack).toHaveBeenLastCalledWith(7, 'en', 6)
+  })
+
+  it('jumps to the move clicked on the win chance chart', async () => {
+    render(<GameView id={7} />)
+    const chart = await screen.findByRole('slider', { name: /Win chance chart/ })
+    expect(chart).toHaveAttribute('aria-valuenow', '0')
+    expect(chart.querySelector('.win-dot.dot-blunder')).not.toBeNull()
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 600, 48))
+    const total = GAME.moves.length
+    fireEvent.click(chart, { clientX: (600 * 6) / total })
+    expect(chart).toHaveAttribute('aria-valuenow', '6')
+    expect(
+      screen.getByText('Blunder: Nf6 drops your winning chances by 49.9%. Better was Qe7 (-0.3).'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a move from the explanation on the board and returns to the game', async () => {
+    const explanation: Explanation = {
+      game_id: 7,
+      ply: 6,
+      analyzed: true,
+      move: { uci: 'g8f6', san: 'Nf6', number: '3...' },
+      by: 'user',
+      phase: 'opening',
+      class: 'blunder',
+      layers: { tactical: { refutation: { san: ['Qxf7#'], motifs: [] } } },
+      presentation: { template: 'move_explanation_v1', sections: [3], variant: 'mistake', depth: 'medium' },
+    }
+    vi.mocked(api.explain).mockResolvedValue(explanation)
+    vi.spyOn(api, 'settings').mockResolvedValue({ coach_prefs: { explain_depth: 'medium' } } as unknown as Settings)
+    const user = userEvent.setup()
+    render(<GameView id={7} initialPly={6} />)
+    await user.click(await screen.findByRole('button', { name: 'Qxf7#' }, { timeout: 5000 }))
+    const after = playLine(GAME.moves[5].fen, ['Qxf7#'], 0)!
+    expect(screen.getByText('Viewing line:').parentElement).toHaveTextContent('Viewing line: Qxf7#')
+    await waitFor(() => expect(api.setView).toHaveBeenLastCalledWith(expect.objectContaining({ ply: 6, fen: after.fen })), {
+      timeout: 5000,
+    })
+    await user.click(screen.getByRole('button', { name: 'Back to game' }))
+    expect(screen.queryByText('Viewing line:')).not.toBeInTheDocument()
+    await waitFor(() => expect(api.setView).toHaveBeenLastCalledWith(expect.objectContaining({ ply: 6, fen: GAME.moves[5].fen })), {
+      timeout: 5000,
+    })
   })
 })

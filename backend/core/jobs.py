@@ -4,6 +4,8 @@
   được xếp hai lần (ví dụ một job ``sync`` mỗi nền tảng, ``analyze:<game_id>:<engine>``).
 - Lỗi thì tăng ``attempts`` và hẹn chạy lại; quá ``max_attempts`` thì ``failed``.
 - Khi khởi động, job ``running`` dở dang (app tắt giữa chừng) được đưa lại về ``queued``.
+- Có thể chạy nhiều worker trên cùng hàng đợi, mỗi worker một làn (``only``/``skip`` theo ``kind``): đồng bộ
+  chỉ chờ mạng nên chạy làn riêng, không phải đợi ván đang phân tích xong.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import contextlib
 import json
 import logging
 import sqlite3
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -37,6 +39,18 @@ def _iso(dt: datetime) -> str:
     return dt.isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def _kind_filter(only: Collection[str], skip: Collection[str]) -> tuple[str, list[str]]:
+    """Điều kiện SQL thêm vào ``WHERE`` để một worker chỉ thấy các ``kind`` của làn mình."""
+    sql, args = "", []
+    if only:
+        sql += f" AND kind IN ({', '.join('?' * len(only))})"
+        args += list(only)
+    if skip:
+        sql += f" AND kind NOT IN ({', '.join('?' * len(skip))})"
+        args += list(skip)
+    return sql, args
+
+
 class JobQueue:
     def __init__(
         self,
@@ -50,7 +64,13 @@ class JobQueue:
         self._delays = list(retry_delays_s)
         self._max_attempts = max_attempts
         self._clock = clock or (lambda: datetime.now(UTC))
-        self.wakeup = asyncio.Event()
+        self._wakeups: list[asyncio.Event] = []
+
+    def new_wakeup(self) -> asyncio.Event:
+        """Sự kiện riêng của một worker, được bật mỗi khi có việc mới xếp vào hàng."""
+        event = asyncio.Event()
+        self._wakeups.append(event)
+        return event
 
     def enqueue(
         self,
@@ -77,23 +97,25 @@ class JobQueue:
                     (priority, now, dedupe_key, priority),
                 )
             return None
-        self.wakeup.set()
+        for event in self._wakeups:
+            event.set()
         return cur.lastrowid
 
-    def claim_next(self) -> Job | None:
-        """Lấy việc ưu tiên cao nhất đã tới hạn và đánh dấu ``running``."""
+    def claim_next(self, *, only: Collection[str] = (), skip: Collection[str] = ()) -> Job | None:
+        """Lấy việc ưu tiên cao nhất đã tới hạn (trong các ``kind`` của làn) và đánh dấu ``running``."""
         now = _iso(self._clock())
+        kinds, kind_args = _kind_filter(only, skip)
         row = self._conn.execute(
-            """
+            f"""
             UPDATE jobs SET status = 'running', updated_at = ?
             WHERE id = (
               SELECT id FROM jobs
-              WHERE status = 'queued' AND (run_after IS NULL OR run_after <= ?)
+              WHERE status = 'queued' AND (run_after IS NULL OR run_after <= ?){kinds}
               ORDER BY priority, id LIMIT 1
             )
             RETURNING id, kind, payload, attempts
             """,
-            (now, now),
+            (now, now, *kind_args),
         ).fetchone()
         if row is None:
             return None
@@ -128,10 +150,11 @@ class JobQueue:
         )
         return cur.rowcount
 
-    def next_due_in(self) -> float | None:
-        """Số giây tới job ``queued`` gần nhất; None nếu không còn job nào."""
+    def next_due_in(self, *, only: Collection[str] = (), skip: Collection[str] = ()) -> float | None:
+        """Số giây tới job ``queued`` gần nhất (trong các ``kind`` của làn); None nếu không còn job nào."""
+        kinds, kind_args = _kind_filter(only, skip)
         row = self._conn.execute(
-            "SELECT MIN(COALESCE(run_after, '')) AS t FROM jobs WHERE status = 'queued'"
+            f"SELECT MIN(COALESCE(run_after, '')) AS t FROM jobs WHERE status = 'queued'{kinds}", kind_args
         ).fetchone()
         if row is None or row["t"] is None:
             return None
@@ -142,17 +165,31 @@ class JobQueue:
 
 
 class JobWorker:
-    """Chạy tuần tự từng job theo độ ưu tiên; dừng sau job đang làm."""
+    """Chạy tuần tự từng job trong làn của mình theo độ ưu tiên; dừng sau job đang làm.
 
-    def __init__(self, queue: JobQueue, handlers: dict[str, Handler], *, idle_poll_s: float = 30) -> None:
+    ``only``: chỉ nhận các ``kind`` này; ``skip``: nhận mọi ``kind`` trừ các ``kind`` này.
+    """
+
+    def __init__(
+        self,
+        queue: JobQueue,
+        handlers: dict[str, Handler],
+        *,
+        only: Collection[str] = (),
+        skip: Collection[str] = (),
+        idle_poll_s: float = 30,
+    ) -> None:
         self._queue = queue
         self._handlers = handlers
+        self._only = tuple(only)
+        self._skip = tuple(skip)
         self._idle_poll_s = idle_poll_s
         self._stopping = False
+        self._wakeup = queue.new_wakeup()
 
     async def run_once(self) -> bool:
         """Chạy một job nếu có; trả về True nếu đã chạy."""
-        job = self._queue.claim_next()
+        job = self._queue.claim_next(only=self._only, skip=self._skip)
         if job is None:
             return False
         handler = self._handlers.get(job.kind)
@@ -172,12 +209,12 @@ class JobWorker:
         while not self._stopping:
             if await self.run_once():
                 continue
-            wait = self._queue.next_due_in()
+            wait = self._queue.next_due_in(only=self._only, skip=self._skip)
             timeout = self._idle_poll_s if wait is None else min(wait, self._idle_poll_s)
-            self._queue.wakeup.clear()
+            self._wakeup.clear()
             with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(self._queue.wakeup.wait(), timeout=max(timeout, 0.05))
+                await asyncio.wait_for(self._wakeup.wait(), timeout=max(timeout, 0.05))
 
     def stop(self) -> None:
         self._stopping = True
-        self._queue.wakeup.set()
+        self._wakeup.set()

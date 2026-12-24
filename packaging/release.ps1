@@ -1,5 +1,7 @@
 ﻿# Phát hành bản mới lên GitHub Releases: tăng phiên bản, kiểm tra, build, commit + tag, đăng trình cài.
 # App của người dùng thấy bản mới ở lần mở kế tiếp (backend/core/updates.py).
+# Bản macOS: đăng Release xong, GitHub Actions (.github/workflows/release-macos.yml) tự build trên runner
+# Mac và đính kèm ChessCoach-macOS-<phiên bản>.dmg vào cùng Release (~15-20 phút).
 #
 #   powershell -ExecutionPolicy Bypass -File packaging\release.ps1 -Version 0.2.0 -Notes "Sửa lỗi ..."
 #   (-NotesFile CHANGES.md thay cho -Notes; -SkipTests để bỏ bước kiểm tra)
@@ -62,4 +64,4 @@ elseif ($Notes) { $ghArgs += @('--notes', $Notes) }
 else { $ghArgs += '--generate-notes' }
 & gh @ghArgs
 if ($LASTEXITCODE -ne 0) { throw 'gh release create lỗi' }
-Write-Host "Đã phát hành $tag"
+Write-Host "Đã phát hành $tag (Windows). Bản macOS đang build trên GitHub Actions: gh run list --workflow release-macos.yml"

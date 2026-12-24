@@ -1,4 +1,6 @@
-"""Điểm vào của bản đóng gói (``ChessCoach.exe``): server chạy ở luồng nền, giao diện trong cửa sổ pywebview.
+"""Điểm vào của bản đóng gói (``ChessCoach.exe``, macOS ``ChessCoach.app``).
+
+Server chạy ở luồng nền, giao diện trong cửa sổ pywebview.
 
 Cổng ngẫu nhiên, token mới mỗi lần chạy; cửa sổ mở ``/auth?token=...`` để nhận cookie rồi vào giao diện.
 Đóng cửa sổ là dừng server (và Stockfish). Mở lần thứ hai khi app đang chạy: cửa sổ mới trỏ vào phiên bản
@@ -37,7 +39,7 @@ UPDATE_CLOSE_DELAY_S = 1.0
 RELEASES_URL = f"https://github.com/{get_config().updates.repo}/releases/latest"
 
 _PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
-body{{font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;
+body{{font-family:-apple-system,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;
 height:100vh;margin:0;background:#f6f7f9;color:#1f2328}}div{{text-align:center;max-width:640px}}
 </style></head><body><div>{body}</div></body></html>"""
 

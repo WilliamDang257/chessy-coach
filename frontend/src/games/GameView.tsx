@@ -6,15 +6,16 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { GameDetail, MoveNote, Mistake, MoveAnalysis, Score } from '../api/types'
 import { AnalysisPanel } from '../analysis/AnalysisPanel'
-import { ExplainPanel } from '../analysis/ExplainPanel'
+import { ExplainPanel, MoveLine, type LinePick } from '../analysis/ExplainPanel'
 import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
 import { EvalBar } from '../board/EvalBar'
+import { WinChart, type WinPoint } from '../board/WinChart'
 import { BookmarkControl } from './BookmarkControl'
 import { CoachPanel } from './CoachPanel'
 import { MindsetFeedback } from './MindsetFeedback'
 import { MoveNotePanel } from './MoveNotePanel'
 import { toWhite } from '../lib/evaluation'
-import { checkRetryMove, commentParams, fenAt, moveNumberLabel, uciSquares } from '../lib/game'
+import { checkRetryMove, commentParams, fenAt, moveNumberLabel, playLine, uciSquares } from '../lib/game'
 import { errorText } from '../lib/errors'
 import { analysisStatusText } from '../lib/status'
 import { Icon } from '../lib/icons'
@@ -29,6 +30,12 @@ const RETRY_UNDO_MS = 1200
 const WHEEL_STEP_MS = 70
 
 const BAD = new Set(['inaccuracy', 'mistake', 'blunder'])
+
+/** Nhãn lỗi của nước người dùng (hiện ở danh sách nước và biểu đồ tỷ lệ thắng). */
+function moveBadge(a: MoveAnalysis | undefined): string | null {
+  if (!a?.is_user_move) return null
+  return a.missed_tactic ? 'missed_tactic' : BAD.has(a.class) ? a.class : null
+}
 
 /** Nút “Thêm vào thẻ ôn” cho một nước của người dùng (thẻ đã có thì giữ lịch ôn). */
 function AddCardButton({ gameId, ply }: { gameId: number; ply: number }) {
@@ -56,6 +63,10 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   const [live, setLive] = useState(false)
   const [retry, setRetry] = useState<Retry | null>(null)
   const [notes, setNotes] = useState<Map<number, MoveNote>>(new Map())
+  /** Nước đang xem trong một biến của phần giải thích (gắn với `ply`; đổi nước là thoát). */
+  const total = game?.moves.length ?? 0
+  const [linePick, setLinePick] = useState<(LinePick & { ply: number }) | null>(null)
+  if (linePick && (linePick.ply !== ply || retry)) setLinePick(null)
 
   useEffect(() => {
     let cancelled = false
@@ -107,12 +118,41 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
     return () => window.clearInterval(timer)
   }, [waiting, running, load])
 
-  const total = game?.moves.length ?? 0
   const byPly = useMemo(() => new Map((game?.analysis ?? []).map((a) => [a.ply, a])), [game])
   const mistakeByPly = useMemo(() => new Map((game?.mistakes ?? []).map((m) => [m.ply, m])), [game])
+  const winPoints = useMemo<WinPoint[]>(() => {
+    if (!game) return []
+    const start: WinPoint = { ply: 0, label: '', white: { cp: 0, mate: null }, badge: null }
+    return [
+      start,
+      ...game.moves.map((m) => {
+        const a = byPly.get(m.ply)
+        return {
+          ply: m.ply,
+          label: `${moveNumberLabel(m.ply)} ${m.san}`,
+          white: a ? toWhite(a.eval_after, game.color) : null,
+          badge: moveBadge(a),
+        }
+      }),
+    ]
+  }, [game, byPly])
 
   const baseFen = game ? fenAt(game, retry ? retry.ply - 1 : ply) : null
-  const boardFen = retry?.shown && retry.feedback ? retry.feedback.fen : baseFen
+  const preview = useMemo(
+    () => (game && linePick ? playLine(fenAt(game, linePick.from === 'before' ? linePick.ply - 1 : linePick.ply), linePick.san, linePick.index) : null),
+    [game, linePick],
+  )
+  const previewing = preview !== null
+  const boardFen = retry?.shown && retry.feedback ? retry.feedback.fen : (preview?.fen ?? baseFen)
+  /** Bước tới/lùi: trong biến đang xem (lùi qua nước đầu là về ván), không thì theo ván. */
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (previewing) {
+        setLinePick((p) => (!p ? p : dir < 0 && p.index === 0 ? null : { ...p, index: Math.min(p.san.length - 1, p.index + dir) }))
+      } else setPly((p) => Math.max(0, Math.min(total, p + dir)))
+    },
+    [previewing, total],
+  )
   const liveState = useLiveAnalysis(live && boardFen ? boardFen : null)
 
   // Nước sai: để người dùng thấy quân đã đi rồi trả về thế cũ để thử tiếp.
@@ -135,14 +175,15 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (retry || (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(e.target.tagName))) return
-      if (e.key === 'ArrowLeft') setPly((p) => Math.max(0, p - 1))
-      else if (e.key === 'ArrowRight') setPly((p) => Math.min(total, p + 1))
+      if (e.key === 'ArrowLeft') step(-1)
+      else if (e.key === 'ArrowRight') step(1)
+      else if (e.key === 'Escape') setLinePick(null)
       else if (e.key === 'Home') setPly(0)
       else if (e.key === 'End') setPly(total)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [total, retry])
+  }, [total, retry, step])
 
   const retryAnalysis = retry ? byPly.get(retry.ply) : undefined
   // Thả quân: chấm nước tại thế trước nước sai (không phải thế đang hiện), rồi hiện nước vừa đi trên bàn.
@@ -168,11 +209,11 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
       const now = performance.now()
       if (now - wheelAt.current < WHEEL_STEP_MS) return
       wheelAt.current = now
-      setPly((p) => (e.deltaY > 0 ? Math.min(total, p + 1) : Math.max(0, p - 1)))
+      step(e.deltaY > 0 ? 1 : -1)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [hasBoard, retry, total])
+  }, [hasBoard, retry, step])
 
   // Giữ nước đang xem trong tầm nhìn của danh sách nước (chỉ cuộn danh sách, không cuộn cả cột).
   const moveListRef = useRef<HTMLOListElement>(null)
@@ -196,6 +237,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
 
   let evalScore: Score | null = null
   if (live && liveState.status === 'lines' && liveState.lines[0]) evalScore = liveState.lines[0]
+  else if (previewing) evalScore = null // đánh giá đã lưu là của thế trong ván, không phải của biến đang xem
   else if (current) evalScore = toWhite(current.eval_after, game.color)
   else if (ply === 0) evalScore = { cp: 0, mate: null }
 
@@ -213,8 +255,8 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   }
 
   const squareStyles: Record<string, React.CSSProperties> = {}
-  if (!retry && ply > 0) {
-    const { from, to } = uciSquares(game.moves[ply - 1].uci)
+  if (!retry && (preview || ply > 0)) {
+    const { from, to } = uciSquares(preview ? preview.uci : game.moves[ply - 1].uci)
     squareStyles[from] = squareStyles[to] = { background: 'var(--sq-last-move)' }
   }
   if (retry?.shown && retry.feedback) {
@@ -282,10 +324,32 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
           </div>
           <div className="nav-buttons">
             <button aria-label={t('game.start')} disabled={!!retry} onClick={() => setPly(0)}>⏮</button>
-            <button aria-label={t('game.prevMove')} disabled={!!retry} onClick={() => setPly((p) => Math.max(0, p - 1))}>◀</button>
-            <button aria-label={t('game.nextMove')} disabled={!!retry} onClick={() => setPly((p) => Math.min(total, p + 1))}>▶</button>
+            <button aria-label={t('game.prevMove')} disabled={!!retry} onClick={() => step(-1)}>◀</button>
+            <button aria-label={t('game.nextMove')} disabled={!!retry} onClick={() => step(1)}>▶</button>
             <button aria-label={t('game.end')} disabled={!!retry} onClick={() => setPly(total)}>⏭</button>
           </div>
+          {linePick && previewing && (
+            <div className="line-preview" role="status">
+              <span className="muted">{t('game.previewLine')}</span>{' '}
+              <MoveLine
+                id={linePick.id}
+                from={linePick.from}
+                line={{ san: linePick.san }}
+                picked={linePick}
+                onPick={(p) => setLinePick({ ...p, ply })}
+              />{' '}
+              <button className="sm" onClick={() => setLinePick(null)}>{t('game.backToGame')}</button>
+            </div>
+          )}
+          {game.analysis.length > 0 && (
+            <WinChart
+              points={winPoints}
+              ply={retry ? retry.ply - 1 : ply}
+              orientation={orientation}
+              disabled={!!retry}
+              onSelect={setPly}
+            />
+          )}
           {live && <AnalysisPanel state={liveState} />}
         </div>
 
@@ -329,12 +393,21 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
           {!retry && current?.is_user_move && (
             <MoveNotePanel key={`note-${ply}`} gameId={game.id} ply={ply} note={notes.get(ply)} onSaved={(n) => onNoteSaved(ply, n)} />
           )}
-          {!retry && ply > 0 && <ExplainPanel gameId={game.id} ply={ply} userIsWhite={game.color === 'white'} onRetry={startRetry} />}
+          {!retry && ply > 0 && (
+            <ExplainPanel
+              gameId={game.id}
+              ply={ply}
+              userIsWhite={game.color === 'white'}
+              onRetry={startRetry}
+              picked={previewing ? linePick : null}
+              onPickMove={(p) => setLinePick({ ...p, ply })}
+            />
+          )}
 
           <ol className="move-list" ref={moveListRef}>
             {game.moves.map((m) => {
               const a = byPly.get(m.ply)
-              const badge = a?.is_user_move ? (a.missed_tactic ? 'missed_tactic' : BAD.has(a.class) ? a.class : null) : null
+              const badge = moveBadge(a)
               return (
                 <li key={m.ply} className={m.ply % 2 === 1 ? 'white-move' : 'black-move'}>
                   {m.ply % 2 === 1 && <span className="num">{Math.ceil(m.ply / 2)}.</span>}

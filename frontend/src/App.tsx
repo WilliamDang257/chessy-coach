@@ -14,6 +14,7 @@ import { SettingsPage } from './settings/SettingsPage'
 import { UpdateBanner } from './settings/Updates'
 import { TipsPage } from './tips/TipsPage'
 import { Icon } from './lib/icons'
+import { applyTheme } from './lib/theme'
 
 export type Route =
   | { page: 'games' }
@@ -77,7 +78,10 @@ export default function App() {
   useEffect(() => {
     api.health().then(setHealth, () => {})
     api.settings().then(
-      (s) => void i18n.changeLanguage(s.language),
+      (s) => {
+        void i18n.changeLanguage(s.language)
+        applyTheme(s.theme)
+      },
       (e: unknown) => {
         if (e instanceof ApiError && e.status === 401) setUnauthorized(true)
       },

@@ -47,3 +47,21 @@ export function checkRetryMove(fen: string, from: string, to: string, analysis: 
 export function uciSquares(uci: string): { from: string; to: string } {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4) }
 }
+
+/**
+ * Đi `san[0..index]` từ thế `fen` (để xem một biến của phần giải thích trên bàn cờ).
+ * Trả null nếu biến không hợp lệ tại thế đó.
+ */
+export function playLine(fen: string, san: string[], index: number): { fen: string; uci: string } | null {
+  const chess = new Chess(fen)
+  let uci = ''
+  try {
+    for (const m of san.slice(0, index + 1)) {
+      const move = chess.move(m)
+      uci = move.from + move.to + (move.promotion ?? '')
+    }
+  } catch {
+    return null
+  }
+  return uci ? { fen: chess.fen(), uci } : null
+}

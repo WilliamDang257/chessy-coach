@@ -7,6 +7,7 @@ import { BenchmarkStatus } from './BenchmarkStatus'
 import { ClaudeSetup } from './ClaudeSetup'
 import { AboutSection } from './Updates'
 import { errorText } from '../lib/errors'
+import { THEMES, applyTheme, type ThemePref } from '../lib/theme'
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation()
@@ -43,6 +44,11 @@ export function SettingsPage() {
   const changeLanguage = (lng: Language) => {
     void i18n.changeLanguage(lng)
     void save({ language: lng })
+  }
+
+  const changeTheme = (theme: ThemePref) => {
+    applyTheme(theme)
+    void save({ theme })
   }
 
   if (!settings) return <p className="muted">{message ?? t('common.loading')}</p>
@@ -102,6 +108,17 @@ export function SettingsPage() {
             </option>
           ))}
         </select>
+      </section>
+
+      <section>
+        <h3>{t('settings.theme')}</h3>
+        <div className="segmented" role="group" aria-label={t('settings.theme')}>
+          {THEMES.map((v) => (
+            <button key={v} aria-pressed={settings.theme === v} onClick={() => changeTheme(v)}>
+              {t(`settings.themes.${v}`)}
+            </button>
+          ))}
+        </div>
       </section>
 
       <section>

@@ -100,6 +100,10 @@
     "nextMove": "Next move",
     "mistakes": "Your mistakes",
     "noMistakes": "No mistakes recorded.",
+    "previewLine": "Viewing line:",
+    "backToGame": "Back to game",
+    "winChart": "Win chance chart — click to jump to a move",
+    "winWhite": "White {{pct}}%",
     "leftTheory": "Left theory at move {{move}}",
     "phase": {
       "opening": "opening",
@@ -146,9 +150,11 @@
     "chesscom": "Chess.com username",
     "lichess": "Lichess username",
     "lichessToken": "Lichess token (optional, makes downloads faster)",
-    "tokenSaved": "Token stored in Windows Credential Manager",
+    "tokenSaved": "Token stored in the system keychain (Windows Credential Manager / macOS Keychain)",
     "tokenRemove": "Remove token",
     "language": "Language",
+    "theme": "Appearance",
+    "themes": { "dark": "Dark", "light": "Light", "system": "Match system" },
     "sync": "Sync",
     "lastSync": "Last sync: {{when}}",
     "lastError": "Last error: {{error}}",
@@ -190,6 +196,7 @@
     "invalid_label": "Invalid label."
   },
   "explain": {
+    "showOnBoard": "Show on the board",
     "title": "Explanation",
     "depth": {
       "short": "Short",
@@ -377,7 +384,7 @@
       },
       "depth": {
         "name": "Depth",
-        "desc": "How many half-moves Stockfish looks ahead. Deeper is more accurate but slower. Metrics use depth {{metric_depth}} for every move; mistakes are re-analysed at depth {{display_depth}} for the lines shown. The live analysis panel keeps deepening while you stay on a position. On a slow machine (on battery) each position stops after {{max_time_per_position_s}} seconds at the depth reached."
+        "desc": "How many half-moves Stockfish looks ahead. Deeper is more accurate but slower. Metrics use depth {{metric_depth}} for every move; mistakes are re-analysed at depth {{display_depth}} for the lines shown. The live analysis panel keeps deepening while you stay on a position. On a slow machine (on battery) each position stops after {{max_time_per_position_s}} seconds at the depth reached; re-analysing mistakes stops after {{display_time_per_position_s}} seconds per position (only the lines shown are affected, not the metrics)."
       },
       "line": {
         "name": "Line (PV)",
@@ -688,7 +695,7 @@
   "claude": {
     "title": "Connect Claude Desktop",
     "intro": "Claude Desktop uses ChessCoach's tools through MCP (counts toward your Claude plan, no API key needed). ChessCoach must be open when you ask.",
-    "step1": "Open %APPDATA%\\Claude\\claude_desktop_config.json (Claude Desktop: Settings > Developer > Edit Config), add the entry below under \"mcpServers\", then restart Claude Desktop.",
+    "step1": "Open the Claude Desktop config file (Settings > Developer > Edit Config; Windows: %APPDATA%\\Claude\\claude_desktop_config.json, macOS: ~/Library/Application Support/Claude/claude_desktop_config.json), add the entry below under \"mcpServers\", then restart Claude Desktop.",
     "copyConfig": "Copy MCP config",
     "step2": "Create a “Chess coaching” Project in Claude Desktop and paste the instructions into Project instructions. Copy them again when the app updates its rules (rules_version changes).",
     "copyInstructions": "Copy Project instructions",
@@ -961,7 +968,7 @@
       "ok": "Compared with Lichess players in the {{band}} band",
       "missing": "Benchmark table not built yet.",
       "benchmark_mismatch": "Benchmark table was built with a different Stockfish or depth; rebuild needed.",
-      "unsupported": "Pick one platform and rapid or classical to compare with benchmarks.",
+      "unsupported": "Pick one platform (or a window with games from one platform only) and blitz, rapid or classical to compare with benchmarks.",
       "no_rating": "No rating yet to pick a benchmark band."
     },
     "trend": "Trend",

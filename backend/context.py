@@ -1,8 +1,9 @@
 """Vòng đời app: khởi tạo và tắt mọi thành phần của backend.
 
 Khởi động: mở DB (migration), nạp cây khai cuộc, khôi phục job dở dang, khởi động Stockfish B,
-chạy job worker và lịch đồng bộ (khi mở app và mỗi ``sync.interval_hours``).
-Tắt: dừng worker sau việc đang làm, dừng hai tiến trình Stockfish, đóng DB.
+chạy hai job worker (làn đồng bộ riêng, làn còn lại cho phân tích và việc khác) và lịch đồng bộ
+(khi mở app và mỗi ``sync.interval_hours``).
+Tắt: dừng các worker sau việc đang làm, dừng hai tiến trình Stockfish, đóng DB.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from backend.profile.cards import sync_mistake_cards
 from backend.puzzles.service import PuzzleImporter
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
-from backend.sync.sync_service import SyncService
+from backend.sync.sync_service import SYNC_JOB, SyncService
 from backend.tools.catalog import build_tools
 from backend.tools.registry import ToolRegistry
 
@@ -62,6 +63,7 @@ class AppContext:
     lichess: LichessSource = field(init=False)
     http: httpx.AsyncClient = field(init=False)
     worker: JobWorker = field(init=False)
+    sync_worker: JobWorker = field(init=False)
     tools: ToolRegistry = field(init=False)
     puzzles: PuzzleImporter = field(init=False)
     repertoire: RepertoireService = field(init=False)
@@ -135,9 +137,12 @@ class AppContext:
             {"chesscom": ChessComSource(self.http, cfg), "lichess": self.lichess},
         )
         self.sync.register(self.handlers)
-        self.worker = JobWorker(self.queue, self.handlers)
+        # Hai làn trên cùng hàng đợi: đồng bộ (chỉ chờ mạng) không phải đợi ván đang phân tích xong.
+        self.worker = JobWorker(self.queue, self.handlers, skip=(SYNC_JOB,))
+        self.sync_worker = JobWorker(self.queue, self.handlers, only=(SYNC_JOB,))
         if run_background:
             self._tasks.append(asyncio.create_task(self.worker.run_forever(), name="job-worker"))
+            self._tasks.append(asyncio.create_task(self.sync_worker.run_forever(), name="sync-worker"))
             self._tasks.append(asyncio.create_task(self._sync_scheduler(), name="sync-scheduler"))
             self._tasks.append(asyncio.create_task(self.repertoire.refresh(), name="repertoire"))
             self.puzzles.resume_pending()  # lần nạp kho puzzle dở dang trước khi tắt app
@@ -155,8 +160,9 @@ class AppContext:
         return bool(self.secrets.get(LICHESS_TOKEN))
 
     async def stop(self) -> None:
-        if hasattr(self, "worker"):
-            self.worker.stop()
+        for name in ("worker", "sync_worker"):
+            if hasattr(self, name):
+                getattr(self, name).stop()
         for task in self._tasks:
             task.cancel()
         for task in self._tasks:

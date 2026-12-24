@@ -1,4 +1,5 @@
-"""Tạo ``packaging/chesscoach.ico`` (bàn cờ 4x4 với chấm xanh "nước tốt nhất") — không cần thư viện ảnh.
+"""Tạo ``packaging/chesscoach.ico`` (Windows) và ``chesscoach.icns`` (macOS): bàn cờ 4x4 với chấm xanh
+"nước tốt nhất" — không cần thư viện ảnh.
 
 Chạy lại khi muốn đổi biểu tượng: ``python -m tools.make_icon``.
 """
@@ -15,6 +16,21 @@ DOT = (26, 127, 55, 255)
 CLEAR = (0, 0, 0, 0)
 SIZES = (16, 24, 32, 48, 64, 128, 256)
 OUT = Path(__file__).resolve().parents[1] / "packaging" / "chesscoach.ico"
+OUT_ICNS = OUT.with_suffix(".icns")
+# Mã loại ICNS chứa PNG: (mã, cạnh ảnh) theo Apple; macOS 10.7+ đọc được.
+ICNS_TYPES = (
+    (b"icp4", 16),
+    (b"icp5", 32),
+    (b"icp6", 64),
+    (b"ic07", 128),
+    (b"ic08", 256),
+    (b"ic09", 512),
+    (b"ic10", 1024),
+    (b"ic11", 32),
+    (b"ic12", 64),
+    (b"ic13", 256),
+    (b"ic14", 512),
+)
 
 
 def _pixel(x: float, y: float) -> tuple[int, int, int, int]:
@@ -60,6 +76,16 @@ def build() -> bytes:
     return bytes(out)
 
 
+def build_icns() -> bytes:
+    cache: dict[int, bytes] = {}
+    body = bytearray()
+    for kind, size in ICNS_TYPES:
+        data = cache.setdefault(size, _png(size))
+        body += kind + struct.pack(">I", 8 + len(data)) + data
+    return b"icns" + struct.pack(">I", 8 + len(body)) + bytes(body)
+
+
 if __name__ == "__main__":
     OUT.write_bytes(build())
-    print(OUT)
+    OUT_ICNS.write_bytes(build_icns())
+    print(OUT, OUT_ICNS)

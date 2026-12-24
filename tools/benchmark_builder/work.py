@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import chess
+import chess.engine
 
 from backend.core.config import AppConfig
 from backend.db.database import utcnow
@@ -290,6 +291,16 @@ async def analyse_samples(
                     conn.execute(
                         "UPDATE samples SET status = 'failed', error = ? WHERE id = ?", (str(exc), row["id"])
                     )
+                    continue
+                except (TimeoutError, chess.engine.EngineError) as exc:
+                    # Stockfish treo cả lần thử lại: bỏ ván này, khởi động lại engine, làm tiếp ván sau.
+                    conn.execute(
+                        "UPDATE samples SET status = 'failed', error = ? WHERE id = ?",
+                        (f"engine: {type(exc).__name__}", row["id"]),
+                    )
+                    log(f"ván {row['id']}: engine treo ({type(exc).__name__}), bỏ qua")
+                    await engine.stop()
+                    await engine.start()
                     continue
                 secs = time.monotonic() - t0
                 conn.execute(

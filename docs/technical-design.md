@@ -65,11 +65,11 @@ chesscoach/
 │  └─ client.py                  # đọc runtime.json mỗi lần gọi, chuyển tới POST /tools/{name}; không tự cắt kết quả
 ├─ frontend/                    # M1: React + TypeScript, Vite
 │  └─ src/{board,analysis,games,goals,improve,openings,training,chat,settings,tips,i18n}/
-├─ assets/                      # stockfish*.exe, chess-openings, benchmarks.sqlite
+├─ assets/                      # stockfish(.exe), chess-openings, benchmarks.sqlite
 ├─ tools/
 │  └─ benchmark_builder/         # chạy phía nhà phát triển, tạo benchmarks.sqlite (mức chuẩn + hồ sơ khai cuộc)
 ├─ docs/                        # Chess_coach_app_description.md, technical-design.md, coach-rules.md
-├─ packaging/                   # PyInstaller spec, Inno Setup script, file .mcpb
+├─ packaging/                   # PyInstaller spec, Inno Setup script, build_macos.sh, file .mcpb
 ├─ LICENSES/                    # GPLv3 (Stockfish, python-chess), CC0 (dữ liệu Lichess)
 └─ pyproject.toml
 ```
@@ -80,13 +80,13 @@ chesscoach/
 
 **Chạy khi phát triển:**
 
-1. `uv sync` (hoặc `pip install -e .`) để cài backend; `npm install` trong `frontend/`; `python -m tools.fetch_assets` để tải Stockfish vào `assets/stockfish/`.
+1. `uv sync` (hoặc `pip install -e .`) để cài backend; `npm install` trong `frontend/`; `python -m tools.fetch_assets` để tải Stockfish của hệ điều hành đang chạy vào `assets/stockfish/` (`stockfish.exe` trên Windows, `stockfish` universal trên macOS; `engine.path` không có đuôi, Windows tự thêm `.exe`).
 2. Backend: `python -m backend.app --dev` (cổng cố định 8765, dữ liệu ở `.devdata/`). Đặt biến môi trường `CHESSCOACH_DEV_TOKEN` để token cố định giữa các lần chạy; ở chế độ `--dev` backend in ra đường dẫn `/auth?token=...`.
 3. Frontend: `npm run dev` trong `frontend/` (Vite, cổng 5173, chuyển `/api` kể cả WebSocket và `/auth` sang 8765). Mở `http://127.0.0.1:5173/auth?token=<token>` một lần để trình duyệt nhận cookie `cc_token`, sau đó dùng `http://127.0.0.1:5173/`.
 4. `npm run build` xuất giao diện vào `backend/ui/` (không commit); backend phục vụ thư mục này khi chạy không qua Vite và khi đóng gói.
 5. Thử MCP server độc lập bằng MCP Inspector; trong Claude Desktop trỏ `command` tới `<repo>\\.venv\\Scripts\\python.exe` với `args: ["-m", "mcp_server", "--dev"]` (`--dev` đọc `runtime.json` trong `.devdata`; `--lang en` chọn ngôn ngữ mẫu câu lệnh khi app chưa mở). Bản đóng gói: `dist\\ChessCoach\\chesscoach-mcp.exe`, cùng thư mục `_internal` với app. Khi app chưa mở, `tools/list` vẫn trả danh mục đóng gói kèm và mọi lời gọi trả lỗi `app_not_running`; app mở lại (cổng, token mới) thì lời gọi kế tiếp tự nhận `runtime.json` mới.
 6. `pytest` cho backend; `npm test`, `npm run lint`, `npm run typecheck` cho frontend.
-7. Đóng gói: `pip install -e .[package]` rồi `powershell -ExecutionPolicy Bypass -File packaging/build.ps1` (build frontend, PyInstaller `--onedir` → `dist/ChessCoach/ChessCoach.exe`, cổng ngẫu nhiên, cửa sổ pywebview). `packaging/installer.iss` tạo trình cài (lối tắt Start Menu và Desktop). Chạy thử bản desktop từ mã nguồn: `python -m backend.desktop`.
+7. Đóng gói: `pip install -e .[package]` rồi `powershell -ExecutionPolicy Bypass -File packaging/build.ps1` (build frontend, PyInstaller `--onedir` → `dist/ChessCoach/ChessCoach.exe`, cổng ngẫu nhiên, cửa sổ pywebview). `packaging/installer.iss` tạo trình cài (lối tắt Start Menu và Desktop). macOS: `bash packaging/build_macos.sh` trên máy Mac → `dist/ChessCoach.app` (bundle ký ad-hoc, `chesscoach-mcp` trong `Contents/MacOS`) và `dist/ChessCoach-macOS-<phiên bản>.dmg`; GitHub Actions (`.github/workflows/release-macos.yml`) chạy bước này khi có Release mới rồi đính kèm dmg. Thư mục dữ liệu: `%LOCALAPPDATA%\ChessCoach` (Windows), `~/Library/Application Support/ChessCoach` (macOS). Chạy thử bản desktop từ mã nguồn: `python -m backend.desktop`.
 
 ## Mô hình tiến trình và luồng
 
@@ -99,15 +99,15 @@ Mọi thao tác ghi dữ liệu đi qua tiến trình `ChessCoach.exe`; MCP serv
 | FastAPI + Uvicorn | Một vòng lặp asyncio trong tiến trình chính | Handler không chặn: gọi Stockfish qua `chess.engine` bản async, gọi mạng qua `httpx.AsyncClient`, truy vấn SQLite qua thread pool |
 | Stockfish A (trực tiếp) | Tiến trình con, giao thức UCI | Phục vụ bảng phân tích và câu hỏi từ Claude. Mỗi yêu cầu mới hủy phân tích đang chạy của thế cờ cũ; 2–4 luồng |
 | Stockfish B (nền) | Tiến trình con, giao thức UCI | Phân tích ván đã đồng bộ, tạo game digest. Tạm dừng khi Stockfish A bận hoặc máy chạy pin; số luồng = số nhân − 2 |
-| Job worker | Một task asyncio đọc hàng đợi `jobs` trong SQLite | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `weekly_reminder`. Nạp kho puzzle chạy ở luồng riêng, không qua hàng đợi. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
+| Job worker | Hai task asyncio cùng đọc hàng đợi `jobs` trong SQLite, mỗi task một làn: làn đồng bộ chỉ chạy `sync`, làn chính chạy mọi loại còn lại | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `weekly_reminder`. `sync` chỉ chờ mạng nên có làn riêng: “Đồng bộ ngay” chạy ngay cả khi một ván đang phân tích (mỗi ván có thể mất nhiều phút). Mọi transaction SQLite là đồng bộ (không `await` giữa `BEGIN` và `COMMIT`), nên hai làn dùng chung một kết nối an toàn. Nạp kho puzzle chạy ở luồng riêng, không qua hàng đợi. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
 | Event bus | Trong tiến trình (pub/sub asyncio) | `game_synced` (ván nhập tay) → xếp việc phân tích; `sync_finished` → xếp phân tích N ván gần nhất; `game_analyzed` → cập nhật chỉ số, hồ sơ, digest; `task_done` → cập nhật kế hoạch và Elo puzzle |
 | chesscoach-mcp.exe | Tiến trình do Claude Desktop khởi chạy, stdio | Proxy mỏng, không giữ dữ liệu: đọc `runtime.json` để lấy cổng và token, chuyển lời gọi tới `POST /tools/{name}`. Ngân sách token, cắt kết quả và ghi `tool_log` nằm ở tool registry trong backend, nên M3 và M12 luôn nhận kết quả giống hệt |
 
 **Vòng đời app:**
 
 1. Khởi động: mở DB, chạy migration còn thiếu, chọn cổng ngẫu nhiên, sinh token, ghi `runtime.json`, khởi động hai tiến trình Stockfish, mở cửa sổ WebView2.
-2. Khi đang chạy: xếp việc đồng bộ khi mở app và mỗi 6 giờ; job worker xử lý tuần tự theo độ ưu tiên.
-3. Khi tắt: dừng job worker sau việc đang làm (việc dở dang được đánh dấu chạy lại), gửi `quit` cho Stockfish, xóa `runtime.json`.
+2. Khi đang chạy: xếp việc đồng bộ khi mở app và mỗi 6 giờ; mỗi làn job worker xử lý tuần tự theo độ ưu tiên (làn đồng bộ chạy song song với làn chính).
+3. Khi tắt: dừng cả hai làn job worker sau việc đang làm (việc dở dang được đánh dấu chạy lại), gửi `quit` cho Stockfish, xóa `runtime.json`.
 4. Chỉ cho phép một phiên bản app chạy cùng lúc (khóa file); mở lần hai chỉ đưa cửa sổ đang có lên trước.
 
 ## Schema SQLite chi tiết
@@ -640,7 +640,7 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Mỗi lượt giải là một “ván” với đối thủ có rating và RD của puzzle; cập nhật `overall` và mọi nhóm mà puzzle thuộc về. Giải sai nước đầu hoặc xem đáp án tính là thua.
 - Puzzle được chọn trong khoảng rating nhóm ±150 (mặc định, chỉnh được trong Cài đặt), lọc theo độ phổ biến tối thiểu 80 và số lượt giải tối thiểu 1.000, ưu tiên `popularity` cao, bỏ bài đã giải đúng trong 30 ngày.
 - Mã nguồn: `backend/puzzles/` (`glicko2.py` theo bài của Glickman 2012, `themes.py` 18 nhóm gộp từ nhãn Lichess, `store.py` nạp/chọn/ghi lượt giải, `service.py` nạp nền). Cấu hình `[puzzles]`. Nhóm của bộ lọc = nhóm của chủ đề đầu tiên có nhóm, không có thì `overall`. Nhiều chủ đề = giao (ví dụ `fork` + `middlegame`). Lấy `count × candidate_factor` bài phổ biến nhất trong bộ lọc rồi chọn ngẫu nhiên `count` bài.
-- Nạp kho (`POST /puzzles/import`, `backend/puzzles/service.py`, `bulk.py`) chạy trong luồng riêng với kết nối SQLite riêng, không đi qua hàng đợi `jobs` (một worker) để không chặn phân tích ván. Mọi file làm việc nằm trong `puzzle_import/` cạnh DB (`source.json` ghi nguồn); xong thì xóa thư mục. Bốn bước (`importing.stage`):
+- Nạp kho (`POST /puzzles/import`, `backend/puzzles/service.py`, `bulk.py`) chạy trong luồng riêng với kết nối SQLite riêng, không đi qua hàng đợi `jobs` (làn chính chạy tuần tự) để không chặn phân tích ván. Mọi file làm việc nằm trong `puzzle_import/` cạnh DB (`source.json` ghi nguồn); xong thì xóa thư mục. Bốn bước (`importing.stage`):
   1. `download`: tải `puzzles.url` (khoảng 300 MB nén) về `puzzle_import/<tên file>`; phần dở dang ở `.part`, lần sau tải tiếp bằng `Range`. Nguồn là file trên máy thì bỏ bước này.
   2. `import`: giải nén theo luồng, ghi nối đuôi vào `puzzle_import/stage.db` (bảng `p`, `t`; không thuộc schema app) theo lô `batch_size`; số dòng đã xong (`rows_done`) ghi trong cùng transaction với lô, chạy tiếp thì bỏ qua chừng ấy dòng.
   3. `sort`: chép sang `ps`/`ts` theo đúng thứ tự khóa của `puzzles`/`puzzle_theme` (rowid = thứ tự khóa).
@@ -700,6 +700,7 @@ Tổng hợp chỉ để hiển thị, không vào bảng mức chuẩn (không 
 - **Nhãn hiệu lực**: `relabel` → nhãn người dùng chọn; `reject` → không tính; còn lại → nhãn của quy tắc.
 - **Hồ sơ** (`GET /mindset/profile`, cũng có trong `/improve`): trên mistake/blunder của `mindset.profile_games` ván đã phân tích gần nhất; bằng chứng mỗi nhãn = số sai lầm mang nhãn hiệu lực + `mindset.drill_weight` × số bước sai tương ứng trong chế độ luyện tư duy (đe dọa → `no_threat_check`, ứng viên → `no_cct`, an toàn → `no_blunder_check`); `share` = bằng chứng / tổng; `enough` khi bằng chứng ≥ `mindset.profile_min_count` (chỉ khi đó mới nêu thành thói quen). Kèm chủ đề puzzle gợi ý theo nhãn (`no_threat_check` → `defensiveMove`, `no_blunder_check` → `hangingPiece`, `no_cct` → mọi chủ đề, `rushed`/`miscalculation` → `long`, `greedy` → `sacrifice`, `let_go` → `advantage`, `time_panic` → `short`, `no_plan` → không có, nên xem lại ván), thống kê lượt luyện, và `rule_feedback` (tỷ lệ nhãn bị sửa hoặc bác bỏ theo từng quy tắc, để chỉnh quy tắc).
 - **Chế độ luyện tư duy** (`POST /training/{id}/drill`, chỉ cho thẻ `mistake`; trang Ôn tập bật mặc định khi `training_style = deep`): người dùng (1) vẽ mũi tên đe dọa của đối thủ hoặc chọn “không có”, (2) chọn 1–3 nước ứng viên, (3) chọn nước, (4) vẽ nước đáp mạnh nhất của đối thủ sau nước đó hoặc chọn “an toàn”. Chấm bằng phân tích đã lưu, không gọi engine: đe dọa = nước đầu của thế bỏ lượt khi `wp_loss` ≥ `mindset.threat_wp` (so ô đích; phân tích bản cũ không có khóa `threat` thì không chấm); nước tốt = `best_uci` và các biến trong `top_lines` mất dưới ngưỡng inaccuracy; an toàn: nước tốt → phải chọn “an toàn”, nước đã đi trong ván → phải chỉ ra nước đầu của biến phạt, nước khác → không chấm. Ghi `mindset_drills` và một lượt ôn FSRS (đúng = bước 3 đúng).
+- **theme trong Cài đặt**: `GET /settings` trả `theme` (`dark` | `light` | `system`, mặc định `dark`); `PUT /settings` với `{"theme": ...}` ghi `settings.theme`. Chỉ ảnh hưởng giao diện, frontend áp bằng `data-theme` trên `<html>`.
 - **coach_prefs trong Cài đặt**: `GET /settings` trả `coach_prefs` (không gồm ngôn ngữ); `PUT /settings` với `{"coach_prefs": {explain_depth?, show_mindset?, training_style?, tone?}}` ghi đè từng khóa vào `settings.coach_prefs`.
 
 ### Đa ngôn ngữ
@@ -781,7 +782,7 @@ API trả `analysis_status = 'none'` cho ván `pending` không có job `analyze`
 
 Ván đang chạy có `analysis_progress` trong `GET /games` và `GET /games/{id}`: `{"stage": "positions", "done": 30, "total": 64}` khi phân tích từng thế cờ ở độ sâu đo, rồi `{"stage": "mistakes", "done": 1, "total": 3}` khi phân tích thêm các nước sai (độ sâu hiển thị và thế bỏ lượt); `null` khi không chạy. Tiến độ chỉ giữ trong bộ nhớ tiến trình app. UI làm mới mỗi 3 giây khi có ván đang chạy. `enqueue_recent` còn gỡ job tự động đang chờ (ưu tiên 3) của ván đồng bộ nằm ngoài N ván gần nhất, ví dụ sau khi giảm `auto_recent_games`.
 
-**Giới hạn thời gian mỗi thế cờ:** phân tích nền dùng `Limit(depth, time = engine.max_time_per_position_s)` (mặc định 20 s, phải nhỏ hơn watchdog `request_timeout_s`). Máy chậm (chạy pin, CPU bị hạ xung) thì dừng ở độ sâu đã đạt thay vì quá thời hạn watchdog và làm hỏng cả ván; `move_analysis.depth` ghi độ sâu thấp nhất thực đạt trong lượt đo.
+**Giới hạn thời gian mỗi thế cờ:** phân tích nền dùng `Limit(depth, time = engine.max_time_per_position_s)` (mặc định 20 s, phải nhỏ hơn watchdog `request_timeout_s`). Máy chậm (chạy pin, CPU bị hạ xung) thì dừng ở độ sâu đã đạt thay vì quá thời hạn watchdog và làm hỏng cả ván; `move_analysis.depth` ghi độ sâu thấp nhất thực đạt trong lượt đo. Lượt phụ (biến hiển thị của nước sai ở `display_depth` và thế bỏ lượt tìm đe dọa) dùng giới hạn riêng, chặt hơn: `engine.display_time_per_position_s` (mặc định 3 s). Lượt này chỉ phục vụ hiển thị và nhãn mindset, không vào chỉ số hay bảng mức chuẩn (bộ dựng bảng chỉ chạy lượt đo), nên giảm thời gian ở đây không làm lệch so sánh với mức chuẩn; tàn cuộc ít quân và thế phức tạp có thể dừng sớm hơn `display_depth`.
 
 **Ván nhập thủ công (PGN):** app tìm ID gốc trong tag `[Link]` hoặc `[Site]` (chess.com/game/…, lichess.org/…) để gán `platform` và `platform_game_id` đúng, nhờ đó lớp 3 hoạt động. Không có ID thì gán `platform = 'local'`, `platform_game_id = NULL` và tính dấu vân tay `fingerprint = sha1(ngày + hai người chơi + chuỗi nước UCI)`; trùng với ván đã có (chỉ mục duy nhất `idx_games_fp`) thì bỏ qua và báo “ván đã có” kèm liên kết tới ván cũ, không thêm bản thứ hai. Ván đồng bộ để `fingerprint = NULL`. Ván trên Chess.com và Lichess luôn là hai ván khác nhau nên không gộp chéo nền tảng.
 
@@ -832,7 +833,7 @@ Mọi endpoint REST nằm dưới tiền tố `/api` (ví dụ `/goals` trong b�
 
 Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọi lại (ví dụ `plan_over_budget`, `game_not_found`, `app_not_running`, `invalid_fen`, `not_implemented`).
 
-**Cập nhật và giới thiệu:** `GET /updates[?refresh=true]` trả `current`, `latest`, `available`, `page_url`, `notes`, `asset_name`, `error` (`network`, `no_release`, `no_installer`, `bad_version`, `disabled`, `http_<mã>`), `can_install` (chỉ bản đóng gói trên Windows) và `repo_url`; backend gọi GitHub Releases (`[updates]` trong config) một lần mỗi phiên, `refresh=true` gọi lại. `POST /updates/install` tải asset `ChessCoach-Setup-<phiên bản>.exe` của đúng repo đã cấu hình vào `<data_dir>/updates`, kiểm SHA-256 (`digest` của asset), chạy trình cài ở chế độ im lặng rồi đóng cửa sổ app; lỗi `update_unsupported` (409, chạy từ mã nguồn), `update_not_available` (409), `update_download_failed`, `update_checksum_mismatch` (502). Mục Giới thiệu trong Cài đặt hiện phiên bản, thông báo GPL và link tới mã nguồn của tag `v<phiên bản>`; `/THIRD_PARTY_NOTICES.txt` (không cần token) là file giấy phép thư viện sinh lúc đóng gói.
+**Cập nhật và giới thiệu:** `GET /updates[?refresh=true]` trả `current`, `latest`, `available`, `page_url`, `notes`, `asset_name`, `error` (`network`, `no_release`, `no_installer`, `bad_version`, `disabled`, `http_<mã>`), `can_install` (chỉ bản đóng gói trên Windows; macOS chỉ báo bản mới qua `page_url`, asset `<updates.macos_asset_prefix><phiên bản>.dmg`) và `repo_url`; backend gọi GitHub Releases (`[updates]` trong config) một lần mỗi phiên, `refresh=true` gọi lại. `POST /updates/install` tải asset `ChessCoach-Setup-<phiên bản>.exe` của đúng repo đã cấu hình vào `<data_dir>/updates`, kiểm SHA-256 (`digest` của asset), chạy trình cài ở chế độ im lặng rồi đóng cửa sổ app; lỗi `update_unsupported` (409, chạy từ mã nguồn), `update_not_available` (409), `update_download_failed`, `update_checksum_mismatch` (502). Mục Giới thiệu trong Cài đặt hiện phiên bản, thông báo GPL và link tới mã nguồn của tag `v<phiên bản>`; `/THIRD_PARTY_NOTICES.txt` (không cần token) là file giấy phép thư viện sinh lúc đóng gói.
 
 **Công cụ (M3 và M12):** `GET /tools?lang=` trả schema 17 công cụ (`tools`), các mẫu câu lệnh (`prompts`: tên, tiêu đề, mô tả, tham số, văn bản có chỗ trống `{game_id}`; nguồn `backend/coach/prompts.{vi,en}.json`), bản rút gọn quy tắc (`instructions`) và `rules_version`; `GET /coach/rules?lang=` trả `rules_version`, `project_instructions`, `coach_rules` (bản đầy đủ; bản tiếng Anh làm cùng M12, tới lúc đó trả bản vi và `coach_rules_language: "vi"`) và `mcp_server` (mục `mcpServers` cho `claude_desktop_config.json`: `command`, `args`, `env` khi dữ liệu không ở chỗ mặc định; Cài đặt hiện mục này để người dùng chép). Nguồn quy tắc: `backend/coach/rules/*.md`, phiên bản đọc từ dòng đầu `[rules_version: N]` (test kiểm tra `project_instructions.vi.md` khớp mục 11 của `docs/coach-rules.md` và mọi file cùng phiên bản); `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
 
@@ -992,7 +993,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 }
 ```
 
-`benchmark.status`: `ok`, `missing` (chưa có bảng), `benchmark_mismatch`, `unsupported` (thể thức không có mức chuẩn hoặc `platform=all`), `no_rating` (chưa có Elo); khác `ok` thì `band` và mọi `skills[].benchmark` là `null`. Tham số sai trả `invalid_request`.
+`benchmark.status`: `ok`, `missing` (chưa có bảng), `benchmark_mismatch`, `unsupported` (thể thức không có mức chuẩn, hoặc `platform=all` mà cửa sổ ván trộn hai nền tảng hay có ván nhập tay: Elo hai nền tảng khác thang; `platform=all` mà mọi ván cùng một nền tảng thì so theo nền tảng đó, ghi ở `benchmark.platform`), `no_rating` (chưa có Elo); khác `ok` thì `band` và mọi `skills[].benchmark` là `null`. Tham số sai trả `invalid_request`.
 
 **`GET /games/{id}/chat-pack?lang=vi|en&depth=short|medium|deep&ply=N`**: gói dữ liệu để người dùng chép (hoặc tải file `.md`) rồi dán vào chat AI bất kỳ (claude.ai, ChatGPT, Gemini…), không cần MCP hay API key. `lang` và `depth` mặc định theo cài đặt (`coach_prefs.explain_depth`); có `ply` thì chỉ gói một nước.
 
@@ -1098,7 +1099,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 
 | Nguồn | Nội dung |
 | --- | --- |
-| `settings` (SQLite) | Username Chess.com/Lichess, ngôn ngữ (vi/en), chế độ hỏi đáp, bộ lọc puzzle, ngưỡng phân loại nước, trọng số kỹ năng, số phút ước tính mỗi puzzle, giới hạn chi phí M12 |
+| `settings` (SQLite) | Username Chess.com/Lichess, ngôn ngữ (vi/en), giao diện (dark/light/system), chế độ hỏi đáp, bộ lọc puzzle, ngưỡng phân loại nước, trọng số kỹ năng, số phút ước tính mỗi puzzle, giới hạn chi phí M12 |
 | Windows Credential Manager (`keyring`) | Token Lichess, API key của M12 |
 | `config.toml` cạnh file chạy | Giá trị kỹ thuật ít khi đổi: số luồng và Hash Stockfish, độ sâu đo chỉ số (phải trùng với bảng mức chuẩn), độ sâu biến hiển thị, ngân sách token của từng công cụ, chu kỳ đồng bộ |
 | `runtime.json` | Cổng và token hiện tại, do app ghi lúc khởi động, MCP server đọc |

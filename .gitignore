@@ -23,6 +23,7 @@ config.local.toml
 
 # Binary lớn: tải bằng `python -m tools.fetch_assets`
 assets/stockfish/*.exe
+assets/stockfish/stockfish
 
 # OS / editor
 .DS_Store

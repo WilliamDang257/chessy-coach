@@ -25,7 +25,7 @@ def _release(
     tag: str = "v0.2.0", *, name: str | None = None, url: str | None = None, digest: str | None = None
 ) -> dict[str, Any]:
     version = tag.removeprefix("v")
-    asset_name = name or f"{CFG.asset_prefix}{version}.exe"
+    asset_name = name or updates.asset_name(CFG, version)  # asset của hệ điều hành đang chạy test
     asset: dict[str, Any] = {
         "name": asset_name,
         "browser_download_url": url or f"https://github.com/{REPO}/releases/download/{tag}/{asset_name}",
@@ -46,8 +46,20 @@ def test_parse_version() -> None:
 def test_newer_release_is_available() -> None:
     info = updates.parse_release(_release("v0.10.0"), CFG, "0.9.1")
     assert info.available and info.latest == "0.10.0"
-    assert info.asset_name == f"{CFG.asset_prefix}0.10.0.exe"
+    assert info.asset_name == updates.asset_name(CFG, "0.10.0")
     assert "asset_url" not in info.public()
+
+
+def test_asset_name_per_platform() -> None:
+    assert updates.asset_name(CFG, "1.2.3", "win32") == f"{CFG.asset_prefix}1.2.3.exe"
+    assert updates.asset_name(CFG, "1.2.3", "darwin") == f"{CFG.macos_asset_prefix}1.2.3.dmg"
+
+
+def test_each_platform_picks_its_own_asset() -> None:
+    release = _release("v0.3.0", name=updates.asset_name(CFG, "0.3.0", "win32"))
+    assert updates.parse_release(release, CFG, "0.2.0", "win32").available
+    mac = updates.parse_release(release, CFG, "0.2.0", "darwin")  # bản macOS chưa đăng lên
+    assert not mac.available and mac.error == "no_installer"
 
 
 def test_same_or_older_release_not_available() -> None:

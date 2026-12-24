@@ -149,3 +149,25 @@ def test_load_shows_newer_version_page(monkeypatch: pytest.MonkeyPatch) -> None:
     window = Window()
     desktop._load(window, [thread])
     assert "bản ChessCoach mới hơn" in window.html and desktop.RELEASES_URL in window.html
+
+
+def test_data_dir_per_platform(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from backend.core import paths
+
+    monkeypatch.delenv("CHESSCOACH_DATA_DIR", raising=False)
+    monkeypatch.setattr(paths.Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setattr(paths.sys, "platform", "darwin")
+    assert paths.data_dir() == tmp_path / "Library" / "Application Support" / "ChessCoach"
+    monkeypatch.setattr(paths.sys, "platform", "win32")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    assert paths.data_dir() == tmp_path / "Local" / "ChessCoach"
+
+
+def test_engine_path_adds_exe_only_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend.core import config
+
+    engine = config.load_config().engine
+    monkeypatch.setattr(config.sys, "platform", "darwin")
+    assert engine.resolved_path().name == "stockfish"
+    monkeypatch.setattr(config.sys, "platform", "win32")
+    assert engine.resolved_path().name == "stockfish.exe"

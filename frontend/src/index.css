@@ -44,6 +44,18 @@
   --radius-lg: 12px;
   --control-h: 32px;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --board-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  --sidebar-border: #000;
+  --backdrop: rgba(6, 8, 10, 0.62);
+  --selection: rgba(47, 181, 160, 0.35);
+
+  /* Lỗi / phá hủy (chữ, nền nhạt, viền) */
+  --error-text: #ff8c7d;
+  --error-text-strong: #ffc2b9;
+  --danger-text: #ff9a8c;
+  --danger-hover: #ff6a57;
+  --error-soft: rgba(240, 83, 63, 0.12);
+  --error-line: rgba(240, 83, 63, 0.38);
 
   /* Phân loại nước: nghĩa cố định, không dùng cho trang trí */
   --blunder: #f0533f;
@@ -73,6 +85,50 @@
   color: var(--text);
   background: var(--bg);
 }
+
+/* Giao diện sáng ("Paper & Teal"): cùng token, chỉ đổi giá trị. Bàn cờ, màu thang chất lượng (--q-*) và
+   thanh eval giữ nguyên vì mang nghĩa (Trắng/Đen, tốt/kém). Màu phân loại nước sẫm hơn để đọc được trên nền trắng.
+   Bật bằng data-theme="light" trên <html> (lib/theme.ts). */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f3f4f6;
+  --sidebar: #e8eaed;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --surface-3: #e1e4e8;
+  --border: #d8dce1;
+  --border-strong: #b5bcc4;
+  --text: #1a1d21;
+  --text-muted: #555d66;
+  --text-faint: #7a828b;
+
+  --accent: #0f7d6f;
+  --accent-hover: #0b6a5e;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(15, 125, 111, 0.1);
+  --accent-line: rgba(15, 125, 111, 0.4);
+  --link: #0b6f63;
+
+  --shadow: 0 8px 28px rgba(20, 28, 36, 0.16);
+  --board-shadow: 0 4px 14px rgba(20, 28, 36, 0.22);
+  --sidebar-border: var(--border);
+  --backdrop: rgba(24, 30, 36, 0.4);
+  --selection: rgba(15, 125, 111, 0.22);
+
+  --error-text: #b42318;
+  --error-text-strong: #8a1c12;
+  --danger-text: #b42318;
+  --danger-hover: #c2321f;
+  --error-soft: rgba(214, 58, 38, 0.08);
+  --error-line: rgba(214, 58, 38, 0.35);
+
+  --blunder: #d63a26;
+  --mistake: #d36d14;
+  --inaccuracy: #a07c00;
+  --missed: #7b4fcf;
+  --ok: #3b8a2b;
+}
 * { box-sizing: border-box; }
 body { margin: 0; }
 h2 { font-size: var(--fs-xl); font-weight: 700; margin: 0 0 var(--sp-3); letter-spacing: -0.015em; line-height: 1.25; }
@@ -84,7 +140,7 @@ a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 2px; }
 code, pre { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.92em; }
 :not(pre) > code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
-::selection { background: rgba(47, 181, 160, 0.35); }
+::selection { background: var(--selection); }
 td, .tile-value, .score, .num { font-variant-numeric: tabular-nums; }
 
 /* Thanh cuộn mảnh, hợp nền tối */
@@ -108,10 +164,10 @@ button.primary, a.button.primary { background: var(--accent); color: var(--accen
 button.primary:hover:not(:disabled), a.button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 button.ghost, a.button.ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
 button.ghost:hover:not(:disabled), a.button.ghost:hover { background: var(--surface-2); border-color: transparent; color: var(--text); }
-button.danger { color: #ff9a8c; }
-button.danger:hover:not(:disabled) { background: rgba(240, 83, 63, 0.14); border-color: rgba(240, 83, 63, 0.45); }
+button.danger { color: var(--danger-text); }
+button.danger:hover:not(:disabled) { background: var(--error-soft); border-color: var(--error-line); }
 button.danger.solid { background: var(--blunder); border-color: var(--blunder); color: #fff; }
-button.danger.solid:hover:not(:disabled) { background: #ff6a57; }
+button.danger.solid:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
 button.sm, a.button.sm { min-height: 26px; padding: 3px 9px; font-size: var(--fs-xs); }
 /* Nút bật/tắt: trạng thái bật dùng nền nhấn nhạt */
 button.toggle[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--link); }
@@ -157,7 +213,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 /* --- Khung app: thanh bên + nội dung --------------------------------------------------------------------- */
 .app { display: grid; grid-template-columns: 216px 1fr; height: 100vh; overflow: hidden; }
-.sidebar { background: var(--sidebar); display: flex; flex-direction: column; padding: 14px 10px; gap: 14px; border-right: 1px solid #000; }
+.sidebar { background: var(--sidebar); display: flex; flex-direction: column; padding: 14px 10px; gap: 14px; border-right: 1px solid var(--sidebar-border); }
 .sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 10px; color: var(--text); text-decoration: none; }
 .brand-mark { font-size: 30px; line-height: 1; color: var(--accent); }
 .brand-name { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
@@ -183,10 +239,10 @@ main.fill { overflow: hidden; padding-bottom: 16px; }
 /* --- Chữ và trạng thái chung ---------------------------------------------------------------------------- */
 .muted { color: var(--text-muted); }
 .small { font-size: var(--fs-sm); }
-.error { color: #ff8c7d; }
+.error { color: var(--error-text); }
 .notice { color: var(--ok); }
 .ok { color: var(--ok); font-weight: 600; }
-.bad { color: #ff8c7d; font-weight: 600; }
+.bad { color: var(--error-text); font-weight: 600; }
 
 /* Thông báo dạng khối (p.notice / p.error): nền nhạt + viền, chữ thường để dễ đọc.
    notice = thông tin hoặc việc cần làm (teal), error = lỗi (đỏ). Dạng inline (span) chỉ đổi màu chữ. */
@@ -194,12 +250,12 @@ p.notice, p.error, ul.error {
   margin: 0 0 var(--sp-3); padding: 8px 12px; border: 1px solid; border-radius: var(--radius); font-size: var(--fs-sm); line-height: 1.45;
 }
 p.notice { background: var(--accent-soft); border-color: var(--accent-line); color: var(--text); }
-p.error, ul.error { background: rgba(240, 83, 63, 0.1); border-color: rgba(240, 83, 63, 0.38); color: #ffc2b9; }
+p.error, ul.error { background: var(--error-soft); border-color: var(--error-line); color: var(--error-text-strong); }
 ul.error { padding-left: 28px; }
 ul.error:empty { display: none; }
 p.error.banner, .banner {
-  margin: 0; padding: 9px 28px; border: none; border-radius: 0; border-bottom: 1px solid rgba(240, 83, 63, 0.38);
-  background: rgba(240, 83, 63, 0.12);
+  margin: 0; padding: 9px 28px; border: none; border-radius: 0; border-bottom: 1px solid var(--error-line);
+  background: var(--error-soft);
 }
 
 /* Banner bản cập nhật (teal, cùng chỗ với banner lỗi) */
@@ -216,7 +272,7 @@ p.error.banner, .banner {
 }
 .pill.status-running, .pill.status-pending { background: var(--accent-soft); color: var(--link); }
 .pill.status-running::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
-.pill.status-error, .pill.status-failed { background: rgba(240, 83, 63, 0.12); color: #ff8c7d; }
+.pill.status-error, .pill.status-failed { background: var(--error-soft); color: var(--error-text); }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
 .toolbar { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-4); }
@@ -249,6 +305,7 @@ tr.clickable:hover { background: var(--surface-2); }
 .chip.badge-blunder { background: var(--blunder); }
 .chip.badge-mistake { background: var(--mistake); color: #2a1503; }
 .chip.badge-missed_tactic { background: var(--missed); color: #1d0f36; }
+:root[data-theme='light'] .chip.badge-missed_tactic { color: #fff; }
 .pager { display: flex; gap: var(--sp-3); align-items: center; margin-top: var(--sp-3); }
 a.row-link { color: inherit; }
 /* Trạng thái rỗng: một câu giải thích + hành động tiếp theo */
@@ -272,13 +329,27 @@ a.row-link { color: inherit; }
 .nav-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 0 32px; }
 .nav-buttons button { font-size: 0.95rem; padding: 4px 0; background: var(--surface); color: var(--text-muted); }
 .nav-buttons button:hover:not(:disabled) { color: var(--text); }
+/* Biểu đồ tỷ lệ thắng dưới bàn cờ (trắng = phần của Trắng); bấm để nhảy tới nước. */
+.win-chart { position: relative; height: 48px; margin: 8px 0 0 32px; background: #2b2f34; border-radius: 4px; cursor: pointer; }
+.win-chart.disabled { cursor: default; opacity: 0.6; }
+.win-chart svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
+.win-area { fill: #f2f2f0; }
+.win-mid { stroke: var(--text-faint); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.win-hover { stroke: var(--text-faint); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.win-current { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.win-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+.win-dot.dot-blunder { background: var(--blunder); }
+.win-dot.dot-mistake { background: var(--mistake); }
+.win-dot.dot-inaccuracy { background: var(--inaccuracy); }
+.win-dot.dot-missed_tactic { background: var(--missed); }
+.win-tip { position: absolute; bottom: calc(100% + 4px); white-space: nowrap; font-size: var(--fs-xs); padding: 2px 6px; border-radius: 4px; background: var(--surface-3); color: var(--text); pointer-events: none; z-index: 2; }
 
 /* Trang ván: khung cố định theo chiều cao màn hình, bàn cờ luôn hiện, cột bên cuộn riêng. */
 .game-view { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .game-view .toolbar { flex: 0 0 auto; }
 .game-view .review { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
-/* Cao bàn = rộng cột − thanh eval (32px) + nút điều hướng (~56px); khung trang chiếm 100vh − ~90px (lề + toolbar). */
-.game-view .board-col { width: min(calc(100vh - 124px), calc(100vw - 216px - 56px - 24px - 340px)); min-width: 280px; overflow-y: auto; }
+/* Cao bàn = rộng cột − thanh eval (32px) + nút điều hướng (~56px) + biểu đồ tỷ lệ thắng (56px); khung trang chiếm 100vh − ~90px (lề + toolbar). */
+.game-view .board-col { width: min(calc(100vh - 180px), calc(100vw - 216px - 56px - 24px - 340px)); min-width: 280px; overflow-y: auto; }
 .game-view .side-col { max-width: 760px; min-height: 0; overflow-y: auto; padding-right: 6px; }
 @media (max-width: 960px) {
   main.fill { overflow-y: auto; }
@@ -320,7 +391,7 @@ a.row-link { color: inherit; }
 
 /* --- Hộp thoại -------------------------------------------------------------------------------------------- */
 .dialog-backdrop {
-  position: fixed; inset: 0; background: rgba(6, 8, 10, 0.62); backdrop-filter: blur(2px);
+  position: fixed; inset: 0; background: var(--backdrop); backdrop-filter: blur(2px);
   display: flex; align-items: center; justify-content: center; z-index: 10; padding: var(--sp-4); animation: fade-in 0.12s ease-out;
 }
 .dialog {
@@ -346,6 +417,13 @@ a.row-link { color: inherit; }
 .explain .layer h4 { margin: 12px 0 4px; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .explain .layer ul { margin: 0; padding-left: 18px; }
 .explain .explain-summary { font-weight: 650; }
+/* Ký hiệu nước trong biến: tô nổi, bấm để xem trên bàn. */
+button.san { all: unset; cursor: pointer; padding: 0 3px; border-radius: 4px; font-weight: 600; color: var(--link); background: var(--accent-soft); }
+button.san:hover { background: var(--accent-line); color: var(--text); }
+button.san:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.san.active { background: var(--accent); color: var(--accent-text); }
+span.san { font-weight: 600; }
+.line-preview { margin: 8px 0 0 32px; padding: 6px 8px; border-radius: 6px; background: var(--surface); font-size: var(--fs-sm); line-height: 1.8; }
 .explain .explain-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
 .coach .pack-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .mindset { font-size: 0.9em; margin: 0.2em 0 0.4em 1.2em; color: var(--text-muted); }
