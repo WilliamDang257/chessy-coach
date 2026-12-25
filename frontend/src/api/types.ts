@@ -138,6 +138,12 @@ export interface ImportResult {
   errors: { index: number; code: string; message: string }[]
 }
 
+export interface UiPrefs {
+  sidebar_collapsed: boolean
+  /** Cỡ bàn cờ trang ván so với cỡ lớn nhất vừa màn hình (0,5–1). */
+  board_scale: number
+}
+
 export interface Settings {
   language: 'vi' | 'en'
   theme: ThemePref
@@ -146,6 +152,7 @@ export interface Settings {
   has_lichess_token: boolean
   classification: { inaccuracy: number; mistake: number; blunder: number }
   coach_prefs: CoachPrefs
+  ui_prefs: UiPrefs
 }
 
 export interface SettingsUpdate {
@@ -155,6 +162,7 @@ export interface SettingsUpdate {
   lichess_username?: string
   lichess_token?: string
   coach_prefs?: Partial<CoachPrefs>
+  ui_prefs?: Partial<UiPrefs>
 }
 
 export interface SyncStatus {

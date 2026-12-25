@@ -8,6 +8,9 @@ export type WinPoint = { ply: number; label: string; white: Score | null; badge:
 
 const W = 1000
 const H = 100
+/** Mốc số nước dưới trục: chọn bước nhỏ nhất cho không quá MAX_TICKS mốc. */
+const TICK_STEPS = [2, 5, 10, 20, 50]
+const MAX_TICKS = 10
 
 /**
  * Biểu đồ xác suất thắng theo nước (góc nhìn Trắng; lật theo hướng bàn cờ như thanh đánh giá).
@@ -49,12 +52,20 @@ export function WinChart({
     return Math.round(ratio * total)
   }
 
-  const shown = hover
-  const tip = shown !== null ? points[shown] : null
-  const tipWhite = shown !== null ? Math.round(wp[shown]) : 0
-  const tipPct = shown !== null ? (shown / total) * 100 : 0
+  // Dòng chữ phía trên: nước đang rê chuột, không thì nước đang xem.
+  const at = Math.min(total, hover ?? ply)
+  const info = points[at]
+  const pct = (i: number) => (i / total) * 100
+  const moves = Math.ceil(total / 2)
+  const tickStep = TICK_STEPS.find((s) => moves / s <= MAX_TICKS) ?? TICK_STEPS[TICK_STEPS.length - 1]
+  const ticks = Array.from({ length: Math.floor(moves / tickStep) }, (_, i) => (i + 1) * tickStep).filter((n) => 2 * n - 1 <= total)
 
   return (
+    <div className="win-chart-box">
+    <p className="win-info">
+      {info.label && <strong>{info.label}</strong>} {t('game.winWhite', { pct: Math.round(wp[at]) })}
+      {info.badge && <span className={`badge-${info.badge}`}> {t(`class.${info.badge}`)}</span>}
+    </p>
     <div
       className={`win-chart ${disabled ? 'disabled' : ''}`}
       ref={ref}
@@ -72,7 +83,10 @@ export function WinChart({
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
         <path d={area} className="win-area" />
         <line x1={0} x2={W} y1={H / 2} y2={H / 2} className="win-mid" />
-        {shown !== null && <line x1={x(shown)} x2={x(shown)} y1={0} y2={H} className="win-hover" />}
+        {[25, 75].map((v) => (
+          <line key={v} x1={0} x2={W} y1={y(v)} y2={y(v)} className="win-grid" />
+        ))}
+        {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} className="win-hover" />}
         <line x1={x(ply)} x2={x(ply)} y1={0} y2={H} className="win-current" />
       </svg>
       {points.map((p, i) =>
@@ -80,16 +94,17 @@ export function WinChart({
           <span
             key={p.ply}
             className={`win-dot dot-${p.badge}`}
-            style={{ left: `${(i / total) * 100}%`, top: `${(y(wp[i]) / H) * 100}%` }}
+            style={{ left: `${pct(i)}%`, top: `${(y(wp[i]) / H) * 100}%` }}
           />
         ) : null,
       )}
-      {tip && (
-        <div className="win-tip" style={{ left: `${tipPct}%`, transform: `translateX(-${tipPct}%)` }}>
-          {tip.label} · {t('game.winWhite', { pct: tipWhite })}
-          {tip.badge && <> · {t(`class.${tip.badge}`)}</>}
-        </div>
-      )}
+      <span className="win-dot win-here" style={{ left: `${pct(ply)}%`, top: `${(y(wp[Math.min(total, ply)]) / H) * 100}%` }} />
+    </div>
+    <div className="win-axis" aria-hidden="true">
+      {ticks.map((n) => (
+        <span key={n} style={{ left: `${pct(2 * n - 1)}%` }}>{n}</span>
+      ))}
+    </div>
     </div>
   )
 }

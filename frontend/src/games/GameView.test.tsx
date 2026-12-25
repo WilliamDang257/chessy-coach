@@ -156,6 +156,18 @@ describe('GameView', () => {
     ).toBeInTheDocument()
   })
 
+  it('resizes the board with the keyboard without changing the move, and saves the size', async () => {
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue({} as Settings)
+    render(<GameView id={7} initialPly={2} />)
+    const handle = await screen.findByRole('separator', { name: /resize the board/ })
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+    expect(save).toHaveBeenCalledWith({ ui_prefs: { board_scale: 0.95 } })
+    expect(handle).toHaveAttribute('aria-valuenow', '95')
+    expect(screen.getByRole('slider', { name: /Win chance chart/ })).toHaveAttribute('aria-valuenow', '2')
+    fireEvent.doubleClick(handle)
+    expect(handle).toHaveAttribute('aria-valuenow', '100')
+  })
+
   it('shows a move from the explanation on the board and returns to the game', async () => {
     const explanation: Explanation = {
       game_id: 7,

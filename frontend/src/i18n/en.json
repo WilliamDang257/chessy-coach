@@ -5,6 +5,8 @@
     "engineMissing": "Stockfish not found: {{error}}. Game analysis is paused."
   },
   "nav": {
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
     "games": "Games",
     "goals": "Goals",
     "settings": "Settings",
@@ -94,6 +96,7 @@
     "errorLine": "Game {{index}}: {{message}}"
   },
   "game": {
+    "resizeBoard": "Drag to resize the board, double-click for automatic size",
     "back": "← Games",
     "gameId": "Game #{{id}}",
     "notAnalyzed": "This game has not been analysed yet.",

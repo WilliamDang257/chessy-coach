@@ -107,6 +107,14 @@ def test_settings_roundtrip_never_returns_token(client: TestClient) -> None:
     assert client.put("/api/settings", json={"language": "fr"}).status_code == 422
 
 
+def test_settings_ui_prefs(client: TestClient) -> None:
+    assert client.get("/api/settings").json()["ui_prefs"] == {"sidebar_collapsed": False, "board_scale": 1.0}
+    client.put("/api/settings", json={"ui_prefs": {"sidebar_collapsed": True}})
+    body = client.put("/api/settings", json={"ui_prefs": {"board_scale": 0.8}}).json()
+    assert body["ui_prefs"] == {"sidebar_collapsed": True, "board_scale": 0.8}
+    assert client.put("/api/settings", json={"ui_prefs": {"board_scale": 3}}).status_code == 422
+
+
 def test_settings_theme(client: TestClient) -> None:
     assert client.get("/api/settings").json()["theme"] == "dark"
     assert client.put("/api/settings", json={"theme": "light"}).json()["theme"] == "light"

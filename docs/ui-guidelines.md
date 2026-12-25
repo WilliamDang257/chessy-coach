@@ -55,6 +55,14 @@ Cài đặt → Giao diện: **Tối** (mặc định) · **Sáng** · **Theo h�
 
 **Thẻ.** `.card` (hoặc các class thẻ có sẵn): `h3` làm tiêu đề, một hành động chính nếu có. Trạng thái rỗng dùng `.empty`: một câu giải thích + nút đi tiếp.
 
+## Bố cục trang ván
+
+- Bàn cờ tự lấy cỡ lớn nhất vừa khung (chiều cao, chừa ≥ 340px cho cột bên). Vạch giữa bàn và cột bên (`board/BoardResizer.tsx`) thu nhỏ tới 50%, bấm đúp về tự động.
+- Dưới bàn chỉ có một hàng cao cố định (nút chuyển nước, biến đang xem). Nội dung khác đặt ở cột bên để bàn cờ không đổi cỡ.
+- Cột bên: engine và biểu đồ tỷ lệ thắng ghim ở trên; phần dưới cuộn, tách hai cột khi cột bên ≥ 700px (container query, không theo cỡ cửa sổ).
+- Menu thu gọn còn icon khi người dùng bấm, hoặc tự động khi cửa sổ ≤ 1180px. Độ rộng menu đọc từ `--sidebar-w`, không viết số trực tiếp.
+- Tùy chọn bố cục lưu ở `settings.ui_prefs` (`lib/uiPrefs.ts`), không dùng localStorage.
+
 ## Chữ trong giao diện
 
 - Câu ngắn, nói việc người dùng làm được ("Chưa có ván nào. Nhập username… hoặc nhập file PGN."), không nói lỗi kỹ thuật khi tránh được.

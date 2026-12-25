@@ -15,6 +15,7 @@ import { UpdateBanner } from './settings/Updates'
 import { TipsPage } from './tips/TipsPage'
 import { Icon } from './lib/icons'
 import { applyTheme } from './lib/theme'
+import { applyUiPrefs, saveUiPrefs, useUiPrefs } from './lib/uiPrefs'
 
 export type Route =
   | { page: 'games' }
@@ -72,6 +73,8 @@ function useHashRoute(): Route {
 export default function App() {
   const { t, i18n } = useTranslation()
   const route = useHashRoute()
+  const collapsed = useUiPrefs().sidebar_collapsed
+  const toggleLabel = t(collapsed ? 'nav.expand' : 'nav.collapse')
   const [health, setHealth] = useState<Health | null>(null)
   const [unauthorized, setUnauthorized] = useState(false)
 
@@ -81,6 +84,7 @@ export default function App() {
       (s) => {
         void i18n.changeLanguage(s.language)
         applyTheme(s.theme)
+        applyUiPrefs(s.ui_prefs)
       },
       (e: unknown) => {
         if (e instanceof ApiError && e.status === 401) setUnauthorized(true)
@@ -89,7 +93,7 @@ export default function App() {
   }, [i18n])
 
   return (
-    <div className="app">
+    <div className={collapsed ? 'app collapsed' : 'app'}>
       <aside className="sidebar">
         <a href="#/games" className="brand">
           <span className="brand-mark" aria-hidden="true">♞</span>
@@ -103,6 +107,16 @@ export default function App() {
             </a>
           ))}
         </nav>
+        <button
+          className="ghost sidebar-toggle"
+          aria-expanded={!collapsed}
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={() => saveUiPrefs({ sidebar_collapsed: !collapsed })}
+        >
+          <Icon name={collapsed ? 'expand' : 'collapse'} />
+          <span className="label">{toggleLabel}</span>
+        </button>
       </aside>
       <div className="content">
         {unauthorized && <p className="error banner">{t('app.unauthorized')}</p>}

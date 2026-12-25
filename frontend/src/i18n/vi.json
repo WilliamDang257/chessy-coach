@@ -5,6 +5,8 @@
     "engineMissing": "Không tìm thấy Stockfish: {{error}}. Phân tích ván tạm thời không chạy."
   },
   "nav": {
+    "collapse": "Thu gọn menu",
+    "expand": "Mở rộng menu",
     "games": "Ván cờ",
     "goals": "Mục tiêu",
     "settings": "Cài đặt",
@@ -94,6 +96,7 @@
     "errorLine": "Ván {{index}}: {{message}}"
   },
   "game": {
+    "resizeBoard": "Kéo để đổi cỡ bàn cờ, bấm đúp để về cỡ tự động",
     "back": "← Danh sách",
     "gameId": "Ván #{{id}}",
     "notAnalyzed": "Ván chưa được phân tích xong.",

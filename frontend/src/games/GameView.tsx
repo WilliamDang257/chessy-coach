@@ -8,6 +8,7 @@ import type { GameDetail, MoveNote, Mistake, MoveAnalysis, Score } from '../api/
 import { AnalysisPanel } from '../analysis/AnalysisPanel'
 import { ExplainPanel, MoveLine, type LinePick } from '../analysis/ExplainPanel'
 import { useLiveAnalysis } from '../analysis/useLiveAnalysis'
+import { BoardResizer } from '../board/BoardResizer'
 import { EvalBar } from '../board/EvalBar'
 import { WinChart, type WinPoint } from '../board/WinChart'
 import { BookmarkControl } from './BookmarkControl'
@@ -19,6 +20,7 @@ import { checkRetryMove, commentParams, fenAt, moveNumberLabel, playLine, uciSqu
 import { errorText } from '../lib/errors'
 import { analysisStatusText } from '../lib/status'
 import { Icon } from '../lib/icons'
+import { saveUiPrefs, useUiPrefs } from '../lib/uiPrefs'
 
 type Arrow = { startSquare: string; endSquare: string; color: string }
 type RetryFeedback = { kind: 'correct' | 'wrong'; san: string; uci: string; fen: string }
@@ -61,6 +63,10 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   const [ply, setPly] = useState(initialPly)
   const [flipped, setFlipped] = useState(false)
   const [live, setLive] = useState(false)
+  /** Cỡ bàn trong lúc kéo; thả ra thì lưu vào cài đặt. */
+  const savedScale = useUiPrefs().board_scale
+  const [dragScale, setDragScale] = useState<number | null>(null)
+  const boardScale = dragScale ?? savedScale
   const [retry, setRetry] = useState<Retry | null>(null)
   const [notes, setNotes] = useState<Map<number, MoveNote>>(new Map())
   /** Nước đang xem trong một biến của phần giải thích (gắn với `ply`; đổi nước là thoát). */
@@ -219,14 +225,22 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
   const moveListRef = useRef<HTMLOListElement>(null)
   useEffect(() => {
     const list = moveListRef.current
-    const item = list?.querySelector<HTMLElement>('.move.current')
-    if (!list || !item) {
-      if (list && ply === 0) list.scrollTop = 0
-      return
+    if (!list) return
+    const reveal = () => {
+      const item = list.querySelector<HTMLElement>('.move.current')
+      if (!item) {
+        if (ply === 0) list.scrollTop = 0
+        return
+      }
+      const top = item.offsetTop - list.offsetTop
+      if (top < list.scrollTop) list.scrollTop = top - 6
+      else if (top + item.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + item.offsetHeight - list.clientHeight + 6
     }
-    const top = item.offsetTop - list.offsetTop
-    if (top < list.scrollTop) list.scrollTop = top - 6
-    else if (top + item.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + item.offsetHeight - list.clientHeight + 6
+    reveal()
+    // Danh sách đổi chiều cao (bật engine, đổi cỡ cửa sổ) cũng phải thấy nước đang xem.
+    const observer = new ResizeObserver(reveal)
+    observer.observe(list)
+    return () => observer.disconnect()
   }, [ply, hasBoard])
 
   if (error) return <p className="error">{error}</p>
@@ -302,7 +316,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
       </div>
 
       <div className="review">
-        <div className="board-col">
+        <div className="board-col" style={{ '--board-scale': boardScale } as React.CSSProperties}>
           <div className="board-wrap">
             <EvalBar score={evalScore} orientation={orientation} />
             <div className="board" ref={boardRef}>
@@ -322,6 +336,7 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               />
             </div>
           </div>
+          <div className="board-controls">
           <div className="nav-buttons">
             <button aria-label={t('game.start')} disabled={!!retry} onClick={() => setPly(0)}>⏮</button>
             <button aria-label={t('game.prevMove')} disabled={!!retry} onClick={() => step(-1)}>◀</button>
@@ -341,10 +356,20 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               <button className="sm" onClick={() => setLinePick(null)}>{t('game.backToGame')}</button>
             </div>
           )}
-          {live && <AnalysisPanel state={liveState} />}
+          </div>
         </div>
+        <BoardResizer
+          scale={boardScale}
+          onChange={setDragScale}
+          onCommit={(scale) => {
+            setDragScale(null)
+            saveUiPrefs({ board_scale: scale })
+          }}
+        />
 
         <div className="side-col">
+          <div className="side-head">
+          {live && <AnalysisPanel state={liveState} />}
           {game.analysis.length > 0 && (
             <WinChart
               points={winPoints}
@@ -354,6 +379,9 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               onSelect={setPly}
             />
           )}
+          </div>
+          <div className="side-body">
+          <div className="side-main">
           {game.analysis_status === 'none' && <p className="muted">{t('game.queuing')}</p>}
           {game.analysis_status !== 'done' && game.analysis_status !== 'none' && (
             <p className="muted">
@@ -404,6 +432,8 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
             />
           )}
 
+          </div>
+          <div className="side-moves">
           <ol className="move-list" ref={moveListRef}>
             {game.moves.map((m) => {
               const a = byPly.get(m.ply)
@@ -454,6 +484,8 @@ export function GameView({ id, initialPly = 0 }: { id: number; initialPly?: numb
               setPly(Math.min(p, total))
             }}
           />
+          </div>
+          </div>
         </div>
       </div>
     </div>

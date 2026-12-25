@@ -418,6 +418,14 @@ class CoachPrefsBody(BaseModel):
     tone: Literal["direct", "encouraging"] | None = None
 
 
+class UiPrefsBody(BaseModel):
+    sidebar_collapsed: bool | None = None
+    board_scale: float | None = Field(default=None, ge=0.5, le=1)  # so với cỡ lớn nhất vừa màn hình
+
+
+UI_PREFS_DEFAULT = {"sidebar_collapsed": False, "board_scale": 1.0}
+
+
 class SettingsBody(BaseModel):
     language: Literal["vi", "en"] | None = None
     theme: Literal["dark", "light", "system"] | None = None
@@ -425,6 +433,7 @@ class SettingsBody(BaseModel):
     lichess_username: str | None = Field(default=None, max_length=50)
     lichess_token: str | None = Field(default=None, max_length=200)  # "" = xóa
     coach_prefs: CoachPrefsBody | None = None
+    ui_prefs: UiPrefsBody | None = None
 
 
 def _setting(ctx: AppContext, key: str, default: Any) -> Any:
@@ -453,6 +462,7 @@ def _settings_view(ctx: AppContext) -> dict[str, Any]:
         "has_lichess_token": ctx.has_lichess_token(),
         "classification": {"inaccuracy": c.inaccuracy, "mistake": c.mistake, "blunder": c.blunder},
         "coach_prefs": {k: v for k, v in coach_prefs(ctx.conn, ctx.cfg).items() if k != "language"},
+        "ui_prefs": {**UI_PREFS_DEFAULT, **_setting(ctx, "ui_prefs", {})},
     }
 
 
@@ -485,6 +495,10 @@ async def put_settings(ctx: Ctx, body: SettingsBody) -> dict[str, Any]:
         stored = _setting(ctx, "coach_prefs", {})
         stored.update(body.coach_prefs.model_dump(exclude_none=True))
         _set_setting(ctx, "coach_prefs", stored)
+    if body.ui_prefs is not None:
+        ui_prefs = _setting(ctx, "ui_prefs", {})
+        ui_prefs.update(body.ui_prefs.model_dump(exclude_none=True))
+        _set_setting(ctx, "ui_prefs", ui_prefs)
     for platform, value in (("chesscom", body.chesscom_username), ("lichess", body.lichess_username)):
         if value is not None:
             ctx.sync.set_username(platform, value)

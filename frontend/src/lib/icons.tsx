@@ -10,6 +10,8 @@ const PATHS: Record<string, string[]> = {
   tips: ['M9 18h6', 'M10 21h4', 'M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z'],
   settings: ['M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3', 'M1 14h6M9 8h6M17 16h6'],
   back: ['M15 18l-6-6l6-6'],
+  collapse: ['M4 4h16v16H4z', 'M9 4v16', 'M16 9l-3 3l3 3'],
+  expand: ['M4 4h16v16H4z', 'M9 4v16', 'M13 9l3 3l-3 3'],
   flip: ['M7 4v16', 'M3 8l4-4l4 4', 'M17 20V4', 'M13 16l4 4l4-4'],
   engine: ['M4 19h16', 'M4 15l4-5l4 3l5-7l3 4'],
   refresh: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 4v7h-7'],
