@@ -43,6 +43,9 @@ STATUS_EVERY_S = 5
 UPDATE_CLOSE_DELAY_S = 1.0
 RELEASES_URL = f"https://github.com/{get_config().updates.repo}/releases/latest"
 CLAUDE_URL = "https://claude.ai/new"
+CLAUDE_HOST = "claude.ai"
+# Popup đăng nhập (SSO) của claude.ai: phải mở trong app để trả kết quả về trang qua ``window.opener``.
+LOGIN_POPUP_HOSTS = frozenset({"accounts.google.com", "appleid.apple.com"})
 CLAUDE_TITLE = "Claude — ChessCoach"
 CLAUDE_WIDTH = 600
 CLAUDE_MIN_SIZE = (420, 480)
@@ -309,6 +312,42 @@ class DesktopApi:
                 log.warning("main_window_restore_failed")
 
 
+def _is_login_popup(source: str, target: str) -> bool:
+    """Trang claude.ai mở popup đăng nhập của Google/Apple (chỉ https, đúng tên miền)."""
+    src, dst = urlsplit(source), urlsplit(target)
+    return (
+        src.scheme == dst.scheme == "https"
+        and src.hostname == CLAUDE_HOST
+        and dst.hostname in LOGIN_POPUP_HOSTS
+    )
+
+
+def _keep_login_popups(edge_chrome: Any) -> None:
+    """pywebview đưa mọi popup sang trình duyệt mặc định, làm đứt đăng nhập Google của claude.ai (trang
+    trắng ``accounts.google.com/gsi/transform``). Popup đăng nhập thì để WebView2 tự mở cửa sổ (chung cookie,
+    còn ``window.opener``); link khác vẫn sang trình duyệt."""
+    original = edge_chrome.on_new_window_request
+
+    def on_new_window_request(self: Any, sender: Any, args: Any) -> None:
+        if _is_login_popup(str(sender.Source), str(args.get_Uri())):
+            return  # không đặt Handled: WebView2 mở popup mặc định
+        original(self, sender, args)
+
+    edge_chrome.on_new_window_request = on_new_window_request
+
+
+def _install_login_popups() -> None:
+    """Gọi sau khi pywebview đã khởi động, trước khi mở khung chat (cửa sổ tạo sau mới nhận)."""
+    if sys.platform != "win32":
+        return
+    try:
+        from webview.platforms.edgechromium import EdgeChrome
+
+        _keep_login_popups(EdgeChrome)
+    except Exception:  # thiếu thì chỉ mất đăng nhập qua popup, app vẫn chạy
+        log.exception("login_popup_patch_failed")
+
+
 def _close_for_update(window: object) -> None:
     """Trình cài bản mới đã chạy: đóng cửa sổ (dừng server và Stockfish) để trình cài thay file."""
     EXIT_FOR_UPDATE.wait()
@@ -327,6 +366,7 @@ def _load(window: object, threads: list[ServerThread]) -> None:
         except Exception:  # cửa sổ đang đóng: bỏ qua, vòng chờ tự kết thúc
             log.warning("waiting_page_failed")
 
+    _install_login_popups()
     thread = threads[-1]
     for _ in range(3):
         if thread.wait_ready(STARTUP_TIMEOUT_S, on_wait) and thread.url:

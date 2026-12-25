@@ -135,6 +135,8 @@ async def test_serve_refuses_db_from_newer_app(data_dir: Path) -> None:
 
 def test_load_shows_newer_version_page(monkeypatch: pytest.MonkeyPatch) -> None:
     from backend import desktop
+
+    monkeypatch.setattr(desktop, "_install_login_popups", lambda: None)
     from backend.db.database import SchemaTooNew
 
     class Window:
@@ -319,6 +321,38 @@ def test_close_claude_destroys_open_window() -> None:
     desktop_api.open_claude()
     desktop_api.close_claude()
     assert webview.windows[0].calls == ["destroy"]
+
+
+@pytest.mark.parametrize(
+    ("source", "target", "in_app"),
+    [
+        ("https://claude.ai/login", "https://accounts.google.com/gsi/select?x=1", True),
+        ("https://claude.ai/login", "https://appleid.apple.com/auth/authorize", True),
+        ("https://claude.ai/new", "https://example.com/", False),
+        ("https://claude.ai/login", "https://accounts.google.com.evil.example/", False),
+        ("https://claude.ai/login", "http://accounts.google.com/", False),
+        ("https://evil.example/", "https://accounts.google.com/", False),
+    ],
+)
+def test_only_login_popups_stay_in_app(source: str, target: str, in_app: bool) -> None:
+    from backend.desktop import _keep_login_popups
+
+    external: list[str] = []
+
+    class Edge:
+        def on_new_window_request(self, sender: object, args: _Args) -> None:
+            external.append(args.get_Uri())
+
+    class _Sender:
+        Source = source
+
+    class _Args:
+        def get_Uri(self) -> str:
+            return target
+
+    _keep_login_popups(Edge)
+    Edge().on_new_window_request(_Sender(), _Args())
+    assert external == ([] if in_app else [target])
 
 
 def test_desktop_api_exposes_only_public_methods() -> None:
