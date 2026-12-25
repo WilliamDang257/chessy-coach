@@ -3,8 +3,8 @@
 Mọi lời gọi ``/api`` phải có token (header ``Authorization: Bearer`` hoặc cookie ``cc_token``).
 Cửa sổ app nhận cookie qua ``/auth?token=...`` lúc mở; MCP server dùng header.
 
-Handler đều là ``async def`` để mọi truy vấn SQLite chạy trên luồng của event loop (một kết nối,
-không tranh chấp transaction giữa các luồng). Truy vấn ở đây đều ngắn.
+Handler đều là ``async def``: truy vấn ngắn và lệnh ghi chạy trên luồng của event loop với ``ctx.conn`` (một
+kết nối, không tranh chấp transaction giữa các luồng). Truy vấn nặng đi qua ``ctx.db`` (backend/db/access.py).
 """
 
 from __future__ import annotations

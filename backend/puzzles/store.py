@@ -7,7 +7,6 @@ OpeningTags. ``FEN`` là thế cờ trước nước đầu của đối phươn
 from __future__ import annotations
 
 import csv
-import json
 import sqlite3
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
@@ -22,7 +21,6 @@ from backend.db.database import utcnow
 from backend.puzzles.glicko2 import Rating, update
 from backend.puzzles.themes import OVERALL, group_of, groups_of
 
-STATE_KEY = "puzzle_store"  # settings: {"count", "imported_at", "source"}
 _HEADER = "PuzzleId"
 
 
@@ -113,7 +111,7 @@ def import_rows(
     on_batch: Callable[[int], None] | None = None,
     cancelled: Callable[[], bool] | None = None,
 ) -> int:
-    """Nạp toàn bộ ``rows``; trả về số puzzle. Lưu trạng thái kho vào ``settings`` khi xong."""
+    """Nạp toàn bộ ``rows``; trả về số puzzle. Lưu trạng thái kho khi xong."""
     done = 0
     replace = bool(conn.execute("SELECT EXISTS (SELECT 1 FROM puzzles)").fetchone()[0])
     batch: list[PuzzleRow] = []
@@ -137,23 +135,20 @@ def import_rows(
 
 
 def save_state(conn: sqlite3.Connection, source: str) -> dict[str, Any]:
-    """Ghi trạng thái kho (số bài, lúc nạp, nguồn) vào ``settings``: kho được coi là đã nạp xong."""
+    """Ghi trạng thái kho (số bài, lúc nạp, nguồn): kho được coi là đã nạp xong."""
     total = int(conn.execute("SELECT COUNT(*) FROM puzzles").fetchone()[0])
     state = {"count": total, "imported_at": utcnow(), "source": source}
     conn.execute(
-        "INSERT INTO settings (key, value) VALUES (?, ?)"
-        " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-        (STATE_KEY, json.dumps(state)),
+        "INSERT OR REPLACE INTO store_state (id, count, imported_at, source)"
+        " VALUES (1, :count, :imported_at, :source)",
+        state,
     )
     return state
 
 
 def store_state(conn: sqlite3.Connection) -> dict[str, Any] | None:
-    row = conn.execute("SELECT value FROM settings WHERE key = ?", (STATE_KEY,)).fetchone()
-    if row is None:
-        return None
-    state: dict[str, Any] = json.loads(row["value"])
-    return state
+    row = conn.execute("SELECT count, imported_at, source FROM store_state").fetchone()
+    return None if row is None else dict(row)
 
 
 # --- Elo puzzle theo nhóm chủ đề ----------------------------------------------------------------------------

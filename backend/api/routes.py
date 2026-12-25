@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 import logging
+import sqlite3
 from dataclasses import asdict
 from datetime import date
 from typing import Annotated, Any, Literal
@@ -22,7 +22,8 @@ from backend.coach.rules import coach_rules, project_instructions, prompt_list, 
 from backend.context import AppContext
 from backend.core import updates
 from backend.core.paths import mcp_launch
-from backend.db.database import connect, schema_version, utcnow
+from backend.core.settings_store import get_setting, set_setting
+from backend.db.database import schema_version, utcnow
 from backend.engine.digest import get_digest
 from backend.engine.service import USER_PRIORITY
 from backend.goals import plan as plans
@@ -160,13 +161,15 @@ async def games(
     exclude_time_class: Annotated[list[TimeClass] | None, Query()] = None,
     bookmarked: bool = False,
 ) -> dict[str, Any]:
-    result = list_games(
-        ctx.conn,
-        limit=limit,
-        offset=offset,
-        platform=platform,
-        exclude_time_classes=exclude_time_class or (),
-        bookmarked=bookmarked,
+    result = await ctx.db.read(
+        lambda conn: list_games(
+            conn,
+            limit=limit,
+            offset=offset,
+            platform=platform,
+            exclude_time_classes=exclude_time_class or (),
+            bookmarked=bookmarked,
+        )
     )
     for g in result["items"]:
         g["analysis_progress"] = _progress(ctx, g)
@@ -180,7 +183,7 @@ def _progress(ctx: AppContext, g: dict[str, Any]) -> dict[str, Any] | None:
 
 @router.get("/games/{game_id}")
 async def game(ctx: Ctx, game_id: int) -> dict[str, Any]:
-    detail = game_detail(ctx.conn, game_id)
+    detail = await ctx.db.read(lambda conn: game_detail(conn, game_id))
     if detail is None:
         raise AppError("game_not_found", f"Không có ván #{game_id}", status=404)
     detail["analysis_progress"] = _progress(ctx, detail)
@@ -286,7 +289,9 @@ async def move_notes_summary(
     games: Literal["30", "100", "all"] | None = None,
 ) -> dict[str, Any]:
     size = ctx.cfg.profile.default_games if games is None else (1_000_000 if games == "all" else int(games))
-    return move_notes.summary(ctx.conn, ctx.cfg, platform=platform, time_class=time_class, size=size)
+    return await ctx.db.read(
+        lambda conn: move_notes.summary(conn, ctx.cfg, platform=platform, time_class=time_class, size=size)
+    )
 
 
 @router.get("/games/{game_id}/mistakes")
@@ -436,33 +441,20 @@ class SettingsBody(BaseModel):
     ui_prefs: UiPrefsBody | None = None
 
 
-def _setting(ctx: AppContext, key: str, default: Any) -> Any:
-    row = ctx.conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
-    return json.loads(row["value"]) if row else default
-
-
-def _set_setting(ctx: AppContext, key: str, value: Any) -> None:
-    ctx.conn.execute(
-        "INSERT INTO settings (key, value) VALUES (?, ?)"
-        " ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-        (key, json.dumps(value)),
-    )
-
-
 def _settings_view(ctx: AppContext) -> dict[str, Any]:
     users = {
         r["platform"]: r["username"] for r in ctx.conn.execute("SELECT platform, username FROM sync_state")
     }
     c = ctx.cfg.classification
     return {
-        "language": _setting(ctx, "language", "vi"),
-        "theme": _setting(ctx, "theme", "dark"),
+        "language": get_setting(ctx.conn, "language", "vi"),
+        "theme": get_setting(ctx.conn, "theme", "dark"),
         "chesscom_username": users.get("chesscom"),
         "lichess_username": users.get("lichess"),
         "has_lichess_token": ctx.has_lichess_token(),
         "classification": {"inaccuracy": c.inaccuracy, "mistake": c.mistake, "blunder": c.blunder},
         "coach_prefs": {k: v for k, v in coach_prefs(ctx.conn, ctx.cfg).items() if k != "language"},
-        "ui_prefs": {**UI_PREFS_DEFAULT, **_setting(ctx, "ui_prefs", {})},
+        "ui_prefs": {**UI_PREFS_DEFAULT, **get_setting(ctx.conn, "ui_prefs", {})},
     }
 
 
@@ -488,17 +480,17 @@ async def get_benchmarks(
 @router.put("/settings")
 async def put_settings(ctx: Ctx, body: SettingsBody) -> dict[str, Any]:
     if body.language is not None:
-        _set_setting(ctx, "language", body.language)
+        set_setting(ctx.conn, "language", body.language)
     if body.theme is not None:
-        _set_setting(ctx, "theme", body.theme)
+        set_setting(ctx.conn, "theme", body.theme)
     if body.coach_prefs is not None:
-        stored = _setting(ctx, "coach_prefs", {})
+        stored = get_setting(ctx.conn, "coach_prefs", {})
         stored.update(body.coach_prefs.model_dump(exclude_none=True))
-        _set_setting(ctx, "coach_prefs", stored)
+        set_setting(ctx.conn, "coach_prefs", stored)
     if body.ui_prefs is not None:
-        ui_prefs = _setting(ctx, "ui_prefs", {})
+        ui_prefs = get_setting(ctx.conn, "ui_prefs", {})
         ui_prefs.update(body.ui_prefs.model_dump(exclude_none=True))
-        _set_setting(ctx, "ui_prefs", ui_prefs)
+        set_setting(ctx.conn, "ui_prefs", ui_prefs)
     for platform, value in (("chesscom", body.chesscom_username), ("lichess", body.lichess_username)):
         if value is not None:
             ctx.sync.set_username(platform, value)
@@ -532,7 +524,10 @@ async def create_goal(ctx: Ctx, body: GoalBody) -> dict[str, Any]:
 
 @router.get("/goals/{goal_id}/gap")
 async def goal_gap(ctx: Ctx, goal_id: int) -> dict[str, Any]:
-    return goals_service.goal_gap(ctx.conn, ctx.cfg, goal_id, engine_version=ctx.engine_bg.version)
+    version = ctx.engine_bg.version
+    return await ctx.db.read(
+        lambda conn: goals_service.goal_gap(conn, ctx.cfg, goal_id, engine_version=version)
+    )
 
 
 @router.delete("/goals/{goal_id}")
@@ -558,16 +553,22 @@ class PlanBody(BaseModel):
 @router.get("/goals/{goal_id}/plan")
 async def goal_plan(ctx: Ctx, goal_id: int, week: date | None = None) -> dict[str, Any]:
     """Trọng tâm tuần; tuần hiện tại chưa có thì tạo từ kế hoạch tuần trước hoặc bộ chọn quy tắc."""
-    plan = plans.current_plan(
-        ctx.conn, ctx.cfg, goal_id, engine_version=ctx.engine_bg.version, week_start=week, create=week is None
+    version = ctx.engine_bg.version
+    plan = await ctx.db.write(
+        lambda conn: plans.current_plan(
+            conn, ctx.cfg, goal_id, engine_version=version, week_start=week, create=week is None
+        )
     )
     return {"plan": plan}
 
 
 @router.get("/goals/{goal_id}/plan/proposal")
 async def goal_plan_proposal(ctx: Ctx, goal_id: int) -> dict[str, Any]:
-    return plans.propose(
-        ctx.conn, ctx.cfg, goal_id, engine_version=ctx.engine_bg.version, week_start=plans.this_week()
+    version = ctx.engine_bg.version
+    return await ctx.db.read(
+        lambda conn: plans.propose(
+            conn, ctx.cfg, goal_id, engine_version=version, week_start=plans.this_week()
+        )
     )
 
 
@@ -582,30 +583,41 @@ async def save_goal_plan(ctx: Ctx, goal_id: int, body: PlanBody) -> dict[str, An
 async def goal_progress(
     ctx: Ctx, goal_id: int, period: Literal["week", "month", "all"] = "week"
 ) -> dict[str, Any]:
-    return plans.progress(ctx.conn, ctx.cfg, goal_id, period=period, engine_version=ctx.engine_bg.version)
+    version = ctx.engine_bg.version
+    return await ctx.db.read(
+        lambda conn: plans.progress(conn, ctx.cfg, goal_id, period=period, engine_version=version)
+    )
 
 
 @router.get("/improve")
 async def improve(ctx: Ctx, goal_id: int | None = None) -> dict[str, Any]:
     """Trang Cải thiện: điểm yếu xếp hạng, trọng tâm tuần, thẻ ôn đến hạn, nút repertoire yếu."""
-    goals = goals_service.active_goals(ctx.conn, ctx.cfg)
-    goal = next((g for g in goals if goal_id is None or g["goal_id"] == goal_id), None)
-    due = cards.due_cards(ctx.conn, limit=0)
-    out: dict[str, Any] = {
-        "goal": goal,
-        "weaknesses": None,
-        "plan": None,
-        "review": {k: due[k] for k in ("due_count", "total", "next_due")},
-        "repertoire_weak": repertoire_mod.list_nodes(ctx.conn, weak_only=True),
-        "puzzles_imported": puzzle_store.store_state(ctx.conn) is not None,
-        "mindset": mindset_profile.profile(ctx.conn, ctx.cfg),
-    }
-    if goal is not None:
-        version = ctx.engine_bg.version
-        out["weaknesses"] = plans.weaknesses(
-            ctx.conn, ctx.cfg, goal["goal_id"], engine_version=version, limit=ctx.cfg.plan.improve_weaknesses
+    version = ctx.engine_bg.version
+
+    def compute(conn: sqlite3.Connection) -> dict[str, Any]:
+        goals = goals_service.active_goals(conn, ctx.cfg)
+        goal = next((g for g in goals if goal_id is None or g["goal_id"] == goal_id), None)
+        due = cards.due_cards(conn, limit=0)
+        return {
+            "goal": goal,
+            "weaknesses": None
+            if goal is None
+            else plans.weaknesses(
+                conn, ctx.cfg, goal["goal_id"], engine_version=version, limit=ctx.cfg.plan.improve_weaknesses
+            ),
+            "plan": None,
+            "review": {k: due[k] for k in ("due_count", "total", "next_due")},
+            "repertoire_weak": repertoire_mod.list_nodes(conn, weak_only=True),
+            "puzzles_imported": puzzle_store.store_state(conn) is not None,
+            "mindset": mindset_profile.profile(conn, ctx.cfg),
+        }
+
+    out = await ctx.db.read(compute)
+    if out["goal"] is not None:
+        found = int(out["goal"]["goal_id"])
+        out["plan"] = await ctx.db.write(
+            lambda conn: plans.current_plan(conn, ctx.cfg, found, engine_version=version)
         )
-        out["plan"] = plans.current_plan(ctx.conn, ctx.cfg, goal["goal_id"], engine_version=version)
     return out
 
 
@@ -661,7 +673,7 @@ async def puzzles(
     if not (puzzle_store.store_state(ctx.conn) or {}).get("count"):
         raise AppError("puzzles_not_imported", "Kho puzzle chưa được nạp")
     f = puzzle_store.PuzzleFilter(_csv(themes), _csv(exclude), rating_min, rating_max, count)
-    return puzzle_store.select_puzzles(ctx.conn, ctx.cfg.puzzles, f)
+    return await ctx.db.read(lambda conn: puzzle_store.select_puzzles(conn, ctx.cfg.puzzles, f))
 
 
 @router.post("/puzzles/{puzzle_id}/attempt")
@@ -684,13 +696,13 @@ class RepertoireStatusIn(BaseModel):
 @router.get("/repertoire")
 async def repertoire(ctx: Ctx, weak: bool = False) -> list[dict[str, Any]]:
     """Repertoire suy ra từ ván; ``weak=true``: chỉ các nước quen dùng mà engine đánh giá yếu."""
-    return repertoire_mod.list_nodes(ctx.conn, weak_only=weak)
+    return await ctx.db.read(lambda conn: repertoire_mod.list_nodes(conn, weak_only=weak))
 
 
 @router.post("/repertoire/rebuild")
 async def repertoire_rebuild(ctx: Ctx) -> dict[str, Any]:
     await ctx.repertoire.refresh()
-    return {"nodes": len(repertoire_mod.list_nodes(ctx.conn))}
+    return {"nodes": len(await ctx.db.read(repertoire_mod.list_nodes))}
 
 
 @router.put("/repertoire/{node_id}")
@@ -719,7 +731,8 @@ async def training_due(
     limit: Annotated[int | None, Query(ge=1, le=100)] = None,
     kind: Literal["mistake", "opening", "puzzle"] | None = None,
 ) -> dict[str, Any]:
-    return cards.due_cards(ctx.conn, limit=limit or ctx.cfg.review.due_limit, kind=kind)
+    count = limit or ctx.cfg.review.due_limit
+    return await ctx.db.read(lambda conn: cards.due_cards(conn, limit=count, kind=kind))
 
 
 @router.post("/training/cards")
@@ -765,25 +778,19 @@ async def profile_view(
     time_class: Literal["blitz", "rapid", "classical"] | None = None,
     games: Literal["30", "100", "all"] | None = None,
 ) -> dict[str, Any]:
-    """Trang Hồ sơ; tính trong thread với kết nối riêng (WAL) để không chặn các request khác."""
+    """Trang Hồ sơ."""
     window = None if games is None else (0 if games == "all" else int(games))
     bench = goals_service.benchmarks(ctx.cfg, ctx.engine_bg.version)
-
-    def compute() -> dict[str, Any]:
-        conn = connect(ctx.data_dir / "chesscoach.db")
-        try:
-            return profile_overview(
-                conn, ctx.cfg, bench, platform=platform, time_class=time_class, games=window
-            )
-        finally:
-            conn.close()
-
-    return await asyncio.to_thread(compute)
+    return await ctx.db.read(
+        lambda conn: profile_overview(
+            conn, ctx.cfg, bench, platform=platform, time_class=time_class, games=window
+        )
+    )
 
 
 @router.get("/mindset/profile")
 async def mindset_profile_view(ctx: Ctx) -> dict[str, Any]:
-    return mindset_profile.profile(ctx.conn, ctx.cfg)
+    return await ctx.db.read(lambda conn: mindset_profile.profile(conn, ctx.cfg))
 
 
 @router.post("/training/{card_id}/answer")

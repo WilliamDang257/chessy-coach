@@ -17,6 +17,7 @@ from backend import __version__  # noqa: E402
 datas = [
     (str(ROOT / "backend" / "ui"), "backend/ui"),
     (str(ROOT / "backend" / "db" / "migrations"), "backend/db/migrations"),
+    (str(ROOT / "backend" / "db" / "store_migrations"), "backend/db/store_migrations"),
     (str(ROOT / "backend" / "core" / "default_config.toml"), "backend/core"),
     (str(ROOT / "backend" / "coach" / "rules"), "backend/coach/rules"),
     (str(ROOT / "assets" / "chess-openings"), "assets/chess-openings"),
@@ -37,6 +38,8 @@ hiddenimports = (
     collect_submodules("backend", filter=lambda name: not name.startswith("backend.tests"))
     + collect_submodules("uvicorn")  # uvicorn chọn loop/protocol bằng importlib
     + collect_submodules("keyring.backends")
+    # Chat trong app nạp SDK bằng importlib khi người dùng hỏi (backend/coach/llm/providers.py).
+    + ["anthropic", "openai", "google.genai"]
 )
 
 a = Analysis(
@@ -70,7 +73,8 @@ m = Analysis(
     # mcp.cli cần typer (tùy chọn, không dùng): bỏ qua khi gom module.
     hiddenimports=collect_submodules("mcp", filter=lambda name: not name.startswith("mcp.cli"))
     + collect_submodules("mcp_server"),
-    excludes=["backend.tests", "pytest", "_pytest", "mypy", "ruff", "tkinter", "webview", "mcp.cli", "typer"],
+    excludes=["backend.tests", "pytest", "_pytest", "mypy", "ruff", "tkinter", "webview", "mcp.cli", "typer",
+              "anthropic", "openai", "google.genai"],
     noarchive=False,
 )
 mcp_exe = EXE(

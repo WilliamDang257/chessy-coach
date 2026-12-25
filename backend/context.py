@@ -18,11 +18,13 @@ from typing import Any
 
 import httpx
 
+from backend.coach.chat import ChatService
 from backend.core.config import AppConfig
 from backend.core.events import EventBus
 from backend.core.jobs import JobQueue, JobWorker
 from backend.core.secrets_store import LICHESS_TOKEN, SecretStore
 from backend.core.updates import DownloadProgress, LastUpdate, UpdateInfo
+from backend.db.access import Database
 from backend.db.database import open_database
 from backend.engine.digest import get_digest
 from backend.engine.live import LiveAnalyzer
@@ -50,6 +52,7 @@ class AppContext:
     secrets: SecretStore
     token: str
     conn: sqlite3.Connection = field(init=False)
+    db: Database = field(init=False)  # đọc nặng ngoài vòng lặp sự kiện
     bus: EventBus = field(init=False)
     queue: JobQueue = field(init=False)
     handlers: dict[str, Any] = field(init=False)
@@ -67,6 +70,7 @@ class AppContext:
     tools: ToolRegistry = field(init=False)
     puzzles: PuzzleImporter = field(init=False)
     repertoire: RepertoireService = field(init=False)
+    chat: ChatService = field(init=False)
     engine_error: str | None = None
     update_info: UpdateInfo | None = None  # kết quả kiểm tra bản mới, giữ trong phiên
     update_progress: DownloadProgress = field(default_factory=DownloadProgress)
@@ -89,6 +93,7 @@ class AppContext:
     async def start(self, *, run_background: bool = True) -> None:
         cfg = self.cfg
         self.conn = open_database(self.data_dir / "chesscoach.db")
+        self.db = Database(self.data_dir / "chesscoach.db")
         use_data_dir(self.data_dir)  # bảng mức chuẩn mới nhất do công cụ dựng bảng xuất vào đây
         load_into_db(self.conn)
         sync_mistake_cards(self.conn, cfg.review)  # thẻ ôn cho sai lầm của các ván đã phân tích trước đó
@@ -98,6 +103,7 @@ class AppContext:
         self.queue.recover_interrupted()
         self.handlers = {}
         self.tools = ToolRegistry(build_tools(), cfg.tools)
+        self.chat = ChatService(self)
         self.puzzles = PuzzleImporter(self.data_dir / "chesscoach.db", cfg)
 
         exe = cfg.engine.resolved_path()
@@ -172,6 +178,8 @@ class AppContext:
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await task
         self._tasks.clear()
+        if hasattr(self, "chat"):
+            await self.chat.shutdown()
         if hasattr(self, "puzzles"):
             await self.puzzles.stop()
         for name in ("engine_live", "engine_bg"):
@@ -179,5 +187,7 @@ class AppContext:
                 await getattr(self, name).stop()
         if hasattr(self, "http"):
             await self.http.aclose()
+        if hasattr(self, "db"):
+            await asyncio.to_thread(self.db.close)
         if hasattr(self, "conn"):
             self.conn.close()

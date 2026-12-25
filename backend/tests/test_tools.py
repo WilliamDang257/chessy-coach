@@ -492,7 +492,7 @@ def test_rules_files_match_docs_and_share_version(client: TestClient) -> None:  
 
     body = client.get("/api/coach/rules", params={"lang": "en"}).json()
     assert body["rules_version"] in versions and body["project_instructions"].startswith("[rules_version:")
-    assert body["coach_rules_language"] == "vi"  # bản đầy đủ tiếng Anh làm cùng M12
+    assert body["coach_rules_language"] == "en"
     mcp = body["mcp_server"]  # chạy từ mã nguồn, dữ liệu ở tmp: python -m mcp_server kèm CHESSCOACH_DATA_DIR
     assert mcp["args"] == ["-m", "mcp_server"] and "CHESSCOACH_DATA_DIR" in mcp["env"]
     listing = client.get("/api/tools").json()

@@ -22,7 +22,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from backend.api import routes, ws
+from backend.api import chat, routes, ws
 from backend.api.common import COOKIE, AppError, app_error_handler, error_body
 from backend.context import AppContext
 from backend.core.config import APP_ROOT, get_config
@@ -80,6 +80,7 @@ def create_app(ctx: AppContext, *, manage_lifecycle: bool = True, run_background
     app.add_exception_handler(StarletteHTTPException, _http_error)
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.include_router(routes.router)
+    app.include_router(chat.router)
     app.include_router(ws.router)
 
     @app.get("/auth", include_in_schema=False)

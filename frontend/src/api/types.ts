@@ -726,3 +726,45 @@ export interface MoveNotesSummary {
   insights: NoteInsight[]
   recent: { game_id: number; ply: number; class: string | null; intent: NoteIntent | null; confidence: NoteConfidence | null; text: string }[]
 }
+
+export type ChatProvider = 'anthropic' | 'openai' | 'gemini'
+/** desktop = Claude Desktop/claude.ai; in_app = chat trong app bằng API key riêng; none = không dùng AI. */
+export type ChatMode = 'desktop' | 'in_app' | 'none'
+export interface ChatUsage {
+  month: string
+  calls: number
+  cost_usd: number
+}
+export interface ChatSettings {
+  mode: ChatMode
+  provider: ChatProvider
+  model: string
+  monthly_limit_usd: number
+  has_key: Record<ChatProvider, boolean>
+  usage: ChatUsage
+  /** Giá USD cho 1 triệu token. */
+  models: { provider: ChatProvider; id: string; label: string; input: number; output: number }[]
+}
+export type ChatSettingsUpdate = Partial<Pick<ChatSettings, 'mode' | 'provider' | 'model' | 'monthly_limit_usd'>>
+export interface ApiKeyCheck {
+  ok: boolean
+}
+export interface ChatMessage {
+  id: number
+  role: 'user' | 'assistant'
+  content: string
+  tools: string[]
+  verified: boolean | null
+  model: string | null
+  ts: string
+}
+export interface GameChat {
+  sessions: { id: string; messages: ChatMessage[] }[]
+  running: { session_id: string; question: string } | null
+}
+export type ChatEvent =
+  | { type: 'started'; session_id: string }
+  | { type: 'thinking' | 'checking' }
+  | { type: 'tool'; name: string }
+  | { type: 'done'; session_id: string; text: string; verified: boolean; unverified_items: string[]; usage: ChatUsage }
+  | { type: 'error'; code: string; message: string }

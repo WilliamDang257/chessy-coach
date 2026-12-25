@@ -1,6 +1,6 @@
-# Đề xuất thay đổi kiến trúc (chờ duyệt)
+# Đề xuất thay đổi kiến trúc
 
-Ngày: 2026-12-19. Trạng thái: **đề xuất** — chưa thực hiện mục nào dưới đây. Các sửa lỗi nhỏ, tối ưu
+Ngày: 2026-12-19. Đã làm: P1, P2, P5 (trừ ký số). Các mục còn lại là **đề xuất**, chưa thực hiện. Các sửa lỗi nhỏ, tối ưu
 đơn giản và giao diện đã làm trực tiếp, ghi trong changelog của `docs/technical-design.md`.
 
 Mỗi mục: vấn đề quan sát được → đề xuất → lợi ích / chi phí / rủi ro. Thứ tự = mức ưu tiên đề nghị.
@@ -20,6 +20,8 @@ Kho puzzle là dữ liệu tải lại được nên không cần sao lưu.
 **Chi phí.** 1 migration chuyển dữ liệu (hoặc xoá và yêu cầu nạp lại), sửa `puzzles/store.py`,
 `puzzles/bulk.py`, truy vấn có JOIN chéo. Rủi ro thấp; cần test chọn puzzle và nạp kho.
 
+**Trạng thái (2026-12-25).** Đã làm: migration 017, `backend/db/store_migrations/`.
+
 ## P2. Truy cập DB ngoài vòng lặp sự kiện
 
 **Vấn đề.** Backend dùng **một** kết nối SQLite chung, các handler đồng bộ chạy thẳng trên event loop.
@@ -33,6 +35,9 @@ nối riêng, nhưng các endpoint khác vẫn chạy trên loop.
 
 **Chi phí.** Trung bình; phải rà các chỗ đọc-rồi-ghi trong cùng giao dịch. Lợi ích: giao diện không còn
 “đứng” khi một tab tính toán lâu hoặc khi phân tích nền đang ghi.
+
+**Trạng thái (2026-12-25).** Đã làm: `backend/db/access.py`. Lệnh ghi ngắn vẫn ở kết nối của vòng lặp sự kiện
+(đã tuần tự sẵn), chỉ việc tính lâu rồi ghi mới qua luồng ghi.
 
 ## P3. Bảng cache chỉ số đã tính
 
@@ -68,8 +73,8 @@ Ký số bằng chứng thư code-signing. Kiểm tra phiên bản mới qua Git
 **Chi phí.** Trung bình; chứng thư ký số tốn phí hằng năm.
 
 **Trạng thái (2026-12-22).** Đã làm: installer Inno Setup (`packaging/installer.iss`), kiểm tra và cài
-bản mới từ GitHub Releases trong app (`backend/core/updates.py`, `packaging/release.ps1`). Còn lại: ký số,
-tự ghi cấu hình Claude Desktop.
+bản mới từ GitHub Releases trong app (`backend/core/updates.py`, `packaging/release.ps1`). Cài vào
+Claude Desktop bằng gói `.mcpb` (2026-12-25). Không làm: ký số.
 
 ## P6. Khung tác vụ nền thống nhất
 

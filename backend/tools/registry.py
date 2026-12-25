@@ -13,6 +13,7 @@ import math
 import sqlite3
 import time
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -29,6 +30,9 @@ log = logging.getLogger(__name__)
 
 Caller = Literal["mcp", "chat", "app"]
 Handler = Callable[["AppContext", Any], Awaitable[dict[str, Any]]]
+current_caller: ContextVar[Caller] = ContextVar(
+    "tool_caller", default="mcp"
+)  # ai đang gọi, cho hàm xử lý cần biết
 
 
 class Params(BaseModel):
@@ -146,7 +150,11 @@ class ToolRegistry:
                     "not_implemented",
                     f"{name} chưa có trong phiên bản này; hãy nói rõ với người dùng tính năng chưa có",
                 )
-            raw = await tool.handler(ctx, params)
+            token = current_caller.set(caller)
+            try:
+                raw = await tool.handler(ctx, params)
+            finally:
+                current_caller.reset(token)
             result, truncated = fit_budget(raw, self._cfg.budget(name), self._cfg.chars_per_token)
             error_code = None
         except AppError as exc:

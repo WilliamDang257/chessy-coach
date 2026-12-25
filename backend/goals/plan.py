@@ -365,11 +365,6 @@ def plan_view(conn: sqlite3.Connection, cfg: AppConfig, plan_id: int) -> dict[st
     focus = conn.execute("SELECT * FROM plan_focus WHERE plan_id = ? ORDER BY rank", (plan_id,)).fetchall()
     week_start = date.fromisoformat(plan["week_start"])
     done = _done_counts(conn, focus, week_start)
-    with conn:
-        conn.executemany(
-            "UPDATE plan_focus SET done_count = ? WHERE id = ?",
-            [(d, f["id"]) for d, f in zip(done, focus, strict=True)],
-        )
     goal = goal_row(conn, plan["goal_id"])
     items = []
     for f, d in zip(focus, done, strict=True):

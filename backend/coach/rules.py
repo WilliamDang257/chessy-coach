@@ -47,11 +47,16 @@ def chat_pack_instructions(lang: Lang) -> str:
 
 
 def coach_rules(lang: Lang) -> tuple[str, Lang]:
-    """Bản đầy đủ (system prompt của chat trong app). Bản tiếng Anh làm cùng M12; tới lúc đó dùng bản vi."""
-    path = RULES_DIR / f"coach_rules.{lang}.md"
-    if path.exists():
-        return _read(path.name), lang
-    return _read("coach_rules.vi.md"), "vi"
+    """Bản đầy đủ (mục 1–10 của docs/coach-rules.md) và ngôn ngữ của nó."""
+    return _read(f"coach_rules.{lang}.md"), lang
+
+
+def chat_system_prompt(lang: Lang) -> str:
+    """System prompt của chat trong app: bản đầy đủ + phần riêng của khung chat. Nội dung cố định theo ngôn
+    ngữ để
+    các hãng cache được; thông tin thay đổi (ván, nước đang xem) nằm trong câu hỏi."""
+    in_app = _read(f"in_app_chat.{lang}.md").split("\n", 1)[1].strip()
+    return f"{coach_rules(lang)[0].strip()}\n\n{in_app}"
 
 
 @lru_cache(maxsize=2)

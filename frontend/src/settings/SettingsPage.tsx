@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import type { Settings, SettingsUpdate, SyncStatus, CoachPrefs } from '../api/types'
 import { LANGUAGES, type Language } from '../i18n'
 import { BenchmarkStatus } from './BenchmarkStatus'
+import { ChatSettingsSection } from './ChatSettings'
 import { ClaudeSetup } from './ClaudeSetup'
 import { AboutSection } from './Updates'
 import { errorText } from '../lib/errors'
@@ -165,6 +166,8 @@ export function SettingsPage() {
       </section>
 
       <BenchmarkStatus />
+
+      <ChatSettingsSection />
 
       <ClaudeSetup language={settings.language} />
 

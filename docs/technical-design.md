@@ -6,6 +6,9 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-25: truy vấn đọc nặng chạy ngoài vòng lặp sự kiện (`backend/db/access.py`, `ctx.db.read/write`): danh sách và chi tiết ván, Cải thiện, Mục tiêu, Repertoire, Hồ sơ, hồ sơ tư duy, thẻ đến hạn, chọn puzzle, các công cụ `get_gap_analysis`, `get_progress`, `get_player_profile`, `compare_with_past`, `get_puzzles`. `plan_focus.done_count` không còn được ghi khi đọc kế hoạch.
+- 2026-12-25: kho puzzle tách sang `puzzles.sqlite` (migration 017). Migration này chép kho sang file mới, bỏ khóa ngoại của `puzzle_attempts`, xóa `puzzles`, `puzzle_theme`, `settings.puzzle_store` khỏi DB chính rồi `VACUUM`. Đo trên một DB thật: DB chính từ 2,8 GB còn 52 MB, lần nâng cấp này khoảng 6 phút.
+- 2026-12-25: chat trong app (M12, migration 016 `chat_messages`, `llm_usage`): `backend/coach/chat.py`, `backend/coach/llm/`, `backend/coach/validator.py`, API `/chat/*`, `/games/{id}/chat`, cấu hình `[chat]`; bản tiếng Anh của bộ quy tắc; gói `.mcpb` do app tạo (`backend/core/mcpb.py`, `POST /coach/claude-extension`).
 - 2026-12-25: `accuracy` của trang Hồ sơ (`GET /profile`, `get_player_profile`) gộp theo ván như Lichess (trọng số độ biến động + trung bình điều hòa, rồi trung bình các ván) thay cho trung bình cộng mọi nước; số thấp hơn trước khoảng 10 điểm khi có blunder. Không đổi schema, không đổi `metrics_version`.
 - 2026-12-25: khung chat claude.ai cạnh bàn cờ (bản desktop): trang ván có nút “Hỏi trên claude.ai” (chép câu mở đầu “Phiên hỏi đáp ván #id” rồi gọi `window.pywebview.api.open_claude()`, `frontend/src/lib/desktop.ts`; ngoài bản desktop thì mở tab mới). claude.ai cấm nhúng iframe (`X-Frame-Options: SAMEORIGIN`), nên `backend/desktop.py` (`DesktopApi`, chỉ gắn `js_api` vào cửa sổ chính) ghép một cửa sổ pywebview tới `https://claude.ai/new`: chia vùng làm việc của màn hình chứa app, bàn cờ bên trái, chat bên phải (rộng `CLAUDE_WIDTH`, tối đa 1/3 màn hình); cửa sổ chat bám theo khi cửa sổ chính di chuyển, đổi cỡ, thu nhỏ, khôi phục, phóng to (phóng to = chia lại màn hình); đóng khung chat thì cửa sổ chính trở lại vị trí, kích thước cũ; đóng app thì đóng theo. pywebview chạy `private_mode=False`, `storage_path=<data_dir>/webview` để giữ đăng nhập claude.ai. Popup đăng nhập Google/Apple của claude.ai (`LOGIN_POPUP_HOSTS`) mở trong app trên Windows để trả được kết quả về trang; popup khác vẫn sang trình duyệt mặc định. Khi máy đã kết nối thiết bị với tài khoản claude.ai, Claude trong khung này gọi được công cụ MCP của app như Claude Desktop; gói chat-pack là đường dự phòng khi chưa kết nối.
 - 2026-12-25: “Ưu tiên phân tích” trên danh sách ván: `GET /games` và `GET /games/{id}` trả thêm `analysis_prioritized` (có job `analyze` đang chờ với ưu tiên người dùng). Ván “Chờ” có nút “Ưu tiên”, ván “Chưa phân tích” có nút “Phân tích”; cả hai gọi `POST /games/{id}/analyze` như khi mở ván, không phải mở ván. Ván đang chạy không bị ngắt.
@@ -61,7 +64,8 @@ chesscoach/
 │  │                              #      chat_pack.py (gói dữ liệu ván cho chat AI bất kỳ)
 │  ├─ db/
 │  │  ├─ schema.sql              # schema đầy đủ phiên bản hiện tại
-│  │  └─ migrations/             # 001_init.sql, 002_…sql
+│  │  ├─ migrations/             # 001_init.sql, 002_…sql
+│  │  └─ store_migrations/       # kho puzzle (puzzles.sqlite)
 │  └─ tests/
 ├─ mcp_server/                  # M3: tiến trình riêng, stdio
 │  ├─ server.py                  # công bố schema công cụ + prompts (lấy từ GET /tools; app chưa mở thì dùng danh mục đóng gói kèm)
@@ -72,7 +76,7 @@ chesscoach/
 ├─ tools/
 │  └─ benchmark_builder/         # chạy phía nhà phát triển, tạo benchmarks.sqlite (mức chuẩn + hồ sơ khai cuộc)
 ├─ docs/                        # Chess_coach_app_description.md, technical-design.md, coach-rules.md
-├─ packaging/                   # PyInstaller spec, Inno Setup script, build_macos.sh, file .mcpb
+├─ packaging/                   # PyInstaller spec, Inno Setup script, build_macos.sh
 ├─ LICENSES/                    # GPLv3 (Stockfish, python-chess), CC0 (dữ liệu Lichess)
 └─ pyproject.toml
 ```
@@ -99,7 +103,7 @@ Mọi thao tác ghi dữ liệu đi qua tiến trình `ChessCoach.exe`; MCP serv
 
 | Thành phần | Kiểu chạy | Ghi chú |
 | --- | --- | --- |
-| FastAPI + Uvicorn | Một vòng lặp asyncio trong tiến trình chính | Handler không chặn: gọi Stockfish qua `chess.engine` bản async, gọi mạng qua `httpx.AsyncClient`, truy vấn SQLite qua thread pool |
+| FastAPI + Uvicorn | Một vòng lặp asyncio trong tiến trình chính | Handler không chặn: gọi Stockfish qua `chess.engine` bản async, gọi mạng qua `httpx.AsyncClient`. Truy vấn ngắn và lệnh ghi dùng một kết nối trên vòng lặp (`ctx.conn`); truy vấn đọc nặng qua `ctx.db.read` (3 luồng, mỗi luồng một kết nối chỉ đọc); việc tính lâu rồi ghi ít qua `ctx.db.write` (một luồng, lần lượt) |
 | Stockfish A (trực tiếp) | Tiến trình con, giao thức UCI | Phục vụ bảng phân tích và câu hỏi từ Claude. Mỗi yêu cầu mới hủy phân tích đang chạy của thế cờ cũ; 2–4 luồng |
 | Stockfish B (nền) | Tiến trình con, giao thức UCI | Phân tích ván đã đồng bộ, tạo game digest. Tạm dừng khi Stockfish A bận hoặc máy chạy pin; số luồng = số nhân − 2 |
 | Job worker | Hai task asyncio cùng đọc hàng đợi `jobs` trong SQLite, mỗi task một làn: làn đồng bộ chỉ chạy `sync`, làn chính chạy mọi loại còn lại | Việc nền (`jobs.kind`): `sync`, `analyze`, `metrics`, `digest`, `repertoire`, `weekly_reminder`. `sync` chỉ chờ mạng nên có làn riêng: “Đồng bộ ngay” chạy ngay cả khi một ván đang phân tích (mỗi ván có thể mất nhiều phút). Mọi transaction SQLite là đồng bộ (không `await` giữa `BEGIN` và `COMMIT`), nên hai làn dùng chung một kết nối an toàn. Nạp kho puzzle chạy ở luồng riêng, không qua hàng đợi. Không có việc chia bài theo ngày. Hàng đợi lưu trong DB nên không mất việc khi tắt app |
@@ -327,7 +331,7 @@ CREATE TABLE plan_focus (                -- 1-3 trọng tâm mỗi tuần, khôn
   phase            TEXT,                 -- opening/middlegame/endgame hoặc NULL
   puzzle_themes    TEXT NOT NULL,        -- JSON, ví dụ ["fork","middlegame"]
   suggested_count  INTEGER NOT NULL,     -- số bài gợi ý cho cả tuần
-  done_count       INTEGER NOT NULL DEFAULT 0,  -- cập nhật khi đọc kế hoạch
+  done_count       INTEGER NOT NULL DEFAULT 0,  -- không dùng: số bài đã làm được đếm lại mỗi lần đọc
   UNIQUE (plan_id, rank)
 );
 
@@ -343,30 +347,9 @@ CREATE TABLE skill_snapshots (           -- migration 004
   PRIMARY KEY (taken_at, platform, time_class, metric, phase)
 );
 
-CREATE TABLE puzzles (
-  id            TEXT PRIMARY KEY,         -- PuzzleId của Lichess
-  fen           TEXT NOT NULL,
-  moves         TEXT NOT NULL,
-  rating        INTEGER NOT NULL,
-  rating_dev    INTEGER,
-  popularity    INTEGER,
-  nb_plays      INTEGER,
-  themes        TEXT NOT NULL,            -- nhãn Lichess cách nhau bởi dấu cách (đọc chủ đề không cần chỉ mục phụ)
-  opening_tags  TEXT
-) WITHOUT ROWID;
-CREATE INDEX idx_puzzles_pick ON puzzles(rating, popularity, nb_plays);  -- migration 011: chỉ mục phủ
-CREATE TABLE puzzle_theme (              -- migration 011: mang sẵn cột lọc để lọc/xếp hạng chỉ trên khóa
-  theme      TEXT NOT NULL,
-  rating     INTEGER NOT NULL,
-  popularity INTEGER NOT NULL,           -- COALESCE(puzzles.popularity, 0)
-  nb_plays   INTEGER NOT NULL,           -- COALESCE(puzzles.nb_plays, 0)
-  puzzle_id  TEXT NOT NULL,
-  PRIMARY KEY (theme, rating, popularity, nb_plays, puzzle_id)
-) WITHOUT ROWID;
-CREATE INDEX idx_puzzle_theme_id ON puzzle_theme(puzzle_id);
 CREATE TABLE puzzle_attempts (           -- migration 007
   id           INTEGER PRIMARY KEY,
-  puzzle_id    TEXT NOT NULL REFERENCES puzzles(id),
+  puzzle_id    TEXT NOT NULL,            -- puzzles.id trong puzzles.sqlite (migration 017)
   attempted_at TEXT NOT NULL,
   solved       INTEGER NOT NULL,          -- sai nước nào hoặc xem đáp án = 0
   seconds      REAL,
@@ -485,11 +468,78 @@ CREATE TABLE explorer_cache (
 
 Các bảng còn lại (`rating_history`, `game_digests`, `session_notes`, `current_view`, `chat_messages`, `llm_usage`, `opening_nodes`, `knowledge_items`, `explorer_cache`, `tablebase_cache`, `tool_log`, `puzzle_attempts`, `curriculum`, `rating_map`, `settings`) theo cùng quy ước: khóa ngoại tới `games` hoặc `goals` khi có, JSON lưu dạng `TEXT`, chỉ mục theo cột dùng để lọc. Danh sách cột của các bảng này xem bảng “Các bảng SQLite chính” trong tài liệu kiến trúc; với các bảng đã có DDL ở trên, DDL là chuẩn. Riêng `session_notes` có thêm `asked_questions` (JSON id câu hỏi gợi ý đã hỏi) và `review_plies` (JSON).
 
+### Chat trong app (migration 016)
+
+```sql
+CREATE TABLE chat_messages (
+  id          INTEGER PRIMARY KEY,
+  session_id  TEXT NOT NULL,              -- một cuộc chat; mỗi ván có thể có nhiều cuộc
+  game_id     INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+  role        TEXT NOT NULL,              -- user / assistant
+  content     TEXT NOT NULL,
+  tool_calls  TEXT NOT NULL DEFAULT '[]', -- JSON [{name, args, result}]: căn cứ của câu trả lời
+  verified    INTEGER,                    -- câu trả lời: 1 = qua kiểm tra, 0 = "chưa kiểm chứng"; câu hỏi: NULL
+  provider    TEXT,
+  model       TEXT,
+  ts          TEXT NOT NULL
+);
+CREATE INDEX idx_chat_messages_game ON chat_messages(game_id, id);
+CREATE INDEX idx_chat_messages_session ON chat_messages(session_id, id);
+
+CREATE TABLE llm_usage (
+  id                  INTEGER PRIMARY KEY,
+  ts                  TEXT NOT NULL,
+  provider            TEXT NOT NULL,
+  model               TEXT NOT NULL,
+  input_tokens        INTEGER NOT NULL,   -- tổng đầu vào, gồm cả phần đọc và ghi cache
+  cached_tokens       INTEGER NOT NULL,   -- phần đọc từ cache
+  cache_write_tokens  INTEGER NOT NULL,
+  output_tokens       INTEGER NOT NULL,   -- gồm cả token suy nghĩ
+  cost_usd            REAL NOT NULL       -- ước tính theo bảng giá trong config lúc gọi
+);
+CREATE INDEX idx_llm_usage_ts ON llm_usage(ts);
+```
+
+### Kho puzzle (`puzzles.sqlite`)
+
+File riêng cạnh `chesscoach.db`, dãy migration riêng `backend/db/store_migrations/`. `connect()` gắn file này dưới tên `store`; truy vấn dùng thẳng tên bảng. Không có khóa ngoại qua hai file: `puzzle_attempts.puzzle_id` và `review_cards.puzzle_id` chỉ là mã.
+
+```sql
+CREATE TABLE puzzles (
+  id            TEXT PRIMARY KEY,         -- PuzzleId của Lichess
+  fen           TEXT NOT NULL,
+  moves         TEXT NOT NULL,
+  rating        INTEGER NOT NULL,
+  rating_dev    INTEGER,
+  popularity    INTEGER,
+  nb_plays      INTEGER,
+  themes        TEXT NOT NULL,            -- nhãn Lichess cách nhau bởi dấu cách (đọc chủ đề không cần chỉ mục phụ)
+  opening_tags  TEXT
+) WITHOUT ROWID;
+CREATE INDEX idx_puzzles_pick ON puzzles(rating, popularity, nb_plays);  -- chỉ mục phủ
+CREATE TABLE puzzle_theme (              -- mang sẵn cột lọc để lọc/xếp hạng chỉ trên khóa
+  theme      TEXT NOT NULL,
+  rating     INTEGER NOT NULL,
+  popularity INTEGER NOT NULL,           -- COALESCE(puzzles.popularity, 0)
+  nb_plays   INTEGER NOT NULL,           -- COALESCE(puzzles.nb_plays, 0)
+  puzzle_id  TEXT NOT NULL,
+  PRIMARY KEY (theme, rating, popularity, nb_plays, puzzle_id)
+) WITHOUT ROWID;
+CREATE INDEX idx_puzzle_theme_id ON puzzle_theme(puzzle_id);
+CREATE TABLE store_state (               -- một dòng khi kho đã nạp xong
+  id          INTEGER PRIMARY KEY CHECK (id = 1),
+  count       INTEGER NOT NULL,
+  imported_at TEXT NOT NULL,
+  source      TEXT NOT NULL
+);
+```
+
 ### Migration
 
 - Phiên bản schema lưu trong `PRAGMA user_version`.
 - Mỗi thay đổi là một file `db/migrations/NNN_ten.sql`, chạy tuần tự trong một transaction lúc khởi động; lỗi thì rollback và báo người dùng, không chạy tiếp.
-- Trước khi chạy migration, app sao lưu `chesscoach.db` thành `chesscoach.db.bak-<phiên bản>`.
+- Trước khi chạy migration, app sao lưu `chesscoach.db` thành `chesscoach.db.bak-<phiên bản>`. Mọi migration chạy xong thì xoá bản sao lưu của các phiên bản thấp hơn, chỉ giữ bản vừa tạo; migration lỗi thì không xoá bản nào. Kho puzzle (`puzzles.sqlite`) tải lại được nên không sao lưu.
+- Bước không chạy được trong transaction (chép kho puzzle trước migration 017) nằm trong `database._BEFORE`; bị ngắt giữa chừng thì lần mở sau làm lại từ đầu.
 - Khi nâng cấp Stockfish: không đổi schema, chỉ xếp việc phân tích lại cho các dòng có `engine_version` cũ.
 
 ## Quy ước tính chỉ số
@@ -647,9 +697,9 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
   1. `download`: tải `puzzles.url` (khoảng 300 MB nén) về `puzzle_import/<tên file>`; phần dở dang ở `.part`, lần sau tải tiếp bằng `Range`. Nguồn là file trên máy thì bỏ bước này.
   2. `import`: giải nén theo luồng, ghi nối đuôi vào `puzzle_import/stage.db` (bảng `p`, `t`; không thuộc schema app) theo lô `batch_size`; số dòng đã xong (`rows_done`) ghi trong cùng transaction với lô, chạy tiếp thì bỏ qua chừng ấy dòng.
   3. `sort`: chép sang `ps`/`ts` theo đúng thứ tự khóa của `puzzles`/`puzzle_theme` (rowid = thứ tự khóa).
-  4. `merge`: chèn vào DB chính theo khúc `merge_chunk` dòng, mỗi khúc một transaction ngắn (app vẫn ghi được); `INSERT OR REPLACE` cho `puzzles`, `INSERT OR IGNORE` cho `puzzle_theme`, nên làm lại một khúc không sai dữ liệu. Nạp lại khi kho đã đầy đủ thì xóa `puzzle_theme` trước bước gộp chủ đề (khóa chứa rating/popularity/nb_plays có thể đã đổi).
+  4. `merge`: chèn vào `puzzles.sqlite` theo khúc `merge_chunk` dòng, mỗi khúc một transaction (DB chính là file khác nên không bị khóa); `INSERT OR REPLACE` cho `puzzles`, `INSERT OR IGNORE` cho `puzzle_theme`, nên làm lại một khúc không sai dữ liệu. Nạp lại khi kho đã đầy đủ thì xóa `puzzle_theme` trước bước gộp chủ đề (khóa chứa rating/popularity/nb_plays có thể đã đổi).
 
-  Lý do: chèn thẳng theo thứ tự file vào `puzzle_theme` (khoảng 25 triệu dòng, khóa bắt đầu bằng chủ đề) là chèn ngẫu nhiên vào B-tree lớn hơn bộ nhớ đệm, càng về sau càng chậm. Mở app khi còn `puzzle_import/source.json` thì tự chạy tiếp (`resume_pending`); `/puzzles/status` trả `paused: true` khi có việc dở mà không chạy. Trạng thái kho lưu ở `settings.puzzle_store` (`count`, `imported_at`, `source`), chỉ ghi khi gộp xong.
+  Lý do: chèn thẳng theo thứ tự file vào `puzzle_theme` (khoảng 25 triệu dòng, khóa bắt đầu bằng chủ đề) là chèn ngẫu nhiên vào B-tree lớn hơn bộ nhớ đệm, càng về sau càng chậm. Mở app khi còn `puzzle_import/source.json` thì tự chạy tiếp (`resume_pending`); `/puzzles/status` trả `paused: true` khi có việc dở mà không chạy. Trạng thái kho lưu ở bảng `store_state` (`count`, `imported_at`, `source`) trong `puzzles.sqlite`, chỉ ghi khi gộp xong.
 
 ### Thẻ ôn FSRS
 
@@ -839,7 +889,17 @@ Mã lỗi dành cho Claude được viết để có thể tự sửa rồi gọ
 
 **Cập nhật và giới thiệu:** `GET /updates[?refresh=true]` trả `current`, `latest`, `available`, `page_url`, `notes`, `asset_name`, `error` (`network`, `no_release`, `no_installer`, `bad_version`, `disabled`, `http_<mã>`), `can_install` (chỉ bản đóng gói trên Windows; macOS chỉ báo bản mới qua `page_url`, asset `<updates.macos_asset_prefix><phiên bản>.dmg`) và `repo_url`; backend gọi GitHub Releases (`[updates]` trong config) một lần mỗi phiên, `refresh=true` gọi lại. `POST /updates/install` tải asset `ChessCoach-Setup-<phiên bản>.exe` của đúng repo đã cấu hình vào `<data_dir>/updates`, kiểm SHA-256 (`digest` của asset), chạy trình cài không hiện cửa sổ (`/VERYSILENT`, nhật ký `updates/install.log`) rồi đóng cửa sổ app, trình cài mở lại app khi xong; `GET /updates/status` (không gọi mạng) trả tiến độ tải `downloaded`, `total` (byte, `null` khi chưa biết) và `last_update` (`{version, ok}` hoặc `null`: kết quả lần cập nhật ngay trước phiên này, suy từ trình cài còn trong `<data_dir>/updates`); lỗi `update_unsupported` (409, chạy từ mã nguồn), `update_not_available` (409), `update_download_failed`, `update_checksum_mismatch` (502). Mục Giới thiệu trong Cài đặt hiện phiên bản, thông báo GPL và link tới mã nguồn của tag `v<phiên bản>`; `/THIRD_PARTY_NOTICES.txt` (không cần token) là file giấy phép thư viện sinh lúc đóng gói.
 
-**Công cụ (M3 và M12):** `GET /tools?lang=` trả schema 17 công cụ (`tools`), các mẫu câu lệnh (`prompts`: tên, tiêu đề, mô tả, tham số, văn bản có chỗ trống `{game_id}`; nguồn `backend/coach/prompts.{vi,en}.json`), bản rút gọn quy tắc (`instructions`) và `rules_version`; `GET /coach/rules?lang=` trả `rules_version`, `project_instructions`, `coach_rules` (bản đầy đủ; bản tiếng Anh làm cùng M12, tới lúc đó trả bản vi và `coach_rules_language: "vi"`) và `mcp_server` (mục `mcpServers` cho `claude_desktop_config.json`: `command`, `args`, `env` khi dữ liệu không ở chỗ mặc định; Cài đặt hiện mục này để người dùng chép). Nguồn quy tắc: `backend/coach/rules/*.md`, phiên bản đọc từ dòng đầu `[rules_version: N]` (test kiểm tra `project_instructions.vi.md` khớp mục 11 của `docs/coach-rules.md` và mọi file cùng phiên bản); `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
+**Chat trong app (M12):** `GET/PUT /chat/settings` (`mode`: `desktop` | `in_app` | `none`, `provider`, `model`, `monthly_limit_usd`; trả thêm `has_key` theo hãng, danh sách model kèm giá, chi phí tháng), `PUT /chat/key` (lưu vào kho bí mật của hệ điều hành, không bao giờ trả lại key; chuỗi rỗng = xóa), `POST /chat/key/check` (chỉ đọc thông tin model, không tốn token), `GET /games/{id}/chat` (các cuộc chat của ván), `POST /games/{id}/chat` (`{text, session_id?, ply?}`), `POST /chat/stop`, `DELETE /chat/sessions/{id}`.
+
+- `POST /games/{id}/chat` trả NDJSON: `started`, `thinking`, `tool` (`name`), `checking`, rồi `done` (`session_id`, `verified`, `unverified_items`, `usage`) hoặc `error`. Mỗi lúc một câu; câu trả lời chạy trong task riêng nên rời trang vẫn chạy tiếp.
+- Vòng lặp: system prompt cố định (bộ quy tắc đầy đủ + `in_app_chat.{lang}.md`), tối đa `chat.max_tool_calls` lời gọi công cụ qua cùng tool registry. Lịch sử gửi lại chỉ gồm câu hỏi và câu trả lời, tối đa `chat.history_messages` tin.
+- Kiểm tra trước khi hiện (`validator.py`): nước SAN phải có trong kết quả công cụ, trong ván hoặc trong câu hỏi, chuỗi nước phải đi được trên bàn; phần trăm phải khớp một trường tỷ lệ (`wp*`, `*_rate`, `share`…, phần bù 100 và hiệu hai số được chấp nhận), điểm engine phải khớp trường `cp`/`eval`; nhãn tư duy phải do công cụ trả. Sai thì yêu cầu viết lại một lần, vẫn sai thì hiện kèm nhãn “Chưa kiểm chứng” và ghi `tool_log` (`answer_check`).
+- Chi phí ước tính theo bảng giá `[[chat.models]]`, ghi `llm_usage` sau mỗi lần gọi model; kiểm tra ngưỡng trước mỗi lần gọi nên lần cuối có thể vượt một ít.
+- SDK của từng hãng chỉ nạp khi người dùng hỏi câu đầu tiên.
+
+**Gói Claude Desktop:** `POST /coach/claude-extension` tạo `<thư mục dữ liệu>/claude/ChessCoach.mcpb` (chỉ có manifest trỏ tới `chesscoach-mcp` của bản đang cài, khoảng 2 KB) và mở bằng Claude Desktop.
+
+**Công cụ (M3 và M12):** `GET /tools?lang=` trả schema 17 công cụ (`tools`), các mẫu câu lệnh (`prompts`: tên, tiêu đề, mô tả, tham số, văn bản có chỗ trống `{game_id}`; nguồn `backend/coach/prompts.{vi,en}.json`), bản rút gọn quy tắc (`instructions`) và `rules_version`; `GET /coach/rules?lang=` trả `rules_version`, `project_instructions`, `coach_rules` (bản đầy đủ theo ngôn ngữ, `coach_rules_language` cho biết ngôn ngữ thật trả về) và `mcp_server` (mục `mcpServers` cho `claude_desktop_config.json`: `command`, `args`, `env` khi dữ liệu không ở chỗ mặc định; Cài đặt hiện mục này để người dùng chép). Nguồn quy tắc: `backend/coach/rules/*.md`, phiên bản đọc từ dòng đầu `[rules_version: N]` (test kiểm tra `project_instructions.vi.md` khớp mục 11 của `docs/coach-rules.md` và mọi file cùng phiên bản); `POST /tools/{name}` chạy một công cụ qua tool registry (kiểm tra tham số, gọi service, cắt theo ngân sách token, ghi `tool_log`). M3 chỉ chuyển tiếp hai endpoint này; M12 gọi registry trực tiếp trong tiến trình. Mọi kết quả công cụ theo quy ước chung (xem `docs/coach-rules.md`, mục 12.3):
 
 - `presentation` (tùy công cụ): gợi ý trình bày ngắn, ví dụ `explain_move` trả `{"template": "move_explanation_v1", "sections": [0,1,2,3,4,6,7,9,10,11], "variant": "mistake"}`.
 - `insufficient_data`: khi thiếu dữ liệu, trả `{"insufficient_data": {"reason": "few_games", "have": 6, "need": 10}}` thay vì số liệu đoán.
@@ -864,7 +924,7 @@ Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai 
 | `explain_move` | Có | Xem mục riêng bên dưới |
 | `get_engine_lines` | Có | Thế cờ trong ván dùng biến đã lưu nếu đủ `n` biến, nếu không chạy Stockfish (giới hạn `tools.engine_time_s`, cache theo FEN); `move` thêm điểm, mức tụt và phân loại; góc nhìn người dùng (ván) hoặc bên đi (FEN) |
 | `detect_motifs` | Có | Motif của chuỗi nước, sự kiện trực tiếp của nước đầu |
-| `save_session_note` | Có | Kiểm tra ply trong ván, nhãn tư duy hợp lệ, nước có trong `mistakes`; cập nhật `mistakes.mindset_feedback/_user_label/_user_note`; `review_plies` lưu lại, thẻ ôn tạo ở giai đoạn 5 (`cards_created: false`) |
+| `save_session_note` | Có | Kiểm tra ply trong ván, nhãn tư duy hợp lệ, nước có trong `mistakes`; cập nhật `mistakes.mindset_feedback/_user_label/_user_note`; `review_plies` lưu lại và tạo thẻ ôn (`cards_created`: các ply đã có thẻ); `source` là `claude` hoặc `chat` (chat trong app) |
 | `lookup_knowledge` | Một phần | `opening` (cây `chess-openings`); `stats` (Lichess Explorer, cần token, cache `explorer_cache` `explorer.cache_days` ngày; lỗi trả trong `stats.error`); `books`, `tablebase` trả `not_implemented` |
 | `get_player_profile` | Có | `coach_prefs` (mặc định `[coach]` trong config, ghi đè bằng `settings.coach_prefs`; `language` từ cài đặt), `rules_version`, Elo rút gọn (hiện tại, cao nhất, 6 tháng gần nhất), 5 họ khai cuộc điểm thấp nhất (≥ 3 ván), mục tiêu đang theo + top điểm yếu, motif sai hay gặp, `move_notes` (tóm tắt ghi chú: `count`, `style`, `insights`, `recent`) |
 | `compare_with_past` | Có | Ván cùng họ khai cuộc và cùng màu quân (điểm, 3 ván gần nhất); motif sai của ván này đã gặp ở ván khác |
@@ -1096,7 +1156,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 | Job nền lỗi | Tăng `attempts`, đặt `run_after`; quá 3 lần thì dừng và hiển thị trong trang Trạng thái |
 | Công cụ MCP nhận tham số sai | Trả lỗi theo định dạng chung với mã rõ ràng để Claude tự sửa; không ném ngoại lệ thô |
 | App chưa mở khi Claude gọi | MCP server trả `app_not_running` kèm câu “Hãy mở ChessCoach” |
-| LLM API lỗi hoặc vượt chi phí (M12) | Hiển thị lỗi trong khung chat; vượt ngưỡng tháng thì tắt M12 và nhắc chuyển sang chế độ không dùng LLM |
+| LLM API lỗi hoặc vượt chi phí (M12) | Hiện lỗi trong khung chat (`llm_auth`, `llm_rate_limited`, `llm_refused`…), câu hỏi được giữ trong ô nhập; chạm ngưỡng tháng thì trả `llm_budget_exceeded` tới khi người dùng nâng ngưỡng hoặc sang tháng |
 | Migration lỗi | Rollback, khôi phục từ bản sao lưu, báo lỗi rõ ràng trước khi mở UI |
 
 ### Cấu hình

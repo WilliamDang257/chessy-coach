@@ -6,9 +6,9 @@ B-tree lớn hơn bộ nhớ đệm: càng về sau càng chậm. Thay vào đó
 1. ``stage``: đọc file, ghi nối đuôi vào ``stage.db`` (file làm việc riêng, không thuộc schema của app). Mỗi
    lô ghi kèm số dòng đã xong trong cùng transaction nên điểm dừng luôn chính xác.
 2. ``sort``: chép sang bảng đã sắp đúng thứ tự khóa của bảng đích (rowid = thứ tự khóa).
-3. ``merge``: chèn vào DB chính theo khúc ``merge_chunk`` dòng (mỗi khúc một transaction ngắn để app vẫn ghi
-   được); chèn đúng thứ tự khóa nên chỉ ghi tuần tự. Lệnh chèn là ``OR REPLACE``/``OR IGNORE`` nên làm lại
-   một khúc (tắt app giữa chừng) không sai dữ liệu.
+3. ``merge``: chèn vào kho ``puzzles.sqlite`` theo khúc ``merge_chunk`` dòng (mỗi khúc một transaction; DB
+   chính là file khác nên không bị khóa); chèn đúng thứ tự khóa nên chỉ ghi tuần tự. Lệnh chèn là
+   ``OR REPLACE``/``OR IGNORE`` nên làm lại một khúc (tắt app giữa chừng) không sai dữ liệu.
 
 Nạp lại khi kho đã đầy đủ (``replace``): xóa toàn bộ ``puzzle_theme`` trước bước gộp chủ đề, vì khóa của
 bảng này chứa rating/popularity/nb_plays có thể đã đổi.
@@ -162,7 +162,7 @@ def sort_stage(stage: Stage, cancelled: Cancelled | None = None) -> None:
 
 
 def merge_stage(
-    main: sqlite3.Connection,
+    store: sqlite3.Connection,
     stage: Stage,
     *,
     chunk: int,
@@ -170,14 +170,14 @@ def merge_stage(
     on_progress: Callable[[int, int], None] | None = None,
     cancelled: Cancelled | None = None,
 ) -> None:
-    """Bước 3: gộp ``ps``/``ts`` vào DB chính theo khúc, ghi lại khúc đã xong trong ``stage.db``."""
-    main.execute("ATTACH DATABASE ? AS stage", (str(stage.path),))
+    """Bước 3: gộp ``ps``/``ts`` vào kho theo khúc, ghi lại khúc đã xong trong ``stage.db``."""
+    store.execute("ATTACH DATABASE ? AS stage", (str(stage.path),))
     try:
-        n_p = int(main.execute("SELECT COALESCE(MAX(rowid), 0) FROM stage.ps").fetchone()[0])
-        n_t = int(main.execute("SELECT COALESCE(MAX(rowid), 0) FROM stage.ts").fetchone()[0])
+        n_p = int(store.execute("SELECT COALESCE(MAX(rowid), 0) FROM stage.ps").fetchone()[0])
+        n_t = int(store.execute("SELECT COALESCE(MAX(rowid), 0) FROM stage.ts").fetchone()[0])
         total = n_p + n_t
         if replace and not stage.get("themes_cleared", False):
-            main.execute("DELETE FROM puzzle_theme")
+            store.execute("DELETE FROM puzzle_theme")
             stage.set("themes_cleared", True)
         steps = (
             (
@@ -201,12 +201,12 @@ def merge_stage(
             pos = int(stage.get(key, 0))
             while pos < n:
                 end = min(pos + chunk, n)
-                main.execute("BEGIN IMMEDIATE")
+                store.execute("BEGIN IMMEDIATE")
                 try:
-                    main.execute(sql, (pos, end))
-                    main.execute("COMMIT")
+                    store.execute(sql, (pos, end))
+                    store.execute("COMMIT")
                 except BaseException:
-                    main.execute("ROLLBACK")
+                    store.execute("ROLLBACK")
                     raise
                 pos = end
                 stage.set(key, pos)
@@ -215,4 +215,4 @@ def merge_stage(
                 if cancelled is not None and cancelled():
                     raise InterruptedError("Đã dừng nạp puzzle")
     finally:
-        main.execute("DETACH DATABASE stage")
+        store.execute("DETACH DATABASE stage")

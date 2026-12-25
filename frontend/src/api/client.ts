@@ -1,6 +1,12 @@
 import type {
+  ApiKeyCheck,
   AttemptResult,
   CardAnswer,
+  ChatEvent,
+  ChatProvider,
+  ChatSettings,
+  ChatSettingsUpdate,
+  GameChat,
   ChatPack,
   CoachRules,
   DrillInput,
@@ -70,7 +76,52 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T
 }
 
+/** Hỏi một câu trong chat của app: đọc luồng NDJSON, gọi `onEvent` cho từng sự kiện. */
+async function askChat(
+  gameId: number,
+  body: { text: string; session_id?: string; ply?: number },
+  onEvent: (event: ChatEvent) => void,
+): Promise<void> {
+  const resp = await fetch(`/api/games/${gameId}/chat`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!resp.ok || !resp.body) {
+    const err = ((await resp.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null)?.error
+    throw new ApiError(err?.code ?? `http_${resp.status}`, err?.message ?? resp.statusText, resp.status)
+  }
+  const reader = resp.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) if (line) onEvent(JSON.parse(line) as ChatEvent)
+    if (done) return
+  }
+}
+
 export const api = {
+  chatSettings: () => request<ChatSettings>('GET', '/api/chat/settings'),
+  saveChatSettings: (update: ChatSettingsUpdate) => request<ChatSettings>('PUT', '/api/chat/settings', update),
+  saveChatKey: (provider: ChatProvider, api_key: string) =>
+    request<ChatSettings>('PUT', '/api/chat/key', { provider, api_key }),
+  checkChatKey: () => request<ApiKeyCheck>('POST', '/api/chat/key/check'),
+  gameChat: (gameId: number) => request<GameChat>('GET', `/api/games/${gameId}/chat`),
+  askChat,
+  /** Mẫu câu lệnh dùng cho một ván (cùng nội dung với mẫu trong Claude Desktop). */
+  chatPrompts: async (lang: 'vi' | 'en') => {
+    type Prompt = { name: string; title: string; text: string; arguments: { name: string; required?: boolean }[] }
+    const { prompts } = await request<{ prompts: Prompt[] }>('GET', `/api/tools?lang=${lang}`)
+    return prompts.filter((p) => p.arguments.some((a) => a.name === 'game_id'))
+  },
+  stopChat: () => request<{ stopping: boolean }>('POST', '/api/chat/stop'),
+  deleteChat: (sessionId: string) => request<{ deleted: boolean }>('DELETE', `/api/chat/sessions/${sessionId}`),
+  installClaudeExtension: () => request<{ path: string; opened: boolean }>('POST', '/api/coach/claude-extension'),
   health: () => request<Health>('GET', '/api/health'),
   updates: (refresh = false) => request<UpdateInfo>('GET', `/api/updates${refresh ? '?refresh=true' : ''}`),
   updateStatus: () => request<UpdateStatus>('GET', '/api/updates/status'),

@@ -131,6 +131,9 @@ def test_save_plan_constraints_and_done_count(
     view = client.get(f"/api/goals/{goal_id}/plan").json()["plan"]
     assert [f["done_count"] for f in view["focus"]] == [1, 0]
     assert view["focus"][0]["rating_group"] == "fork"
+    # Tiến độ đọc trên kết nối chỉ đọc, kể cả khi đã có kế hoạch.
+    progress = client.get(f"/api/goals/{goal_id}/progress").json()
+    assert [f["done_count"] for f in progress["plan"]["focus"]] == [1, 0]
 
     # PUT từ app ghi đè; tuần sau tự mang sang kế hoạch không phải của bộ quy tắc.
     put = client.put(f"/api/goals/{goal_id}/plan", json={"focus": [rook]})

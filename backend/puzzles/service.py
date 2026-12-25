@@ -3,9 +3,9 @@
 Không đi qua hàng đợi ``jobs`` vì hàng đợi chỉ có một worker: nạp vài phút sẽ chặn việc phân tích ván.
 
 Các bước (``progress["stage"]``): ``download`` (tải file về thư mục làm việc, tải tiếp được) → ``import`` (ghi
-vào ``stage.db``) → ``sort`` → ``merge`` (gộp vào DB chính). Mọi bước lưu điểm dừng trong thư mục làm việc
-``puzzle_import/`` cạnh DB; app tắt giữa chừng thì lần mở sau tự chạy tiếp (``resume_pending``). Xong thì xóa
-thư mục làm việc. Chi tiết bước 2-4: ``backend.puzzles.bulk``.
+vào ``stage.db``) → ``sort`` → ``merge`` (gộp vào ``puzzles.sqlite``). Mọi bước lưu điểm dừng trong thư mục
+làm việc ``puzzle_import/`` cạnh DB; app tắt giữa chừng thì lần mở sau tự chạy tiếp (``resume_pending``).
+Xong thì xóa thư mục làm việc. Chi tiết bước 2-4: ``backend.puzzles.bulk``.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from typing import Any
 
 from backend.core.config import AppConfig
 from backend.core.download import download_file, iter_lines, text_chunks
-from backend.db.database import connect
+from backend.db.database import connect_store
 from backend.puzzles.bulk import STAGE_FILE, Stage, merge_stage, sort_stage, stage_rows
 from backend.puzzles.store import parse_rows, save_state, store_state
 
@@ -128,15 +128,15 @@ class PuzzleImporter:
             self._write_source(source)
         size = path.stat().st_size
 
-        main = connect(self._db_path)
-        main.execute("PRAGMA cache_size = -200000")  # ~200 MB cho lần gộp lớn
+        store = connect_store(self._db_path)
+        store.execute("PRAGMA cache_size = -200000")  # ~200 MB cho lần gộp lớn
         stage = Stage(self._work / STAGE_FILE)
         try:
             if stage.get("file") != name or stage.get("size") != size:
                 stage = self._reset_stage(stage)
                 stage.set("file", name)
                 stage.set("size", size)
-                stage.set("replace", store_state(main) is not None)
+                stage.set("replace", store_state(store) is not None)
 
             if not stage.get("staged", False):
                 self._set(stage="import", bytes=0, total_bytes=size, puzzles=int(stage.get("rows_done", 0)))
@@ -156,19 +156,19 @@ class PuzzleImporter:
 
             self._set(stage="merge")
             merge_stage(
-                main,
+                store,
                 stage,
                 chunk=self._cfg.puzzles.merge_chunk,
                 replace=bool(stage.get("replace", False)),
                 on_progress=lambda done, total: self._set(merged=done, merge_total=total),
                 cancelled=cancelled,
             )
-            state = save_state(main, name)
-            main.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            state = save_state(store, name)
+            store.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             log.info("puzzle_import_done", extra={"puzzles": state["count"]})
         finally:
             stage.close()
-            main.close()
+            store.close()
         shutil.rmtree(self._work, ignore_errors=True)
 
     def _write_source(self, source: str) -> None:

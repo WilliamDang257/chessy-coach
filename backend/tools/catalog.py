@@ -259,7 +259,10 @@ async def set_goal(ctx: AppContext, p: SetGoal) -> dict[str, Any]:
 
 
 async def get_gap_analysis(ctx: AppContext, p: GoalRef) -> dict[str, Any]:
-    return goals_service.goal_gap(ctx.conn, ctx.cfg, p.goal_id, engine_version=ctx.engine_bg.version)
+    version = ctx.engine_bg.version
+    return await ctx.db.read(
+        lambda conn: goals_service.goal_gap(conn, ctx.cfg, p.goal_id, engine_version=version)
+    )
 
 
 async def save_plan(ctx: AppContext, p: SavePlan) -> dict[str, Any]:
@@ -268,7 +271,10 @@ async def save_plan(ctx: AppContext, p: SavePlan) -> dict[str, Any]:
 
 
 async def get_progress(ctx: AppContext, p: GetProgress) -> dict[str, Any]:
-    return plans.progress(ctx.conn, ctx.cfg, p.goal_id, period=p.period, engine_version=ctx.engine_bg.version)
+    version = ctx.engine_bg.version
+    return await ctx.db.read(
+        lambda conn: plans.progress(conn, ctx.cfg, p.goal_id, period=p.period, engine_version=version)
+    )
 
 
 def build_tools() -> list[Tool]:

@@ -67,7 +67,7 @@ Kết quả:
 - `dist\ChessCoach\` (~170 MB): `ChessCoach.exe` (cửa sổ desktop, server chạy nền ở `127.0.0.1`),
   `chesscoach-mcp.exe` (cầu nối Claude Desktop, MCP qua stdio), `LICENSE`, `THIRD_PARTY_NOTICES.txt`
   (giấy phép mọi thư viện Python/npm đi kèm, do `tools.third_party_notices` sinh) và `_internal\`
-  (Python runtime, giao diện, migration, quy tắc coach, Stockfish, danh mục khai cuộc, `benchmarks.sqlite`).
+  (Python runtime, giao diện, migration, quy tắc coach, Stockfish, danh mục khai cuộc, `benchmarks.sqlite`, SDK của ba hãng AI cho chat trong app).
 - `dist\ChessCoach-Setup-<phiên bản>.exe`: trình cài Inno Setup (`packaging\installer.iss`). Bỏ qua nếu
   máy chưa có Inno Setup, hoặc khi chạy `build.ps1 -NoInstaller`.
 
@@ -143,10 +143,19 @@ Cấu hình gợi ý: CPU 4 nhân trở lên, RAM 8 GB, ổ trống ≥ 3 GB (kh
    bằng Stockfish (chạy nền; ván mở xem được ưu tiên).
 2. **Token Lichess** (không bắt buộc): giúp tải nhanh hơn. Token được lưu trong Windows Credential
    Manager (keyring), không nằm trong file. Trên máy mới phải nhập lại.
-3. **Kho puzzle**: trang **Puzzle** → “Nạp kho puzzle”. Tải ~300 MB rồi nạp vào database (vài phút
+3. **Kho puzzle**: trang **Puzzle** → “Nạp kho puzzle”. Tải ~300 MB rồi nạp vào file riêng `puzzles.sqlite`, khoảng 2,4 GB (vài phút
    đến vài chục phút tuỳ máy). Nếu tắt app giữa chừng, lần mở sau sẽ **tự chạy tiếp** từ chỗ dừng.
 
-### B4. Kết nối Claude Desktop (tuỳ chọn)
+### B4. Hỏi đáp với AI (tuỳ chọn)
+
+**Chat ngay trong app** (không cần Claude Desktop): **Cài đặt → Hỏi đáp với AI** → “Chat ngay trong app”, chọn
+hãng (Anthropic, OpenAI, Google) và model, dán API key của bạn, đặt giới hạn chi phí tháng. Key nằm trong kho bí
+mật của hệ điều hành. Phí tính vào tài khoản API của bạn; con số trong app là ước tính.
+
+**Claude Desktop, cách nhanh:** cài và đăng nhập Claude Desktop, rồi bấm **Cài đặt → “Cài vào Claude Desktop”** và
+bấm Install trong Claude Desktop. Sau đó làm bước 4 và 5 dưới đây.
+
+**Claude Desktop, cấu hình tay:**
 
 1. Cài và đăng nhập Claude Desktop.
 2. Trong ChessCoach: **Cài đặt → Claude** → “Chép cấu hình MCP”. Đoạn chép được trỏ tới
@@ -162,8 +171,9 @@ Cấu hình gợi ý: CPU 4 nhân trở lên, RAM 8 GB, ổ trống ≥ 3 GB (kh
 ### B5. Chuyển dữ liệu từ máy cũ (tuỳ chọn)
 
 Đóng ChessCoach ở cả hai máy, rồi chép `%LOCALAPPDATA%\ChessCoach\chesscoach.db` (và các file
-`chesscoach.db-wal`, `-shm` nếu có) sang cùng vị trí trên máy mới. Những thứ **không** đi theo file
-database và phải thiết lập lại: token Lichess (Credential Manager), cấu hình Claude Desktop.
+`chesscoach.db-wal`, `-shm` nếu có) sang cùng vị trí trên máy mới. Kho puzzle nằm ở `puzzles.sqlite`: chép theo, hoặc bỏ qua
+rồi nạp lại trong app. Những thứ **không** đi theo file
+database và phải thiết lập lại: token Lichess và API key (Credential Manager), cấu hình Claude Desktop.
 
 ### B6. Cập nhật lên bản mới
 
@@ -172,7 +182,7 @@ mở lại (khoảng một phút). Bấm “Để sau” thì banner hiện lạ
 Giới thiệu → Kiểm tra cập nhật**. Cách khác: tải trình cài mới ở trang Releases và chạy, kết quả như nhau.
 
 Database tự nâng cấp (migration); trước khi nâng cấp app tự sao lưu thành `chesscoach.db.bak-<phiên bản>`
-cạnh file gốc (có thể xoá khi app đã chạy ổn). Đường dẫn cài không đổi giữa các bản nên cấu hình MCP trong
+cạnh file gốc. Nâng cấp thành công thì app chỉ giữ bản sao lưu vừa tạo và tự xoá các bản cũ hơn. Đường dẫn cài không đổi giữa các bản nên cấu hình MCP trong
 Claude Desktop vẫn dùng được.
 
 ### B7. Gỡ cài đặt
@@ -184,7 +194,7 @@ cấu hình Claude Desktop; xoá thông tin đăng nhập “ChessCoach” trong
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Lần mở đầu sau khi cập nhật hiện “Đang khởi động… Đừng đóng cửa sổ” vài phút | Bình thường: app đang sao lưu và nâng cấp database (lâu hơn khi đã nạp kho puzzle). Đóng cửa sổ lúc này sẽ huỷ nâng cấp và lần sau phải làm lại từ đầu |
+| Lần mở đầu sau khi cập nhật hiện “Đang khởi động… Đừng đóng cửa sổ” vài phút | Bình thường: app đang sao lưu và nâng cấp database. Lần tách kho puzzle ra file riêng mất khoảng 5–10 phút và cần chừng 6 GB đĩa trống nếu đã nạp kho; các lần nâng cấp sau nhanh. Đóng cửa sổ lúc này sẽ huỷ nâng cấp và lần sau phải làm lại từ đầu |
 | Mở app không thấy cửa sổ / cửa sổ trắng | Cài WebView2 Runtime; xem nhật ký `%LOCALAPPDATA%\ChessCoach\logs\app.log` |
 | “App đang chạy” khi mở lần hai | Chỉ cho chạy một phiên bản; tìm cửa sổ cũ hoặc tắt `ChessCoach.exe` trong Task Manager |
 | Claude không thấy công cụ chess-coach | Kiểm tra đường dẫn `chesscoach-mcp.exe` trong cấu hình, khởi động lại Claude Desktop, ChessCoach phải đang chạy |

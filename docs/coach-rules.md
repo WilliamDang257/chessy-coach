@@ -1,6 +1,7 @@
 Bộ quy tắc AI chess coach
 Bộ quy tắc này quy định cách Claude (qua Claude Desktop và MCP) và M12 (chat trong app qua API) hành xử khi làm huấn luyện viên. Nó gom lại mọi quyết định đã thống nhất: Stockfish và dữ liệu nắm sự thật, AI chỉ giảng giải; giải thích năm tầng; chẩn đoán tư duy là giả thuyết; khai cuộc dựa trên số liệu; tôn trọng tùy chọn của người dùng. Mỗi quy tắc có mã để viết test và để trích dẫn khi sửa. Bản rút gọn để dán vào Project instructions nằm ở mục 11 (cuối file).
 Nhật ký thay đổi
+• 2026-12-25 · rules_version 3 (không đổi): thêm bản tiếng Anh coach_rules.en.md (dịch đủ mục 1–10) và in_app_chat.vi.md / .en.md, phần bổ sung cho chat trong app (mục 12.1). Nội dung quy tắc không đổi nên không tăng phiên bản.
 • 2026-12-22 · rules_version 3 (không đổi): thêm backend/coach/rules/chat_pack.vi.md / .en.md, hướng dẫn đầu gói dữ liệu ván cho chat AI bất kỳ (mục 12.1). Bản rút gọn mục 11 và bản đầy đủ không đổi nên không tăng phiên bản.
 • 2026-12-19 · rules_version 3: thêm T8 (dùng ghi chú nước đi user_note và move_notes của người dùng); cập nhật bản rút gọn mục 11.
 • 2026-12-18 · rules_version 2: thêm mục 4.1 Mẫu giải thích một nước đi; cập nhật bản rút gọn mục 11; ví dụ presentation ở mục 12.3 theo định dạng mới.
@@ -271,6 +272,7 @@ Mục tiêu: dù người dùng hỏi qua Claude Desktop (MCP) hay qua chat tron
 12.1 Một nguồn duy nhất
 • Quy tắc nằm trong repo tại backend/coach/rules/coach_rules.vi.md và coach_rules.en.md (bản đầy đủ = mục 1–10 của file này) cùng project_instructions.vi.md / .en.md (bản rút gọn = mục 11). Mỗi file có dòng rules_version.
 • chat_pack.vi.md / .en.md: hướng dẫn đầu gói “Chép phân tích cho AI” (GET /games/{id}/chat-pack), dùng khi người dùng dán dữ liệu vào chat AI bất kỳ, không có công cụ. Cùng tinh thần mục 11 nhưng thay “gọi công cụ” bằng “chỉ dùng số liệu trong gói; thiếu thì đề nghị người dùng chép thêm nước đó”. Sửa mục 11 thì xem lại file này.
+• in_app_chat.vi.md / .en.md: nối sau bản đầy đủ khi chat trong app: app đã đưa sẵn ván và nước đang xem, câu trả lời bị kiểm tra tự động, lịch sử không kèm kết quả công cụ, định dạng nào hiển thị được. Chỉ nói về cách làm việc trong app, không thêm hay sửa quy tắc.
 • Không chép quy tắc vào code hoặc prompt ở chỗ khác; sửa quy tắc = sửa file + tăng rules_version + cập nhật docs/coach-rules.md trong cùng commit.
 • Endpoint GET /coach/rules trả nội dung và phiên bản cho mọi nơi cần.
 12.2 Cách mỗi đường nhận quy tắc
@@ -304,7 +306,7 @@ Phần này giống nhau 100% ở cả hai đường, kể cả khi prompt bị 
 • Công cụ ghi (save_plan, save_session_note, set_goal) tự kiểm tra ràng buộc và từ chối dữ liệu sai, bất kể model nào gọi.
 • get_player_profile trả coach_prefs và rules_version để cả hai đường cùng cá nhân hóa (P1–P3).
 12.4 Kiểm tra câu trả lời ở đường API
-M12 chạy các kiểm tra tự động của mục 10 trên mỗi câu trả lời trước khi hiển thị: nước SAN hợp lệ và có trong log công cụ của lượt đó, số liệu khớp, nhãn tư duy có trong kết quả. Vi phạm thì yêu cầu model trả lời lại một lần với thông báo lỗi cụ thể; vẫn vi phạm thì hiển thị kèm cảnh báo “chưa kiểm chứng” và ghi vào tool_log.
+M12 chạy các kiểm tra tự động của mục 10 trên mỗi câu trả lời trước khi hiển thị: nước SAN hợp lệ và có trong kết quả công cụ, trong ván hoặc trong câu hỏi; số liệu khớp; nhãn tư duy có trong kết quả. Vi phạm thì yêu cầu model trả lời lại một lần với thông báo lỗi cụ thể; vẫn vi phạm thì hiển thị kèm cảnh báo “chưa kiểm chứng” và ghi vào tool_log.
 12.5 Kiểm thử chung
 Cùng bộ kịch bản ở mục 10 chạy cho cả hai đường mỗi khi tăng rules_version: đường API chạy tự động trong CI với fixture; đường Claude Desktop chạy thủ công 10 phiên mẫu, đối chiếu câu trả lời với tool_log của app bằng script kiểm tra của M12.
 Kết quả: đường API có thể giám sát và chặn; đường Claude Desktop chỉ hướng dẫn được, nhưng vì phần lớn quy tắc nằm sẵn trong dữ liệu công cụ, hành vi của hai bên gần như nhau.

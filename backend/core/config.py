@@ -293,6 +293,34 @@ class ProfileConfig(_Strict):
     trend_days: int = Field(default=90, gt=0)
 
 
+class ChatModel(_Strict):
+    """Model chat trong app và giá USD cho 1 triệu token."""
+
+    provider: Literal["anthropic", "openai", "gemini"]
+    id: str
+    label: str
+    input: float = Field(ge=0)
+    cached: float = Field(ge=0)
+    cache_write: float = Field(ge=0)
+    output: float = Field(ge=0)
+    long_over: int | None = Field(default=None, gt=0)
+    long_input_factor: float = Field(default=1.0, ge=1)
+    long_output_factor: float = Field(default=1.0, ge=1)
+
+
+class ChatConfig(_Strict):
+    max_tool_calls: int = Field(ge=1)
+    max_output_tokens: int = Field(ge=1024)
+    max_question_chars: int = Field(ge=1)
+    history_messages: int = Field(ge=0)
+    request_timeout_s: float = Field(gt=0)
+    monthly_limit_usd: float = Field(ge=0)
+    effort: Literal["low", "medium", "high", "xhigh", "max"]
+    percent_tolerance: float = Field(ge=0)
+    eval_tolerance: float = Field(ge=0)
+    models: list[ChatModel] = Field(min_length=1)
+
+
 class AppConfig(_Strict):
     engine: EngineConfig
     analysis: AnalysisConfig
@@ -319,6 +347,7 @@ class AppConfig(_Strict):
     sync: SyncConfig
     server: ServerConfig
     updates: UpdatesConfig
+    chat: ChatConfig
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

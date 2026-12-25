@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { SessionNote, SuggestedQuestion } from '../api/types'
+import type { ChatSettings, SessionNote, SuggestedQuestion } from '../api/types'
+import { ChatPanel } from './ChatPanel'
 import { renderChatPack } from '../lib/chatPack'
 import { appLanguage, copyText } from '../lib/clipboard'
 import { openClaude } from '../lib/desktop'
@@ -51,6 +52,23 @@ export function CoachPanel({
     }
   }, [gameId, lang, analyzed])
 
+  // Cách hỏi đáp chọn trong Cài đặt; chưa đọc được thì giữ cách mặc định (Claude Desktop).
+  const [chat, setChat] = useState<ChatSettings | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    api.chatSettings().then(
+      (s) => !cancelled && setChat(s),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const mode = chat?.mode ?? 'desktop'
+
+  // Chat trong app có thể vừa lưu ghi chú phiên.
+  const reloadNotes = () => void api.notes(gameId).then(setNotes, () => {})
+
   const [pack, setPack] = useState<{ text: string; ok: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -93,43 +111,64 @@ export function CoachPanel({
 
   return (
     <section className="coach">
-      <h3>{t('coach.title')}</h3>
-      <button className="primary" onClick={() => void askOnClaude()}>
-        {t('coach.askOnClaude')}
-      </button>{' '}
-      <button onClick={() => void copy(t('coach.opener', { id: gameId }))}>{t('coach.ask')}</button>{' '}
-      <span className="muted">{t('coach.gameId', { id: gameId })}</span>
-      {copied &&
-        (copied.ok ? (
-          <p className="muted">{t('coach.copied', { text: copied.text })}</p>
-        ) : (
-          <p className="notice">
-            {t('coach.copyFailed')} <code>{copied.text}</code>
-          </p>
-        ))}
-      {claudeOpened && (
-        <p className="muted">{t(claudeOpened === 'window' ? 'coach.claudeWindowOpened' : 'coach.claudeTabOpened')}</p>
+      {mode === 'in_app' && chat && (
+        <ChatPanel
+          gameId={gameId}
+          analyzed={analyzed}
+          ply={ply}
+          settings={chat}
+          questions={questions}
+          onJump={onJump}
+          onAnswered={reloadNotes}
+        />
       )}
-      <p className="muted">{t('coach.howTo')}</p>
+      {mode === 'none' && (
+        <>
+          <h3>{t('chat.title')}</h3>
+          <p className="muted">{t('chat.off')}</p>
+        </>
+      )}
+      {mode === 'desktop' && (
+        <>
+          <h3>{t('coach.title')}</h3>
+          <button className="primary" onClick={() => void askOnClaude()}>
+            {t('coach.askOnClaude')}
+          </button>{' '}
+          <button onClick={() => void copy(t('coach.opener', { id: gameId }))}>{t('coach.ask')}</button>{' '}
+          <span className="muted">{t('coach.gameId', { id: gameId })}</span>
+          {copied &&
+            (copied.ok ? (
+              <p className="muted">{t('coach.copied', { text: copied.text })}</p>
+            ) : (
+              <p className="notice">
+                {t('coach.copyFailed')} <code>{copied.text}</code>
+              </p>
+            ))}
+          {claudeOpened && (
+            <p className="muted">{t(claudeOpened === 'window' ? 'coach.claudeWindowOpened' : 'coach.claudeTabOpened')}</p>
+          )}
+          <p className="muted">{t('coach.howTo')}</p>
 
-      <h4>{t('coach.aiChatTitle')}</h4>
-      <p className="muted">{t('coach.aiChatHint')}</p>
-      <p className="pack-actions">
-        <button disabled={busy} onClick={() => void copyPack()}>
-          {t('coach.copyPack')}
-        </button>
-        <button disabled={busy} onClick={() => void downloadPack()}>
-          {t('coach.downloadPack')}
-        </button>
-        {ply > 0 && (
-          <button disabled={busy} onClick={() => void copyPack(ply)}>
-            {t('coach.copyMovePack', { move: moveLabel ?? moveNumberLabel(ply) })}
-          </button>
-        )}
-      </p>
-      {pack && <p className={pack.ok ? 'muted' : 'notice'}>{pack.text}</p>}
+          <h4>{t('coach.aiChatTitle')}</h4>
+          <p className="muted">{t('coach.aiChatHint')}</p>
+          <p className="pack-actions">
+            <button disabled={busy} onClick={() => void copyPack()}>
+              {t('coach.copyPack')}
+            </button>
+            <button disabled={busy} onClick={() => void downloadPack()}>
+              {t('coach.downloadPack')}
+            </button>
+            {ply > 0 && (
+              <button disabled={busy} onClick={() => void copyPack(ply)}>
+                {t('coach.copyMovePack', { move: moveLabel ?? moveNumberLabel(ply) })}
+              </button>
+            )}
+          </p>
+          {pack && <p className={pack.ok ? 'muted' : 'notice'}>{pack.text}</p>}
+        </>
+      )}
 
-      {questions.length > 0 && (
+      {mode === 'desktop' && questions.length > 0 && (
         <>
           <h4>{t('coach.questions')}</h4>
           <ul className="questions">

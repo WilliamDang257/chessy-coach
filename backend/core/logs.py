@@ -17,6 +17,7 @@ from typing import Any
 SENSITIVE_KEY = re.compile(r"(token|api[_-]?key|authorization|secret|password|book_text)", re.IGNORECASE)
 BEARER = re.compile(r"(Bearer\s+)[A-Za-z0-9._~+/=-]+", re.IGNORECASE)
 QUERY_SECRET = re.compile(r"((?:token|api_key|key)=)[^&\s\"']+", re.IGNORECASE)  # ví dụ /auth?token=...
+LLM_KEY = re.compile(r"\b(?:sk-[A-Za-z0-9_-]{6,}|AIza[A-Za-z0-9_-]{10,})")  # API key của các hãng AI
 _RESERVED = set(vars(logging.makeLogRecord({})).keys()) | {"message", "asctime"}
 REDACTED = "***"
 
@@ -28,7 +29,8 @@ def redact(value: Any) -> Any:
     if isinstance(value, list | tuple):
         return [redact(v) for v in value]
     if isinstance(value, str):
-        return QUERY_SECRET.sub(r"\1" + REDACTED, BEARER.sub(r"\1" + REDACTED, value))
+        value = BEARER.sub(r"\1" + REDACTED, LLM_KEY.sub(REDACTED, value))
+        return QUERY_SECRET.sub(r"\1" + REDACTED, value)
     return value
 
 

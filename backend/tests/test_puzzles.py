@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.db.database import open_database
+from backend.db.database import connect_store, open_database
 from backend.puzzles.store import (
     PuzzleFilter,
     import_rows,
@@ -159,7 +159,8 @@ def _theme_rows(c: Any) -> list[tuple[Any, ...]]:
 def test_bulk_import_resumes_after_stop_and_matches_direct_import(tmp_path: Path, conn: Any) -> None:
     from backend.puzzles.bulk import Stage, merge_stage, sort_stage, stage_rows
 
-    main = open_database(tmp_path / "bulk.db")
+    (tmp_path / "bulk").mkdir()
+    main = connect_store(tmp_path / "bulk" / "app.db")
     stage = Stage(tmp_path / "stage.db")
     calls = {"n": 0}
 

@@ -500,6 +500,20 @@ span.san { font-weight: 600; }
 .coach .questions .link { text-align: left; }
 .session-note { background: var(--surface-2); }
 .session-note .link { margin-right: 6px; }
+.chat-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
+.chat-log { max-height: 42vh; overflow-y: auto; margin-bottom: var(--sp-3); }
+.chat-msg { padding: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0; border-radius: var(--radius); overflow-wrap: anywhere; }
+.chat-msg.user { background: var(--accent-soft); margin-left: var(--sp-5); }
+.chat-msg.user p { white-space: pre-wrap; margin: 0; }
+.chat-msg.assistant { background: var(--surface-2); }
+.markdown p, .markdown ul, .markdown ol { margin: var(--sp-1) 0 var(--sp-2); }
+.markdown ul, .markdown ol { padding-left: 22px; }
+.chat-form { display: flex; gap: var(--sp-2); align-items: flex-end; margin-bottom: var(--sp-3); }
+.chat-form textarea { flex: 1; min-width: 0; resize: vertical; font: inherit; }
+.chat select { max-width: 100%; }
+.chat-settings fieldset { border: 0; padding: 0; margin: 0 0 var(--sp-3); }
+.chat-settings .pack-actions { display: flex; gap: var(--sp-2); align-items: center; }
+.chat-settings select { width: 100%; max-width: 480px; }
 .claude-setup pre { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; overflow-x: auto; font-size: 12px; }
 .claude-setup textarea { width: 100%; font-family: monospace; font-size: 12px; }
 .claude-setup ol { padding-left: 20px; }

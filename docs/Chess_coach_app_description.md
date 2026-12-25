@@ -302,7 +302,7 @@ Không có API nào tính phí. Hệ thống dùng 5 nguồn miễn phí bên ng
 
 Claude Desktop tự khởi chạy MCP server (M3) dưới dạng tiến trình con, giao tiếp qua stdio; không cần API key, không mở cổng mạng. Luợt dùng tính vào hạn mức của gói Claude Pro. Cài theo một trong hai cách:
 
-- **Desktop extension (khuyến nghị):** đóng gói M3 thành một file extension, cài bằng một cú bấm trong Claude Desktop.
+- **Desktop extension (khuyến nghị):** app tạo file `ChessCoach.mcpb` trỏ tới MCP server của bản đang cài và mở bằng Claude Desktop; người dùng bấm Install (Cài đặt → “Cài vào Claude Desktop”).
 - **Cấu hình tay:** thêm mục sau vào `%APPDATA%\Claude\claude_desktop_config.json` rồi khởi động lại Claude Desktop. Bộ cài của app có thể tự ghi mục này.
 
 ```json
@@ -393,7 +393,7 @@ Toàn bộ dữ liệu nằm trong thư mục `%LOCALAPPDATA%\ChessCoach\`, gồ
 | --- | --- | --- | --- | --- | --- |
 | Ván của người dùng | Chess.com và Lichess (API) | Tùy người dùng | M8, M4, M9, M11 | Dữ liệu của chính người dùng | Đồng bộ tự động |
 | Tên khai cuộc và ECO | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | 3.507 khai cuộc, vài trăm KB | M5 | CC0 | Đóng gói sẵn |
-| Kho puzzle đầy đủ | [database.lichess.org](https://database.lichess.org/) | 6.057.356 bài (bản 29/07/2026); file nén khoảng 250–300 MB, sau khi nạp khoảng 1–1,5 GB (ước tính) | M6, M11 | CC0 | Tải và nạp ở lần chạy đầu (vài phút) |
+| Kho puzzle đầy đủ | [database.lichess.org](https://database.lichess.org/) | 6.057.356 bài (bản 29/07/2026); file nén khoảng 250–300 MB, sau khi nạp khoảng 2,4 GB (`puzzles.sqlite`, tách khỏi dữ liệu cá nhân) | M6, M11 | CC0 | Tải và nạp ở lần chạy đầu (vài phút) |
 | Bảng mức chuẩn Elo | Tính từ một mẫu ván của kho Lichess | Vài trăm KB | M11 | CC0 (dữ liệu gốc) | Dựng một lần phía nhà phát triển, đóng gói sẵn |
 | Stockfish 19 | [stockfishchess.org](https://stockfishchess.org/) | Một file `.exe` kèm mạng NNUE | M4 | GPLv3 | Đóng gói sẵn |
 | Sách, ghi chú | Người dùng tự nạp | Bắt đầu trống; nên bắt đầu với 1–2 cuốn về khai cuộc đang chơi | M7 | Chỉ dùng cá nhân | `/knowledge/import` |
@@ -446,8 +446,8 @@ Bảng dưới là tóm tắt; DDL trong `docs/technical-design.md` là chuẩn.
 | `explorer_cache`, `tablebase_cache` | Cache Lichess Explorer và Tablebase | `fen`, `source`, `json`, `fetched_at` |
 | `tool_log` | Log lời gọi công cụ MCP | `ts`, `tool`, `est_tokens`, `ms` |
 | `settings` | Cấu hình (token lưu trong Credential Manager) | `key`, `value` |
-| chat\_messages | Lịch sử chat trong app (chế độ 2), theo ván | session\_id, game\_id, role, content, tool\_calls, ts |
-| llm\_usage | Token và chi phí API theo lần gọi (chế độ 2) | ts, provider, model, input\_tokens, cached\_tokens, output\_tokens, cost\_usd |
+| chat\_messages | Lịch sử chat trong app (chế độ 2), theo ván | session\_id, game\_id, role, content, tool\_calls, verified, provider, model, ts |
+| llm\_usage | Token và chi phí API theo lần gọi (chế độ 2) | ts, provider, model, input\_tokens, cached\_tokens, cache\_write\_tokens, output\_tokens, cost\_usd |
 | jobs | Hàng đợi việc nền (`sync`, `analyze`, `metrics`, `digest`, `repertoire`, `puzzle_import`, `weekly_reminder`) | id, kind, payload, dedupe\_key, priority, status, attempts, run\_after, last\_error |
 | `sync_state`, `sync_archive` | Mốc đồng bộ theo nền tảng; ETag theo tháng của Chess.com | `platform`, `username`, `last_end_time`, `last_success_at`; `month`, `etag` |
 
@@ -606,7 +606,7 @@ Một bản cập nhật có thể gồm các phần sau; mỗi phần có số 
 | Bảng mức chuẩn | Khi đổi Stockfish hoặc cách tính chỉ số | File nhỏ, đi kèm bộ cài |
 | Kho puzzle, tên khai cuộc | Tùy chọn, vài tháng một lần | Tải lại từ nguồn gốc; không cần thiết để app chạy đúng |
 
-**Cách phát hành:** bản build đặt trên GitHub Releases (miễn phí). Khi mở, app gọi API GitHub Releases xem có bản mới không và hiện thông báo kèm nút tải bộ cài; người dùng chạy bộ cài Inno Setup đè lên bản cũ, dữ liệu trong `%LOCALAPPDATA%` giữ nguyên. Cách này không tốn tiền và chỉ mất khoảng một ngày làm. Tự tải và cài ngầm hoàn toàn tốn công hơn nhiều (ký số gói cập nhật, xử lý lỗi giữa chừng, khởi động lại MCP server) nên không làm ở giai đoạn đầu. Chi phí tùy chọn duy nhất là chứng chỉ ký mã (code signing) trả phí theo năm, giúp bộ cài không bị Windows SmartScreen cảnh báo; với 1–3 người dùng có thể bỏ qua và hướng dẫn bạn bè bấm “Run anyway”.
+**Cách phát hành:** bản build đặt trên GitHub Releases (miễn phí). Khi mở, app gọi API GitHub Releases xem có bản mới không và hiện thông báo kèm nút “Cập nhật ngay”: app tải bộ cài, kiểm SHA-256, cài không hiện cửa sổ rồi tự mở lại và báo kết quả; dữ liệu trong `%LOCALAPPDATA%` giữ nguyên. Chi phí tùy chọn duy nhất là chứng chỉ ký mã (code signing) trả phí theo năm, giúp bộ cài không bị Windows SmartScreen cảnh báo; với 1–3 người dùng có thể bỏ qua và hướng dẫn bạn bè bấm “Run anyway”.
 
 ### Bản macOS
 
@@ -695,7 +695,7 @@ Xây theo 7 giai đoạn; mỗi giai đoạn kết thúc bằng một bản dùn
 4. **Kết nối Claude (M3):** tool registry trong backend, MCP server (proxy) với 17 công cụ và ngân sách token, game digest, câu hỏi gợi ý, `explain_move` đủ 5 tầng, bộ quy tắc AI coach có phiên bản (`backend/coach/rules/`, `GET /coach/rules`), Project “Huấn luyện cờ” và các mẫu câu lệnh.
 5. **Cải thiện và luyện tập (M11 phần 2, M6, M9):** bộ chọn trọng tâm theo quy tắc, trang “Cải thiện”, trang “Hồ sơ”, kho puzzle với bộ lọc, Elo puzzle theo chủ đề, repertoire suy ra từ ván, thẻ ôn FSRS, hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, tùy biến `coach_prefs`. Vòng lặp cốt lõi hoàn chỉnh.
 6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase.
-7. **Chia sẻ và phát hành (M12):** chat trong app với API key riêng, kiểm tra câu trả lời tự động, giới hạn chi phí, chế độ không dùng LLM; kiểm tra bản mới qua GitHub Releases; file `.mcpb`; đóng gói kèm giấy phép GPLv3 và link mã nguồn.
+7. **Chia sẻ và phát hành (M12):** chat trong app với API key riêng, kiểm tra câu trả lời tự động, giới hạn chi phí, chế độ không dùng LLM; kiểm tra bản mới qua GitHub Releases; file `.mcpb`; đóng gói kèm giấy phép GPLv3 và link mã nguồn. *Trạng thái 2026-12-25: đã làm, trừ ký số (không làm); chat mới thử với máy chủ giả lập, chưa thử với API thật.*
 
 **Phiên bản 1 (v1) = giai đoạn 1–5:** đủ để bạn tự dùng hằng tuần với Claude Desktop: đồng bộ và phân tích ván, giải thích nhiều tầng, chẩn đoán tư duy, mục tiêu và mức chuẩn, trang Cải thiện. Trong v1, `compare_openings` và `verify_line` có thể đã khai báo nhưng trả lỗi `not_implemented`; `lookup_knowledge` chỉ có phần `opening` (từ `opening_nodes`) và `stats` (Lichess Explorer, cần token), phần `books` và `tablebase` trả `not_implemented`. Claude nói rõ tính năng chưa có; vì chưa có `verify_line`, Claude không nêu biến nào ngoài kết quả công cụ (quy tắc G2). Giai đoạn 6–7 làm sau khi đã dùng v1 vài tuần.
 

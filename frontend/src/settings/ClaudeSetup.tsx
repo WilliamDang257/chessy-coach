@@ -21,6 +21,8 @@ export function ClaudeSetup({ language }: { language: string }) {
     api.coachRules(appLanguage(language)).then(setRules, (e: unknown) => setError(errorText(t, e)))
   }, [language, t])
 
+  const [extension, setExtension] = useState<{ path: string; opened: boolean } | null>(null)
+
   if (error) return <p className="error">{error}</p>
   if (!rules) return null
 
@@ -28,10 +30,25 @@ export function ClaudeSetup({ language }: { language: string }) {
   const copy = async (what: 'config' | 'instructions', text: string) =>
     setStatus({ what, ok: await copyText(text) })
 
+  const install = () =>
+    api.installClaudeExtension().then(setExtension, (e: unknown) => setError(errorText(t, e)))
+
   return (
     <section className="claude-setup">
       <h3>{t('claude.title')}</h3>
       <p>{t('claude.intro')}</p>
+      <p>
+        <button className="primary" onClick={() => void install()}>
+          {t('claude.extension')}
+        </button>
+      </p>
+      <p className="muted small">{t('claude.extensionHint')}</p>
+      {extension && (
+        <p className="notice">
+          {extension.opened ? t('claude.extensionOpened') : t('claude.extensionManual', { path: extension.path })}
+        </p>
+      )}
+      <h4>{t('claude.manual')}</h4>
       <ol>
         <li>
           <p>{t('claude.step1')}</p>

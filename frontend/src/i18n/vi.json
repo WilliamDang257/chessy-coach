@@ -162,7 +162,11 @@
     "tokenRemove": "Xóa token",
     "language": "Ngôn ngữ",
     "theme": "Giao diện",
-    "themes": { "dark": "Tối", "light": "Sáng", "system": "Theo hệ thống" },
+    "themes": {
+      "dark": "Tối",
+      "light": "Sáng",
+      "system": "Theo hệ thống"
+    },
     "sync": "Đồng bộ",
     "lastSync": "Lần đồng bộ cuối: {{when}}",
     "lastError": "Lỗi lần trước: {{error}}",
@@ -201,7 +205,20 @@
     "plan_over_budget": "Tổng số bài vượt quỹ thời gian tuần (đã trừ thời gian ôn thẻ). Hãy bớt số bài.",
     "goal_not_found": "Không tìm thấy mục tiêu.",
     "drill_unavailable": "Thẻ này chưa có phân tích để luyện tư duy.",
-    "invalid_label": "Nhãn không hợp lệ."
+    "invalid_label": "Nhãn không hợp lệ.",
+    "llm_auth": "API key không đúng hoặc không có quyền dùng model này. Kiểm tra trong Cài đặt.",
+    "llm_rate_limited": "Hãng AI báo hết lượt hoặc tài khoản hết tiền. Thử lại sau.",
+    "llm_unreachable": "Không kết nối được tới hãng AI. Kiểm tra mạng rồi thử lại.",
+    "llm_model_not_found": "API key này không dùng được model đang chọn. Chọn model khác trong Cài đặt.",
+    "llm_error": "Hãng AI báo lỗi. Thử lại sau.",
+    "llm_no_key": "Chưa có API key. Thêm trong Cài đặt.",
+    "llm_budget_exceeded": "Đã chạm giới hạn chi phí tháng. Nâng giới hạn trong Cài đặt, hoặc dùng Claude Desktop.",
+    "llm_refused": "Model từ chối trả lời câu này. Thử diễn đạt lại hoặc đổi model.",
+    "llm_incomplete": "Câu trả lời bị ngắt giữa chừng. Thử hỏi ngắn hơn hoặc hỏi lại.",
+    "llm_too_many_tools": "Câu hỏi cần quá nhiều số liệu. Thử hỏi hẹp hơn.",
+    "chat_busy": "AI coach đang trả lời câu trước.",
+    "chat_stopped": "Đã dừng.",
+    "internal_error": "App gặp lỗi bên trong. Thử lại."
   },
   "explain": {
     "showOnBoard": "Xem trên bàn cờ",
@@ -712,7 +729,12 @@
     "copyInstructions": "Chép hướng dẫn Project",
     "rulesVersion": "Phiên bản quy tắc: {{version}}",
     "copied": "Đã chép vào clipboard",
-    "copyFailed": "Không chép được vào clipboard; hãy chọn và chép tay nội dung bên dưới."
+    "copyFailed": "Không chép được vào clipboard; hãy chọn và chép tay nội dung bên dưới.",
+    "extension": "Cài vào Claude Desktop",
+    "extensionHint": "Cách nhanh: app tạo file ChessCoach.mcpb và mở bằng Claude Desktop, bạn chỉ cần bấm Install. Nếu trước đây đã thêm cấu hình bằng tay, hãy xóa mục \"chess-coach\" cũ để công cụ không bị trùng.",
+    "extensionOpened": "Đã mở Claude Desktop. Bấm Install trong cửa sổ đó.",
+    "extensionManual": "Chưa mở được tự động. Trong Claude Desktop, vào Settings > Extensions và chọn file này: {{path}}",
+    "manual": "Hoặc cấu hình bằng tay"
   },
   "puzzles": {
     "emptyStore": "Kho puzzle chưa được nạp. App tải file puzzle của Lichess (CC0, khoảng 300 MB nén, hơn 5 triệu bài) một lần và lưu trên máy (khoảng 1,5 GB).",
@@ -1130,5 +1152,56 @@
     "licenseLink": "Giấy phép GPL v3",
     "sourceLink": "Mã nguồn",
     "noticesLink": "Giấy phép thành phần bên thứ ba"
+  },
+  "chat": {
+    "title": "Hỏi AI coach",
+    "placeholder": "Hỏi về ván này…",
+    "send": "Gửi",
+    "stop": "Dừng",
+    "stopping": "Đang dừng…",
+    "newChat": "Cuộc chat mới",
+    "history": "Các cuộc chat trước",
+    "deleteChat": "Xóa cuộc chat này",
+    "deleteConfirm": "Xóa hẳn cuộc chat này?",
+    "you": "Bạn",
+    "coach": "AI coach",
+    "thinking": "Đang suy nghĩ…",
+    "checking": "Đang kiểm tra nước đi và số liệu trong câu trả lời…",
+    "tool": "Đang lấy số liệu: {{name}}",
+    "unverified": "Chưa kiểm chứng: câu trả lời có nước đi hoặc con số không khớp số liệu của app. Hãy đối chiếu với Stockfish trên bàn cờ.",
+    "unverifiedItems": "Chỗ không khớp: {{items}}",
+    "noKey": "Chưa có API key. Thêm trong Cài đặt > Hỏi đáp với AI.",
+    "cost": "Tháng này: {{cost}} / {{limit}} USD",
+    "quick": "Bắt đầu nhanh",
+    "off": "Đang tắt hỏi đáp với AI. Phân tích, nhận xét, puzzle và ôn tập vẫn dùng bình thường. Bật lại trong Cài đặt.",
+    "needAnalysis": "Ván này chưa phân tích xong nên AI coach có ít số liệu để giảng."
+  },
+  "chatSettings": {
+    "title": "Hỏi đáp với AI",
+    "mode": "Cách hỏi đáp",
+    "modes": {
+      "desktop": "Claude Desktop hoặc claude.ai (dùng gói Claude, không cần API key)",
+      "in_app": "Chat ngay trong app (API key riêng, tự trả phí theo lượng dùng)",
+      "none": "Không dùng AI"
+    },
+    "provider": "Hãng AI",
+    "providers": {
+      "anthropic": "Anthropic (Claude)",
+      "openai": "OpenAI (GPT)",
+      "gemini": "Google (Gemini)"
+    },
+    "model": "Model",
+    "modelOption": "{{label}} ({{input}} / {{output}} USD cho 1 triệu token vào / ra)",
+    "key": "API key",
+    "keyHint": "Key lưu trong kho bí mật của hệ điều hành trên máy này. App chỉ gửi key tới hãng bạn chọn.",
+    "keySaved": "Đã lưu API key.",
+    "keyRemove": "Xóa key",
+    "keyCheck": "Thử key",
+    "keyOk": "Key dùng được với model này.",
+    "checking": "Đang thử…",
+    "limit": "Giới hạn chi phí mỗi tháng (USD)",
+    "usage": "Tháng này: {{cost}} USD, {{calls}} lượt gọi model.",
+    "limitHint": "Ước tính theo bảng giá trong app. Chạm giới hạn thì chat dừng tới tháng sau hoặc tới khi bạn nâng giới hạn; lượt gọi cuối có thể vượt một chút. Hóa đơn thật xem ở trang của hãng.",
+    "privacy": "Khi bạn hỏi, câu hỏi và số liệu ván liên quan được gửi tới hãng AI đã chọn."
   }
 }

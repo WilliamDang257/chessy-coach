@@ -7,6 +7,7 @@ Tham số đã được registry kiểm tra theo model trong ``catalog.py``; ở
 from __future__ import annotations
 
 import json
+import sqlite3
 from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
@@ -30,9 +31,11 @@ from backend.tactics.mindset import LABELS
 from backend.tactics.motifs import detect_motifs as find_motifs
 from backend.tools.engine_lines import analyse_position, line_json
 from backend.tools.game_facts import load_game, move_number, parse_fen, parse_move
+from backend.tools.registry import current_caller
 
 if TYPE_CHECKING:
     from backend.context import AppContext
+    from backend.core.config import AppConfig
     from backend.tools.catalog import (
         DetectMotifs,
         GameRef,
@@ -69,7 +72,7 @@ async def save_session_note(ctx: AppContext, p: SaveSessionNote) -> dict[str, An
     try:
         cur = conn.execute(
             "INSERT INTO session_notes (game_id, created_at, summary, lessons, review_plies, asked_questions,"
-            " mindset_updates, source) VALUES (?, ?, ?, ?, ?, ?, ?, 'claude')",
+            " mindset_updates, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 p.game_id,
                 utcnow(),
@@ -78,6 +81,7 @@ async def save_session_note(ctx: AppContext, p: SaveSessionNote) -> dict[str, An
                 json.dumps(sorted(set(p.review_plies))),
                 json.dumps(p.asked_questions),
                 json.dumps([u.model_dump() for u in p.mindset_updates], ensure_ascii=False),
+                "chat" if current_caller.get() == "chat" else "claude",
             ),
         )
         for u in p.mindset_updates:
@@ -248,14 +252,14 @@ async def lookup_knowledge(ctx: AppContext, p: LookupKnowledge) -> dict[str, Any
 # --- cá nhân --------------------------------------------------------------------------------------------
 
 
-def _ratings(ctx: AppContext, platform: str | None) -> list[dict[str, Any]]:
+def _ratings(conn: sqlite3.Connection, platform: str | None) -> list[dict[str, Any]]:
     sql = "SELECT platform, time_class, date, rating FROM rating_history"
     params: list[Any] = []
     if platform:
         sql += " WHERE platform = ?"
         params.append(platform)
     groups: dict[tuple[str, str], list[Any]] = defaultdict(list)
-    for r in ctx.conn.execute(sql + " ORDER BY date", params):
+    for r in conn.execute(sql + " ORDER BY date", params):
         groups[(r["platform"], r["time_class"])].append(r)
     out = []
     for (plat, tc), rows in groups.items():
@@ -278,7 +282,9 @@ def coach_prefs(ctx: AppContext) -> dict[str, Any]:
     return prefs_of(ctx.conn, ctx.cfg)
 
 
-def _opening_scores(ctx: AppContext, platform: str | None, min_games: int = 3) -> list[dict[str, Any]]:
+def _opening_scores(
+    conn: sqlite3.Connection, platform: str | None, min_games: int = 3
+) -> list[dict[str, Any]]:
     sql = (
         "SELECT opening_name, color, result FROM games"
         " WHERE opening_name IS NOT NULL AND counts_for_metrics = 1"
@@ -288,7 +294,7 @@ def _opening_scores(ctx: AppContext, platform: str | None, min_games: int = 3) -
         sql += " AND platform = ?"
         params.append(platform)
     groups: dict[tuple[str, str], list[float]] = defaultdict(list)
-    for r in ctx.conn.execute(sql, params):
+    for r in conn.execute(sql, params):
         groups[(family_of(r["opening_name"]), r["color"])].append(SCORE[r["result"]])
     rows = sorted(
         (
@@ -300,45 +306,50 @@ def _opening_scores(ctx: AppContext, platform: str | None, min_games: int = 3) -
     return [{"opening": fam, "color": color, "games": -n, "score": score} for score, n, fam, color in rows]
 
 
-async def get_player_profile(ctx: AppContext, p: PlayerProfile) -> dict[str, Any]:
+def _player_profile(
+    conn: sqlite3.Connection, cfg: AppConfig, engine_version: str | None, p: PlayerProfile
+) -> dict[str, Any]:
     out: dict[str, Any] = {
-        "coach_prefs": coach_prefs(ctx),
+        "coach_prefs": prefs_of(conn, cfg),
         "rules_version": rules_version(),
-        "ratings": _ratings(ctx, p.platform),
-        "worst_openings": _opening_scores(ctx, p.platform),
+        "ratings": _ratings(conn, p.platform),
+        "worst_openings": _opening_scores(conn, p.platform),
     }
-    goals = goals_service.active_goals(ctx.conn, ctx.cfg)
+    goals = goals_service.active_goals(conn, cfg)
     if goals:
         g = goals[0]
-        gap = goals_service.goal_gap(ctx.conn, ctx.cfg, g["goal_id"], engine_version=ctx.engine_bg.version)
+        gap = goals_service.goal_gap(conn, cfg, g["goal_id"], engine_version=engine_version)
         out["goal"] = {
             k: g[k] for k in ("goal_id", "target_elo", "platform", "time_class", "deadline", "current_elo")
         }
         out["weaknesses"] = gap["top_weaknesses"]
         if gap.get("insufficient_data"):
             out["insufficient_data"] = gap["insufficient_data"]
-    motifs = ctx.conn.execute(
+    motifs = conn.execute(
         "SELECT motif, COUNT(*) AS n FROM mistakes WHERE motif IS NOT NULL"
         " GROUP BY motif ORDER BY n DESC LIMIT 5"
     ).fetchall()
     out["frequent_mistake_motifs"] = [{"motif": r["motif"], "count": r["n"]} for r in motifs]
-    notes = move_notes.summary(
-        ctx.conn, ctx.cfg, platform=p.platform or "all", size=ctx.cfg.profile.default_games
-    )
+    notes = move_notes.summary(conn, cfg, platform=p.platform or "all", size=cfg.profile.default_games)
     if notes["count"]:
         out["move_notes"] = {k: notes[k] for k in ("count", "style", "insights", "recent")}
     return out
 
 
-async def compare_with_past(ctx: AppContext, p: GameRef) -> dict[str, Any]:
-    game = load_game(ctx.conn, p.game_id)
+async def get_player_profile(ctx: AppContext, p: PlayerProfile) -> dict[str, Any]:
+    version = ctx.engine_bg.version
+    return await ctx.db.read(lambda conn: _player_profile(conn, ctx.cfg, version, p))
+
+
+def _compare_with_past(conn: sqlite3.Connection, p: GameRef) -> dict[str, Any]:
+    game = load_game(conn, p.game_id)
     row = game.row
     out: dict[str, Any] = {"game_id": p.game_id}
     if row["opening_name"]:
         family = family_of(row["opening_name"])
         same = [
             r
-            for r in ctx.conn.execute(
+            for r in conn.execute(
                 "SELECT id, played_at, result, opening_name FROM games WHERE id != ? AND color = ?"
                 " AND opening_name IS NOT NULL ORDER BY played_at DESC",
                 (p.game_id, row["color"]),
@@ -357,10 +368,10 @@ async def compare_with_past(ctx: AppContext, p: GameRef) -> dict[str, Any]:
             ],
         }
     repeats = []
-    for m in ctx.conn.execute(
+    for m in conn.execute(
         "SELECT DISTINCT motif FROM mistakes WHERE game_id = ? AND motif IS NOT NULL", (p.game_id,)
     ):
-        earlier = ctx.conn.execute(
+        earlier = conn.execute(
             "SELECT m.game_id, m.ply, g.played_at FROM mistakes m JOIN games g ON g.id = m.game_id"
             " WHERE m.motif = ? AND m.game_id != ? ORDER BY g.played_at DESC",
             (m["motif"], p.game_id),
@@ -380,6 +391,10 @@ async def compare_with_past(ctx: AppContext, p: GameRef) -> dict[str, Any]:
     return out
 
 
+async def compare_with_past(ctx: AppContext, p: GameRef) -> dict[str, Any]:
+    return await ctx.db.read(lambda conn: _compare_with_past(conn, p))
+
+
 # --- puzzle ---------------------------------------------------------------------------------------------
 
 
@@ -387,7 +402,7 @@ async def get_puzzles(ctx: AppContext, p: GetPuzzles) -> dict[str, Any]:
     if not (store_state(ctx.conn) or {}).get("count"):
         raise AppError("puzzles_not_imported", "Kho puzzle chưa được nạp: mở trang Puzzle trong app để nạp")
     f = PuzzleFilter(themes=tuple(p.themes), rating_min=p.rating_min, rating_max=p.rating_max, count=p.count)
-    found = select_puzzles(ctx.conn, ctx.cfg.puzzles, f)
+    found = await ctx.db.read(lambda conn: select_puzzles(conn, ctx.cfg.puzzles, f))
     keys = ("id", "start_fen", "to_move", "opponent_move", "solution_san", "rating", "themes")
     return {
         "rating_range": found["rating_range"],

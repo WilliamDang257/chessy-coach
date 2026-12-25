@@ -162,7 +162,11 @@
     "tokenRemove": "Remove token",
     "language": "Language",
     "theme": "Appearance",
-    "themes": { "dark": "Dark", "light": "Light", "system": "Match system" },
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Match system"
+    },
     "sync": "Sync",
     "lastSync": "Last sync: {{when}}",
     "lastError": "Last error: {{error}}",
@@ -201,7 +205,20 @@
     "plan_over_budget": "The total exceeds this week's time budget (after card reviews). Reduce the puzzle count.",
     "goal_not_found": "Goal not found.",
     "drill_unavailable": "This card has no analysis for the thinking drill yet.",
-    "invalid_label": "Invalid label."
+    "invalid_label": "Invalid label.",
+    "llm_auth": "The API key is wrong or cannot use this model. Check it in Settings.",
+    "llm_rate_limited": "The AI provider reports that the quota or the balance is used up. Try again later.",
+    "llm_unreachable": "Could not reach the AI provider. Check the network and try again.",
+    "llm_model_not_found": "This API key cannot use the selected model. Choose another model in Settings.",
+    "llm_error": "The AI provider reported an error. Try again later.",
+    "llm_no_key": "No API key yet. Add one in Settings.",
+    "llm_budget_exceeded": "The monthly spending limit is reached. Raise it in Settings, or use Claude Desktop.",
+    "llm_refused": "The model declined this question. Rephrase it or choose another model.",
+    "llm_incomplete": "The answer was cut off. Ask something shorter or ask again.",
+    "llm_too_many_tools": "The question needs too much data. Try a narrower one.",
+    "chat_busy": "The AI coach is still answering the previous question.",
+    "chat_stopped": "Stopped.",
+    "internal_error": "The app hit an internal error. Try again."
   },
   "explain": {
     "showOnBoard": "Show on the board",
@@ -712,7 +729,12 @@
     "copyInstructions": "Copy Project instructions",
     "rulesVersion": "Rules version: {{version}}",
     "copied": "Copied to clipboard",
-    "copyFailed": "Could not copy to the clipboard; select and copy the text below by hand."
+    "copyFailed": "Could not copy to the clipboard; select and copy the text below by hand.",
+    "extension": "Install in Claude Desktop",
+    "extensionHint": "The quick way: the app creates ChessCoach.mcpb and opens it in Claude Desktop, where you only press Install. If you added the config by hand before, remove the old \"chess-coach\" entry so the tools are not duplicated.",
+    "extensionOpened": "Claude Desktop was opened. Press Install in that window.",
+    "extensionManual": "It could not be opened automatically. In Claude Desktop, go to Settings > Extensions and choose this file: {{path}}",
+    "manual": "Or configure it by hand"
   },
   "puzzles": {
     "emptyStore": "The puzzle store has not been loaded. The app downloads the Lichess puzzle file (CC0, about 300 MB compressed, over 5 million puzzles) once and keeps it on this computer (about 1.5 GB).",
@@ -1130,5 +1152,56 @@
     "licenseLink": "GPL v3 license",
     "sourceLink": "Source code",
     "noticesLink": "Third-party licenses"
+  },
+  "chat": {
+    "title": "Ask the AI coach",
+    "placeholder": "Ask about this game…",
+    "send": "Send",
+    "stop": "Stop",
+    "stopping": "Stopping…",
+    "newChat": "New chat",
+    "history": "Earlier chats",
+    "deleteChat": "Delete this chat",
+    "deleteConfirm": "Delete this chat for good?",
+    "you": "You",
+    "coach": "AI coach",
+    "thinking": "Thinking…",
+    "checking": "Checking the moves and figures in the answer…",
+    "tool": "Getting data: {{name}}",
+    "unverified": "Not verified: the answer contains moves or figures that do not match the app's data. Compare with Stockfish on the board.",
+    "unverifiedItems": "Does not match: {{items}}",
+    "noKey": "No API key yet. Add one in Settings > AI questions.",
+    "cost": "This month: {{cost}} / {{limit}} USD",
+    "quick": "Quick start",
+    "off": "AI questions are turned off. Analysis, comments, puzzles and reviews work as usual. Turn them back on in Settings.",
+    "needAnalysis": "This game is not fully analysed yet, so the AI coach has little data to work with."
+  },
+  "chatSettings": {
+    "title": "AI questions",
+    "mode": "How to ask",
+    "modes": {
+      "desktop": "Claude Desktop or claude.ai (uses your Claude plan, no API key)",
+      "in_app": "Chat inside the app (your own API key, pay per use)",
+      "none": "No AI"
+    },
+    "provider": "AI provider",
+    "providers": {
+      "anthropic": "Anthropic (Claude)",
+      "openai": "OpenAI (GPT)",
+      "gemini": "Google (Gemini)"
+    },
+    "model": "Model",
+    "modelOption": "{{label}} ({{input}} / {{output}} USD per 1M tokens in / out)",
+    "key": "API key",
+    "keyHint": "The key is kept in the operating system's secret store on this computer. The app sends it only to the provider you choose.",
+    "keySaved": "API key saved.",
+    "keyRemove": "Remove key",
+    "keyCheck": "Test key",
+    "keyOk": "The key works with this model.",
+    "checking": "Testing…",
+    "limit": "Monthly spending limit (USD)",
+    "usage": "This month: {{cost}} USD, {{calls}} model calls.",
+    "limitHint": "Estimated from the price list in the app. At the limit, chat stops until next month or until you raise it; the last call may go slightly over. See the provider's site for the real bill.",
+    "privacy": "When you ask, the question and the related game data are sent to the chosen AI provider."
   }
 }
