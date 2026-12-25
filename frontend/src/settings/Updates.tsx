@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { UpdateInfo } from '../api/types'
+import type { UpdateInfo, UpdateStatus } from '../api/types'
 import { errorText } from '../lib/errors'
+
+const PROGRESS_POLL_MS = 500
 
 type InstallState = 'idle' | 'installing' | 'started'
 
@@ -11,8 +13,22 @@ function useInstall() {
   const { t } = useTranslation()
   const [state, setState] = useState<InstallState>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [percent, setPercent] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (state !== 'installing') return
+    const timer = setInterval(() => {
+      api.updateStatus().then(
+        (s) => setPercent(s.total ? Math.min(100, Math.floor((100 * s.downloaded) / s.total)) : null),
+        () => {},
+      )
+    }, PROGRESS_POLL_MS)
+    return () => clearInterval(timer)
+  }, [state])
+
   const install = async () => {
     setState('installing')
+    setPercent(null)
     setError(null)
     try {
       await api.installUpdate()
@@ -22,18 +38,22 @@ function useInstall() {
       setError(errorText(t, e))
     }
   }
-  return { state, error, install }
+  return { state, error, percent, install }
 }
 
 function InstallControls({ info }: { info: UpdateInfo }) {
   const { t } = useTranslation()
-  const { state, error, install } = useInstall()
+  const { state, error, percent, install } = useInstall()
   if (state === 'started') return <span>{t('update.started')}</span>
   return (
     <>
       {info.can_install ? (
         <button className="primary" disabled={state === 'installing'} onClick={() => void install()}>
-          {state === 'installing' ? t('update.installing') : t('update.install')}
+          {state !== 'installing'
+            ? t('update.install')
+            : percent === null
+              ? t('update.installing')
+              : t('update.downloading', { percent })}
         </button>
       ) : (
         info.page_url && (
@@ -47,8 +67,36 @@ function InstallControls({ info }: { info: UpdateInfo }) {
   )
 }
 
-/** Banner đầu trang khi có bản mới (kiểm tra một lần mỗi phiên ở backend). */
+/** Báo kết quả lần cập nhật vừa rồi khi app mở lại. */
+function LastUpdateNotice() {
+  const { t } = useTranslation()
+  const [last, setLast] = useState<UpdateStatus['last_update']>(null)
+
+  useEffect(() => {
+    api.updateStatus().then((s) => setLast(s.last_update), () => {})
+  }, [])
+
+  if (!last) return null
+  return (
+    <div className="notice banner update-banner" role="status">
+      {t(last.ok ? 'update.succeeded' : 'update.incomplete', { version: last.version })}{' '}
+      <button onClick={() => setLast(null)}>{t('update.dismiss')}</button>
+    </div>
+  )
+}
+
+/** Thông báo cập nhật ở đầu trang: kết quả lần vừa rồi và bản mới (nếu có). */
 export function UpdateBanner() {
+  return (
+    <>
+      <LastUpdateNotice />
+      <AvailableBanner />
+    </>
+  )
+}
+
+/** Banner đầu trang khi có bản mới (kiểm tra một lần mỗi phiên ở backend). */
+function AvailableBanner() {
   const { t } = useTranslation()
   const [info, setInfo] = useState<UpdateInfo | null>(null)
   const [hidden, setHidden] = useState(false)

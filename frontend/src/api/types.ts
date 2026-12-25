@@ -244,6 +244,12 @@ export interface UpdateInfo {
   repo_url: string
 }
 
+export interface UpdateStatus {
+  downloaded: number
+  total: number | null
+  last_update: { version: string; ok: boolean } | null
+}
+
 export type ExplainDepth = 'short' | 'medium' | 'deep'
 export type PieceRef = { piece: string; square: string }
 export type Fact = { type: string; [key: string]: unknown }

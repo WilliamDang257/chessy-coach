@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from dataclasses import asdict
 from datetime import date
 from typing import Annotated, Any, Literal
 
@@ -76,6 +77,20 @@ async def get_updates(ctx: Ctx, refresh: bool = False) -> dict[str, Any]:
     }
 
 
+@router.get("/updates/status")
+async def update_status(ctx: Ctx) -> dict[str, Any]:
+    """Tiến độ tải bản mới và kết quả lần cập nhật ngay trước phiên này (không gọi mạng)."""
+    if not ctx.last_update_read:
+        ctx.last_update_read = True
+        if updates.can_self_install():
+            ctx.last_update = updates.take_last_update(ctx.data_dir / "updates", ctx.cfg.updates, __version__)
+    return {
+        "downloaded": ctx.update_progress.downloaded,
+        "total": ctx.update_progress.total,
+        "last_update": asdict(ctx.last_update) if ctx.last_update else None,
+    }
+
+
 @router.post("/updates/install")
 async def install_update(ctx: Ctx) -> dict[str, Any]:
     """Tải trình cài, chạy ở chế độ im lặng rồi đóng cửa sổ app; trình cài mở lại app khi xong."""
@@ -84,7 +99,9 @@ async def install_update(ctx: Ctx) -> dict[str, Any]:
     info = ctx.update_info or await updates.check_latest(
         ctx.http, ctx.cfg.updates, __version__, ctx.cfg.sync.user_agent
     )
-    path = await updates.download_installer(ctx.http, info, ctx.data_dir / "updates", ctx.cfg.sync.user_agent)
+    path = await updates.download_installer(
+        ctx.http, info, ctx.data_dir / "updates", ctx.cfg.sync.user_agent, ctx.update_progress
+    )
     updates.launch_installer(path)
     log.info("update_installer_started", extra={"version": info.latest})
     updates.EXIT_FOR_UPDATE.set()

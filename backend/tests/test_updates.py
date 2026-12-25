@@ -130,6 +130,39 @@ def test_download_verifies_sha256(tmp_path: Path) -> None:
     assert not list((tmp_path / "b").iterdir())
 
 
+def test_download_reports_progress(tmp_path: Path) -> None:
+    info = updates.parse_release(_release(), CFG, "0.1.0")
+    progress = updates.DownloadProgress(downloaded=5)
+
+    async def run() -> None:
+        async with _client(lambda req: httpx.Response(200, content=PAYLOAD)) as http:
+            await updates.download_installer(http, info, tmp_path, "UA", progress)
+
+    asyncio.run(run())
+    assert progress.downloaded == progress.total == len(PAYLOAD)
+
+
+@pytest.mark.parametrize(("version", "ok"), [("0.5.0", True), ("0.6.0", False)])
+def test_last_update_reported_once(tmp_path: Path, version: str, ok: bool) -> None:
+    (tmp_path / f"{CFG.asset_prefix}{version}.exe").write_bytes(PAYLOAD)
+    assert updates.take_last_update(tmp_path, CFG, "0.5.0") == updates.LastUpdate(version, ok)
+    assert updates.take_last_update(tmp_path, CFG, "0.5.0") is None
+    assert not list(tmp_path.iterdir())
+
+
+def test_last_update_ignores_older_installer_and_missing_dir(tmp_path: Path) -> None:
+    (tmp_path / f"{CFG.asset_prefix}0.4.0.exe").write_bytes(PAYLOAD)
+    assert updates.take_last_update(tmp_path, CFG, "0.5.0") is None
+    assert updates.take_last_update(tmp_path / "none", CFG, "0.5.0") is None
+
+
+def test_installer_shows_no_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr(updates.subprocess, "Popen", lambda args, **kw: calls.append(args))
+    updates.launch_installer(tmp_path / "setup.exe")
+    assert "/VERYSILENT" in calls[0] and "/SILENT" not in calls[0]
+
+
 def test_download_requires_available_update(tmp_path: Path) -> None:
     with pytest.raises(AppError) as exc:
         _download(updates.UpdateInfo(current="0.1.0"), tmp_path)
@@ -156,6 +189,8 @@ def test_updates_endpoint_caches_and_refuses_install_from_source(
         assert len(calls) == 1
         c.get("/api/updates", params={"refresh": "true"})
         assert len(calls) == 2
+        status = c.get("/api/updates/status").json()
+        assert status == {"downloaded": 0, "total": None, "last_update": None}
         resp = c.post("/api/updates/install")
         assert resp.status_code == 409 and resp.json()["error"]["code"] == "update_unsupported"
     assert not updates.EXIT_FOR_UPDATE.is_set()

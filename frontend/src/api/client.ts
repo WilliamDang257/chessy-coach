@@ -36,6 +36,7 @@ import type {
   ThemeRating,
   TipsParams,
   UpdateInfo,
+  UpdateStatus,
 } from './types'
 
 /** Lỗi theo định dạng chung của backend: {"error": {code, message, details}}. */
@@ -72,6 +73,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const api = {
   health: () => request<Health>('GET', '/api/health'),
   updates: (refresh = false) => request<UpdateInfo>('GET', `/api/updates${refresh ? '?refresh=true' : ''}`),
+  updateStatus: () => request<UpdateStatus>('GET', '/api/updates/status'),
   installUpdate: () => request<{ started: boolean; version: string }>('POST', '/api/updates/install'),
   games: (
     params: { limit?: number; offset?: number; platform?: string; bookmarked?: boolean; excludeTimeClasses?: string[] } = {},

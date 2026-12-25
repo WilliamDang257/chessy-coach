@@ -5,7 +5,8 @@ Bản phát hành mới nhất (không tính pre-release) phải có tag dạng 
 ``<updates.macos_asset_prefix><phiên bản>.dmg`` (chỉ báo có bản mới kèm link tải).
 Cài đặt (Windows): tải asset vào ``<data_dir>/updates``, kiểm SHA-256 nếu GitHub cung cấp, chạy trình
 cài ở chế độ im lặng rồi báo cửa sổ app tự đóng (``EXIT_FOR_UPDATE``) để trình cài thay file;
-trình cài mở lại app khi xong.
+trình cài mở lại app khi xong. Lần mở sau, app xem trình cài còn lại trong ``updates`` để báo kết quả
+(``take_last_update``).
 """
 
 from __future__ import annotations
@@ -28,7 +29,8 @@ from backend.core.errors import AppError
 log = logging.getLogger(__name__)
 
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
-INSTALLER_ARGS = ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"]
+# /VERYSILENT: không hiện cửa sổ nào (/SILENT vẫn hiện cửa sổ tiến trình của trình cài).
+INSTALLER_ARGS = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"]
 
 # Cửa sổ desktop chờ sự kiện này để tự đóng (xem backend/desktop.py).
 EXIT_FOR_UPDATE = threading.Event()
@@ -57,6 +59,46 @@ class UpdateInfo:
         data.pop("asset_url")
         data.pop("sha256")
         return data
+
+
+@dataclass
+class DownloadProgress:
+    """Tiến độ tải trình cài, giao diện hỏi định kỳ (``total`` = None khi chưa biết kích thước)."""
+
+    downloaded: int = 0
+    total: int | None = None
+
+
+@dataclass(frozen=True)
+class LastUpdate:
+    version: str
+    ok: bool
+
+
+def take_last_update(updates_dir: Path, cfg: UpdatesConfig, current: str) -> LastUpdate | None:
+    """Kết quả lần cập nhật vừa rồi, suy từ trình cài đã tải; dọn file để chỉ báo một lần.
+
+    Trình cài đúng phiên bản đang chạy: cập nhật thành công. Trình cài mới hơn: lần cài đó không xong.
+    """
+    now = parse_version(current)
+    result: LastUpdate | None = None
+    for path in sorted(updates_dir.glob(f"{cfg.asset_prefix}*.exe")):
+        version = path.stem.removeprefix(cfg.asset_prefix)
+        parsed = parse_version(version)
+        if parsed is None or now is None:
+            continue
+        ok = parsed == now
+        try:
+            if ok:
+                # Trình cài có thể chưa thoát hẳn: Windows không cho xoá exe đang chạy nhưng cho đổi tên.
+                path = path.replace(path.with_suffix(".done"))
+            path.unlink()
+        except OSError:
+            if not ok:  # đang bị khoá: trình cài còn chạy, chưa phải lỗi
+                continue
+        if ok or (parsed > now and result is None):
+            result = LastUpdate(version, ok)
+    return result
 
 
 def _download_prefix(cfg: UpdatesConfig) -> str:
@@ -121,12 +163,18 @@ async def check_latest(
 
 
 async def download_installer(
-    http: httpx.AsyncClient, info: UpdateInfo, dest_dir: Path, user_agent: str
+    http: httpx.AsyncClient,
+    info: UpdateInfo,
+    dest_dir: Path,
+    user_agent: str,
+    progress: DownloadProgress | None = None,
 ) -> Path:
+    progress = progress or DownloadProgress()
+    progress.downloaded, progress.total = 0, None
     if not (info.available and info.asset_url and info.asset_name):
         raise AppError("update_not_available", "Không có bản cập nhật để cài", status=409)
     dest_dir.mkdir(parents=True, exist_ok=True)
-    for old in dest_dir.glob("*.exe"):  # bản tải từ lần trước
+    for old in [*dest_dir.glob("*.exe"), *dest_dir.glob("*.done")]:  # bản tải từ lần trước
         old.unlink(missing_ok=True)
     target = dest_dir / info.asset_name
     part = target.with_suffix(".part")
@@ -139,10 +187,13 @@ async def download_installer(
                 raise AppError(
                     "update_download_failed", f"Tải bản cập nhật lỗi HTTP {resp.status_code}", status=502
                 )
+            length = resp.headers.get("Content-Length", "")
+            progress.total = int(length) if length.isdigit() else None
             with part.open("wb") as fh:
                 async for chunk in resp.aiter_bytes():
                     sha.update(chunk)
                     fh.write(chunk)
+                    progress.downloaded += len(chunk)
     except httpx.HTTPError as exc:
         part.unlink(missing_ok=True)
         raise AppError("update_download_failed", "Không tải được bản cập nhật", status=502) from exc
@@ -163,4 +214,5 @@ def launch_installer(path: Path) -> None:
     flags = 0
     if sys.platform == "win32":
         flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-    subprocess.Popen([str(path), *INSTALLER_ARGS], creationflags=flags, close_fds=True)
+    args = [str(path), *INSTALLER_ARGS, f"/LOG={path.with_name('install.log')}"]
+    subprocess.Popen(args, creationflags=flags, close_fds=True)

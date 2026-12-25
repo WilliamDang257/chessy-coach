@@ -86,8 +86,8 @@ GitHub tự đính kèm mã nguồn của tag, đáp ứng yêu cầu cung cấp
 
 App của người dùng gọi `GET https://api.github.com/repos/<repo>/releases/latest` mỗi lần mở (mục
 `[updates]` trong config). Có bản mới thì hiện banner “Cập nhật ngay”: app tải trình cài vào
-`%LOCALAPPDATA%\ChessCoach\updates`, kiểm SHA-256 (GitHub cung cấp), chạy ở chế độ im lặng rồi tự đóng.
-Trình cài thay file và mở lại app; dữ liệu không bị đụng tới, database tự migration như B6.
+`%LOCALAPPDATA%\ChessCoach\updates`, kiểm SHA-256 (GitHub cung cấp), hiện phần trăm tải, chạy trình cài không hiện cửa sổ
+(`/VERYSILENT`) rồi tự đóng. Trình cài thay file, mở lại app và app báo “Đã cập nhật thành công”; dữ liệu không bị đụng tới, database tự migration như B6.
 
 Quy ước bắt buộc để updater nhận ra bản mới: tag `vX.Y.Z` (không phải pre-release), asset tên đúng
 `ChessCoach-Setup-X.Y.Z.exe`. Không xoá hay sửa Release cũ đã có người tải.

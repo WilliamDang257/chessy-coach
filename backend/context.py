@@ -22,7 +22,7 @@ from backend.core.config import AppConfig
 from backend.core.events import EventBus
 from backend.core.jobs import JobQueue, JobWorker
 from backend.core.secrets_store import LICHESS_TOKEN, SecretStore
-from backend.core.updates import UpdateInfo
+from backend.core.updates import DownloadProgress, LastUpdate, UpdateInfo
 from backend.db.database import open_database
 from backend.engine.digest import get_digest
 from backend.engine.live import LiveAnalyzer
@@ -69,6 +69,9 @@ class AppContext:
     repertoire: RepertoireService = field(init=False)
     engine_error: str | None = None
     update_info: UpdateInfo | None = None  # kết quả kiểm tra bản mới, giữ trong phiên
+    update_progress: DownloadProgress = field(default_factory=DownloadProgress)
+    last_update: LastUpdate | None = None  # kết quả lần cập nhật ngay trước phiên này
+    last_update_read: bool = False
     _tasks: list[asyncio.Task[None]] = field(default_factory=list)
 
     async def _on_game_analyzed(self, data: dict[str, Any]) -> None:

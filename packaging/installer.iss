@@ -1,7 +1,7 @@
 ﻿; Trình cài ChessCoach (Inno Setup 6). packaging\build.ps1 gọi ISCC với /DAppVersion=<x.y.z>.
 ; Cài cho riêng người dùng (không cần Admin) vào %LOCALAPPDATA%\Programs\ChessCoach.
 ; Dữ liệu người dùng (%LOCALAPPDATA%\ChessCoach) không bao giờ bị trình cài/gỡ đụng tới.
-; Cập nhật trong app chạy file này với /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS.
+; Cập nhật trong app chạy file này với /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS.
 
 #ifndef AppVersion
   #error "Thiếu /DAppVersion=x.y.z"
@@ -68,6 +68,9 @@ const
   WebView2Key = 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
   WebView2Url = 'https://developer.microsoft.com/microsoft-edge/webview2/';
 
+var
+  FilesTouched, Installed: Boolean;
+
 function HasWebView2(): Boolean;
 var
   Version: String;
@@ -94,6 +97,10 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   Custom, Kept: String;
 begin
+  if CurStep = ssInstall then
+    FilesTouched := True;
+  if CurStep = ssPostInstall then
+    Installed := True;
   Custom := ExpandConstant('{app}\_internal\config.toml');
   Kept := ExpandConstant('{app}\config.toml.keep');
   if (CurStep = ssInstall) and FileExists(Custom) then
@@ -103,4 +110,22 @@ begin
     FileCopy(Kept, Custom, False);
     DeleteFile(Kept);
   end;
+end;
+
+{ Cập nhật im lặng mà lỗi: không để app biến mất không lời giải thích.
+  Chưa đụng tới file thì mở lại bản cũ; đã thay file dở dang thì báo người dùng cài lại. }
+procedure DeinitializeSetup();
+var
+  ErrorCode: Integer;
+begin
+  if (not WizardSilent) or Installed then
+    Exit;
+  if FilesTouched then
+  begin
+    if MsgBox('The ChessCoach update did not finish. Your data is safe.' + #13#10#13#10 +
+              'Open the download page to install it again?', mbError, MB_YESNO) = IDYES then
+      ShellExec('open', '{#AppRepo}/releases/latest', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+  end
+  else if FileExists(ExpandConstant('{localappdata}\Programs\{#AppName}\{#AppExe}')) then
+    Exec(ExpandConstant('{localappdata}\Programs\{#AppName}\{#AppExe}'), '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
 end;
