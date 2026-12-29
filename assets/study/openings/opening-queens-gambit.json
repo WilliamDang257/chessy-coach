@@ -4,7 +4,27 @@
   "order": 40,
   "level": 1,
   "title": { "vi": "Queen's Gambit (cầm Trắng)", "en": "Queen's Gambit (as White)" },
-  "intro": { "vi": "1.d4 d5 2.c4. Trắng đánh vào d5 bằng tốt cánh để lôi tốt trung tâm của Đen đi. Gọi là gambit, nhưng Đen khó giữ được tốt đó.", "en": "1.d4 d5 2.c4. White attacks d5 with a wing pawn to lure Black's centre pawn away. It is called a gambit, but Black can hardly keep the pawn." },
+  "intro": { "vi": "1.d4 d5 2.c4. Trắng dùng tốt cánh tấn công d5 để kéo tốt trung tâm của Đen đi chỗ khác. Tên là gambit, nhưng Đen khó giữ được tốt đã ăn.", "en": "1.d4 d5 2.c4. White attacks d5 with a wing pawn to lure Black's centre pawn away. It is called a gambit, but Black can hardly keep the pawn." },
+  "overview": {
+    "about": { "vi": "Queen's Gambit là cách tranh trung tâm kinh điển của Trắng sau 1.d4 d5. Nước c4 đặt câu hỏi cho tốt d5: Đen ăn (Accepted), giữ bằng e6 (Declined) hay giữ bằng c6 (Slav). Mỗi lựa chọn dẫn tới một cấu trúc tốt khác nhau.", "en": "The Queen's Gambit is White's classical way to fight for the centre after 1.d4 d5. The move c4 puts a question to the d5-pawn: take (Accepted), hold with ...e6 (Declined) or hold with ...c6 (Slav). Each choice leads to a different pawn structure." },
+    "white": { "vi": "Kéo tốt d5 đi hoặc gây áp lực lên nó để chiếm trung tâm, rồi chơi theo cấu trúc tốt đã hình thành.", "en": "Lure the d5-pawn away or press on it to win the centre, then play according to the resulting structure." },
+    "black": { "vi": "Giữ được trung tâm, hoặc trả lại tốt để phát triển, rồi giải phóng thế cờ bằng c5 hoặc e5.", "en": "Hold the centre, or return the pawn for development, then free the position with ...c5 or ...e5." },
+    "strengths": [
+      { "vi": "Gây áp lực lâu dài mà ít rủi ro.", "en": "Lasting pressure at little risk." },
+      { "vi": "Trắng gần như luôn lấy lại được tốt c4.", "en": "White almost always regains the c4-pawn." },
+      { "vi": "Kế hoạch gắn với cấu trúc tốt nên dễ học.", "en": "Plans follow the pawn structure, so they are easy to learn." }
+    ],
+    "weaknesses": [
+      { "vi": "Thế cờ phát triển chậm, cần kiên nhẫn.", "en": "The game develops slowly and needs patience." },
+      { "vi": "Đen có nhiều cách đáp, phải biết kế hoạch cho từng cách.", "en": "Black has several replies, and each needs its own plan." }
+    ],
+    "principles": [
+      { "vi": "Đen ăn c4: chiếm trung tâm trước, lấy lại tốt sau.", "en": "If Black takes on c4, take the centre first and regain the pawn later." },
+      { "vi": "Đen cố giữ bằng b5: phá bằng a4.", "en": "If Black clings on with ...b5, break it with a4." },
+      { "vi": "Trước khi ăn một tốt trông như bỏ ngỏ, hãy xem quân bị ghim có đi được không.", "en": "Before taking a pawn that looks free, check whether the pinned piece can move anyway." }
+    ],
+    "moves": "d4 d5 c4"
+  },
   "sources": [
     "lichess-org/chess-openings (CC0)",
     "Stockfish"
@@ -24,20 +44,20 @@
   "sections": [
     {
       "title": { "vi": "Có phải thí tốt thật không?", "en": "Is it really a gambit?" },
-      "body": { "vi": "Đen ăn c4 thì Trắng có e4 hoặc e3 rồi Bxc4. Nếu Đen cố giữ bằng b5, tốt b5 và c4 bị phá bằng a4. Xem điều gì xảy ra khi Đen cố chấp.", "en": "If Black takes on c4, White plays e4 or e3 and Bxc4. If Black clings to the pawn with ...b5, the pawns on b5 and c4 are undermined by a4. See what happens when Black insists." },
+      "body": { "vi": "Đen ăn c4 thì Trắng đẩy e4 hoặc e3 rồi Bxc4. Nếu Đen cố giữ tốt bằng b5, Trắng phá chuỗi b5–c4 bằng a4. Hãy xem điều gì xảy ra khi Đen vẫn cố giữ.", "en": "If Black takes on c4, White plays e4 or e3 and Bxc4. If Black clings to the pawn with ...b5, the pawns on b5 and c4 are undermined by a4. See what happens when Black insists." },
       "moves": "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3",
       "notes": {
         "5": { "vi": "Mở đường cho tượng f1 ăn c4.", "en": "Opens the f1-bishop's path to c4." },
         "6": { "vi": "Cố giữ tốt. Đây là sai lầm.", "en": "Clinging to the pawn. This is the mistake." },
-        "7": { "vi": "Phá ngay chân của chuỗi tốt.", "en": "Undermines the pawn chain at once." },
+        "7": { "vi": "Đánh ngay vào chân chuỗi tốt.", "en": "Undermines the pawn chain at once." },
         "10": { "vi": "Mở đường chéo dài tới xe a8.", "en": "Opens the long diagonal to the a8-rook." },
-        "11": { "vi": "Đánh xe a8, và không có cách đỡ nào không mất quân.", "en": "Attacks the a8-rook, and every defence loses material." }
+        "11": { "vi": "Tấn công xe a8, và Đen đỡ cách nào cũng mất quân.", "en": "Attacks the a8-rook, and every defence loses material." }
       },
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Một cái bẫy hơn 400 tuổi", "en": "A trap over 400 years old" },
-          "body": { "vi": "Bẫy này đã có trong sách của Salvio năm 1604. Tên gọi “gambit” cũng gây hiểu nhầm: Trắng chỉ có vẻ như bỏ tốt c, vì Đen không giữ được nó mà không chịu thiệt.", "en": "This trap was already given by Salvio in 1604. Even the word “gambit” is misleading: White only appears to give up the c-pawn, because Black cannot keep it without paying for it." },
+          "body": { "vi": "Bẫy này đã có trong sách của Salvio năm 1604. Tên “gambit” cũng dễ gây hiểu lầm: Trắng chỉ trông như bỏ tốt c, vì Đen không thể giữ nó mà không chịu thiệt.", "en": "This trap was already given by Salvio in 1604. Even the word “gambit” is misleading: White only appears to give up the c-pawn, because Black cannot keep it without paying for it." },
           "sources": [
             {
               "title": "Wikipedia, “Queen's Gambit”",
@@ -49,31 +69,31 @@
       ]
     },
     {
-      "title": { "vi": "Queen's Gambit Accepted: chơi đúng cho cả hai", "en": "Queen's Gambit Accepted: both sides play well" },
-      "body": { "vi": "Đen trả tốt và đánh vào d4 bằng c5. Trắng phát triển nhanh hơn một chút.", "en": "Black returns the pawn and strikes at d4 with ...c5. White is slightly ahead in development." },
+      "title": { "vi": "Queen's Gambit Accepted: cách chơi đúng của hai bên", "en": "Queen's Gambit Accepted: both sides play well" },
+      "body": { "vi": "Đen trả lại tốt và tấn công d4 bằng c5. Trắng phát triển nhanh hơn một chút.", "en": "Black returns the pawn and strikes at d4 with ...c5. White is slightly ahead in development." },
       "moves": "d4 d5 c4 dxc4 e3 Nf6 Bxc4 e6 Nf3 c5 O-O a6",
       "notes": {
         "6": { "vi": "Đen không cố giữ c4.", "en": "Black does not cling to c4." },
         "7": { "vi": "Trắng lấy lại tốt.", "en": "White has the pawn back." },
         "10": { "vi": "Phản công trung tâm.", "en": "The counterattack in the centre." },
-        "12": { "vi": "Chuẩn bị b5, giờ là để phát triển chứ không phải để giữ tốt.", "en": "Prepares ...b5, now to gain space and not to hold a pawn." }
+        "12": { "vi": "Chuẩn bị b5, lần này để phát triển chứ không phải để giữ tốt.", "en": "Prepares ...b5, now to gain space and not to hold a pawn." }
       }
     },
     {
       "title": { "vi": "Queen's Gambit Declined: biến Exchange", "en": "Queen's Gambit Declined: the Exchange" },
-      "body": { "vi": "Đen giữ d5 bằng e6, chắc chắn nhưng tượng c8 bị nhốt. Trắng đổi ở d5 để có cấu trúc tốt rõ ràng và một kế hoạch dễ nhớ.", "en": "Black holds d5 with ...e6, which is solid but shuts in the c8-bishop. White trades on d5 to get a clear pawn structure and an easy plan." },
+      "body": { "vi": "Đen giữ d5 bằng e6: chắc chắn, nhưng tượng c8 bị nhốt. Trắng đổi ở d5 để có cấu trúc tốt rõ ràng và một kế hoạch dễ nhớ.", "en": "Black holds d5 with ...e6, which is solid but shuts in the c8-bishop. White trades on d5 to get a clear pawn structure and an easy plan." },
       "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7 Qc2 O-O",
       "notes": {
-        "4": { "vi": "Giải phóng tượng f8, nhốt tượng c8.", "en": "Frees the f8-bishop, locks in the c8-bishop." },
+        "4": { "vi": "Mở đường cho tượng f8, nhưng nhốt tượng c8.", "en": "Frees the f8-bishop, locks in the c8-bishop." },
         "7": { "vi": "Cố định cấu trúc tốt.", "en": "Fixes the pawn structure." },
         "13": { "vi": "Nhắm vào h7.", "en": "Aims at h7." },
-        "15": { "vi": "Cùng tượng nhìn vào h7, và giữ e4.", "en": "Joins the bishop against h7 and controls e4." }
+        "15": { "vi": "Hậu cùng tượng nhắm vào h7 và giữ e4.", "en": "Joins the bishop against h7 and controls e4." }
       },
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Minority attack", "en": "The minority attack" },
-          "body": { "vi": "Trắng có hai tốt a, b chống ba tốt a, b, c của Đen. Kế hoạch: Rb1, b4, b5 rồi bxc6, để Đen còn một tốt yếu ở c6. Ít tốt hơn mà lại là bên tấn công.", "en": "White has two pawns, a and b, against Black's three. The plan is Rb1, b4, b5 and bxc6, leaving Black with a weak pawn on c6. The side with fewer pawns is the one attacking." },
+          "body": { "vi": "Ở cánh hậu, Trắng dùng hai tốt a, b đánh vào ba tốt a, b, c của Đen. Kế hoạch là Rb1, b4, b5 rồi bxc6 để Đen còn một tốt yếu ở c6. Bên ít tốt hơn lại là bên tấn công.", "en": "White has two pawns, a and b, against Black's three. The plan is Rb1, b4, b5 and bxc6, leaving Black with a weak pawn on c6. The side with fewer pawns is the one attacking." },
           "sources": [
             {
               "title": "Wikipedia, “Queen's Gambit Declined”",
@@ -86,18 +106,18 @@
     },
     {
       "title": { "vi": "Elephant Trap: mã bị ghim vẫn đi được", "en": "Elephant Trap: the pinned knight that moves" },
-      "body": { "vi": "Mã f6 bị ghim vào hậu, nên tốt d5 có vẻ không được bảo vệ. Nhưng ghim vào hậu khác với ghim vào vua.", "en": "The f6-knight is pinned to the queen, so d5 looks unprotected. But a pin against the queen is not a pin against the king." },
+      "body": { "vi": "Mã f6 bị ghim vào hậu, nên tốt d5 trông như không ai giữ. Nhưng ghim vào hậu khác với ghim vào vua: mã vẫn đi được.", "en": "The f6-knight is pinned to the queen, so d5 looks unprotected. But a pin against the queen is not a pin against the king." },
       "fen": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
       "branches": [
         {
           "moves": "e3 c6",
           "also": [],
-          "body": { "vi": "Đúng: phát triển bình thường, tốt d5 không chạy đi đâu.", "en": "Right: normal development. The d5-pawn is not going anywhere." }
+          "body": { "vi": "Đúng: cứ phát triển bình thường, tốt d5 không chạy đi đâu cả.", "en": "Right: normal development. The d5-pawn is not going anywhere." }
         },
         {
           "moves": "Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Kxd8",
           "also": [],
-          "body": { "vi": "Đen bỏ hậu rồi lấy lại bằng Bb4+: Trắng chỉ đỡ được bằng Qd2. Kết thúc, Đen hơn một quân.", "en": "Black gives up the queen and wins it back with ...Bb4+, because Qd2 is the only way to block. Black ends up a piece ahead." }
+          "body": { "vi": "Đen bỏ hậu rồi lấy lại nhờ Bb4+, vì Trắng chỉ đỡ được bằng Qd2. Kết quả là Đen hơn một quân.", "en": "Black gives up the queen and wins it back with ...Bb4+, because Qd2 is the only way to block. Black ends up a piece ahead." }
         }
       ]
     }
@@ -144,7 +164,7 @@
       "accept": [
         "Qf3"
       ],
-      "explanation": { "vi": "Hậu đánh xe a8 trên đường chéo dài. Chắn bằng Nc6 thì mất mã, còn không thì mất xe.", "en": "The queen attacks the a8-rook along the long diagonal. Blocking with ...Nc6 loses the knight, otherwise the rook goes." }
+      "explanation": { "vi": "Hậu tấn công xe a8 trên đường chéo dài. Che bằng Nc6 thì mất mã, không che thì mất xe.", "en": "The queen attacks the a8-rook along the long diagonal. Blocking with ...Nc6 loses the knight, otherwise the rook goes." }
     },
     {
       "id": "accepted",
@@ -168,14 +188,14 @@
       "name": "Queen's Gambit Declined: Exchange Variation, Reshevsky Variation",
       "notes": {
         "7": { "vi": "Cố định cấu trúc.", "en": "Fixes the structure." },
-        "15": { "vi": "Giữ e4, nhìn h7.", "en": "Controls e4, looks at h7." }
+        "15": { "vi": "Giữ e4, nhắm vào h7.", "en": "Controls e4, looks at h7." }
       },
       "explanation": { "vi": "Tiếp theo: nhập thành, rồi chọn minority attack hoặc f3 và e4.", "en": "Next: castle, then choose the minority attack or f3 and e4." }
     },
     {
       "id": "elephant",
       "type": "choice",
-      "prompt": { "vi": "Tốt d5 có ăn được không?", "en": "Can White take on d5?" },
+      "prompt": { "vi": "Tốt d5 có ăn được không? Chọn nước đúng cho Trắng.", "en": "Can White take on d5?" },
       "fen": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
       "choices": [
         {
@@ -220,7 +240,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Sau b5 và bxc6, Đen thường phải ăn lại bằng tốt b, và tốt c6 không còn tốt nào bên cạnh bảo vệ.", "en": "After b5 and bxc6 Black usually has to recapture with the b-pawn, and the c6-pawn has no neighbour to protect it." }
+      "explanation": { "vi": "Sau b5 và bxc6, Đen thường phải ăn lại bằng tốt b, và tốt c6 không còn tốt nào ở cột bên cạnh để bảo vệ.", "en": "After b5 and bxc6 Black usually has to recapture with the b-pawn, and the c6-pawn has no neighbour to protect it." }
     }
   ]
 }

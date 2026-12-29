@@ -3,8 +3,18 @@
   "topic": "pawn_endgame",
   "order": 80,
   "level": 3,
-  "title": { "vi": "Triangulation: mất một nước có chủ đích", "en": "Triangulation: losing a move on purpose" },
-  "intro": { "vi": "Có thế cờ bạn thắng nếu đến lượt đối phương đi. Triangulation là cách trả lượt đi: vua bạn đi ba nước để về chỗ cũ, còn vua kia chỉ có thể đi hai.", "en": "Some positions are won if only it were the opponent's turn. Triangulation hands over the move: your king takes three moves to return to the same square, while the enemy king can only take two." },
+  "title": { "vi": "Triangulation: đi vòng để nhường lượt", "en": "Triangulation: losing a move on purpose" },
+  "intro": { "vi": "Có những thế cờ bạn chỉ thắng nếu đến lượt đối phương đi. Triangulation là cách nhường lượt: vua bạn đi ba nước để về chỗ cũ, còn vua đối phương chỉ có hai ô để đi qua đi lại.", "en": "Some positions are won if only it were the opponent's turn. Triangulation hands over the move: your king takes three moves to return to the same square, while the enemy king can only take two." },
+  "overview": {
+    "about": { "vi": "Đôi khi thế cờ đã đúng như bạn muốn, chỉ sai ở chỗ đến lượt bạn đi. Triangulation giải quyết việc đó: vua bạn đi vòng ba ô để trở về chỗ cũ, và lượt đi chuyển sang đối phương. Đây là kỹ thuật khai thác zugzwang.", "en": "Sometimes the position is exactly what you want, except that it is your move. Triangulation fixes that: your king goes around three squares, returns to the same place, and the move passes to the opponent. It is a technique for exploiting zugzwang." },
+    "white": { "vi": "Tìm thế zugzwang cần đạt, rồi đi vòng để nhường lượt.", "en": "Spot the zugzwang you need, then go around to pass the move." },
+    "black": { "vi": "Giữ sẵn ô để đáp lại đúng nhịp với vua đối phương.", "en": "Keep squares available so you can answer the enemy king in step." },
+    "principles": [
+      { "vi": "Trước hết hỏi: nếu đến lượt đối phương thì mình có thắng không?", "en": "First ask: would I win if it were the opponent's move?" },
+      { "vi": "Tìm ba ô để vua đi vòng trong khi vua đối phương chỉ có hai ô.", "en": "Look for three squares for your king while the enemy king has only two." },
+      { "vi": "Đừng vội đẩy tốt: nước tốt đi rồi không lấy lại được.", "en": "Do not rush a pawn move: it cannot be taken back." }
+    ]
+  },
   "requires": [
     "pawn-opposition"
   ],
@@ -23,7 +33,10 @@
       "fen": "2k5/8/p1P5/P2K4/8/8/8/8 b - - 0 1",
       "orientation": "black",
       "facts": [
-        { "fen": "2k5/8/p1P5/P2K4/8/8/8/8 b - - 0 1", "result": "loss" }
+        {
+          "fen": "2k5/8/p1P5/P2K4/8/8/8/8 b - - 0 1",
+          "result": "loss"
+        }
       ],
       "branches": [
         {
@@ -36,19 +49,19 @@
           "moves": "Kd8 Kd6 Kc8 c7 Kb7 Kd7",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Trắng giành opposition ở d6, rồi tốt c đi lên có vua hộ tống.", "en": "White takes the opposition on d6 and the c-pawn advances with its king beside it." }
+          "body": { "vi": "Trắng giành opposition ở d6, rồi tốt c tiến lên có vua hộ tống.", "en": "White takes the opposition on d6 and the c-pawn advances with its king beside it." }
         },
         {
           "moves": "Kb8 Kd6 Kc8 c7 Kb7 Kd7",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Đi sang b8 cũng vậy: Kd6 và c7.", "en": "Going to b8 changes nothing: Kd6 and c7." }
+          "body": { "vi": "Sang b8 cũng vậy: Kd6 rồi c7.", "en": "Going to b8 changes nothing: Kd6 and c7." }
         }
       ]
     },
     {
-      "title": { "vi": "Đi một tam giác", "en": "Walk a triangle" },
-      "body": { "vi": "Bây giờ vẫn thế cờ đó nhưng đến lượt Trắng. Vua Trắng đi d5–c4–d4–d5: ba nước. Vua Đen chỉ có c8 và d8 để đi lại: hai nước là về chỗ cũ, ba nước thì lệch.", "en": "Now the same position with White to move. The white king walks d5–c4–d4–d5: three moves. The black king can only shuttle between c8 and d8, so after White's three moves it is Black who has run out of step." },
+      "title": { "vi": "Đi vòng tam giác", "en": "Walk a triangle" },
+      "body": { "vi": "Vẫn thế cờ đó nhưng đến lượt Trắng. Vua Trắng đi d5–c4–d4–d5, mất ba nước. Vua Đen chỉ đi lại được giữa c8 và d8: sau hai nước thì về chỗ cũ, sau ba nước thì lệch.", "en": "Now the same position with White to move. The white king walks d5–c4–d4–d5: three moves. The black king can only shuttle between c8 and d8, so after White's three moves it is Black who has run out of step." },
       "fen": "2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1",
       "moves": "Kc4 Kd8 Kd4 Kc8 Kd5",
       "notes": {
@@ -61,19 +74,19 @@
           "moves": "c7 Kxc7",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Mất kiên nhẫn là mất thế thắng: tốt c là vũ khí duy nhất.", "en": "Impatience throws away the win: the c-pawn is the only weapon." }
+          "body": { "vi": "Nóng vội là mất thế thắng: tốt c là vũ khí duy nhất.", "en": "Impatience throws away the win: the c-pawn is the only weapon." }
         },
         {
           "moves": "Kd6 Kd8 Kd5 Kc8",
           "also": [],
           "result": "win",
-          "body": { "vi": "Chưa hỏng gì, nhưng cũng chưa tiến được: Đen chỉ việc đi theo. Sớm muộn vẫn phải đi tam giác.", "en": "Nothing is spoiled, but nothing is gained: Black just keeps step. Sooner or later you need the triangle." }
+          "body": { "vi": "Chưa hỏng gì nhưng cũng chưa tiến triển: Đen chỉ việc đi theo. Sớm muộn Trắng vẫn phải đi vòng tam giác.", "en": "Nothing is spoiled, but nothing is gained: Black just keeps step. Sooner or later you need the triangle." }
         }
       ]
     },
     {
-      "title": { "vi": "Vì sao Đen không bắt chước được?", "en": "Why can't Black do the same?" },
-      "body": { "vi": "Trắng vừa đi Kc4. Đen muốn giữ nhịp thì phải có sẵn ô để đáp lại cả c4 lẫn d4, nhưng các ô c7, b8 đều hỏng việc.", "en": "White has just played Kc4. To stay in step Black would need good replies to both c4 and d4, but c7 and b8 both fail." },
+      "title": { "vi": "Vì sao Đen không làm theo được?", "en": "Why can't Black do the same?" },
+      "body": { "vi": "Trắng vừa đi Kc4. Muốn giữ nhịp, Đen phải có sẵn ô để đáp lại cả khi vua Trắng ở c4 lẫn khi ở d4, nhưng đi c7 hay b8 đều hỏng.", "en": "White has just played Kc4. To stay in step Black would need good replies to both c4 and d4, but c7 and b8 both fail." },
       "fen": "2k5/8/p1P5/P7/2K5/8/8/8 b - - 0 1",
       "orientation": "black",
       "branches": [
@@ -81,7 +94,7 @@
           "moves": "Kd8 Kd4 Kc8 Kd5",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Đường chính: Trắng hoàn thành tam giác.", "en": "The main line: White completes the triangle." }
+          "body": { "vi": "Biến chính: Trắng đi trọn vòng tam giác.", "en": "The main line: White completes the triangle." }
         },
         {
           "moves": "Kc7 Kc5 Kc8 Kb6",
@@ -93,14 +106,14 @@
           "moves": "Kb8 Kd4 Kc8 Kd5",
           "also": [],
           "result": "loss",
-          "body": { "vi": "b8 cũng không cứu được: Trắng vẫn tới d5 đúng lúc vua Đen ở c8.", "en": "b8 does not help: White still reaches d5 just as the black king is on c8." }
+          "body": { "vi": "Sang b8 cũng không cứu được: Trắng vẫn tới d5 đúng lúc vua Đen ở c8.", "en": "b8 does not help: White still reaches d5 just as the black king is on c8." }
         }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Khi nào nên nghĩ tới triangulation?", "en": "When should you think of triangulation?" },
-          "body": { "vi": "Khi bạn thấy một thế zugzwang nhưng sai lượt, và vua bạn có nhiều ô tự do hơn vua kia. Xe cũng làm được trò này, còn mã thì không bao giờ: mã luôn đổi màu ô sau mỗi nước.", "en": "When you see a zugzwang with the wrong side to move, and your king has more free squares than the other one. A rook can do it as well, but a knight never can: it changes square colour with every move." },
+          "body": { "vi": "Khi bạn nhận ra một thế zugzwang nhưng lại đến lượt mình, và vua bạn có nhiều ô để đi hơn vua đối phương. Xe cũng làm được việc này, còn mã thì không bao giờ, vì mỗi nước mã luôn đổi màu ô.", "en": "When you see a zugzwang with the wrong side to move, and your king has more free squares than the other one. A rook can do it as well, but a knight never can: it changes square colour with every move." },
           "sources": [
             {
               "title": "Wikipedia, “Triangulation (chess)”",
@@ -119,7 +132,7 @@
       "prompt": { "vi": "Đen đi trước. Kết quả cho Đen?", "en": "Black to move. What is the result for Black?" },
       "fen": "2k5/8/p1P5/P2K4/8/8/8/8 b - - 0 1",
       "result": "loss",
-      "explanation": { "vi": "Đen bị zugzwang: nước nào cũng cho vua Trắng vào c5 hoặc d6.", "en": "Black is in zugzwang: every move lets the white king into c5 or d6." }
+      "explanation": { "vi": "Đen bị zugzwang: nước nào cũng để vua Trắng vào c5 hoặc d6.", "en": "Black is in zugzwang: every move lets the white king into c5 or d6." }
     },
     {
       "id": "punish-c7",
@@ -135,7 +148,7 @@
     {
       "id": "mistake",
       "type": "choice",
-      "prompt": { "vi": "Trắng đi. Nước nào vứt mất thế thắng?", "en": "White to move. Which move throws away the win?" },
+      "prompt": { "vi": "Trắng đi. Nước nào đánh rơi thế thắng?", "en": "White to move. Which move throws away the win?" },
       "fen": "2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1",
       "choices": [
         {
@@ -159,13 +172,25 @@
       "claim": {
         "kind": "facts",
         "facts": [
-          { "fen": "2k5/2P5/p7/P2K4/8/8/8/8 b - - 0 1", "result": "draw" },
-          { "fen": "2k5/8/p1P5/P7/2K5/8/8/8 b - - 0 1", "result": "loss" },
-          { "fen": "2k5/8/p1P5/P7/3K4/8/8/8 b - - 0 1", "result": "loss" },
-          { "fen": "2k5/8/p1P5/P3K3/8/8/8/8 b - - 0 1", "result": "loss" }
+          {
+            "fen": "2k5/2P5/p7/P2K4/8/8/8/8 b - - 0 1",
+            "result": "draw"
+          },
+          {
+            "fen": "2k5/8/p1P5/P7/2K5/8/8/8 b - - 0 1",
+            "result": "loss"
+          },
+          {
+            "fen": "2k5/8/p1P5/P7/3K4/8/8/8 b - - 0 1",
+            "result": "loss"
+          },
+          {
+            "fen": "2k5/8/p1P5/P3K3/8/8/8/8 b - - 0 1",
+            "result": "loss"
+          }
         ]
       },
-      "explanation": { "vi": "c7 mất tốt. Các nước vua chỉ là đi vòng và vẫn thắng.", "en": "c7 loses the pawn. The king moves are detours that still win." }
+      "explanation": { "vi": "c7 làm mất tốt. Các nước vua chỉ là đi vòng, vẫn thắng.", "en": "c7 loses the pawn. The king moves are detours that still win." }
     },
     {
       "id": "why-three",
@@ -187,19 +212,19 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Ba nước để về chỗ cũ đổi được lượt đi; hai ô thì không.", "en": "Three moves to return change whose turn it is; two squares cannot." }
+      "explanation": { "vi": "Vua Trắng về chỗ cũ sau ba nước nên đổi được lượt đi; vua Đen chỉ có hai ô thì không làm được.", "en": "Three moves to return change whose turn it is; two squares cannot." }
     },
     {
       "id": "win-it",
       "type": "playout",
       "key": true,
-      "prompt": { "vi": "Bạn cầm Trắng. Trả lượt đi cho Đen rồi thắng.", "en": "You play White. Hand Black the move, then win." },
+      "prompt": { "vi": "Bạn cầm Trắng. Nhường lượt cho Đen rồi thắng.", "en": "You play White. Hand Black the move, then win." },
       "hint": { "vi": "d5–c4–d4–d5.", "en": "d5–c4–d4–d5." },
       "fen": "2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1",
       "goal": "win",
       "finish": "promotion",
       "max_moves": 30,
-      "explanation": { "vi": "Tam giác c4–d4–d5 đổi lượt đi, rồi vua vào c5 hoặc d6.", "en": "The triangle c4–d4–d5 passes the move, then the king enters on c5 or d6." }
+      "explanation": { "vi": "Đi vòng c4–d4–d5 để đổi lượt, rồi đưa vua vào c5 hoặc d6.", "en": "The triangle c4–d4–d5 passes the move, then the king enters on c5 or d6." }
     }
   ]
 }

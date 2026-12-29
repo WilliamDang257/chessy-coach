@@ -825,12 +825,24 @@ export interface StudySection {
   asides: { kind: 'story' | 'tip'; title: LocalText; body: LocalText; sources: { title: string; url: string }[] }[]
 }
 
+export interface StudyOverview {
+  about: LocalText
+  white: LocalText
+  black: LocalText
+  strengths: LocalText[]
+  weaknesses: LocalText[]
+  principles: LocalText[]
+  fen: string | null
+  orientation: 'white' | 'black'
+}
+
 export interface StudyLesson {
   id: string
   topic: StudyTopic
   level: number
   title: LocalText
   intro: LocalText
+  overview: StudyOverview
   sources: string[]
   draft: boolean
   requires: { id: string; title: LocalText }[]

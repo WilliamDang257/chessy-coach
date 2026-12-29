@@ -33,6 +33,9 @@ KPK_WIN = "8/3k4/8/8/3PK3/8/8/8 w - - 0 1"
 
 def lesson_raw(lid: str = "les", **over: Any) -> dict[str, Any]:
     base = {"prompt": T, "explanation": T}
+    overview: dict[str, Any] = {"about": T, "white": T, "black": T, "principles": [T, T]}
+    if over.get("topic") == "openings":
+        overview |= {"moves": "e4 e5", "strengths": [T], "weaknesses": [T]}
     return {
         "id": lid,
         "topic": "pawn_endgame",
@@ -40,6 +43,7 @@ def lesson_raw(lid: str = "les", **over: Any) -> dict[str, Any]:
         "level": 1,
         "title": T,
         "intro": T,
+        "overview": overview,
         "sources": ["x"],
         "sections": [{"title": T, "body": T}],
         "exercises": [
@@ -572,3 +576,18 @@ async def test_verify_catches_wrong_branch_result() -> None:
     report = Report("les")
     await verifier._branch(chess.Board(KPK_WIN), section.branches[0], "phần 1", report)
     assert len(report.errors) == 1 and "d5" in report.errors[0]
+
+
+def test_overview_needs_principles_and_opening_details() -> None:
+    base = lesson_raw()["overview"]
+    with pytest.raises(ValueError):
+        Lesson.model_validate(lesson_raw(overview=base | {"principles": [T]}))
+    with pytest.raises(ValueError):  # khai cuộc phải có thế cờ minh họa, điểm mạnh và điểm yếu
+        Lesson.model_validate(lesson_raw(topic="openings", overview=base))
+    opening = Lesson.model_validate(lesson_raw(topic="openings"))
+    out = service._overview_json(opening)
+    assert out["fen"].startswith("rnbqkbnr/pppp1ppp/8/4p3/4P3/")
+    assert "moves" not in out
+    # tàn cuộc không ghi moves: lấy thế cờ của phần giảng đầu tiên có bàn cờ
+    endgame = Lesson.model_validate(lesson_raw(sections=[section_raw()]))
+    assert service._overview_json(endgame)["fen"] == section_raw()["fen"]

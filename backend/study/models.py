@@ -170,6 +170,18 @@ class Section(_Strict):
         return self
 
 
+class Overview(_Strict):
+    """Tổng quan đọc trước bài giảng: bức tranh chung, mục tiêu hai bên, điểm mạnh/yếu, nguyên tắc."""
+
+    about: Text
+    white: Text  # mục tiêu của Trắng
+    black: Text  # mục tiêu của Đen
+    strengths: list[Text] = Field(default_factory=list)  # của khai cuộc, nhìn từ bên người học
+    weaknesses: list[Text] = Field(default_factory=list)
+    principles: list[Text] = Field(min_length=2, max_length=4)
+    moves: str = ""  # SAN từ thế ban đầu tới thế cờ minh họa; trống thì lấy thế cờ của phần giảng đầu tiên
+
+
 class OpeningSignal(_Strict):
     families: list[str] = Field(min_length=1)  # họ khai cuộc theo chess-openings
     color: Color
@@ -189,6 +201,7 @@ class Lesson(_Strict):
     level: Literal[1, 2, 3]
     title: Text
     intro: Text
+    overview: Overview
     requires: list[str] = Field(default_factory=list)
     signals: Signals = Field(default_factory=Signals)
     sources: list[str] = Field(min_length=1)
@@ -202,4 +215,7 @@ class Lesson(_Strict):
             raise ValueError("bài tập trùng id")
         if not any(e.key for e in self.exercises):
             raise ValueError("cần ít nhất một bài tập cốt lõi (key)")
+        o = self.overview
+        if self.topic == "openings" and not (o.moves and o.strengths and o.weaknesses):
+            raise ValueError("tổng quan khai cuộc cần moves, strengths và weaknesses")
         return self

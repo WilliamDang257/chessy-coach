@@ -1281,6 +1281,16 @@
     "back": "Study",
     "requires": "Learn first:",
     "sources": "Checked against: {{list}}",
+    "overview": {
+      "tab": "Overview",
+      "goals": "What each side wants",
+      "white": "White:",
+      "black": "Black:",
+      "strengths": "Strengths",
+      "weaknesses": "Weaknesses",
+      "principles": "Principles to remember",
+      "next": "Go to the lesson"
+    },
     "theory": "Lesson",
     "exercises": "Exercises",
     "toExercises": "Start exercises",

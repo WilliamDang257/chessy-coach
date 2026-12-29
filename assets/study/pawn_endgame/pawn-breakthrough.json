@@ -4,7 +4,17 @@
   "order": 70,
   "level": 2,
   "title": { "vi": "Breakthrough: phá vỡ hàng tốt", "en": "The pawn breakthrough" },
-  "intro": { "vi": "Ba tốt chọi ba tốt, vua hai bên đều ở xa. Tưởng như không có gì, nhưng bên tốt tiến xa hơn có thể bỏ hai tốt để một tốt chạy thoát.", "en": "Three pawns against three, both kings far away. It looks harmless, but the side whose pawns are further advanced can sacrifice two of them to let the third one through." },
+  "intro": { "vi": "Ba tốt đối đầu ba tốt, vua hai bên đều ở xa. Tưởng như không có gì, nhưng bên có tốt tiến xa hơn có thể bỏ hai tốt để mở đường cho tốt thứ ba.", "en": "Three pawns against three, both kings far away. It looks harmless, but the side whose pawns are further advanced can sacrifice two of them to let the third one through." },
+  "overview": {
+    "about": { "vi": "Breakthrough là đòn thí tốt để một tốt khác chạy thoát, dùng khi hai nhóm tốt đứng đối mặt và vua đối phương ở xa. Bên có tốt tiến xa hơn thường là bên có cơ hội. Đòn này có thể thắng ngay một ván trông như cân bằng.", "en": "A breakthrough sacrifices pawns so that another one can run, when two pawn groups face each other and the enemy king is far away. The side whose pawns are further advanced usually has the chance. It can win at once a game that looks level." },
+    "white": { "vi": "Bỏ tốt giữa để kéo tốt đối phương ra khỏi cột, rồi cho tốt còn lại chạy thẳng.", "en": "Give up the middle pawn to drag an enemy pawn off its file, then run with the remaining one." },
+    "black": { "vi": "Đưa vua vào hình vuông của các tốt có thể chạy, trước khi đối phương kịp ra đòn.", "en": "Bring the king into the square of every pawn that could run, before the blow lands." },
+    "principles": [
+      { "vi": "Vua đối phương ở xa: hãy thử tính đòn thí tốt.", "en": "Enemy king far away: calculate the pawn sacrifice." },
+      { "vi": "Đối phương ăn sang bên nào thì đẩy tốt ở bên kia.", "en": "Whichever way they capture, push the pawn on the other side." },
+      { "vi": "Khi phòng thủ, đừng để vua đi xa các tốt tưởng như đã khóa chặt.", "en": "When defending, do not let the king stray from pawns that merely look locked." }
+    ]
+  },
   "requires": [
     "pawn-square"
   ],
@@ -20,13 +30,13 @@
   "sections": [
     {
       "title": { "vi": "Bắt đầu từ tốt giữa", "en": "Start with the middle pawn" },
-      "body": { "vi": "Đen ăn bằng tốt nào thì Trắng đẩy tốt ở phía bên kia. Tốt thứ ba chạy thẳng tới hàng phong cấp, vì vua Đen đứng ngoài hình vuông của nó.", "en": "Whichever pawn Black takes with, White pushes the pawn on the opposite side. The third pawn then runs straight to promotion, because the black king is outside its square." },
+      "body": { "vi": "Đen ăn bằng tốt nào thì Trắng đẩy tốt ở phía bên kia. Tốt còn lại chạy thẳng lên phong cấp, vì vua Đen đứng ngoài hình vuông của nó.", "en": "Whichever pawn Black takes with, White pushes the pawn on the opposite side. The third pawn then runs straight to promotion, because the black king is outside its square." },
       "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
       "moves": "b6 axb6 c6 bxc6 a6",
       "notes": {
-        "1": { "vi": "Bỏ tốt giữa trước. Đen phải chọn cách ăn.", "en": "The middle pawn goes first. Black has to choose how to take." },
+        "1": { "vi": "Bỏ tốt giữa trước. Đen phải chọn ăn bằng tốt nào.", "en": "The middle pawn goes first. Black has to choose how to take." },
         "3": { "vi": "Đen ăn bằng tốt a, nên Trắng đẩy tốt c.", "en": "Black took with the a-pawn, so White pushes the c-pawn." },
-        "5": { "vi": "Không còn tốt Đen nào chặn cột a.", "en": "No black pawn is left to stop the a-pawn." }
+        "5": { "vi": "Cột a không còn tốt Đen nào chặn.", "en": "No black pawn is left to stop the a-pawn." }
       },
       "asides": [
         {
@@ -44,7 +54,7 @@
     },
     {
       "title": { "vi": "Đen ăn bằng tốt c", "en": "Black takes with the c-pawn" },
-      "body": { "vi": "Cùng một ý, soi gương: lần này tốt c chạy thoát.", "en": "The same idea, mirrored: this time the c-pawn gets through." },
+      "body": { "vi": "Vẫn ý đó nhưng đối xứng: lần này tốt c là tốt chạy thoát.", "en": "The same idea, mirrored: this time the c-pawn gets through." },
       "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
       "moves": "b6 cxb6 a6 bxa6 c6",
       "notes": {
@@ -54,7 +64,7 @@
     },
     {
       "title": { "vi": "Khi chỉ có hai tốt chọi một", "en": "With two against one" },
-      "body": { "vi": "Ý tưởng bỏ tốt để mở cột dùng được ở mọi số lượng tốt. Vua Đen ở g8 ngoài hình vuông của tốt a.", "en": "Giving up a pawn to clear a file works with any number of pawns. The black king on g8 is outside the a-pawn's square." },
+      "body": { "vi": "Bỏ tốt để mở đường là ý tưởng dùng được với bất kỳ số lượng tốt nào. Ở đây vua Đen ở g8, đứng ngoài hình vuông của tốt a.", "en": "Giving up a pawn to clear a file works with any number of pawns. The black king on g8 is outside the a-pawn's square." },
       "fen": "6k1/p7/8/PP6/8/8/8/6K1 w - - 0 1",
       "moves": "b6 axb6 a6",
       "notes": {
@@ -62,25 +72,28 @@
         "3": { "vi": "Cột a trống và vua Đen quá xa.", "en": "The a-file is open and the black king is too far away." }
       },
       "facts": [
-        { "fen": "6k1/p7/8/PP6/8/8/8/6K1 w - - 0 1", "result": "win" }
+        {
+          "fen": "6k1/p7/8/PP6/8/8/8/6K1 w - - 0 1",
+          "result": "win"
+        }
       ]
     },
     {
-      "title": { "vi": "Khi vua kia đứng gần thì hỏng", "en": "When the enemy king is close, it fails" },
-      "body": { "vi": "Cũng hàng tốt đó nhưng vua Đen ở e8. Bây giờ b6 thua! Đen được chọn cách ăn, và sẽ ăn sao cho tốt chạy thoát là tốt gần vua mình nhất. Vì vậy, nếu đến lượt Đen ở thế ban đầu, Đen nên đi ngay Kf7 để đưa vua vào gần.", "en": "The same pawns, but the black king is on e8. Now b6 loses! Black chooses how to take, and takes so that the runner is the pawn closest to its king. That is also why, if it were Black's move in the first position, Kf7 at once would be right: it brings the king close enough." },
+      "title": { "vi": "Vua đối phương đứng gần thì hỏng", "en": "When the enemy king is close, it fails" },
+      "body": { "vi": "Vẫn các tốt đó nhưng vua Đen ở e8. Giờ b6 lại thua! Đen được chọn cách ăn, và sẽ chọn sao cho tốt chạy thoát là tốt ở gần vua mình nhất. Vì vậy, nếu ở thế ban đầu đến lượt Đen, Đen nên đi ngay Kf7 để đưa vua lại gần.", "en": "The same pawns, but the black king is on e8. Now b6 loses! Black chooses how to take, and takes so that the runner is the pawn closest to its king. That is also why, if it were Black's move in the first position, Kf7 at once would be right: it brings the king close enough." },
       "fen": "4k3/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
       "branches": [
         {
           "moves": "b6 cxb6 a6 bxa6 c6 Kd8",
           "also": [],
-          "body": { "vi": "Đen ăn bằng tốt c để tốt c của Trắng là kẻ chạy. Vua e8 đứng trong hình vuông của nó, và Đen còn dư ba tốt.", "en": "Black takes with the c-pawn so that White's c-pawn is the runner. The king on e8 is inside its square, and Black is left with three extra pawns." }
+          "body": { "vi": "Đen ăn bằng tốt c để tốt chạy của Trắng là tốt c. Vua ở e8 đứng trong hình vuông của nó, và Đen còn dư ba tốt.", "en": "Black takes with the c-pawn so that White's c-pawn is the runner. The king on e8 is inside its square, and Black is left with three extra pawns." }
         }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Tính cả hai cách ăn", "en": "Check both captures" },
-          "body": { "vi": "Trước khi b6, hãy xét hình vuông của cả tốt a lẫn tốt c. Vua kia phải ở ngoài cả hai.", "en": "Before playing b6, check the square of both the a-pawn and the c-pawn. The enemy king must be outside both." },
+          "body": { "vi": "Trước khi đi b6, hãy xét hình vuông của cả tốt a lẫn tốt c. Vua đối phương phải đứng ngoài cả hai.", "en": "Before playing b6, check the square of both the a-pawn and the c-pawn. The enemy king must be outside both." },
           "sources": [
             {
               "title": "Lichess Analysis (Stockfish)",
@@ -97,12 +110,12 @@
       "type": "move",
       "key": true,
       "prompt": { "vi": "Trắng đi và thắng.", "en": "White to move and win." },
-      "hint": { "vi": "Bỏ tốt nào để Đen luôn phải ăn sai bên?", "en": "Which pawn can you give up so that Black always takes the wrong way?" },
+      "hint": { "vi": "Bỏ tốt nào để Đen ăn kiểu gì cũng sai?", "en": "Which pawn can you give up so that Black always takes the wrong way?" },
       "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
       "accept": [
         "b6"
       ],
-      "explanation": { "vi": "b6! Ăn bằng tốt nào thì tốt phía bên kia chạy thoát.", "en": "b6! Whichever pawn takes, the pawn on the other side runs." }
+      "explanation": { "vi": "b6! Đen ăn bằng tốt nào thì tốt ở phía bên kia chạy thoát.", "en": "b6! Whichever pawn takes, the pawn on the other side runs." }
     },
     {
       "id": "after-axb6",
@@ -113,7 +126,7 @@
       "accept": [
         "c6"
       ],
-      "explanation": { "vi": "Ăn bằng tốt a thì đẩy tốt c. Sau bxc6, a6 chạy thẳng.", "en": "Black took with the a-pawn, so push the c-pawn. After bxc6, a6 runs." }
+      "explanation": { "vi": "Đen ăn bằng tốt a thì đẩy tốt c. Sau bxc6, tốt a lên a6 và chạy thẳng.", "en": "Black took with the a-pawn, so push the c-pawn. After bxc6, a6 runs." }
     },
     {
       "id": "after-cxb6",
@@ -123,7 +136,7 @@
       "accept": [
         "a6"
       ],
-      "explanation": { "vi": "Ăn bằng tốt c thì đẩy tốt a. Sau bxa6, c6 chạy thẳng.", "en": "Black took with the c-pawn, so push the a-pawn. After bxa6, c6 runs." }
+      "explanation": { "vi": "Đen ăn bằng tốt c thì đẩy tốt a. Sau bxa6, tốt c lên c6 và chạy thẳng.", "en": "Black took with the c-pawn, so push the a-pawn. After bxa6, c6 runs." }
     },
     {
       "id": "defend",
@@ -134,7 +147,7 @@
       "accept": [
         "Kf7"
       ],
-      "explanation": { "vi": "Vua vào trong hình vuông của tốt c, và breakthrough không còn tác dụng. Sau đó vua Đen vào giữa bàn và Đen thắng.", "en": "The king gets inside the square of the c-pawn and the breakthrough stops working. Then the king reaches the centre and Black wins." }
+      "explanation": { "vi": "Vua bước vào hình vuông của tốt c thì breakthrough không còn tác dụng. Sau đó vua Đen ra giữa bàn và Đen thắng.", "en": "The king gets inside the square of the c-pawn and the breakthrough stops working. Then the king reaches the centre and Black wins." }
     },
     {
       "id": "two-one",
@@ -144,7 +157,7 @@
       "goal": "win",
       "finish": "promotion",
       "max_moves": 12,
-      "explanation": { "vi": "Mở cột cho tốt xa vua đối phương nhất.", "en": "Clear a file for the pawn that is furthest from the enemy king." }
+      "explanation": { "vi": "Mở cột cho tốt nằm xa vua đối phương nhất.", "en": "Clear a file for the pawn that is furthest from the enemy king." }
     },
     {
       "id": "condition",
@@ -166,7 +179,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Trắng bỏ tới hai tốt, nên tốt còn lại phải tự chạy tới nơi trước vua kia.", "en": "White gives up two pawns, so the last one has to outrun the enemy king by itself." }
+      "explanation": { "vi": "Trắng bỏ tới hai tốt, nên tốt còn lại phải tự mình chạy tới nơi trước vua đối phương.", "en": "White gives up two pawns, so the last one has to outrun the enemy king by itself." }
     }
   ]
 }

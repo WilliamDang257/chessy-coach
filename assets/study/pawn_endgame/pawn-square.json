@@ -4,7 +4,17 @@
   "order": 10,
   "level": 1,
   "title": { "vi": "Square of the pawn", "en": "The square of the pawn" },
-  "intro": { "vi": "Tốt thông chạy một mình, vua kia có đuổi kịp không? Không cần tính từng nước: chỉ cần vẽ một hình vuông.", "en": "A passed pawn runs alone. Can the enemy king catch it? You do not need to count moves: just draw a square." },
+  "intro": { "vi": "Tốt thông chạy một mình, vua đối phương có đuổi kịp không? Không cần tính từng nước, chỉ cần vẽ một hình vuông.", "en": "A passed pawn runs alone. Can the enemy king catch it? You do not need to count moves: just draw a square." },
+  "overview": {
+    "about": { "vi": "Hình vuông của tốt trả lời thật nhanh một câu hỏi rất hay gặp: vua có đuổi kịp tốt thông đang chạy không? Quy tắc này áp dụng khi tốt chạy một mình, không có quân nào khác can thiệp.", "en": "The square of the pawn quickly answers a very common question: can the king catch a running passed pawn? The rule applies when the pawn runs alone and no other piece interferes." },
+    "white": { "vi": "Cho tốt chạy khi vua đối phương đứng ngoài hình vuông và đến lượt mình.", "en": "Run when the enemy king is outside the square and it is your move." },
+    "black": { "vi": "Bước vào hình vuông ngay khi còn kịp.", "en": "Step into the square while there is still time." },
+    "principles": [
+      { "vi": "Vẽ đường chéo từ tốt lên hàng phong cấp để thấy hình vuông.", "en": "Draw the diagonal from the pawn to the last rank to see the square." },
+      { "vi": "Tốt còn ở hàng xuất phát: tính như thể nó đã lên một ô.", "en": "Pawn still on its starting rank: count as if it were one square further." },
+      { "vi": "Vua ở ngoài hình vuông thì tìm nước có hai mục đích, như trong nghiên cứu của Réti.", "en": "If your king is outside the square, look for a move with two purposes, as in Réti's study." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -16,17 +26,23 @@
   "sections": [
     {
       "title": { "vi": "Vẽ hình vuông", "en": "Draw the square" },
-      "body": { "vi": "Từ tốt, kẻ một cạnh lên hàng phong cấp, rồi vẽ hình vuông về phía vua đối phương. Tốt ở b5 cho hình vuông b5–e5–e8–b8. Vua Đen ở f5 đang đứng ngoài. Trắng đi trước thì tốt chạy thoát. Đen đi trước thì vua kịp bước vào hình vuông và hòa.", "en": "Draw a line from the pawn to the promotion rank, then complete a square towards the enemy king. A pawn on b5 gives the square b5–e5–e8–b8. The black king on f5 is outside. If White moves first the pawn gets away. If Black moves first the king steps into the square and draws." },
+      "body": { "vi": "Từ chỗ tốt đứng, kẻ một cạnh lên tới hàng phong cấp rồi vẽ hình vuông về phía vua đối phương. Với tốt ở b5, đó là hình vuông b5–e5–e8–b8. Vua Đen ở f5 đang đứng ngoài. Trắng đi trước thì tốt chạy thoát. Đen đi trước thì vua kịp bước vào hình vuông và hòa.", "en": "Draw a line from the pawn to the promotion rank, then complete a square towards the enemy king. A pawn on b5 gives the square b5–e5–e8–b8. The black king on f5 is outside. If White moves first the pawn gets away. If Black moves first the king steps into the square and draws." },
       "fen": "8/8/8/1P3k2/8/8/8/K7 w - - 0 1",
       "moves": "b6 Ke6 b7 Kd7 b8=Q",
       "notes": {
-        "1": { "vi": "Tốt tiến lên thì hình vuông nhỏ lại: giờ là b6–d6–d8–b8.", "en": "As the pawn advances the square shrinks: now it is b6–d6–d8–b8." },
+        "1": { "vi": "Tốt tiến thì hình vuông thu nhỏ lại: giờ là b6–d6–d8–b8.", "en": "As the pawn advances the square shrinks: now it is b6–d6–d8–b8." },
         "2": { "vi": "Vua Đen vẫn ở ngoài hình vuông mới.", "en": "The black king is still outside the new square." },
-        "4": { "vi": "Tới sát rồi vẫn chậm đúng một nước.", "en": "So close, yet one move too late." }
+        "4": { "vi": "Tới sát nơi mà vẫn chậm đúng một nước.", "en": "So close, yet one move too late." }
       },
       "facts": [
-        { "fen": "8/8/8/1P3k2/8/8/8/K7 w - - 0 1", "result": "win" },
-        { "fen": "8/8/8/1P3k2/8/8/8/K7 b - - 0 1", "result": "draw" }
+        {
+          "fen": "8/8/8/1P3k2/8/8/8/K7 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "8/8/8/1P3k2/8/8/8/K7 b - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
@@ -44,8 +60,8 @@
       ]
     },
     {
-      "title": { "vi": "Đến lượt Đen: bước vào đâu?", "en": "Black to move: which way in?" },
-      "body": { "vi": "Vua Đen chỉ có một lượt để vào hình vuông. Hãy thử từng hướng.", "en": "The black king has one move to get into the square. Try each direction." },
+      "title": { "vi": "Đến lượt Đen: bước vào ô nào?", "en": "Black to move: which way in?" },
+      "body": { "vi": "Vua Đen có đúng một nước để vào hình vuông. Hãy thử từng hướng.", "en": "The black king has one move to get into the square. Try each direction." },
       "fen": "8/8/8/1P3k2/8/8/8/K7 b - - 0 1",
       "orientation": "black",
       "branches": [
@@ -67,24 +83,30 @@
             "Ke4"
           ],
           "result": "loss",
-          "body": { "vi": "Vẫn còn đứng trên cột f, ngoài hình vuông. Đi về phía tốt chưa đủ, phải sang được cột e ngay.", "en": "Still on the f-file, outside the square. Moving towards the pawn is not enough: the king has to reach the e-file at once." }
+          "body": { "vi": "Vua vẫn ở cột f, ngoài hình vuông. Đi về phía tốt là chưa đủ, phải sang được cột e ngay.", "en": "Still on the f-file, outside the square. Moving towards the pawn is not enough: the king has to reach the e-file at once." }
         }
       ]
     },
     {
       "title": { "vi": "Tốt chưa rời hàng 2", "en": "A pawn still on its starting square" },
-      "body": { "vi": "Tốt ở a2 được đi hai ô, nên hãy vẽ hình vuông như thể nó đang ở a3. Hình vuông đó là a3–f3–f8–a8. Vua Đen ở g5 đứng ngoài, nên Trắng thắng, nhưng phải dùng ngay nước hai ô.", "en": "A pawn on a2 can move two squares, so draw the square as if it stood on a3: a3–f3–f8–a8. The black king on g5 is outside, so White wins, but only by using the double step at once." },
+      "body": { "vi": "Tốt ở a2 được đi hai ô, nên hãy vẽ hình vuông như thể tốt đang ở a3: a3–f3–f8–a8. Vua Đen ở g5 đứng ngoài nên Trắng thắng, nhưng phải dùng ngay nước đi hai ô.", "en": "A pawn on a2 can move two squares, so draw the square as if it stood on a3: a3–f3–f8–a8. The black king on g5 is outside, so White wins, but only by using the double step at once." },
       "fen": "8/8/8/6k1/8/8/P7/7K w - - 0 1",
       "facts": [
-        { "fen": "8/8/8/6k1/8/8/P7/7K w - - 0 1", "result": "win" },
-        { "fen": "8/8/8/5k2/8/8/P7/7K w - - 0 1", "result": "draw" }
+        {
+          "fen": "8/8/8/6k1/8/8/P7/7K w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "8/8/8/5k2/8/8/P7/7K w - - 0 1",
+          "result": "draw"
+        }
       ],
       "branches": [
         {
           "moves": "a4 Kf5 a5 Ke6 a6 Kd6 a7 Kc7 a8=Q",
           "also": [],
           "result": "win",
-          "body": { "vi": "Tốt tới a4, hình vuông mới là a4–e4–e8–a8. Vua Đen tới f5 thì vẫn còn ở ngoài.", "en": "The pawn reaches a4 and the new square is a4–e4–e8–a8. On f5 the black king is still outside." }
+          "body": { "vi": "Tốt lên a4, hình vuông mới là a4–e4–e8–a8. Vua Đen tới f5 thì vẫn ở ngoài.", "en": "The pawn reaches a4 and the new square is a4–e4–e8–a8. On f5 the black king is still outside." }
         },
         {
           "moves": "a3 Kf6 a4 Ke6 a5 Kd6 a6 Kc6",
@@ -94,27 +116,27 @@
             "Kh2"
           ],
           "result": "draw",
-          "body": { "vi": "Đi một ô là phí mất nửa bước chạy. Vua Đen vào được hình vuông và bắt kịp.", "en": "A single step wastes half of the run. The black king gets into the square and catches the pawn." }
+          "body": { "vi": "Chỉ đi một ô là bỏ phí quyền đi hai ô. Vua Đen vào được hình vuông và đuổi kịp.", "en": "A single step wastes half of the run. The black king gets into the square and catches the pawn." }
         }
       ]
     },
     {
-      "title": { "vi": "Khi luật hình vuông tưởng như thua chắc", "en": "When the square says you are lost" },
-      "body": { "vi": "Vua Trắng ở rất xa tốt h của Đen, còn tốt c6 của Trắng thì vua Đen bắt được dễ dàng. Vậy mà Trắng vẫn hòa: vua đi chéo xuống, vừa đuổi tốt h vừa tiến gần tốt c.", "en": "The white king is far outside the square of Black's h-pawn, and the black king can easily stop the c6-pawn. Yet White draws: the king walks down the diagonal, chasing the h-pawn and approaching the c-pawn at the same time." },
+      "title": { "vi": "Khi luật hình vuông tưởng như báo thua", "en": "When the square says you are lost" },
+      "body": { "vi": "Vua Trắng ở rất xa tốt h của Đen, còn tốt c6 của Trắng thì vua Đen dễ dàng bắt được. Vậy mà Trắng vẫn hòa: vua đi chéo xuống, vừa đuổi tốt h vừa lại gần tốt c.", "en": "The white king is far outside the square of Black's h-pawn, and the black king can easily stop the c6-pawn. Yet White draws: the king walks down the diagonal, chasing the h-pawn and approaching the c-pawn at the same time." },
       "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
       "moves": "Kg7 h4 Kf6 Kb6 Ke5 h3 Kd6 h2 c7",
       "notes": {
         "1": { "vi": "Một nước, hai mục đích.", "en": "One move, two purposes." },
-        "4": { "vi": "Đen phải mất thời gian canh tốt c6. Nếu h3 thì Ke7 và tốt c cũng phong cấp.", "en": "Black has to spend time on the c6-pawn. After h3, Ke7 lets the c-pawn promote as well." },
-        "5": { "vi": "Giờ vua dọa cả hai hướng: Kf4 bắt tốt h, Kd6 đưa tốt c lên.", "en": "Now the king threatens both ways: Kf4 to catch the h-pawn, Kd6 to escort the c-pawn." },
-        "9": { "vi": "Hai tốt cùng tới nơi. Hòa.", "en": "Both pawns get there. Draw." }
+        "4": { "vi": "Đen phải mất thời gian lo tốt c6. Nếu h3 thì Ke7 và tốt c cũng phong cấp.", "en": "Black has to spend time on the c6-pawn. After h3, Ke7 lets the c-pawn promote as well." },
+        "5": { "vi": "Giờ vua dọa cả hai phía: Kf4 bắt tốt h, Kd6 đưa tốt c lên.", "en": "Now the king threatens both ways: Kf4 to catch the h-pawn, Kd6 to escort the c-pawn." },
+        "9": { "vi": "Hai tốt cùng tới đích. Hòa.", "en": "Both pawns get there. Draw." }
       },
       "branches": [
         {
           "moves": "c7 Kb7",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Đẩy tốt ngay thì mất tốt. Không còn mục đích thứ hai, vua Trắng chỉ còn là kẻ đuổi theo muộn.", "en": "Pushing at once loses the pawn. Without a second purpose the white king is just a late chaser." }
+          "body": { "vi": "Đẩy tốt ngay thì mất tốt. Vua Trắng không còn mục tiêu thứ hai, chỉ còn chạy theo tốt h và không kịp.", "en": "Pushing at once loses the pawn. Without a second purpose the white king is just a late chaser." }
         },
         {
           "moves": "Kh7 h4 Kg6 h3",
@@ -122,14 +144,14 @@
             "Kg8"
           ],
           "result": "loss",
-          "body": { "vi": "Đuổi thẳng theo tốt h thì luôn chậm, đúng như luật hình vuông nói.", "en": "Chasing the h-pawn directly is always too slow, just as the square says." }
+          "body": { "vi": "Chỉ đuổi theo tốt h thì luôn chậm, đúng như luật hình vuông.", "en": "Chasing the h-pawn directly is always too slow, just as the square says." }
         }
       ],
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Nghiên cứu của Réti", "en": "Réti's study" },
-          "body": { "vi": "Thế cờ này của Richard Réti, đăng năm 1921, là ví dụ nổi tiếng nhất về một nước vua có hai mục đích. Trong bàn cờ, đường chéo không dài hơn đường thẳng: từ h8 xuống e5 rồi sang cột c cũng tốn bằng đi thẳng.", "en": "This position by Richard Réti, published in 1921, is the best-known example of a king move with two purposes. On a chessboard a diagonal walk is no longer than a straight one: going from h8 via e5 towards the c-file costs no extra time." },
+          "body": { "vi": "Thế cờ này của Richard Réti, đăng năm 1921, là ví dụ nổi tiếng nhất về một nước vua phục vụ hai mục đích. Trên bàn cờ, vua đi chéo không tốn thêm nước so với đi thẳng: từ h8 xuống e5 rồi sang cột c cũng mất đúng số nước như đi thẳng sang.", "en": "This position by Richard Réti, published in 1921, is the best-known example of a king move with two purposes. On a chessboard a diagonal walk is no longer than a straight one: going from h8 via e5 towards the c-file costs no extra time." },
           "sources": [
             {
               "title": "Wikipedia, “Réti endgame study”",
@@ -148,7 +170,7 @@
       "prompt": { "vi": "Trắng đi trước. Kết quả?", "en": "White to move. What is the result?" },
       "fen": "8/8/8/1P3k2/8/8/8/K7 w - - 0 1",
       "result": "win",
-      "explanation": { "vi": "Hình vuông là b5–e5–e8–b8. Vua Đen ở f5 đứng ngoài và không được đi trước, nên b6 thắng.", "en": "The square is b5–e5–e8–b8. The black king on f5 is outside and it is not its move, so b6 wins." }
+      "explanation": { "vi": "Hình vuông là b5–e5–e8–b8. Vua Đen ở f5 đứng ngoài mà Trắng lại được đi trước, nên b6 thắng.", "en": "The square is b5–e5–e8–b8. The black king on f5 is outside and it is not its move, so b6 wins." }
     },
     {
       "id": "step-in",
@@ -172,7 +194,7 @@
       "accept": [
         "a4"
       ],
-      "explanation": { "vi": "a4 dùng hết quyền đi hai ô. Đi a3 thì vua Đen vào kịp hình vuông.", "en": "a4 uses the double step. After a3 the black king gets into the square." }
+      "explanation": { "vi": "a4 tận dụng quyền đi hai ô. Đi a3 thì vua Đen vào kịp hình vuông.", "en": "a4 uses the double step. After a3 the black king gets into the square." }
     },
     {
       "id": "closer-king",
@@ -186,7 +208,7 @@
       "id": "reti",
       "type": "move",
       "prompt": { "vi": "Trắng đi và giữ hòa.", "en": "White to move and draw." },
-      "hint": { "vi": "Tìm nước vua phục vụ hai việc cùng lúc.", "en": "Look for a king move that does two jobs at once." },
+      "hint": { "vi": "Tìm nước vua làm được hai việc cùng lúc.", "en": "Look for a king move that does two jobs at once." },
       "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
       "accept": [
         "Kg7"
@@ -201,7 +223,7 @@
       "goal": "win",
       "finish": "promotion",
       "max_moves": 8,
-      "explanation": { "vi": "Thua một nước là đủ hỏng: trong cuộc đua này phải đẩy tốt liên tục.", "en": "One lost move is enough to spoil it: in this race you have to push the pawn every time." }
+      "explanation": { "vi": "Chậm một nước là hỏng: trong cuộc đua này phải đẩy tốt liên tục.", "en": "One lost move is enough to spoil it: in this race you have to push the pawn every time." }
     }
   ]
 }

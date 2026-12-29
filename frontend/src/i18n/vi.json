@@ -1281,6 +1281,16 @@
     "back": "Study",
     "requires": "Nên học trước:",
     "sources": "Nguồn kiểm chứng: {{list}}",
+    "overview": {
+      "tab": "Tổng quan",
+      "goals": "Mục tiêu của hai bên",
+      "white": "Trắng:",
+      "black": "Đen:",
+      "strengths": "Điểm mạnh",
+      "weaknesses": "Điểm yếu",
+      "principles": "Nguyên tắc cần nhớ",
+      "next": "Vào bài giảng"
+    },
     "theory": "Bài giảng",
     "exercises": "Bài tập",
     "toExercises": "Làm bài tập",

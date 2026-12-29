@@ -4,7 +4,17 @@
   "order": 30,
   "level": 2,
   "title": { "vi": "Cắt vua", "en": "Cutting off the king" },
-  "intro": { "vi": "Trước khi có thế Lucena, bạn phải ngăn vua đối phương về trước tốt. Xe làm việc đó bằng cách chiếm một cột mà vua kia không bước qua được.", "en": "Before you can get a Lucena position, you have to keep the enemy king away from the pawn. The rook does it by taking a file the king cannot cross." },
+  "intro": { "vi": "Muốn đạt được thế Lucena, trước hết bạn phải ngăn vua đối phương chạy về trước tốt. Xe làm việc này bằng cách kiểm soát một cột mà vua kia không thể bước qua.", "en": "Before you can get a Lucena position, you have to keep the enemy king away from the pawn. The rook does it by taking a file the king cannot cross." },
+  "overview": {
+    "about": { "vi": "Trong tàn cuộc xe và tốt chống xe, vua phòng thủ đứng được trước tốt thì thường hòa. Vì vậy cuộc chiến xoay quanh một câu hỏi: vua đó có về kịp không? Xe chiếm một cột có thể dựng bức tường chặn đường về của nó.", "en": "In rook and pawn against rook, the defence usually holds if the defending king gets in front of the pawn. So the fight turns on one question: can that king get back in time? A rook on an open file can build a wall that stops it." },
+    "white": { "vi": "Giữ vua đối phương bị cắt càng xa tốt càng tốt, rồi đưa vua mình lên hộ tống tốt tới thế Lucena.", "en": "Keep the enemy king cut off as far from the pawn as possible, then escort the pawn with your own king towards the Lucena position." },
+    "black": { "vi": "Tìm cách đưa vua lại gần tốt; chưa được thì đặt xe trước tốt để check từ xa.", "en": "Try to bring the king closer to the pawn; until then, keep the rook in front of the pawn to check from a distance." },
+    "principles": [
+      { "vi": "Trước khi đẩy tốt, hãy hỏi: vua đối phương đang bị cắt mấy cột?", "en": "Before pushing the pawn, ask how many files the enemy king is cut off by." },
+      { "vi": "Quy tắc số 5: hàng của tốt cộng số cột bị cắt, lớn hơn 5 thì thường thắng.", "en": "Rule of five: the pawn's rank plus the files cut off; more than five usually wins." },
+      { "vi": "Đừng tự phá bức tường chỉ để giữ tốt. Hãy tìm nước làm được cả hai việc.", "en": "Do not take down your own wall just to protect the pawn. Look for a move that does both." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -15,48 +25,63 @@
   },
   "sections": [
     {
-      "title": { "vi": "Bức tường cột c", "en": "The wall on the c-file" },
-      "body": { "vi": "Xe Trắng ở c1 nhốt vua Đen ở cột b. Từ đó tới cột của tốt e có hai cột bị cắt (c và d). Đen đặt xe trước tốt để cản, nhưng Trắng vẫn thắng.", "en": "The rook on c1 locks the black king on the b-file. Between it and the e-pawn there are two files (c and d). Black puts the rook in front of the pawn to stop it, but White still wins." },
+      "title": { "vi": "Bức tường ở cột c", "en": "The wall on the c-file" },
+      "body": { "vi": "Xe Trắng ở c1 giam vua Đen ở cột b. Giữa vua Đen và tốt e có hai cột bị cắt là c và d. Đen đặt xe trước tốt để cản, nhưng Trắng vẫn thắng.", "en": "The rook on c1 locks the black king on the b-file. Between it and the e-pawn there are two files (c and d). Black puts the rook in front of the pawn to stop it, but White still wins." },
       "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1",
       "moves": "Rc4 Kb6 Kd4 Rd8+ Ke5 Re8+ Kf5",
       "notes": {
-        "1": { "vi": "Xe bảo vệ tốt e4 từ bên cạnh và vẫn giữ bức tường.", "en": "The rook protects e4 from the side and keeps the wall in place." },
-        "3": { "vi": "Giờ vua được tự do đi lên.", "en": "Now the king is free to walk up." },
-        "7": { "vi": "Vua đi vòng sang cột f để tránh check, tốt sẽ tiến theo.", "en": "The king steps to the f-file to escape the checks, and the pawn will follow." }
+        "1": { "vi": "Xe giữ tốt e4 từ bên cạnh mà vẫn duy trì bức tường ở cột c.", "en": "The rook protects e4 from the side and keeps the wall in place." },
+        "3": { "vi": "Giờ vua Trắng rảnh tay đi lên.", "en": "Now the king is free to walk up." },
+        "7": { "vi": "Vua vòng sang cột f để tránh check, rồi tốt sẽ tiến theo.", "en": "The king steps to the f-file to escape the checks, and the pawn will follow." }
       },
       "facts": [
-        { "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1", "result": "win" },
-        { "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 b - - 0 1", "result": "loss" }
+        {
+          "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 b - - 0 1",
+          "result": "loss"
+        }
       ],
       "branches": [
         {
           "moves": "e5 Rxe5+",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Đẩy tốt khi chưa có gì bảo vệ là mất tốt.", "en": "Pushing the pawn while nothing protects it simply loses it." }
+          "body": { "vi": "Đẩy tốt khi chưa có quân nào giữ là mất tốt.", "en": "Pushing the pawn while nothing protects it simply loses it." }
         },
         {
           "moves": "Rd1 Kc6",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Tự phá bức tường: vua Đen tới gần thêm một cột, và thế đó chỉ hòa.", "en": "White tears down its own wall: the black king comes one file closer, and that is only a draw." }
+          "body": { "vi": "Trắng tự phá bức tường: vua Đen lại gần thêm một cột và thế cờ chỉ còn hòa.", "en": "White tears down its own wall: the black king comes one file closer, and that is only a draw." }
         }
       ]
     },
     {
       "title": { "vi": "Quy tắc số 5", "en": "The rule of five" },
-      "body": { "vi": "Lấy số hàng của tốt cộng với số cột mà vua bị cắt. Lớn hơn 5 thì thường thắng, từ 5 trở xuống thì thường hòa. Tốt e4 (hàng 4) và cắt hai cột: 4 + 2 = 6, thắng. Hạ tốt xuống e3: 3 + 2 = 5, hòa. Giữ e4 nhưng chỉ cắt một cột: 4 + 1 = 5, hòa.", "en": "Add the rank of the pawn to the number of files by which the king is cut off. More than five usually wins, five or less usually draws. Pawn on e4 (fourth rank) and two files: 4 + 2 = 6, a win. Move the pawn back to e3: 3 + 2 = 5, a draw. Keep it on e4 but cut off by only one file: 4 + 1 = 5, a draw." },
+      "body": { "vi": "Lấy số hàng của tốt cộng với số cột mà vua đối phương bị cắt. Tổng lớn hơn 5 thì thường thắng, từ 5 trở xuống thì thường hòa. Ví dụ: tốt ở e4 (hàng 4), cắt hai cột: 4 + 2 = 6, thắng. Tốt ở e3, cắt hai cột: 3 + 2 = 5, hòa. Tốt ở e4 nhưng chỉ cắt một cột: 4 + 1 = 5, hòa.", "en": "Add the rank of the pawn to the number of files by which the king is cut off. More than five usually wins, five or less usually draws. Pawn on e4 (fourth rank) and two files: 4 + 2 = 6, a win. Move the pawn back to e3: 3 + 2 = 5, a draw. Keep it on e4 but cut off by only one file: 4 + 1 = 5, a draw." },
       "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1",
       "facts": [
-        { "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1", "result": "win" },
-        { "fen": "4r3/1k6/8/8/8/4P3/4K3/2R5 w - - 0 1", "result": "draw" },
-        { "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1", "result": "draw" }
+        {
+          "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "4r3/1k6/8/8/8/4P3/4K3/2R5 w - - 0 1",
+          "result": "draw"
+        },
+        {
+          "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
           "kind": "tip",
-          "title": { "vi": "Chỉ là quy tắc gần đúng", "en": "A rule of thumb" },
-          "body": { "vi": "Quy tắc này dùng khi xe phòng thủ đứng trước tốt và vua tấn công đứng cạnh tốt. Nó nói “thường”, không nói “luôn luôn”, nên vẫn phải tính.", "en": "The rule applies when the defending rook stands in front of the pawn and the attacking king is next to it. It says “usually”, not “always”, so you still have to calculate." },
+          "title": { "vi": "Quy tắc này chỉ gần đúng", "en": "A rule of thumb" },
+          "body": { "vi": "Quy tắc áp dụng khi xe phòng thủ đứng trước tốt và vua tấn công đứng cạnh tốt. Đây là kinh nghiệm đúng trong phần lớn trường hợp chứ không phải lúc nào cũng đúng, nên trong ván bạn vẫn cần tính cụ thể.", "en": "The rule applies when the defending rook stands in front of the pawn and the attacking king is next to it. It says “usually”, not “always”, so you still have to calculate." },
           "sources": [
             {
               "title": "Wikipedia, “Rook and pawn versus rook endgame”",
@@ -69,22 +94,25 @@
     },
     {
       "title": { "vi": "Check từ phía trước", "en": "Checks from the front" },
-      "body": { "vi": "Vì sao cắt một cột chưa đủ? Vua Trắng lên hộ tống tốt thì bị xe Đen check từ hàng 8. Còn đủ khoảng cách thì check được mãi, và vua Đen chỉ cách có một cột nên kịp hỗ trợ.", "en": "Why is one file not enough? When the white king walks up with its pawn, the black rook checks from the eighth rank. With enough distance the checks never end, and the black king, only one file away, is close enough to help." },
+      "body": { "vi": "Vì sao cắt một cột là chưa đủ? Khi vua Trắng lên hộ tống tốt, xe Đen từ hàng 8 sẽ check liên tục. Xe còn đủ xa thì còn check được mãi, mà vua Đen chỉ cách một cột nên kịp về hỗ trợ.", "en": "Why is one file not enough? When the white king walks up with its pawn, the black rook checks from the eighth rank. With enough distance the checks never end, and the black king, only one file away, is close enough to help." },
       "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1",
       "moves": "Kf4 Rf8+ Kg5 Re8 Kf5 Rf8+ Kg6 Re8",
       "notes": {
-        "2": { "vi": "Check từ trước mặt.", "en": "A check from the front." },
-        "4": { "vi": "Vua Trắng rời tốt là xe quay lại đánh tốt.", "en": "As soon as the king leaves the pawn, the rook attacks it again." },
+        "2": { "vi": "Check từ phía trước.", "en": "A check from the front." },
+        "4": { "vi": "Vua Trắng vừa rời tốt là xe quay lại tấn công tốt.", "en": "As soon as the king leaves the pawn, the rook attacks it again." },
         "8": { "vi": "Cứ thế lặp lại.", "en": "And so it repeats." }
       },
       "facts": [
-        { "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1", "result": "draw" }
+        {
+          "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
           "kind": "tip",
-          "title": { "vi": "Phòng thủ: đếm ba hàng trống", "en": "Defending: count three free ranks" },
-          "body": { "vi": "Theo Tarrasch, xe cần cách tốt ít nhất ba hàng (hoặc ba cột, khi check ngang) thì mới check được lâu dài. Tốt mới tới e4 thì xe ở e8 còn đủ xa. Tốt càng lên cao, cách này càng yếu.", "en": "According to Tarrasch the rook needs a distance of at least three ranks (or three files for side checks) to keep checking. With the pawn on e4, a rook on e8 is just far enough. The higher the pawn, the weaker this defence." },
+          "title": { "vi": "Khi phòng thủ: đếm đủ ba hàng trống", "en": "Defending: count three free ranks" },
+          "body": { "vi": "Theo Tarrasch, xe phải cách tốt ít nhất ba hàng (hoặc ba cột, nếu check ngang) thì mới check được lâu dài. Tốt mới lên e4 thì xe ở e8 vẫn đủ xa. Tốt càng lên cao, cách này càng kém hiệu quả.", "en": "According to Tarrasch the rook needs a distance of at least three ranks (or three files for side checks) to keep checking. With the pawn on e4, a rook on e8 is just far enough. The higher the pawn, the weaker this defence." },
           "sources": [
             {
               "title": "Wikipedia, “Chess endgame”",
@@ -100,7 +128,7 @@
     {
       "id": "rule",
       "type": "choice",
-      "prompt": { "vi": "Tốt Trắng e4, vua Đen bị cắt hai cột, xe Đen đứng trước tốt. Quy tắc số 5 nói gì?", "en": "White pawn on e4, black king cut off by two files, black rook in front of the pawn. What does the rule of five say?" },
+      "prompt": { "vi": "Tốt Trắng e4, vua Đen bị cắt hai cột, xe Đen đứng trước tốt. Theo quy tắc số 5, kết quả thường là gì?", "en": "White pawn on e4, black king cut off by two files, black rook in front of the pawn. What does the rule of five say?" },
       "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1",
       "choices": [
         {
@@ -120,10 +148,13 @@
       "claim": {
         "kind": "facts",
         "facts": [
-          { "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1", "result": "win" }
+          {
+            "fen": "4r3/1k6/8/8/4P3/4K3/8/2R5 w - - 0 1",
+            "result": "win"
+          }
         ]
       },
-      "explanation": { "vi": "Lớn hơn 5 là thường thắng, và ở thế này tablebase xác nhận Trắng thắng.", "en": "More than five usually wins, and the tablebase confirms the win here." }
+      "explanation": { "vi": "Tổng lớn hơn 5 thì thường thắng, và tablebase xác nhận Trắng thắng ở thế này.", "en": "More than five usually wins, and the tablebase confirms the win here." }
     },
     {
       "id": "one-file",
@@ -132,7 +163,7 @@
       "prompt": { "vi": "Vua Đen chỉ bị cắt một cột. Trắng đi trước. Kết quả?", "en": "The black king is cut off by only one file. White to move. What is the result?" },
       "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 w - - 0 1",
       "result": "draw",
-      "explanation": { "vi": "4 + 1 = 5. Xe Đen check từ phía trước và vua Đen ở đủ gần.", "en": "4 + 1 = 5. The black rook checks from the front and the black king is close enough." }
+      "explanation": { "vi": "4 + 1 = 5. Xe Đen check được từ phía trước, vua Đen lại đủ gần.", "en": "4 + 1 = 5. The black rook checks from the front and the black king is close enough." }
     },
     {
       "id": "low-pawn",
@@ -140,7 +171,7 @@
       "prompt": { "vi": "Cắt hai cột nhưng tốt mới ở e3. Trắng đi trước. Kết quả?", "en": "Cut off by two files, but the pawn is only on e3. White to move. What is the result?" },
       "fen": "4r3/1k6/8/8/8/4P3/4K3/2R5 w - - 0 1",
       "result": "draw",
-      "explanation": { "vi": "3 + 2 = 5. Tốt còn quá thấp, xe Đen có nhiều chỗ để check.", "en": "3 + 2 = 5. The pawn is too far back and the rook has plenty of room to check." }
+      "explanation": { "vi": "3 + 2 = 5. Tốt còn quá thấp nên xe Đen có nhiều khoảng trống để check.", "en": "3 + 2 = 5. The pawn is too far back and the rook has plenty of room to check." }
     },
     {
       "id": "keep-wall",
@@ -174,18 +205,18 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Rc4 bảo vệ tốt mà vẫn giữ vua Đen ở cột b. Rd1 và Rg1 thả vua Đen ra.", "en": "Rc4 protects the pawn and keeps the black king on the b-file. Rd1 and Rg1 let it out." }
+      "explanation": { "vi": "Rc4 vừa giữ tốt vừa giam vua Đen ở cột b. Rd1 và Rg1 đều để vua Đen thoát ra.", "en": "Rc4 protects the pawn and keeps the black king on the b-file. Rd1 and Rg1 let it out." }
     },
     {
       "id": "hold",
       "type": "playout",
-      "prompt": { "vi": "Bạn cầm Đen, vua chỉ bị cắt một cột. Giữ hòa.", "en": "You play Black, cut off by only one file. Hold the draw." },
-      "hint": { "vi": "Xe ở lại hàng 8.", "en": "Keep the rook on the eighth rank." },
+      "prompt": { "vi": "Bạn cầm Đen, vua chỉ bị cắt một cột. Hãy giữ hòa.", "en": "You play Black, cut off by only one file. Hold the draw." },
+      "hint": { "vi": "Giữ xe ở hàng 8.", "en": "Keep the rook on the eighth rank." },
       "fen": "4r3/8/2k5/8/4P3/4K3/8/3R4 b - - 0 1",
       "goal": "draw",
       "finish": "hold",
       "max_moves": 15,
-      "explanation": { "vi": "Check từ phía trước, đánh tốt khi vua Trắng rời đi.", "en": "Check from the front and attack the pawn whenever the king leaves it." }
+      "explanation": { "vi": "Check từ phía trước, rồi tấn công tốt ngay khi vua Trắng rời nó.", "en": "Check from the front and attack the pawn whenever the king leaves it." }
     }
   ]
 }

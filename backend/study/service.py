@@ -81,6 +81,14 @@ def _outcome(fen: str, result: Result | None) -> str | None:
     return "white" if (chess.Board(fen).turn == chess.WHITE) == (result == "win") else "black"
 
 
+def _overview_json(les: Lesson) -> dict[str, Any]:
+    o = les.overview
+    steps = _steps(None, o.moves)
+    orientation = next((s.orientation for s in les.sections if s.fen or s.moves), "white")
+    fen = steps[-1]["fen"] if steps else next((s.fen for s in les.sections if s.fen), None)
+    return o.model_dump(exclude={"moves"}) | {"fen": fen, "orientation": orientation}
+
+
 def _section_json(s: Section) -> dict[str, Any]:
     steps: list[dict[str, Any]] = [dict(x) for x in _steps(s.fen, s.moves)]
     for n, note in s.notes.items():
@@ -282,6 +290,7 @@ def lesson_view(
         "level": les.level,
         "title": les.title.model_dump(),
         "intro": les.intro.model_dump(),
+        "overview": _overview_json(les),
         "sources": les.sources,
         "draft": x.status == "draft",
         "requires": [

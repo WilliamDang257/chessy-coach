@@ -4,7 +4,17 @@
   "order": 60,
   "level": 1,
   "title": { "vi": "Xe đứng sau tốt thông", "en": "Rooks belong behind passed pawns" },
-  "intro": { "vi": "Cùng số quân, cùng vị trí vua và tốt, chỉ khác chỗ đứng của xe mà kết quả đổi từ hòa sang thắng. Đó là quy tắc Tarrasch.", "en": "The same material, the same kings and pawn, and only the rooks change places, yet a draw becomes a win. That is the Tarrasch rule." },
+  "intro": { "vi": "Cùng số quân, cùng vị trí vua và tốt, chỉ đổi chỗ đứng của xe là kết quả chuyển từ hòa sang thắng. Đó là ý nghĩa của quy tắc Tarrasch: xe nên đứng sau tốt thông.", "en": "The same material, the same kings and pawn, and only the rooks change places, yet a draw becomes a win. That is the Tarrasch rule." },
+  "overview": {
+    "about": { "vi": "Tốt thông trong tàn cuộc xe mạnh hay yếu phụ thuộc nhiều vào chỗ đứng của hai xe. Xe đứng sau tốt càng lúc càng tự do khi tốt tiến lên; xe đứng trước tốt càng lúc càng bị bó. Bạn sẽ gặp tình huống này gần như mỗi khi ván cờ còn xe và có tốt thông.", "en": "How strong a passed pawn is in a rook ending depends largely on where the rooks stand. A rook behind the pawn gains freedom as the pawn advances; a rook in front of it gets more and more cramped. You will meet this almost every time rooks and a passed pawn are on the board." },
+    "white": { "vi": "Đưa xe ra sau tốt thông của mình, rồi dùng vua đuổi quân đang chặn tốt.", "en": "Get the rook behind your own passed pawn, then use the king to drive the blockader away." },
+    "black": { "vi": "Đưa xe ra sau tốt thông của đối phương để vừa cản tốt vừa check được vua từ phía sau.", "en": "Get the rook behind the enemy passed pawn, so it holds the pawn back and can check the king from behind." },
+    "principles": [
+      { "vi": "Có tốt thông trên bàn, việc đầu tiên là tìm đường đưa xe ra sau nó.", "en": "With a passed pawn on the board, first look for a way to get your rook behind it." },
+      { "vi": "Đừng vội đẩy tốt lên hàng 7 khi xe mình còn đứng trước tốt: xe sẽ bị kẹt.", "en": "Do not rush the pawn to the seventh while your own rook stands in front of it: the rook gets stuck." },
+      { "vi": "Xe đối phương đã bị buộc phải chặn tốt thì hãy đưa vua lên.", "en": "Once the enemy rook is tied to blocking the pawn, bring your king up." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -16,28 +26,34 @@
   "sections": [
     {
       "title": { "vi": "Xe đứng trước tốt của mình", "en": "Rook in front of its own pawn" },
-      "body": { "vi": "Tốt Trắng đã tới a7 nhưng xe Trắng kẹt ở a8. Xe rời đi thì mất tốt, còn vua Trắng lên giúp thì bị check từ phía sau. Hòa.", "en": "White's pawn is on a7, but the white rook is stuck on a8. If it leaves, the pawn falls. If the king comes to help, it gets checked from behind. A draw." },
+      "body": { "vi": "Tốt Trắng đã lên a7 nhưng xe Trắng mắc kẹt ở a8: rời đi là mất tốt. Vua Trắng lên hỗ trợ thì bị xe Đen check liên tục từ phía sau. Kết quả là hòa.", "en": "White's pawn is on a7, but the white rook is stuck on a8. If it leaves, the pawn falls. If the king comes to help, it gets checked from behind. A draw." },
       "fen": "R7/P5k1/8/8/1K6/8/8/r7 w - - 0 1",
       "moves": "Kb5 Rb1+ Kc6 Rc1+ Kb7 Rb1+ Kc7 Rc1+ Kb8 Rb1+",
       "notes": {
-        "2": { "vi": "Xe Đen ở phía sau nên check tự do.", "en": "The black rook is behind the pawn and checks freely." },
-        "9": { "vi": "Kể cả khi vua tới được b8 thì vẫn không núp được.", "en": "Even on b8 the king finds no shelter." }
+        "2": { "vi": "Xe Đen đứng phía sau nên tha hồ check.", "en": "The black rook is behind the pawn and checks freely." },
+        "9": { "vi": "Vua lên tới b8 cũng không có chỗ tránh check.", "en": "Even on b8 the king finds no shelter." }
       },
       "facts": [
-        { "fen": "R7/P5k1/8/8/1K6/8/8/r7 w - - 0 1", "result": "draw" }
+        {
+          "fen": "R7/P5k1/8/8/1K6/8/8/r7 w - - 0 1",
+          "result": "draw"
+        }
       ]
     },
     {
       "title": { "vi": "Đổi chỗ hai xe", "en": "Swap the rooks" },
-      "body": { "vi": "Bây giờ xe Trắng ở a1, sau tốt, còn xe Đen phải đứng chặn ở a8. Xe Trắng đi đâu trên cột a cũng vẫn bảo vệ tốt, còn xe Đen không nhúc nhích được. Vua Trắng cứ đi lên.", "en": "Now the white rook is on a1, behind the pawn, and the black rook has to block on a8. The white rook protects the pawn from anywhere on the file, while the black rook cannot move. The white king simply walks up." },
+      "body": { "vi": "Lần này xe Trắng ở a1, phía sau tốt, còn xe Đen phải đứng chặn ở a8. Xe Trắng đi đâu trên cột a cũng vẫn giữ được tốt, trong khi xe Đen không dám rời chỗ. Vua Trắng cứ thế đi lên.", "en": "Now the white rook is on a1, behind the pawn, and the black rook has to block on a8. The white rook protects the pawn from anywhere on the file, while the black rook cannot move. The white king simply walks up." },
       "fen": "r7/P5k1/8/8/1K6/8/8/R7 w - - 0 1",
       "moves": "Kb5 Kf7 Kb6 Ke7 Kb7",
       "notes": {
-        "3": { "vi": "Vua Trắng tiến tới xe Đen.", "en": "The white king approaches the rook." },
-        "5": { "vi": "Xe Đen bị đuổi, tốt phong cấp.", "en": "The black rook is evicted and the pawn promotes." }
+        "3": { "vi": "Vua Trắng tiến về phía xe Đen.", "en": "The white king approaches the rook." },
+        "5": { "vi": "Xe Đen bị đuổi đi, tốt phong cấp.", "en": "The black rook is evicted and the pawn promotes." }
       },
       "facts": [
-        { "fen": "r7/P5k1/8/8/1K6/8/8/R7 w - - 0 1", "result": "win" }
+        {
+          "fen": "r7/P5k1/8/8/1K6/8/8/R7 w - - 0 1",
+          "result": "win"
+        }
       ],
       "branches": [
         {
@@ -50,14 +66,14 @@
             "Rf1"
           ],
           "result": "draw",
-          "body": { "vi": "Rời khỏi cột a là bỏ luôn lợi thế.", "en": "Leaving the a-file gives the advantage away." }
+          "body": { "vi": "Xe rời cột a là đánh mất lợi thế.", "en": "Leaving the a-file gives the advantage away." }
         }
       ],
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Quy tắc của Tarrasch", "en": "Tarrasch's rule" },
-          "body": { "vi": "Siegbert Tarrasch viết trong sách về giải St. Petersburg 1914: xe phải ở sau tốt thông, sau tốt của mình để đẩy nó lên, sau tốt đối phương để cản nó.", "en": "In his book on St. Petersburg 1914, Siegbert Tarrasch wrote that rooks belong behind passed pawns: behind your own to support them, behind the enemy's to hold them back." },
+          "body": { "vi": "Trong cuốn sách về giải St. Petersburg 1914, Siegbert Tarrasch viết rằng xe phải đứng sau tốt thông: sau tốt của mình để giúp nó tiến lên, sau tốt của đối phương để cản nó lại.", "en": "In his book on St. Petersburg 1914, Siegbert Tarrasch wrote that rooks belong behind passed pawns: behind your own to support them, behind the enemy's to hold them back." },
           "sources": [
             {
               "title": "Wikipedia, “Tarrasch rule”",
@@ -70,22 +86,28 @@
     },
     {
       "title": { "vi": "Vì sao đứng sau lại mạnh?", "en": "Why is behind so strong?" },
-      "body": { "vi": "Mỗi khi tốt tiến một ô, xe phía sau được thêm một ô để hoạt động, còn xe phía trước mất một ô. So với bài Vancura: cùng tốt a6 và xe Đen f6, xe Trắng ở a8 thì hòa, xe Trắng ở a1 thì thắng.", "en": "Every time the pawn advances, a rook behind it gains a square and a rook in front loses one. Compare the Vancura lesson: with the pawn on a6 and the black rook on f6, a white rook on a8 only draws, while a white rook on a1 wins." },
+      "body": { "vi": "Mỗi khi tốt tiến một ô, xe đứng sau có thêm một ô để di chuyển, còn xe đứng trước mất đi một ô. Thử so với bài Vancura: cùng tốt ở a6 và xe Đen ở f6, xe Trắng ở a8 thì hòa, còn ở a1 thì thắng.", "en": "Every time the pawn advances, a rook behind it gains a square and a rook in front loses one. Compare the Vancura lesson: with the pawn on a6 and the black rook on f6, a white rook on a8 only draws, while a white rook on a1 wins." },
       "fen": "8/6k1/P4r2/8/1K6/8/8/R7 w - - 0 1",
       "moves": "a7 Rf8 a8=Q Rxa8 Rxa8",
       "notes": {
-        "1": { "vi": "Có xe phía sau, tốt lên được ngay. Nước Ra6 giờ chỉ mất xe.", "en": "With the rook behind it the pawn advances at once. Ra6 would now just lose the rook." },
-        "3": { "vi": "Phong cấp, Đen phải đưa xe ra đổi.", "en": "The pawn promotes and Black has to give up the rook for it." }
+        "1": { "vi": "Có xe yểm trợ phía sau, tốt tiến lên được ngay. Nếu Đen đi Ra6 thì chỉ mất xe.", "en": "With the rook behind it the pawn advances at once. Ra6 would now just lose the rook." },
+        "3": { "vi": "Tốt phong cấp, Đen buộc phải bỏ xe để đổi lấy hậu mới.", "en": "The pawn promotes and Black has to give up the rook for it." }
       },
       "facts": [
-        { "fen": "8/6k1/P4r2/8/1K6/8/8/R7 w - - 0 1", "result": "win" },
-        { "fen": "R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1", "result": "draw" }
+        {
+          "fen": "8/6k1/P4r2/8/1K6/8/8/R7 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
           "kind": "tip",
-          "title": { "vi": "Khi nào được phá quy tắc?", "en": "When may you break the rule?" },
-          "body": { "vi": "Chính Tarrasch được kể là đã nói: luôn đặt xe sau tốt, trừ khi làm thế là sai. Purdy cụ thể hơn: xe đứng sau tốt của mình tốt nhất khi tốt đã tới (hoặc tới được) hàng 5 trở lên; tốt bị chặn trước hàng 5 thì xe đứng trước tốt lại hơn.", "en": "Tarrasch himself is quoted as saying: always put the rook behind the pawn, except when it is incorrect to do so. Purdy was more specific: a rook is best behind its own pawn once the pawn is on, or can reach, the fifth rank or higher; if the pawn is held up before that, the rook is better in front." },
+          "title": { "vi": "Khi nào được làm ngược quy tắc?", "en": "When may you break the rule?" },
+          "body": { "vi": "Tương truyền chính Tarrasch từng nói: luôn đặt xe sau tốt, trừ những lúc làm vậy là sai. Purdy nói cụ thể hơn: đặt xe sau tốt của mình là tốt nhất khi tốt đã lên (hoặc lên được) tới hàng 5 trở lên; nếu tốt bị chặn trước hàng 5 thì xe đứng trước tốt lại hay hơn.", "en": "Tarrasch himself is quoted as saying: always put the rook behind the pawn, except when it is incorrect to do so. Purdy was more specific: a rook is best behind its own pawn once the pawn is on, or can reach, the fifth rank or higher; if the pawn is held up before that, the rook is better in front." },
           "sources": [
             {
               "title": "Wikipedia, “Tarrasch rule”",
@@ -104,7 +126,7 @@
       "prompt": { "vi": "Xe Trắng đứng trước tốt. Trắng đi trước. Kết quả?", "en": "The white rook is in front of its pawn. White to move. What is the result?" },
       "fen": "R7/P5k1/8/8/1K6/8/8/r7 w - - 0 1",
       "result": "draw",
-      "explanation": { "vi": "Xe Trắng kẹt ở a8 và vua bị check mãi.", "en": "The rook is stuck on a8 and the king is checked forever." }
+      "explanation": { "vi": "Xe Trắng mắc kẹt ở a8, còn vua Trắng bị check mãi không thoát.", "en": "The rook is stuck on a8 and the king is checked forever." }
     },
     {
       "id": "behind",
@@ -113,7 +135,7 @@
       "prompt": { "vi": "Đổi chỗ hai xe. Trắng đi trước. Kết quả?", "en": "The rooks have changed places. White to move. What is the result?" },
       "fen": "r7/P5k1/8/8/1K6/8/8/R7 w - - 0 1",
       "result": "win",
-      "explanation": { "vi": "Xe Trắng tự do, xe Đen kẹt. Vua Trắng lên b7 là xong.", "en": "The white rook is free and the black rook is stuck. Once the king reaches b7 it is over." }
+      "explanation": { "vi": "Xe Trắng tự do, xe Đen bị trói chân. Vua Trắng lên b7 là xong.", "en": "The white rook is free and the black rook is stuck. Once the king reaches b7 it is over." }
     },
     {
       "id": "which",
@@ -134,7 +156,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Đứng sau, xe vừa đánh tốt vừa giữ được tự do. Đứng trước thì mỗi nước tốt đi là xe mất thêm chỗ.", "en": "From behind, the rook attacks the pawn and stays free. In front, it loses space with every pawn move." }
+      "explanation": { "vi": "Đứng sau, xe vừa tấn công tốt vừa hoạt động thoải mái. Đứng trước thì tốt càng tiến, xe càng mất chỗ.", "en": "From behind, the rook attacks the pawn and stays free. In front, it loses space with every pawn move." }
     },
     {
       "id": "dont-leave",
@@ -162,7 +184,7 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Vua lên, xe ở lại cột a. Rời cột a là mất tốt a7.", "en": "The king advances and the rook stays on the a-file. Leaving the file drops the a7-pawn." }
+      "explanation": { "vi": "Vua đi lên, xe ở lại cột a. Xe rời cột a là mất tốt a7.", "en": "The king advances and the rook stays on the a-file. Leaving the file drops the a7-pawn." }
     },
     {
       "id": "win-it",
@@ -173,7 +195,7 @@
       "goal": "win",
       "finish": "promotion",
       "max_moves": 20,
-      "explanation": { "vi": "Xe giữ cột a, vua đi lên đuổi xe Đen.", "en": "The rook keeps the a-file and the king chases the black rook away." }
+      "explanation": { "vi": "Xe giữ cột a, vua đi lên đuổi xe Đen đi.", "en": "The rook keeps the a-file and the king chases the black rook away." }
     }
   ]
 }

@@ -230,6 +230,12 @@ class Verifier:
                 (r.errors if mine and not reason else r.warnings).append(text)
             board.push(move)
 
+    async def _overview(self, lesson: Lesson, r: Report) -> None:
+        moves = san_line(lesson.overview.moves, chess.Board())
+        side = next((s.orientation for s in lesson.sections if s.moves), "white")
+        if moves:
+            await self.opening_moves("tổng quan", moves, r, strict=side, reason=None)
+
     async def _sections(self, lesson: Lesson, r: Report) -> None:
         for i, s in enumerate(lesson.sections, start=1):
             where = f"phần {i}"
@@ -295,6 +301,7 @@ class Verifier:
             for f in o.families:
                 if f not in families:
                     r.errors.append(f"signals: không có họ khai cuộc {f!r}")
+        await self._guard("tổng quan", r, lambda: self._overview(lesson, r))
         await self._guard("bài giảng", r, lambda: self._sections(lesson, r))
         for e in lesson.exercises:
             await self._guard(e.id, r, lambda e=e: self._exercise(e, r))  # type: ignore[misc]

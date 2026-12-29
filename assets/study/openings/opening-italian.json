@@ -4,7 +4,27 @@
   "order": 10,
   "level": 1,
   "title": { "vi": "Italian Game (cầm Trắng)", "en": "Italian Game (as White)" },
-  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bc4. Trắng phát triển nhanh, tượng nhắm vào f7, nhập thành sớm rồi chuẩn bị c3 và d4 để giành trung tâm.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bc4. White develops quickly, aims the bishop at f7, castles early and prepares c3 and d4 to take the centre." },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bc4. Trắng phát triển nhanh, tượng nhắm vào f7, nhập thành sớm rồi đi c3 và d4 để giành trung tâm.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bc4. White develops quickly, aims the bishop at f7, castles early and prepares c3 and d4 to take the centre." },
+  "overview": {
+    "about": { "vi": "Italian Game là một trong những khai cuộc dễ học nhất cho Trắng vì mỗi nước đều theo nguyên tắc cơ bản: chiếm trung tâm, ra mã và tượng, nhập thành. Ngày nay Trắng thường chơi chậm với c3 và d3, rồi chờ thời điểm đẩy d4.", "en": "The Italian Game is one of the easiest openings for White to learn, because every move follows basic principles: take the centre, bring out knight and bishop, castle. Today White usually plays slowly with c3 and d3 and waits for the right moment to push d4." },
+    "white": { "vi": "Nhập thành, chuyển mã b1 sang f1 rồi g3, và đẩy d4 khi đã đủ quân hỗ trợ.", "en": "Castle, reroute the b1-knight via f1 to g3, and push d4 when it is fully supported." },
+    "black": { "vi": "Phát triển tự nhiên, giữ e5 và chờ cơ hội đẩy d5 để giải phóng thế cờ.", "en": "Develop naturally, hold e5 and wait for the freeing ...d5." },
+    "strengths": [
+      { "vi": "Nhập thành nhanh, quân ra ô tự nhiên.", "en": "Quick castling and natural squares for the pieces." },
+      { "vi": "Tượng c4 gây áp lực lên f7.", "en": "The c4-bishop puts pressure on f7." },
+      { "vi": "Kế hoạch dễ nhớ, không cần thuộc nhiều biến.", "en": "An easy plan that needs little memorising." }
+    ],
+    "weaknesses": [
+      { "vi": "Đen cân bằng được nếu phát triển đúng.", "en": "Black can equalise with sensible development." },
+      { "vi": "Tượng c4 có thể bị d5 hoặc Na5 tấn công.", "en": "The c4-bishop can be hit by ...d5 or ...Na5." }
+    ],
+    "principles": [
+      { "vi": "Giữ e4 trước, đẩy d4 sau.", "en": "Secure e4 first, push d4 later." },
+      { "vi": "Đừng tấn công f7 khi mới có một, hai quân ra trận.", "en": "Do not attack f7 with only one or two pieces in play." },
+      { "vi": "Để ý nước d5 của Đen ở mọi thời điểm.", "en": "Watch for Black's ...d5 at every moment." }
+    ],
+    "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O"
+  },
   "sources": [
     "lichess-org/chess-openings (CC0)",
     "Stockfish"
@@ -22,17 +42,17 @@
   "sections": [
     {
       "title": { "vi": "Ý tưởng của 3.Bc4", "en": "The idea behind 3.Bc4" },
-      "body": { "vi": "Ô f7 chỉ có vua Đen bảo vệ, nên là điểm yếu tự nhiên lúc đầu ván. Tượng ở c4 nhìn thẳng vào đó và kiểm soát d5. Hai nước trả lời chính là 3...Bc5 và 3...Nf6 (Two Knights Defense).", "en": "The f7-square is defended only by the black king, which makes it a natural weak point early on. The bishop on c4 looks straight at it and controls d5. The two main replies are 3...Bc5 and 3...Nf6 (the Two Knights Defense)." },
+      "body": { "vi": "Ô f7 chỉ có vua Đen bảo vệ nên là điểm yếu tự nhiên ở đầu ván. Tượng c4 nhắm thẳng vào đó và kiểm soát d5. Hai cách đáp chính là 3...Bc5 và 3...Nf6 (Two Knights Defense).", "en": "The f7-square is defended only by the black king, which makes it a natural weak point early on. The bishop on c4 looks straight at it and controls d5. The two main replies are 3...Bc5 and 3...Nf6 (the Two Knights Defense)." },
       "moves": "e4 e5 Nf3 Nc6 Bc4",
       "notes": {
-        "3": { "vi": "Đánh e5.", "en": "Hits e5." },
-        "5": { "vi": "Nhìn f7 và d5.", "en": "Eyes f7 and d5." }
+        "3": { "vi": "Tấn công e5.", "en": "Hits e5." },
+        "5": { "vi": "Nhắm vào f7 và d5.", "en": "Eyes f7 and d5." }
       },
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Một trong những khai cuộc cổ nhất", "en": "One of the oldest openings" },
-          "body": { "vi": "Italian Game có mặt trong Göttingen manuscript, tài liệu sớm nhất được biết về cờ hiện đại, và nước 4.c3 đã có trong sách của Damiano năm 1512. “Giuoco Piano” là tiếng Ý, nghĩa là “ván cờ yên tĩnh”.", "en": "The Italian Game appears in the Göttingen manuscript, the earliest known work on modern chess, and 4.c3 was already mentioned by Damiano in 1512. “Giuoco Piano” is Italian for “quiet game”." },
+          "body": { "vi": "Italian Game đã xuất hiện trong Göttingen manuscript, tài liệu sớm nhất được biết về cờ hiện đại, và nước 4.c3 đã có trong sách của Damiano năm 1512. “Giuoco Piano” là tiếng Ý, nghĩa là “ván cờ yên tĩnh”.", "en": "The Italian Game appears in the Göttingen manuscript, the earliest known work on modern chess, and 4.c3 was already mentioned by Damiano in 1512. “Giuoco Piano” is Italian for “quiet game”." },
           "sources": [
             {
               "title": "Wikipedia, “Italian Game”",
@@ -49,36 +69,36 @@
       "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O",
       "notes": {
         "7": { "vi": "Chuẩn bị d4, và chừa ô c2 cho tượng.", "en": "Prepares d4 and keeps c2 for the bishop." },
-        "8": { "vi": "Đánh e4 ngay để Trắng không kịp d4 thoải mái.", "en": "Hits e4 at once so that White cannot play d4 in comfort." },
-        "9": { "vi": "Giữ e4 trước. d4 để sau.", "en": "Holds e4 first. d4 can wait." }
+        "8": { "vi": "Tấn công e4 ngay để Trắng khó đẩy d4.", "en": "Hits e4 at once so that White cannot play d4 in comfort." },
+        "9": { "vi": "Giữ e4 trước, d4 để sau.", "en": "Holds e4 first. d4 can wait." }
       }
     },
     {
       "title": { "vi": "Sao không đẩy d4 ngay?", "en": "Why not d4 at once?" },
-      "body": { "vi": "Trắng vừa đi c3 để chuẩn bị d4. Vậy tại sao nhiều người chọn d3? So sánh các nước.", "en": "White has just played c3 to prepare d4. So why do many players choose d3? Compare the moves." },
+      "body": { "vi": "Trắng vừa đi c3 để chuẩn bị d4. Vậy sao nhiều người lại chọn d3? Hãy so sánh các nước.", "en": "White has just played c3 to prepare d4. So why do many players choose d3? Compare the moves." },
       "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
       "branches": [
         {
           "moves": "d3 d6",
           "also": [],
-          "body": { "vi": "Giữ e4 và giữ sức căng. d4 vẫn có thể tới sau, khi quân đã ra đủ.", "en": "Holds e4 and keeps the tension. d4 can still come later, once the pieces are out." }
+          "body": { "vi": "Giữ e4 và duy trì thế căng ở trung tâm. Khi đã ra đủ quân, Trắng vẫn đẩy d4 được.", "en": "Holds e4 and keeps the tension. d4 can still come later, once the pieces are out." }
         },
         {
           "moves": "d4 exd4 cxd4 Bb4+",
           "also": [],
-          "body": { "vi": "Biến chính suốt nhiều thế kỷ. Trắng có trung tâm đẹp, nhưng Bb4+ cho Đen thời gian để đánh d5 và cân bằng.", "en": "The main line for centuries. White gets a fine centre, but ...Bb4+ gives Black time for ...d5 and equality." }
+          "body": { "vi": "Biến chính suốt nhiều thế kỷ. Trắng có trung tâm đẹp, nhưng Bb4+ giúp Đen kịp đẩy d5 và cân bằng.", "en": "The main line for centuries. White gets a fine centre, but ...Bb4+ gives Black time for ...d5 and equality." }
         },
         {
           "moves": "Ng5 O-O",
           "also": [],
-          "body": { "vi": "Đánh f7 một mình không đủ: Đen nhập thành là xe đã đỡ f7.", "en": "Attacking f7 alone is not enough: once Black castles, the rook protects f7." }
+          "body": { "vi": "Chỉ nhắm vào f7 là không đủ: Đen nhập thành là xe đã giữ f7.", "en": "Attacking f7 alone is not enough: once Black castles, the rook protects f7." }
         }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Nếu Đen lùi Bb6", "en": "If Black retreats to b6" },
-          "body": { "vi": "Sau 5.d4 exd4 6.cxd4 mà Đen lùi 6...Bb6 thay vì 6...Bb4+, Trắng đẩy 7.d5 rồi e5 và giành thế rất tốt. Tốt trung tâm mạnh khi được đi có nhịp.", "en": "After 5.d4 exd4 6.cxd4, if Black retreats with 6...Bb6 instead of 6...Bb4+, White plays 7.d5 followed by e5 with a very good game. Centre pawns are strong when they advance with tempo." },
+          "body": { "vi": "Sau 5.d4 exd4 6.cxd4, nếu Đen lùi 6...Bb6 thay vì 6...Bb4+, Trắng đẩy 7.d5 rồi e5 và có thế rất tốt. Tốt trung tâm rất mạnh khi mỗi bước tiến đều đuổi được quân đối phương.", "en": "After 5.d4 exd4 6.cxd4, if Black retreats with 6...Bb6 instead of 6...Bb4+, White plays 7.d5 followed by e5 with a very good game. Centre pawns are strong when they advance with tempo." },
           "sources": [
             {
               "title": "Lichess Analysis (Stockfish)",
@@ -90,22 +110,22 @@
     },
     {
       "title": { "vi": "Two Knights: chọn 4.d3 cho đơn giản", "en": "Two Knights: 4.d3 keeps it simple" },
-      "body": { "vi": "Trước 3...Nf6, nước 4.d3 bảo vệ e4 và giữ thế cờ yên tĩnh. Bạn dùng được cùng kế hoạch như Pianissimo.", "en": "Against 3...Nf6, 4.d3 protects e4 and keeps the game quiet. You can use the same plan as in the Pianissimo." },
+      "body": { "vi": "Trước 3...Nf6, nước 4.d3 giữ e4 và cho thế cờ yên tĩnh. Bạn dùng được cùng kế hoạch như trong Pianissimo.", "en": "Against 3...Nf6, 4.d3 protects e4 and keeps the game quiet. You can use the same plan as in the Pianissimo." },
       "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O",
       "notes": {
-        "7": { "vi": "Bảo vệ e4.", "en": "Protects e4." }
+        "7": { "vi": "Giữ e4.", "en": "Protects e4." }
       }
     },
     {
       "title": { "vi": "Còn 4.Ng5 thì sao?", "en": "What about 4.Ng5?" },
-      "body": { "vi": "Mã và tượng cùng đánh f7. Đen đáp 4...d5 5.exd5. Bây giờ ăn lại d5 bằng mã trông tự nhiên nhất, nhưng không phải nước tốt.", "en": "Knight and bishop attack f7 together. Black answers 4...d5 5.exd5. Recapturing with the knight now looks most natural, but it is not good." },
+      "body": { "vi": "Mã và tượng cùng tấn công f7. Đen đáp 4...d5 5.exd5. Lúc này ăn lại d5 bằng mã trông tự nhiên nhất, nhưng không phải nước tốt.", "en": "Knight and bishop attack f7 together. Black answers 4...d5 5.exd5. Recapturing with the knight now looks most natural, but it is not good." },
       "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
       "orientation": "black",
       "branches": [
         {
           "moves": "Na5 Bb5+ c6",
           "also": [],
-          "body": { "vi": "Biến chính: đánh tượng, bỏ một tốt để lấy phát triển.", "en": "The main line: hit the bishop and give a pawn for development." }
+          "body": { "vi": "Biến chính: tấn công tượng, chịu mất một tốt để phát triển nhanh.", "en": "The main line: hit the bishop and give a pawn for development." }
         },
         {
           "moves": "Nxd5 Nxf7 Kxf7 Qf3+ Ke6",
@@ -116,18 +136,18 @@
     },
     {
       "title": { "vi": "Cái bẫy 3...Nd4", "en": "The 3...Nd4 trap" },
-      "body": { "vi": "Đen để ngỏ e5 và chờ bạn tham.", "en": "Black leaves e5 hanging and hopes you are greedy." },
+      "body": { "vi": "Đen bỏ ngỏ e5 và chờ bạn tham ăn.", "en": "Black leaves e5 hanging and hopes you are greedy." },
       "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
       "branches": [
         {
           "moves": "Nxd4 exd4",
           "also": [],
-          "body": { "vi": "Đơn giản và tốt: Đen có tốt chồng, Trắng phát triển hơn.", "en": "Simple and good: Black has doubled pawns and White is ahead in development." }
+          "body": { "vi": "Đơn giản và tốt: Đen bị tốt chồng, Trắng phát triển nhanh hơn.", "en": "Simple and good: Black has doubled pawns and White is ahead in development." }
         },
         {
           "moves": "Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#",
           "also": [],
-          "body": { "vi": "Tham tiếp ở f7 thì bị mate ngay giữa bàn: tượng e2 bị ghim nên không ăn được mã f3.", "en": "Getting greedy again on f7 ends in mate in the centre: the e2-bishop is pinned and cannot take on f3." }
+          "body": { "vi": "Tham ăn tiếp ở f7 thì bị mate ngay giữa bàn: tượng e2 bị ghim nên không ăn được mã f3.", "en": "Getting greedy again on f7 ends in mate in the centre: the e2-bishop is pinned and cannot take on f3." }
         }
       ]
     }
@@ -184,7 +204,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Có tốt ở c3, khi Đen ăn ở d4 thì Trắng ăn lại bằng tốt và giữ trung tâm. Tốt c3 còn chặn mã Đen vào d4 hay b4, và cho tượng c4 đường lùi qua b3 về c2.", "en": "With a pawn on c3, White can recapture on d4 with a pawn and keep the centre. The pawn also keeps the black knight out of d4 and b4 and gives the c4-bishop a retreat via b3 to c2." }
+      "explanation": { "vi": "Khi Đen ăn ở d4, Trắng có tốt c3 để ăn lại và giữ trung tâm. Tốt c3 còn ngăn mã Đen vào d4 hoặc b4, và chừa đường cho tượng c4 lùi về b3 rồi c2.", "en": "With a pawn on c3, White can recapture on d4 with a pawn and keep the centre. The pawn also keeps the black knight out of d4 and b4 and gives the c4-bishop a retreat via b3 to c2." }
     },
     {
       "id": "pianissimo",
@@ -205,12 +225,12 @@
     {
       "id": "two-knights",
       "type": "line",
-      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Two Knights, hãy chọn cách yên tĩnh.", "en": "You play White. Black goes for the Two Knights; choose the quiet setup." },
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Two Knights, hãy chọn cách chơi yên tĩnh.", "en": "You play White. Black goes for the Two Knights; choose the quiet setup." },
       "color": "white",
       "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O",
       "name": "Italian Game: Two Knights Defense, Modern Bishop's Opening",
       "notes": {
-        "7": { "vi": "Bảo vệ e4, vì mã f6 đang tấn công tốt này.", "en": "Protecting e4, which the knight on f6 attacks." }
+        "7": { "vi": "Giữ e4, vì mã f6 đang tấn công tốt này.", "en": "Protecting e4, which the knight on f6 attacks." }
       },
       "explanation": { "vi": "4.d3 cho thế cờ giống Giuoco Pianissimo, nên bạn dùng được cùng một kế hoạch.", "en": "4.d3 leads to positions like the Giuoco Pianissimo, so you can use the same plan." }
     },
@@ -219,7 +239,7 @@
       "type": "move",
       "key": true,
       "prompt": { "vi": "Sau 3...Nf6 4.Ng5, Đen đi 4...h6 đuổi mã. Trắng đi nước nào?", "en": "After 3...Nf6 4.Ng5, Black kicks the knight with 4...h6. What does White play?" },
-      "hint": { "vi": "Hai quân Trắng đang cùng nhìn vào một ô.", "en": "Two white pieces are looking at the same square." },
+      "hint": { "vi": "Hai quân Trắng đang cùng nhắm vào một ô.", "en": "Two white pieces are looking at the same square." },
       "fen": "r1bqkb1r/pppp1pp1/2n2n1p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
       "accept": [
         "Nxf7"
@@ -229,7 +249,7 @@
     {
       "id": "blackburne",
       "type": "choice",
-      "prompt": { "vi": "Đen vừa đi 3...Nd4, để ngỏ tốt e5. Nước nào đúng?", "en": "Black has just played 3...Nd4, leaving the e5-pawn hanging. Which move is right?" },
+      "prompt": { "vi": "Đen vừa đi 3...Nd4, bỏ ngỏ tốt e5. Nước nào đúng?", "en": "Black has just played 3...Nd4, leaving the e5-pawn hanging. Which move is right?" },
       "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
       "choices": [
         {
@@ -252,7 +272,7 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Tốt e5 là mồi: sau Nxe5 Đen có Qg5, đánh cả mã e5 lẫn tốt g2. Đổi mã ở d4 đơn giản và cho Trắng thế tốt hơn.", "en": "The e5-pawn is bait: after Nxe5 Black has Qg5, hitting both the knight on e5 and the g2-pawn. Trading on d4 is simple and leaves White better." }
+      "explanation": { "vi": "Tốt e5 là mồi: sau Nxe5, Đen có Qg5 tấn công cả mã e5 lẫn tốt g2. Đổi mã ở d4 vừa đơn giản vừa cho Trắng thế tốt hơn.", "en": "The e5-pawn is bait: after Nxe5 Black has Qg5, hitting both the knight on e5 and the g2-pawn. Trading on d4 is simple and leaves White better." }
     }
   ]
 }

@@ -3,9 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseRoute } from '../App'
 import { api } from '../api/client'
-import type { StudyExercise, StudyRecommendations, StudySummary } from '../api/types'
+import type { StudyExercise, StudyLesson, StudyRecommendations, StudySummary } from '../api/types'
 import i18n from '../i18n'
 import { ExerciseView } from './ExerciseView'
+import { LessonPage } from './LessonPage'
 import { SectionView } from './SectionView'
 import { StudyPage } from './StudyPage'
 import { legalMoves } from './StudyBoard'
@@ -78,6 +79,30 @@ describe('Study', () => {
     expect(screen.getByText('Too early')).toBeInTheDocument()
     expect(screen.queryByText('Take the opposition')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', 'https://example.org/')
+  })
+
+  it('opens a lesson on the overview, then moves on to the theory', async () => {
+    const lesson: StudyLesson = {
+      id: 'opening-x', topic: 'openings', level: 1, title: T('X'), intro: T('Intro'), sources: ['s'], draft: false, requires: [],
+      overview: {
+        about: T('Big picture'), white: T('Push d4'), black: T('Push d5'), strengths: [T('Fast castling')],
+        weaknesses: [T('Loose e4')], principles: [T('Hold e4 first')], fen: null, orientation: 'white',
+      },
+      sections: [{ title: T('First section'), body: T('Body'), fen: null, steps: [], orientation: 'white', branches: [], asides: [] }],
+      exercises: [WDL], progress: PROGRESS,
+    }
+    vi.spyOn(api, 'studyLesson').mockResolvedValue(lesson)
+    const user = userEvent.setup()
+    render(<LessonPage id="opening-x" />)
+    expect(await screen.findByText('Big picture')).toBeInTheDocument()
+    for (const text of ['Push d4', 'Push d5', 'Fast castling', 'Loose e4', 'Hold e4 first']) {
+      expect(screen.getByText(text)).toBeInTheDocument()
+    }
+    expect(screen.queryByText('First section')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Go to the lesson' }))
+    expect(screen.getByText('First section')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Overview' }))
+    expect(screen.getByText('Big picture')).toBeInTheDocument()
   })
 
   it('shows recommendations with their reason and game link, and dismisses them', async () => {

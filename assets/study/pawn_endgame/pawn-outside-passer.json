@@ -4,7 +4,17 @@
   "order": 60,
   "level": 2,
   "title": { "vi": "Outside passed pawn", "en": "The outside passed pawn" },
-  "intro": { "vi": "Tốt thông ở xa các tốt khác là một con mồi: vua đối phương phải chạy tới bắt nó, và trong lúc đó vua bạn ăn hết phần còn lại.", "en": "A passed pawn far away from the others is a decoy: the enemy king has to go and catch it, and meanwhile your king eats everything on the other side." },
+  "intro": { "vi": "Tốt thông nằm xa các tốt khác là một con mồi: vua đối phương phải chạy tới bắt nó, và trong lúc đó vua bạn ăn các tốt còn lại.", "en": "A passed pawn far away from the others is a decoy: the enemy king has to go and catch it, and meanwhile your king eats everything on the other side." },
+  "overview": {
+    "about": { "vi": "Tốt thông ở xa là lợi thế lớn trong tàn cuộc tốt, kể cả khi nó không bao giờ phong cấp. Vai trò của nó là kéo vua đối phương ra khỏi khu vực quan trọng, để vua bạn tự do ăn các tốt còn lại.", "en": "An outside passed pawn is a big asset in a pawn ending even if it never promotes. Its job is to pull the enemy king away from the important area, leaving your king free to take the other pawns." },
+    "white": { "vi": "Đẩy tốt thông làm mồi, rồi đưa vua sang cánh kia đúng lúc.", "en": "Push the passed pawn as bait, then take the king to the other wing at the right moment." },
+    "black": { "vi": "Bắt tốt thông mà vẫn kịp về giữ các tốt còn lại. Nếu không thể, hãy tránh đổi hết quân để vào tàn cuộc này.", "en": "Stop the passed pawn and still get back to guard the rest. If that is impossible, avoid trading down into this ending." },
+    "principles": [
+      { "vi": "Tốt thông càng xa các tốt khác thì càng mạnh.", "en": "The further the passed pawn is from the other pawns, the stronger it is." },
+      { "vi": "Tốt thông là mồi, không nhất thiết phải phong cấp.", "en": "The passed pawn is bait; it does not have to promote." },
+      { "vi": "So quãng đường của hai vua trước khi đổi hết quân.", "en": "Compare the two kings' journeys before trading the last pieces." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -17,25 +27,31 @@
   "sections": [
     {
       "title": { "vi": "Con mồi", "en": "The decoy" },
-      "body": { "vi": "Trắng và Đen mỗi bên có một tốt cột f bị khóa. Trắng thêm một tốt thông ở cột a. Tốt a không cần phong cấp, nó chỉ cần kéo vua Đen đi thật xa.", "en": "Each side has a blocked f-pawn. White also has a passed a-pawn. That pawn does not need to promote. It only has to drag the black king far away." },
+      "body": { "vi": "Mỗi bên có một tốt cột f đang khóa nhau. Trắng có thêm một tốt thông ở cột a. Tốt a không cần phong cấp, chỉ cần kéo vua Đen đi thật xa.", "en": "Each side has a blocked f-pawn. White also has a passed a-pawn. That pawn does not need to promote. It only has to drag the black king far away." },
       "fen": "8/8/3k1p2/5P2/P2K4/8/8/8 w - - 0 1",
       "moves": "a5 Kc6 a6 Kb6 Kd5 Kxa6 Ke6 Kb6 Kxf6 Kc7 Ke7",
       "notes": {
         "1": { "vi": "Thả mồi.", "en": "Dropping the bait." },
         "4": { "vi": "Đen buộc phải đuổi theo.", "en": "Black has to chase it." },
-        "5": { "vi": "Vua Trắng quay sang hướng ngược lại.", "en": "The white king turns the other way." },
-        "9": { "vi": "Đổi tốt a lấy tốt f6. Vua Đen còn cách ba cột.", "en": "The a-pawn for the f6-pawn, and the black king is three files away." },
-        "11": { "vi": "Vua Trắng đứng ở key square, tốt f sẽ phong cấp.", "en": "The white king stands on a key square and the f-pawn will promote." }
+        "5": { "vi": "Vua Trắng quay sang phía ngược lại.", "en": "The white king turns the other way." },
+        "9": { "vi": "Trắng đổi tốt a lấy tốt f6. Vua Đen còn cách ba cột.", "en": "The a-pawn for the f6-pawn, and the black king is three files away." },
+        "11": { "vi": "Vua Trắng đã đứng ở key square, tốt f sẽ phong cấp.", "en": "The white king stands on a key square and the f-pawn will promote." }
       },
       "facts": [
-        { "fen": "8/8/3k1p2/5P2/P2K4/8/8/8 w - - 0 1", "result": "win" },
-        { "fen": "8/8/3k1p2/5P2/P2K4/8/8/8 b - - 0 1", "result": "loss" }
+        {
+          "fen": "8/8/3k1p2/5P2/P2K4/8/8/8 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "8/8/3k1p2/5P2/P2K4/8/8/8 b - - 0 1",
+          "result": "loss"
+        }
       ],
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Fischer–Larsen, 1971", "en": "Fischer–Larsen, 1971" },
-          "body": { "vi": "Fischer dùng đúng cách này với Larsen: đẩy tốt a tới a7 để vua Đen phải về b7, rồi đưa vua sang cánh kia. Đen đầu hàng ở nước 46.", "en": "Fischer used exactly this against Larsen: he pushed the a-pawn to a7, forced the black king to b7, and then marched his king to the other wing. Black resigned on move 46." },
+          "body": { "vi": "Fischer dùng đúng cách này trước Larsen: đẩy tốt a lên a7 để buộc vua Đen về b7, rồi đưa vua sang cánh kia. Đen đầu hàng ở nước 46.", "en": "Fischer used exactly this against Larsen: he pushed the a-pawn to a7, forced the black king to b7, and then marched his king to the other wing. Black resigned on move 46." },
           "sources": [
             {
               "title": "Wikipedia, “Passed pawn”",
@@ -48,16 +64,19 @@
     },
     {
       "title": { "vi": "Vì sao phải ở xa?", "en": "Why does it have to be far away?" },
-      "body": { "vi": "Đổi tốt a thành tốt e: lần này Trắng không thắng. Vua Đen chặn tốt e mà vẫn đứng gần tốt f6, không bị kéo đi đâu cả.", "en": "Replace the a-pawn with an e-pawn and White does not win. The black king stops the e-pawn while staying next to its f6-pawn. It is not dragged anywhere." },
+      "body": { "vi": "Thay tốt a bằng tốt e thì Trắng không thắng được. Vua Đen chặn tốt e mà vẫn ở gần tốt f6, không bị kéo đi đâu cả.", "en": "Replace the a-pawn with an e-pawn and White does not win. The black king stops the e-pawn while staying next to its f6-pawn. It is not dragged anywhere." },
       "fen": "8/8/3k1p2/5P2/3KP3/8/8/8 w - - 0 1",
       "facts": [
-        { "fen": "8/8/3k1p2/5P2/3KP3/8/8/8 w - - 0 1", "result": "draw" }
+        {
+          "fen": "8/8/3k1p2/5P2/3KP3/8/8/8 w - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Đo khoảng cách bằng cột", "en": "Measure the distance in files" },
-          "body": { "vi": "Hãy so quãng đường của hai vua: vua kia đi tới tốt thông rồi quay lại, còn vua bạn đi thẳng tới các tốt còn lại. Tốt thông càng xa, bạn càng dư nước.", "en": "Compare the two walks: the enemy king has to reach the passer and come back, while yours goes straight to the remaining pawns. The further the passer, the more moves you gain." },
+          "body": { "vi": "Hãy so quãng đường của hai vua: vua đối phương phải đi bắt tốt thông rồi quay lại, còn vua bạn đi thẳng tới các tốt còn lại. Tốt thông càng xa, bạn càng dư nhiều nước.", "en": "Compare the two walks: the enemy king has to reach the passer and come back, while yours goes straight to the remaining pawns. The further the passer, the more moves you gain." },
           "sources": [
             {
               "title": "Wikipedia, “Passed pawn”",
@@ -69,22 +88,25 @@
       ]
     },
     {
-      "title": { "vi": "Nhiều tốt hơn, cùng một ý", "en": "More pawns, the same idea" },
-      "body": { "vi": "Bên cánh vua Đen có hai tốt chọi hai tốt. Tốt a4 vẫn quyết định: Trắng dẫn vua Đen sang cánh hậu rồi vào ăn g6.", "en": "On the kingside it is two pawns against two. The a4-pawn still decides: White lures the black king to the queenside and then goes for g6." },
+      "title": { "vi": "Nhiều tốt hơn, vẫn ý đó", "en": "More pawns, the same idea" },
+      "body": { "vi": "Ở cánh vua, mỗi bên có hai tốt. Tốt a4 vẫn là yếu tố quyết định: Trắng kéo vua Đen sang cánh hậu rồi vào ăn g6.", "en": "On the kingside it is two pawns against two. The a4-pawn still decides: White lures the black king to the queenside and then goes for g6." },
       "fen": "8/8/3k2p1/7p/P2K3P/6P1/8/8 w - - 0 1",
       "moves": "a5 Kc6 Ke5 Kb5 Kf6 Kxa5 Kxg6",
       "notes": {
-        "3": { "vi": "Không chờ vua Đen bắt xong tốt a. Đi ngay.", "en": "No waiting for Black to take the a-pawn. Go at once." },
+        "3": { "vi": "Không cần chờ vua Đen bắt tốt a. Đi ngay.", "en": "No waiting for Black to take the a-pawn. Go at once." },
         "7": { "vi": "Tốt h5 cũng sắp mất.", "en": "The h5-pawn will fall as well." }
       },
       "facts": [
-        { "fen": "8/8/3k2p1/7p/P2K3P/6P1/8/8 w - - 0 1", "result": "win" }
+        {
+          "fen": "8/8/3k2p1/7p/P2K3P/6P1/8/8 w - - 0 1",
+          "result": "win"
+        }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Có xe thì khác", "en": "With rooks it is different" },
-          "body": { "vi": "Khi còn xe trên bàn, tốt thông xa kém mạnh hơn nhiều nếu xe đối phương đứng được phía sau nó.", "en": "With rooks on the board the outside passer is much weaker if the enemy rook can get behind it." },
+          "body": { "vi": "Khi trên bàn còn xe, tốt thông ở xa kém mạnh hơn nhiều nếu xe đối phương đứng được phía sau nó.", "en": "With rooks on the board the outside passer is much weaker if the enemy rook can get behind it." },
           "sources": [
             {
               "title": "Wikipedia, “Passed pawn”",
@@ -100,7 +122,7 @@
     {
       "id": "count",
       "type": "wdl",
-      "prompt": { "vi": "Mỗi bên một tốt f bị khóa, Trắng thêm tốt a. Trắng đi trước. Kết quả?", "en": "Each side has a blocked f-pawn and White has an extra a-pawn. White to move. What is the result?" },
+      "prompt": { "vi": "Mỗi bên có một tốt f bị khóa, Trắng có thêm tốt a. Trắng đi trước. Kết quả?", "en": "Each side has a blocked f-pawn and White has an extra a-pawn. White to move. What is the result?" },
       "fen": "8/8/3k1p2/5P2/P2K4/8/8/8 w - - 0 1",
       "result": "win",
       "explanation": { "vi": "Vua Đen không thể vừa bắt tốt a vừa giữ tốt f6.", "en": "The black king cannot both catch the a-pawn and protect f6." }
@@ -112,7 +134,7 @@
       "prompt": { "vi": "Lần này tốt thừa ở cột e. Trắng đi trước. Kết quả?", "en": "This time the extra pawn is on the e-file. White to move. What is the result?" },
       "fen": "8/8/3k1p2/5P2/3KP3/8/8/8 w - - 0 1",
       "result": "draw",
-      "explanation": { "vi": "Tốt thông quá gần: vua Đen canh được cả hai việc.", "en": "The passer is too close: the black king can handle both jobs." }
+      "explanation": { "vi": "Tốt thông quá gần: vua Đen lo được cả hai việc.", "en": "The passer is too close: the black king can handle both jobs." }
     },
     {
       "id": "plan",
@@ -134,7 +156,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Tốt a là con mồi. Phần thắng nằm ở cánh kia, nơi vua Trắng tới trước.", "en": "The a-pawn is a decoy. The win is on the other wing, where the white king arrives first." }
+      "explanation": { "vi": "Tốt a là con mồi. Ván cờ được quyết định ở cánh kia, nơi vua Trắng tới trước.", "en": "The a-pawn is a decoy. The win is on the other wing, where the white king arrives first." }
     },
     {
       "id": "turn-back",
@@ -147,7 +169,7 @@
         "Ke6",
         "Kd6"
       ],
-      "explanation": { "vi": "Vào ngay e6 hoặc d6 để bắt f6. Chậm một nước là vua Đen về kịp.", "en": "Go straight to e6 or d6 to win f6. One slow move and the black king gets back." }
+      "explanation": { "vi": "Đi ngay tới e6 hoặc d6 để bắt f6. Chậm một nước là vua Đen về kịp.", "en": "Go straight to e6 or d6 to win f6. One slow move and the black king gets back." }
     },
     {
       "id": "win-it",
@@ -157,7 +179,7 @@
       "goal": "win",
       "finish": "promotion",
       "max_moves": 25,
-      "explanation": { "vi": "Mồi trước, vua sau: đúng thứ tự là thắng.", "en": "Bait first, king second: get the order right and it wins." }
+      "explanation": { "vi": "Thả mồi trước, đưa vua sau: đúng thứ tự là thắng.", "en": "Bait first, king second: get the order right and it wins." }
     }
   ]
 }

@@ -685,6 +685,10 @@ td.star-cell button.icon-only.on { color: var(--accent); }
 .study-branches { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-4); display: grid; gap: var(--sp-2); }
 .study-branches > li > button { width: 100%; justify-content: space-between; gap: var(--sp-2); }
 .study-branch { padding: var(--sp-2) var(--sp-3) 0; }
+.study-overview ul { margin: 0 0 var(--sp-3); padding-left: 1.2em; display: grid; gap: var(--sp-1); }
+.study-overview h3 { margin: 0 0 var(--sp-2); }
+.study-overview .study-aside ul { margin-bottom: 0; }
+.study-pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 var(--sp-4); }
 .study-aside { background: var(--accent-soft); border-radius: 8px; padding: var(--sp-3); margin-top: var(--sp-3); }
 .study-aside p { margin: 0 0 var(--sp-2); }
 .study-aside p:last-child { margin-bottom: 0; }

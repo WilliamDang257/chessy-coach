@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import type { StudyExercise, StudyLesson } from '../api/types'
 import { errorText } from '../lib/errors'
 import { ExerciseView } from './ExerciseView'
+import { OverviewView } from './OverviewView'
 import { SectionView } from './SectionView'
 import { local } from './text'
 
@@ -16,8 +17,9 @@ export function LessonPage({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
   const [lesson, setLesson] = useState<StudyLesson | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [overview, setOverview] = useState(true) // mở bài là thấy Tổng quan trước
   const [section, setSection] = useState(0)
-  const [exercise, setExercise] = useState<number | null>(null) // null: đang xem bài giảng
+  const [exercise, setExercise] = useState<number | null>(null) // null: đang xem tổng quan hoặc bài giảng
 
   const load = useCallback(() => {
     api.studyLesson(id).then(setLesson, (e: unknown) => setError(errorText(t, e)))
@@ -52,14 +54,27 @@ export function LessonPage({ id }: { id: string }) {
       )}
       <div className="toolbar">
         <div className="segmented">
-          <button aria-pressed={exercise === null} onClick={() => setExercise(null)}>{t('study.theory')}</button>
+          <button aria-pressed={exercise === null && overview} onClick={() => { setExercise(null); setOverview(true) }}>
+            {t('study.overview.tab')}
+          </button>
+          <button aria-pressed={exercise === null && !overview} onClick={() => { setExercise(null); setOverview(false) }}>
+            {t('study.theory')}
+          </button>
           <button aria-pressed={exercise !== null} onClick={() => setExercise(firstUndone(lesson.exercises))}>
             {t('study.exercises')}
           </button>
         </div>
       </div>
 
-      {exercise === null && (
+      {exercise === null && overview && (
+        <>
+          <OverviewView overview={lesson.overview} />
+          <div className="study-actions">
+            <button className="primary" onClick={() => setOverview(false)}>{t('study.overview.next')}</button>
+          </div>
+        </>
+      )}
+      {exercise === null && !overview && (
         <>
           <SectionView key={section} section={lesson.sections[section]} />
           <div className="study-actions">

@@ -4,7 +4,27 @@
   "order": 70,
   "level": 2,
   "title": { "vi": "French Defense (cầm Đen)", "en": "French Defense (as Black)" },
-  "intro": { "vi": "1.e4 e6 2.d4 d5. Đen để Trắng chiếm đất rồi đánh vào chân chuỗi tốt bằng c5. Chắc chắn, đổi lại tượng c8 khó ra.", "en": "1.e4 e6 2.d4 d5. Black lets White take space and then hits the base of the pawn chain with ...c5. It is solid, at the cost of a difficult c8-bishop." },
+  "intro": { "vi": "1.e4 e6 2.d4 d5. Đen để Trắng chiếm đất rồi đánh vào chân chuỗi tốt bằng c5. Thế cờ chắc chắn, đổi lại tượng c8 khó ra.", "en": "1.e4 e6 2.d4 d5. Black lets White take space and then hits the base of the pawn chain with ...c5. It is solid, at the cost of a difficult c8-bishop." },
+  "overview": {
+    "about": { "vi": "French là khai cuộc phản công: Đen cho Trắng chiếm không gian rồi đánh vào trung tâm. Khi Trắng đẩy e5, hai bên có chuỗi tốt khóa nhau, và cả ván xoay quanh việc Đen phá được chân chuỗi d4 hay không.", "en": "The French is a counter-attacking defence: Black lets White take space and then strikes at the centre. When White plays e5 the pawn chains lock, and the game turns on whether Black can break the base at d4." },
+    "white": { "vi": "Giữ vững d4 và e5, dùng không gian để tấn công cánh vua.", "en": "Hold d4 and e5, and use the space to attack on the kingside." },
+    "black": { "vi": "Dồn quân vào d4 bằng c5, Nc6, Qb6, và tìm cách đưa tượng c8 ra hoạt động.", "en": "Pile up on d4 with ...c5, ...Nc6 and ...Qb6, and find work for the c8-bishop." },
+    "strengths": [
+      { "vi": "Cấu trúc vững, khó bị đánh sập sớm.", "en": "A sturdy structure that is hard to blow away early." },
+      { "vi": "Kế hoạch rõ ràng: đánh vào chân chuỗi tốt.", "en": "A clear plan: attack the base of the chain." },
+      { "vi": "Có nhiều cơ hội phản công ở cánh hậu.", "en": "Plenty of counterplay on the queenside." }
+    ],
+    "weaknesses": [
+      { "vi": "Tượng c8 bị nhốt sau tốt e6.", "en": "The c8-bishop is shut in behind e6." },
+      { "vi": "Ít không gian, dễ bị tấn công ở cánh vua.", "en": "Less space, and the kingside can come under attack." }
+    ],
+    "principles": [
+      { "vi": "Trắng đẩy e5 thì đáp c5 ngay.", "en": "Meet e5 with ...c5 straight away." },
+      { "vi": "Trước khi ăn d4, hãy kiểm tra đòn Bb5+.", "en": "Before taking on d4, check for Bb5+." },
+      { "vi": "Luôn tự hỏi: tượng c8 sẽ ra bằng đường nào?", "en": "Keep asking how the c8-bishop will get out." }
+    ],
+    "moves": "e4 e6 d4 d5"
+  },
   "sources": [
     "lichess-org/chess-openings (CC0)",
     "Stockfish"
@@ -22,18 +42,18 @@
   "sections": [
     {
       "title": { "vi": "Hai mặt của nước e6", "en": "Two sides of ...e6" },
-      "body": { "vi": "e6 đỡ d5 và mở đường cho tượng f8, nhưng nhốt tượng c8. Nhiều kế hoạch của Đen xoay quanh việc giải phóng hoặc đổi quân tượng này: Bd7 rồi b5, hoặc b6 và Ba6.", "en": "...e6 supports d5 and frees the f8-bishop, but locks in the c8-bishop. Many of Black's plans are about freeing or trading it: ...Bd7 and ...b5, or ...b6 and ...Ba6." },
+      "body": { "vi": "e6 hỗ trợ d5 và mở đường cho tượng f8, nhưng lại nhốt tượng c8. Nhiều kế hoạch của Đen xoay quanh việc đưa tượng này ra hoặc đổi nó đi: Bd7 rồi b5, hoặc b6 rồi Ba6.", "en": "...e6 supports d5 and frees the f8-bishop, but locks in the c8-bishop. Many of Black's plans are about freeing or trading it: ...Bd7 and ...b5, or ...b6 and ...Ba6." },
       "moves": "e4 e6 d4 d5",
       "notes": {
         "2": { "vi": "Chuẩn bị d5.", "en": "Prepares ...d5." },
-        "4": { "vi": "Đánh e4. Trắng phải chọn: đẩy, đổi, hay đỡ.", "en": "Hits e4. White has to choose: push, trade or protect." }
+        "4": { "vi": "Tấn công e4. Trắng phải chọn: đẩy, đổi hay giữ.", "en": "Hits e4. White has to choose: push, trade or protect." }
       },
       "orientation": "black",
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "London đấu Paris, 1834", "en": "London against Paris, 1834" },
-          "body": { "vi": "Tên khai cuộc đến từ trận đấu qua thư năm 1834 giữa London và Paris. Người thuyết phục đội Paris chọn 1...e6 là Jacques Chamouillet.", "en": "The name comes from the 1834 correspondence match between London and Paris. It was Jacques Chamouillet who persuaded the Paris team to adopt 1...e6." },
+          "body": { "vi": "Tên gọi bắt nguồn từ trận đấu qua thư năm 1834 giữa London và Paris. Người thuyết phục đội Paris chọn 1...e6 là Jacques Chamouillet.", "en": "The name comes from the 1834 correspondence match between London and Paris. It was Jacques Chamouillet who persuaded the Paris team to adopt 1...e6." },
           "sources": [
             {
               "title": "Wikipedia, “French Defence”",
@@ -46,11 +66,11 @@
     },
     {
       "title": { "vi": "Advance: đánh vào chân chuỗi tốt", "en": "The Advance: hit the base of the chain" },
-      "body": { "vi": "Trắng có chuỗi d4–e5. Đầu chuỗi (e5) khó đánh, chân chuỗi (d4) thì dễ hơn. Mọi quân của Đen nhắm vào d4: tốt c5, mã c6, hậu b6, rồi mã h6–f5.", "en": "White has the chain d4–e5. The head (e5) is hard to attack; the base (d4) is easier. All of Black's pieces aim at d4: the c5-pawn, the c6-knight, the b6-queen and then the knight via h6 to f5." },
+      "body": { "vi": "Trắng có chuỗi tốt d4–e5. Đầu chuỗi (e5) khó tấn công, chân chuỗi (d4) thì dễ hơn. Mọi quân của Đen đều nhắm vào d4: tốt c5, mã c6, hậu b6, rồi mã h6–f5.", "en": "White has the chain d4–e5. The head (e5) is hard to attack; the base (d4) is easier. All of Black's pieces aim at d4: the c5-pawn, the c6-knight, the b6-queen and then the knight via h6 to f5." },
       "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 Nh6 b4 cxd4 cxd4 Nf5",
       "notes": {
-        "6": { "vi": "Đánh chân chuỗi ngay.", "en": "Hits the base at once." },
-        "10": { "vi": "Nhìn cả d4 lẫn b2.", "en": "Eyes both d4 and b2." },
+        "6": { "vi": "Đánh vào chân chuỗi ngay.", "en": "Hits the base at once." },
+        "10": { "vi": "Hậu nhắm cả d4 lẫn b2.", "en": "Eyes both d4 and b2." },
         "11": { "vi": "Chuẩn bị b4 để giảm áp lực.", "en": "Prepares b4 to ease the pressure." },
         "16": { "vi": "Quân thứ ba nhắm vào d4.", "en": "The third piece aimed at d4." }
       },
@@ -59,7 +79,7 @@
         {
           "kind": "tip",
           "title": { "vi": "Đánh vào chân, không đánh vào đầu", "en": "Attack the base, not the head" },
-          "body": { "vi": "Chuỗi tốt yếu nhất ở chân. Trong French, Đen thường đánh d4 bằng c5 trước, rồi mới tính tới f6 đánh e5.", "en": "A pawn chain is weakest at its base. In the French Black usually goes for d4 with ...c5 first and only then thinks about ...f6 against e5." },
+          "body": { "vi": "Chuỗi tốt yếu nhất ở chân. Trong French, Đen thường đánh vào d4 bằng c5 trước, rồi mới tính tới f6 để đánh e5.", "en": "A pawn chain is weakest at its base. In the French Black usually goes for d4 with ...c5 first and only then thinks about ...f6 against e5." },
           "sources": [
             {
               "title": "Wikipedia, “French Defence”",
@@ -71,38 +91,38 @@
       ]
     },
     {
-      "title": { "vi": "Tốt d4 đang treo. Ăn được chưa?", "en": "The d4-pawn is hanging. Can you take it?" },
-      "body": { "vi": "Trắng vừa phát triển Bd3 và để d4 chỉ còn mã f3 đỡ. Đen có hai quân nhìn vào d4. Đếm thì đủ, nhưng thứ tự nước quyết định tất cả.", "en": "White has developed with Bd3 and d4 is protected only by the f3-knight. Black has two pieces on it. The count is right, but move order decides everything." },
+      "title": { "vi": "Tốt d4 đang bỏ ngỏ. Đã ăn được chưa?", "en": "The d4-pawn is hanging. Can you take it?" },
+      "body": { "vi": "Trắng vừa đi Bd3, nên d4 chỉ còn mã f3 giữ, trong khi Đen có hai quân nhắm vào đó. Về số quân thì đủ để ăn, nhưng ăn lúc nào mới là điều quyết định.", "en": "White has developed with Bd3 and d4 is protected only by the f3-knight. Black has two pieces on it. The count is right, but move order decides everything." },
       "fen": "r1b1kbnr/pp3ppp/1qn1p3/3pP3/3P4/3B1N2/PP3PPP/RNBQK2R b KQkq - 0 7",
       "orientation": "black",
       "branches": [
         {
           "moves": "Nxd4 Nxd4 Qxd4 Bb5+",
           "also": [],
-          "body": { "vi": "Mất hậu: tượng chiếu và mở cột d, hậu trắng d1 ăn hậu d4.", "en": "Loses the queen: the bishop checks and uncovers the d-file, so the d1-queen takes on d4." }
+          "body": { "vi": "Đen mất hậu: Bb5+ vừa check vừa mở cột d, rồi hậu d1 ăn hậu d4.", "en": "Loses the queen: the bishop checks and uncovers the d-file, so the d1-queen takes on d4." }
         },
         {
           "moves": "Bd7 O-O Nxd4 Nxd4 Qxd4",
           "also": [],
-          "body": { "vi": "Bd7 chặn trước ô b5. Bây giờ mới ăn d4 được, và Trắng phải chứng minh có đủ bù cho tốt đã mất.", "en": "...Bd7 covers b5 first. Now the pawn can be taken, and White has to prove compensation." }
+          "body": { "vi": "Bd7 chặn trước đòn Bb5+. Giờ Đen mới thật sự dọa ăn d4, và Trắng phải chứng minh mình có đủ bù cho tốt đã mất.", "en": "...Bd7 covers b5 first. Now the pawn can be taken, and White has to prove compensation." }
         }
       ]
     },
     {
-      "title": { "vi": "Winawer: đổi tượng lấy cấu trúc", "en": "The Winawer: a bishop for the structure" },
-      "body": { "vi": "Trước 3.Nc3, Đen ghim mã bằng Bb4. Đen bỏ tượng ô đen, đổi lại Trắng có tốt chồng ở cột c. Trắng thường đáp bằng Qg4, đánh g7.", "en": "Against 3.Nc3 Black pins the knight with ...Bb4. Black gives up the dark-squared bishop, and in return White gets doubled c-pawns. White's usual reply is Qg4, hitting g7." },
+      "title": { "vi": "Winawer: đổi tượng để phá cấu trúc tốt", "en": "The Winawer: a bishop for the structure" },
+      "body": { "vi": "Trước 3.Nc3, Đen ghim mã bằng Bb4. Đen chịu mất tượng ô đen để Trắng bị tốt chồng ở cột c. Trắng thường đáp bằng Qg4, đánh vào g7.", "en": "Against 3.Nc3 Black pins the knight with ...Bb4. Black gives up the dark-squared bishop, and in return White gets doubled c-pawns. White's usual reply is Qg4, hitting g7." },
       "moves": "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7",
       "notes": {
-        "6": { "vi": "Ghim mã, lại dọa e4.", "en": "Pins the knight and renews the threat to e4." },
-        "8": { "vi": "Đánh chân chuỗi, như mọi khi.", "en": "Hits the base of the chain, as always." },
-        "10": { "vi": "Tạo tốt chồng cho Trắng.", "en": "Gives White doubled pawns." },
-        "12": { "vi": "Để ngỏ g7, nhưng mã sẽ tới c6 hoặc f5.", "en": "Leaves g7 open, but the knight is heading for c6 or f5." }
+        "6": { "vi": "Ghim mã và dọa ăn e4.", "en": "Pins the knight and renews the threat to e4." },
+        "8": { "vi": "Vẫn là đánh vào chân chuỗi.", "en": "Hits the base of the chain, as always." },
+        "10": { "vi": "Khiến Trắng bị tốt chồng.", "en": "Gives White doubled pawns." },
+        "12": { "vi": "Bỏ ngỏ g7, nhưng mã sẽ ra c6 hoặc f5.", "en": "Leaves g7 open, but the knight is heading for c6 or f5." }
       },
       "orientation": "black"
     },
     {
-      "title": { "vi": "Exchange: đừng ngủ quên", "en": "The Exchange: stay awake" },
-      "body": { "vi": "Trắng đổi ở d5 thì tượng c8 được tự do ngay, và thế cờ đối xứng. Phát triển bình thường là đủ cân bằng.", "en": "If White trades on d5, the c8-bishop is free at once and the position is symmetrical. Normal development is enough for equality." },
+      "title": { "vi": "Exchange: đừng chủ quan", "en": "The Exchange: stay awake" },
+      "body": { "vi": "Trắng đổi ở d5 thì tượng c8 được tự do ngay và thế cờ đối xứng. Đen chỉ cần phát triển bình thường là cân bằng.", "en": "If White trades on d5, the c8-bishop is free at once and the position is symmetrical. Normal development is enough for equality." },
       "moves": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
       "orientation": "black"
     }
@@ -149,10 +169,10 @@
       "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 Nh6 b4 cxd4 cxd4 Nf5",
       "name": "French Defense: Advance Variation, Lputian Variation",
       "notes": {
-        "6": { "vi": "Đánh chân chuỗi.", "en": "Hits the base." },
+        "6": { "vi": "Đánh vào chân chuỗi.", "en": "Hits the base." },
         "16": { "vi": "Thêm áp lực lên d4.", "en": "More pressure on d4." }
       },
-      "explanation": { "vi": "Mọi quân của Đen nhìn vào d4.", "en": "Every black piece looks at d4." }
+      "explanation": { "vi": "Mọi quân của Đen đều nhắm vào d4.", "en": "Every black piece looks at d4." }
     },
     {
       "id": "winawer",
@@ -161,13 +181,13 @@
       "color": "black",
       "moves": "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7",
       "name": "French Defense: Winawer Variation, Advance Variation",
-      "explanation": { "vi": "Đen có cấu trúc tốt tốt hơn, Trắng có cặp tượng.", "en": "Black has the better structure, White the bishop pair." }
+      "explanation": { "vi": "Đen có cấu trúc tốt lành lặn hơn, Trắng có cặp tượng.", "en": "Black has the better structure, White the bishop pair." }
     },
     {
       "id": "take-d4",
       "type": "choice",
       "key": true,
-      "prompt": { "vi": "Đen đi. Ăn d4 ngay hay chuẩn bị?", "en": "Black to move. Take on d4 now or prepare it?" },
+      "prompt": { "vi": "Đen đi. Ăn d4 ngay hay chuẩn bị trước?", "en": "Black to move. Take on d4 now or prepare it?" },
       "fen": "r1b1kbnr/pp3ppp/1qn1p3/3pP3/3P4/3B1N2/PP3PPP/RNBQK2R b KQkq - 0 7",
       "choices": [
         {
@@ -190,7 +210,7 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Nxd4? mất hậu vì Bb5+. Bd7 chặn đòn đó và lần sau dọa ăn thật.", "en": "...Nxd4? loses the queen to Bb5+. ...Bd7 stops that and really does threaten to take next." }
+      "explanation": { "vi": "Nxd4? mất hậu vì Bb5+. Bd7 chặn đòn đó, và từ nước sau Đen mới thật sự dọa ăn d4.", "en": "...Nxd4? loses the queen to Bb5+. ...Bd7 stops that and really does threaten to take next." }
     },
     {
       "id": "base",
@@ -212,7 +232,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "d4 đỡ cho e5. Mất d4 thì e5 cũng yếu.", "en": "d4 supports e5. If d4 falls, e5 becomes weak too." }
+      "explanation": { "vi": "d4 là chỗ dựa của e5. Mất d4 thì e5 cũng yếu.", "en": "d4 supports e5. If d4 falls, e5 becomes weak too." }
     },
     {
       "id": "bad-bishop",

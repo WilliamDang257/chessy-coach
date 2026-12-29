@@ -4,7 +4,27 @@
   "order": 50,
   "level": 1,
   "title": { "vi": "London System (cầm Trắng)", "en": "London System (as White)" },
-  "intro": { "vi": "1.d4 rồi Bf4, e3, Nf3, c3, Nbd2, Bd3. Cùng một cách bày quân dùng được trước hầu hết các khai cuộc của Đen.", "en": "1.d4 followed by Bf4, e3, Nf3, c3, Nbd2 and Bd3. The same setup works against almost anything Black plays." },
+  "intro": { "vi": "1.d4 rồi Bf4, e3, Nf3, c3, Nbd2, Bd3. Cách bày quân này dùng được trước hầu hết các khai cuộc của Đen.", "en": "1.d4 followed by Bf4, e3, Nf3, c3, Nbd2 and Bd3. The same setup works against almost anything Black plays." },
+  "overview": {
+    "about": { "vi": "London là một hệ thống bày quân hơn là một biến phải thuộc: Trắng đặt quân vào gần như cùng những ô đó dù Đen chơi gì. Khai cuộc này hợp với người muốn vào trung cuộc an toàn và chơi theo kế hoạch.", "en": "The London is a set-up more than a line to memorise: White puts the pieces on nearly the same squares whatever Black does. It suits players who want a safe middlegame and a plan to follow." },
+    "white": { "vi": "Bày quân vững chắc, đặt mã ở e5 rồi chuyển quân sang cánh vua.", "en": "Build a solid formation, put a knight on e5 and shift pieces to the kingside." },
+    "black": { "vi": "Phản công bằng c5 và Qb6 vào b2 và d4, hoặc tìm cách đẩy e5.", "en": "Counter with ...c5 and ...Qb6 against b2 and d4, or aim for ...e5." },
+    "strengths": [
+      { "vi": "Ít lý thuyết, dễ nhớ.", "en": "Little theory and easy to remember." },
+      { "vi": "Cấu trúc tốt chắc, vua an toàn.", "en": "A solid pawn structure and a safe king." },
+      { "vi": "Có kế hoạch tấn công rõ với mã e5.", "en": "A clear attacking plan with the knight on e5." }
+    ],
+    "weaknesses": [
+      { "vi": "Ít gây áp lực sớm, Đen dễ cân bằng.", "en": "Little early pressure, so Black equalises more easily." },
+      { "vi": "Tượng rời c1 khiến b2 yếu.", "en": "With the bishop gone from c1, b2 is weak." }
+    ],
+    "principles": [
+      { "vi": "Tượng ra f4 trước, e3 sau.", "en": "Bishop to f4 first, e3 second." },
+      { "vi": "Đen đi Qb6 thì phải trả lời ngay: Nc3 nếu c3 còn trống, Qb3 nếu tốt đã ở c3.", "en": "Answer ...Qb6 at once: Nc3 if c3 is free, Qb3 if the pawn is already there." },
+      { "vi": "Kiểm soát e5 để Đen không giải phóng được thế cờ.", "en": "Control e5 so that Black cannot free the position." }
+    ],
+    "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 c5 c3 Nc6 Nbd2"
+  },
   "sources": [
     "lichess-org/chess-openings (CC0)",
     "Stockfish"
@@ -23,20 +43,20 @@
   "sections": [
     {
       "title": { "vi": "Vì sao tượng ra trước e3?", "en": "Why the bishop comes out before e3" },
-      "body": { "vi": "Tốt e3 nhốt tượng c1. London giải quyết bằng thứ tự nước: Bf4 trước, e3 sau. Cấu trúc c3–d4–e3 thành hình tam giác rất chắc.", "en": "A pawn on e3 locks in the c1-bishop. The London solves this by move order: Bf4 first, e3 second. The c3–d4–e3 pawns then form a solid triangle." },
+      "body": { "vi": "Tốt ở e3 sẽ nhốt tượng c1. London giải quyết bằng thứ tự nước đi: Bf4 trước, e3 sau. Các tốt c3–d4–e3 tạo thành hình tam giác rất chắc.", "en": "A pawn on e3 locks in the c1-bishop. The London solves this by move order: Bf4 first, e3 second. The c3–d4–e3 pawns then form a solid triangle." },
       "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 c5 c3 Nc6 Nbd2",
       "notes": {
-        "3": { "vi": "Ra ngoài trước khi đóng cửa.", "en": "Out before the door closes." },
+        "3": { "vi": "Tượng ra ngoài trước khi đi e3.", "en": "Out before the door closes." },
         "9": { "vi": "Giữ tượng. Nếu Đen đổi ở g3 thì hxg3 mở cột h cho xe.", "en": "Keeps the bishop. If Black trades on g3, hxg3 opens the h-file for the rook." },
         "11": { "vi": "Nhắm vào h7.", "en": "Aims at h7." },
-        "13": { "vi": "Đỡ d4, và cho hậu ô c2 hoặc b3.", "en": "Supports d4 and gives the queen c2 or b3." },
-        "15": { "vi": "Giữ e4 và e5, để ô c3 cho tốt.", "en": "Controls e4 and supports e5, leaving c3 to the pawn." }
+        "13": { "vi": "Giữ d4, và mở ô c2 hoặc b3 cho hậu.", "en": "Supports d4 and gives the queen c2 or b3." },
+        "15": { "vi": "Kiểm soát e4 và e5, chừa ô c3 cho tốt.", "en": "Controls e4 and supports e5, leaving c3 to the pawn." }
       },
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Bảy ván ở London, 1922", "en": "Seven games in London, 1922" },
-          "body": { "vi": "Tên khai cuộc đến từ giải London 1922, nơi cách bày quân này xuất hiện bảy lần. Nó nổi tiếng là chắc chắn, và cũng bị chê là làm các ván cờ giống nhau.", "en": "The name comes from the London tournament of 1922, where the setup appeared seven times. It is known for being solid, and criticised for making games look alike." },
+          "body": { "vi": "Tên gọi bắt nguồn từ giải London 1922, nơi cách bày quân này xuất hiện bảy lần. Khai cuộc nổi tiếng là chắc chắn, nhưng cũng bị chê là ván nào cũng na ná nhau.", "en": "The name comes from the London tournament of 1922, where the setup appeared seven times. It is known for being solid, and criticised for making games look alike." },
           "sources": [
             {
               "title": "Wikipedia, “London System”",
@@ -49,7 +69,7 @@
     },
     {
       "title": { "vi": "Kế hoạch: mã lên e5", "en": "The plan: a knight on e5" },
-      "body": { "vi": "Mã ở e5 có tốt d4 và tượng g3 đỡ. Từ đó Trắng chơi f4, đưa hậu sang cánh vua. Nếu Đen đổi mã bất cẩn, tốt d ăn lại sẽ đánh hai quân cùng lúc.", "en": "A knight on e5 is backed by the d4-pawn and the g3-bishop. From there White plays f4 and swings the queen to the kingside. If Black trades knights carelessly, the recapturing d-pawn hits two pieces at once." },
+      "body": { "vi": "Mã ở e5 có tốt d4 và tượng g3 hỗ trợ. Từ đó Trắng đẩy f4 và đưa hậu sang cánh vua. Nếu Đen đổi mã bất cẩn, tốt d ăn lại sẽ tấn công hai quân cùng lúc.", "en": "A knight on e5 is backed by the d4-pawn and the g3-bishop. From there White plays f4 and swings the queen to the kingside. If Black trades knights carelessly, the recapturing d-pawn hits two pieces at once." },
       "fen": "r1b2rk1/pp2qppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQ - 3 9",
       "moves": "Ne5 Bxe5 dxe5 Nd7 f4",
       "notes": {
@@ -61,7 +81,7 @@
         {
           "kind": "tip",
           "title": { "vi": "Đừng để Đen đẩy e5", "en": "Do not allow ...e5" },
-          "body": { "vi": "Đen muốn đẩy e5 để giải phóng thế cờ. Mã ở e5, hoặc ít nhất là kiểm soát ô đó, là việc quan trọng nhất của Trắng ở giai đoạn này.", "en": "Black wants ...e5 to free the position. Placing a knight on e5, or at least controlling the square, is White's main job at this stage." },
+          "body": { "vi": "Đen muốn đẩy e5 để giải phóng thế cờ. Vì vậy ở giai đoạn này, việc quan trọng nhất của Trắng là đặt mã ở e5, hoặc ít nhất là kiểm soát ô đó.", "en": "Black wants ...e5 to free the position. Placing a knight on e5, or at least controlling the square, is White's main job at this stage." },
           "sources": [
             {
               "title": "Wikipedia, “London System”",
@@ -74,30 +94,30 @@
     },
     {
       "title": { "vi": "Phản công chính: c5 và Qb6", "en": "The main counter: ...c5 and ...Qb6" },
-      "body": { "vi": "Tượng đã rời c1 nên tốt b2 mất người đỡ. Đen ra hậu b6 ngay, trước khi Trắng đi c3. Trắng có nên lo đỡ b2?", "en": "The bishop has left c1, so b2 has lost its defender. Black plays ...Qb6 at once, before White has played c3. Should White worry about b2?" },
+      "body": { "vi": "Tượng đã rời c1 nên tốt b2 không còn quân nào giữ. Đen đưa hậu ra b6 ngay, trước khi Trắng đi c3. Trắng có cần lo giữ b2 không?", "en": "The bishop has left c1, so b2 has lost its defender. Black plays ...Qb6 at once, before White has played c3. Should White worry about b2?" },
       "fen": "rnb1kbnr/pp2pppp/1q6/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4",
       "branches": [
         {
           "moves": "Nc3 e6 Nb5",
           "also": [],
-          "body": { "vi": "Bỏ mặc b2 và đánh d5. Nếu hậu ăn b2 thì Nxd5, và mã còn nhảy vào c7.", "en": "Ignores b2 and hits d5. If the queen takes on b2, Nxd5 follows and the knight also eyes c7." }
+          "body": { "vi": "Bỏ mặc b2 để đánh vào d5. Nếu hậu ăn b2 thì Nxd5, và mã còn dọa nhảy vào c7.", "en": "Ignores b2 and hits d5. If the queen takes on b2, Nxd5 follows and the knight also eyes c7." }
         },
         {
           "moves": "b3 cxd4 exd4",
           "also": [],
-          "body": { "vi": "Đỡ b2 nhưng để yếu đường chéo và các ô c3, e5. Trắng mất thế chủ động.", "en": "Protects b2 but weakens the diagonal and the c3 square. White loses the initiative." }
+          "body": { "vi": "Giữ được b2 nhưng làm yếu đường chéo và các ô c3, e5. Trắng mất thế chủ động.", "en": "Protects b2 but weakens the diagonal and the c3 square. White loses the initiative." }
         }
       ]
     },
     {
       "title": { "vi": "Khi c3 đã đi rồi", "en": "When c3 is already played" },
-      "body": { "vi": "Trước 4...Qb6 mà tốt đã ở c3 thì mã không ra c3 được nữa. Lúc đó đối đầu bằng Qb3: nếu Đen đổi, tốt a ăn lại mở cột a cho xe.", "en": "If ...Qb6 comes with a pawn already on c3, the knight can no longer use that square. Then meet it with Qb3: if Black trades, the a-pawn recaptures and opens the a-file for the rook." },
+      "body": { "vi": "Nếu tốt đã ở c3 khi Đen đi 4...Qb6 thì mã không ra c3 được nữa. Lúc đó hãy đưa hậu ra đối đầu bằng Qb3: nếu Đen đổi, tốt a ăn lại sẽ mở cột a cho xe.", "en": "If ...Qb6 comes with a pawn already on c3, the knight can no longer use that square. Then meet it with Qb3: if Black trades, the a-pawn recaptures and opens the a-file for the rook." },
       "fen": "r1b1kbnr/pp2pppp/1qn5/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
       "branches": [
         {
           "moves": "Qb3 c4 Qc2",
           "also": [],
-          "body": { "vi": "Đen đẩy c4 thì áp lực vào d4 hết. Trắng lùi hậu và chuẩn bị e4.", "en": "After ...c4 the pressure on d4 is gone. White retreats and prepares e4." }
+          "body": { "vi": "Đen đẩy c4 thì không còn áp lực vào d4. Trắng lùi hậu và chuẩn bị e4.", "en": "After ...c4 the pressure on d4 is gone. White retreats and prepares e4." }
         },
         {
           "moves": "Nf3 Qxb2",
@@ -150,7 +170,7 @@
       "type": "move",
       "key": true,
       "prompt": { "vi": "Hậu Đen vừa ăn b2. Trắng đi nước nào mạnh nhất?", "en": "The black queen has just taken on b2. What is White's strongest move?" },
-      "hint": { "vi": "Ô c7 còn ai giữ?", "en": "Who still guards c7?" },
+      "hint": { "vi": "Ô c7 có quân nào giữ không?", "en": "Who still guards c7?" },
       "fen": "rnb1kbnr/pp2pppp/8/2pp4/3P1B2/2N1P3/PqP2PPP/R2QKBNR w KQkq - 0 5",
       "accept": [
         "Nxd5"
@@ -160,18 +180,18 @@
     {
       "id": "fork",
       "type": "move",
-      "prompt": { "vi": "Đen vừa đổi mã ở e5. Ăn lại bằng gì?", "en": "Black has just traded knights on e5. How do you recapture?" },
-      "hint": { "vi": "Tìm nước đánh hai quân cùng lúc.", "en": "Look for a move that attacks two pieces at once." },
+      "prompt": { "vi": "Đen vừa đổi mã ở e5. Nên ăn lại bằng quân nào?", "en": "Black has just traded knights on e5. How do you recapture?" },
+      "hint": { "vi": "Tìm nước tấn công hai quân cùng lúc.", "en": "Look for a move that attacks two pieces at once." },
       "fen": "r1b2rk1/pp2qppp/3bpn2/2ppn3/3P4/2PBP1B1/PP1N1PPP/R2QK2R w KQ - 0 10",
       "accept": [
         "dxe5"
       ],
-      "explanation": { "vi": "Tốt e5 đánh cùng lúc tượng d6 và mã f6. Nếu Bxe5 thì Bxe5, Trắng vẫn hơn một quân.", "en": "The pawn hits the d6-bishop and the f6-knight at once. After ...Bxe5 Bxe5 White is still a piece up." }
+      "explanation": { "vi": "Tốt e5 tấn công cùng lúc tượng d6 và mã f6. Nếu Bxe5 thì Bxe5, Trắng vẫn hơn một quân.", "en": "The pawn hits the d6-bishop and the f6-knight at once. After ...Bxe5 Bxe5 White is still a piece up." }
     },
     {
       "id": "meet-qb6",
       "type": "choice",
-      "prompt": { "vi": "Tốt đã ở c3. Trắng đáp Qb6 thế nào?", "en": "The pawn is on c3. How does White meet ...Qb6?" },
+      "prompt": { "vi": "Tốt đã ở c3. Trắng nên đáp lại Qb6 thế nào?", "en": "The pawn is on c3. How does White meet ...Qb6?" },
       "fen": "r1b1kbnr/pp2pppp/1qn5/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
       "choices": [
         {
@@ -194,7 +214,7 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Qb3 đỡ b2 và đề nghị đổi hậu có lợi cho Trắng. Hai nước kia bỏ ngỏ b2.", "en": "Qb3 protects b2 and offers a queen trade that suits White. The other two leave b2 hanging." }
+      "explanation": { "vi": "Qb3 giữ b2 và mời đổi hậu theo cách có lợi cho Trắng. Hai nước kia đều bỏ ngỏ b2.", "en": "Qb3 protects b2 and offers a queen trade that suits White. The other two leave b2 hanging." }
     }
   ]
 }

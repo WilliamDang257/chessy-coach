@@ -4,7 +4,28 @@
   "order": 90,
   "level": 3,
   "title": { "vi": "King's Indian Defense (cầm Đen)", "en": "King's Indian Defense (as Black)" },
-  "intro": { "vi": "1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6. Đen cho Trắng chiếm trung tâm rồi đánh vào bằng e5 hoặc c5. Hợp với người thích tấn công vua.", "en": "1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6. Black lets White build a centre and then strikes at it with ...e5 or ...c5. It suits players who like to attack the king." },
+  "intro": { "vi": "1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6. Đen để Trắng chiếm trung tâm rồi phản công bằng e5 hoặc c5. Hợp với người thích tấn công vua.", "en": "1.d4 Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6. Black lets White build a centre and then strikes at it with ...e5 or ...c5. It suits players who like to attack the king." },
+  "overview": {
+    "about": { "vi": "King's Indian là khai cuộc dành cho người muốn chơi thắng khi cầm Đen. Đen nhường trung tâm, nhập thành sớm rồi phản công. Khi trung tâm bị khóa, hai bên đua nhau: Trắng đánh cánh hậu, Đen đánh thẳng vào vua.", "en": "The King's Indian is for players who want to win with Black. Black gives up the centre, castles early and then strikes back. Once the centre is locked it becomes a race: White on the queenside, Black straight at the king." },
+    "white": { "vi": "Dùng không gian để đẩy c5 và mở cánh hậu trước khi đòn của Đen tới nơi.", "en": "Use the space to push c5 and open the queenside before Black's attack arrives." },
+    "black": { "vi": "Phá trung tâm bằng e5 hoặc c5. Nếu trung tâm khóa, đẩy f5, f4 rồi g5 để tấn công vua.", "en": "Challenge the centre with ...e5 or ...c5. If it locks, push ...f5, ...f4 and ...g5 at the king." },
+    "strengths": [
+      { "vi": "Thế cờ giàu cơ hội tấn công vua.", "en": "Rich attacking chances against the king." },
+      { "vi": "Một cách bày quân dùng được trước nhiều hệ thống 1.d4.", "en": "One set-up works against many 1.d4 systems." },
+      { "vi": "Vua nhập thành sớm.", "en": "The king castles early." }
+    ],
+    "weaknesses": [
+      { "vi": "Ít không gian, engine thường đánh giá Trắng tốt hơn.", "en": "Less space, and engines usually prefer White." },
+      { "vi": "Đòn tấn công chậm một nước là cánh hậu có thể sụp trước.", "en": "If the attack is a move slow, the queenside may fall first." },
+      { "vi": "Tượng g7 dễ bị chính tốt e5 chặn.", "en": "The g7-bishop is easily blocked by its own e5-pawn." }
+    ],
+    "principles": [
+      { "vi": "Chuỗi tốt hướng về đâu thì tấn công ở đó.", "en": "Attack where your pawn chain points." },
+      { "vi": "Trung tâm chưa khóa thì chưa vội đẩy tốt cánh vua.", "en": "Do not launch the kingside pawns before the centre is closed." },
+      { "vi": "Trắng đẩy e5 sớm thì đổi để mở trung tâm.", "en": "If White pushes e5 early, trade to open the centre." }
+    ],
+    "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5"
+  },
   "sources": [
     "lichess-org/chess-openings (CC0)",
     "Stockfish"
@@ -21,20 +42,20 @@
   },
   "sections": [
     {
-      "title": { "vi": "Cho trước, đánh sau", "en": "Give first, strike later" },
-      "body": { "vi": "Trắng có ba tốt c4, d4, e4. Đen cố ý để như vậy, nhập thành thật nhanh rồi mới phản công. Tượng g7 nhìn vào d4 và e5.", "en": "White has pawns on c4, d4 and e4. Black allows this on purpose, castles quickly and only then hits back. The g7-bishop looks at d4 and e5." },
+      "title": { "vi": "Nhường trước, đánh sau", "en": "Give first, strike later" },
+      "body": { "vi": "Trắng có ba tốt c4, d4, e4. Đen chủ ý để như vậy, nhập thành thật nhanh rồi mới phản công. Tượng g7 nhắm vào d4 và e5.", "en": "White has pawns on c4, d4 and e4. Black allows this on purpose, castles quickly and only then hits back. The g7-bishop looks at d4 and e5." },
       "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5",
       "notes": {
         "8": { "vi": "Ngăn e5.", "en": "Stops e5." },
         "10": { "vi": "Vua an toàn trước khi trung tâm mở.", "en": "King safety before the centre opens." },
-        "12": { "vi": "Đòn phản công. Tốt e5 có vẻ mất, nhưng xem phần sau.", "en": "The counterstrike. The e5-pawn looks loose, but see the next section." }
+        "12": { "vi": "Đòn phản công. Trông như mất tốt e5, nhưng hãy xem phần sau.", "en": "The counterstrike. The e5-pawn looks loose, but see the next section." }
       },
       "orientation": "black",
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Khai cuộc của các nhà vô địch", "en": "The champions' choice" },
-          "body": { "vi": "Tới giữa thập niên 1930 vẫn bị coi là đáng ngờ, khai cuộc này được Bronstein, Boleslavsky và Konstantinopolsky đưa trở lại. Tal, Fischer và Kasparov đều ưa dùng, cho tới khi Kramnik khiến Kasparov phải bỏ nó.", "en": "Regarded as suspect until the mid-1930s, the opening was made respectable by Bronstein, Boleslavsky and Konstantinopolsky. Tal, Fischer and Kasparov all favoured it, until Kramnik's results made Kasparov give it up." },
+          "body": { "vi": "Tới giữa thập niên 1930, khai cuộc này vẫn bị xem là đáng ngờ. Bronstein, Boleslavsky và Konstantinopolsky đã đưa nó trở lại. Tal, Fischer và Kasparov đều ưa dùng, cho tới khi Kramnik khiến Kasparov phải từ bỏ nó.", "en": "Regarded as suspect until the mid-1930s, the opening was made respectable by Bronstein, Boleslavsky and Konstantinopolsky. Tal, Fischer and Kasparov all favoured it, until Kramnik's results made Kasparov give it up." },
           "sources": [
             {
               "title": "Wikipedia, “King's Indian Defence”",
@@ -47,7 +68,7 @@
     },
     {
       "title": { "vi": "Trắng ăn e5 được không?", "en": "Can White take on e5?" },
-      "body": { "vi": "Trắng đã đổi ở e5 và đổi hậu. Giờ tốt e5 trông như bỏ ngỏ. Đến lượt Trắng.", "en": "White has traded on e5 and swapped queens. Now the e5-pawn looks loose. White to move." },
+      "body": { "vi": "Hai bên đã đổi tốt ở e5 và đổi hậu. Giờ tốt e5 trông như không ai giữ. Đến lượt Trắng.", "en": "White has traded on e5 and swapped queens. Now the e5-pawn looks loose. White to move." },
       "fen": "rnbr2k1/ppp2pbp/5np1/4p3/2P1P3/2N2N2/PP2BPPP/R1B1K2R w KQ - 0 9",
       "branches": [
         {
@@ -63,22 +84,22 @@
       ]
     },
     {
-      "title": { "vi": "Trung tâm đóng: mỗi bên một cánh", "en": "A closed centre: one wing each" },
-      "body": { "vi": "Sau d5, chuỗi tốt chỉ hướng tấn công. Tốt Trắng chỉ sang cánh hậu, nên Trắng đẩy c5. Tốt Đen chỉ sang cánh vua, nên Đen đẩy f5, f4 và g5.", "en": "After d5 the pawn chains point the way. White's chain points to the queenside, so White goes for c5. Black's points to the kingside, so Black goes for ...f5, ...f4 and ...g5." },
+      "title": { "vi": "Trung tâm khóa: mỗi bên đánh một cánh", "en": "A closed centre: one wing each" },
+      "body": { "vi": "Sau d5, chuỗi tốt cho biết nên tấn công ở đâu. Chuỗi tốt của Trắng hướng sang cánh hậu nên Trắng đẩy c5. Chuỗi tốt của Đen hướng sang cánh vua nên Đen đẩy f5, f4 rồi g5.", "en": "After d5 the pawn chains point the way. White's chain points to the queenside, so White goes for c5. Black's points to the kingside, so Black goes for ...f5, ...f4 and ...g5." },
       "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5",
       "notes": {
-        "16": { "vi": "Mã hướng sang cánh vua.", "en": "The knight heads for the kingside." },
+        "16": { "vi": "Mã chuyển sang cánh vua.", "en": "The knight heads for the kingside." },
         "18": { "vi": "Mở đường cho tốt f.", "en": "Clears the way for the f-pawn." },
         "20": { "vi": "Tấn công bắt đầu.", "en": "The attack begins." },
-        "22": { "vi": "Đóng cánh vua để dồn quân, đuổi luôn tượng e3.", "en": "Closes the kingside to build up and kicks the e3-bishop." },
-        "24": { "vi": "Tiếp theo: Ng6, h5, rồi g4 mở đường vào vua.", "en": "Next: ...Ng6, ...h5 and ...g4 to open lines towards the king." }
+        "22": { "vi": "Khóa cánh vua để dồn quân, đồng thời đuổi tượng e3.", "en": "Closes the kingside to build up and kicks the e3-bishop." },
+        "24": { "vi": "Tiếp theo: Ng6, h5, rồi g4 để mở đường vào vua.", "en": "Next: ...Ng6, ...h5 and ...g4 to open lines towards the king." }
       },
       "orientation": "black",
       "asides": [
         {
           "kind": "tip",
-          "title": { "vi": "Tấn công cánh có đất", "en": "Attack where you have space" },
-          "body": { "vi": "Trắng thường nhanh hơn ở cánh hậu, và engine nghiêng về Trắng. Nhưng đòn của Đen nhắm vào vua, nên trong ván thật Trắng chỉ cần chậm một nước là nguy hiểm.", "en": "White is usually faster on the queenside, and engines lean towards White. But Black's attack is aimed at the king, so in practice one slow white move can be fatal." },
+          "title": { "vi": "Tấn công ở cánh mình có nhiều đất", "en": "Attack where you have space" },
+          "body": { "vi": "Trắng thường nhanh hơn ở cánh hậu, và engine đánh giá Trắng tốt hơn. Nhưng đòn của Đen nhắm vào vua, nên trong thực chiến Trắng chỉ chậm một nước là nguy hiểm.", "en": "White is usually faster on the queenside, and engines lean towards White. But Black's attack is aimed at the king, so in practice one slow white move can be fatal." },
           "sources": [
             {
               "title": "Wikipedia, “King's Indian Defence”",
@@ -94,19 +115,19 @@
     },
     {
       "title": { "vi": "Trắng vội đẩy e5", "en": "When White rushes e5" },
-      "body": { "vi": "Trắng đẩy e5 sớm để đuổi mã. Nhìn đáng sợ, nhưng trung tâm chưa có quân đỡ.", "en": "White pushes e5 early to chase the knight. It looks scary, but the centre has no pieces behind it." },
+      "body": { "vi": "Trắng đẩy e5 sớm để đuổi mã. Trông đáng sợ, nhưng trung tâm chưa có quân nào hỗ trợ.", "en": "White pushes e5 early to chase the knight. It looks scary, but the centre has no pieces behind it." },
       "fen": "rnbqk2r/ppp1ppbp/3p1np1/4P3/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 0 5",
       "orientation": "black",
       "branches": [
         {
           "moves": "dxe5 dxe5 Qxd1+ Nxd1",
           "also": [],
-          "body": { "vi": "Đơn giản nhất: đổi hậu, rồi mã f6 đi và tốt e5 thành mục tiêu.", "en": "Simplest: trade queens, then move the knight, and the e5-pawn becomes a target." }
+          "body": { "vi": "Đơn giản nhất: đổi hậu, rồi mã f6 rời đi và tốt e5 thành mục tiêu.", "en": "Simplest: trade queens, then move the knight, and the e5-pawn becomes a target." }
         },
         {
           "moves": "Nfd7 exd6",
           "also": [],
-          "body": { "vi": "Lùi cũng chơi được, nhưng bỏ lỡ cơ hội.", "en": "Retreating is playable, but misses the chance." }
+          "body": { "vi": "Lùi mã cũng chơi được, nhưng bỏ lỡ cơ hội.", "en": "Retreating is playable, but misses the chance." }
         }
       ]
     }
@@ -147,16 +168,16 @@
       "id": "mar-del-plata",
       "type": "line",
       "key": true,
-      "prompt": { "vi": "Bạn cầm Đen. Đi lại biến chính với trung tâm đóng.", "en": "You play Black. Play the main line with a closed centre." },
-      "hint": { "vi": "e5 trước. Trung tâm đóng thì đẩy f5, f4, g5.", "en": "First ...e5. Once the centre is closed: ...f5, ...f4, ...g5." },
+      "prompt": { "vi": "Bạn cầm Đen. Đi lại biến chính với trung tâm khóa.", "en": "You play Black. Play the main line with a closed centre." },
+      "hint": { "vi": "Đi e5 trước. Khi trung tâm đã khóa thì đẩy f5, f4, g5.", "en": "First ...e5. Once the centre is closed: ...f5, ...f4, ...g5." },
       "color": "black",
       "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 Ne1 Nd7 Be3 f5 f3 f4 Bf2 g5",
       "name": "King's Indian Defense: Orthodox Variation, Classical System, Neo-Classical Line",
       "notes": {
-        "12": { "vi": "Đánh trung tâm.", "en": "Strikes at the centre." },
+        "12": { "vi": "Tấn công trung tâm.", "en": "Strikes at the centre." },
         "18": { "vi": "Mở đường cho f5.", "en": "Clears the way for ...f5." }
       },
-      "explanation": { "vi": "Đen sẵn sàng cho Ng6, h5 và g4.", "en": "Black is ready for ...Ng6, ...h5 and ...g4." }
+      "explanation": { "vi": "Đen đã sẵn sàng cho Ng6, h5 và g4.", "en": "Black is ready for ...Ng6, ...h5 and ...g4." }
     },
     {
       "id": "regain",
@@ -185,23 +206,23 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Nxe4! mở đường cho tượng g7. Sau Nxe4 Bxe5 vật chất cân bằng.", "en": "...Nxe4! opens the g7-bishop's diagonal. After Nxe4 Bxe5 material is level." }
+      "explanation": { "vi": "Nxe4! mở đường cho tượng g7. Sau Nxe4 Bxe5, hai bên ngang quân.", "en": "...Nxe4! opens the g7-bishop's diagonal. After Nxe4 Bxe5 material is level." }
     },
     {
       "id": "early-e5",
       "type": "move",
       "prompt": { "vi": "Trắng vừa đẩy e5. Đen đi nước nào tốt nhất?", "en": "White has just pushed e5. What is Black's best move?" },
-      "hint": { "vi": "Trung tâm chưa có quân đỡ thì nên mở ra.", "en": "If the centre has no support, open it." },
+      "hint": { "vi": "Trung tâm của đối phương chưa có quân hỗ trợ thì nên mở ra.", "en": "If the centre has no support, open it." },
       "fen": "rnbqk2r/ppp1ppbp/3p1np1/4P3/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 0 5",
       "accept": [
         "dxe5"
       ],
-      "explanation": { "vi": "dxe5 dxe5 Qxd1+: đổi hậu xong, tốt e5 của Trắng yếu và khó đỡ.", "en": "...dxe5 dxe5 ...Qxd1+: once the queens are off, White's e5-pawn is weak and hard to hold." }
+      "explanation": { "vi": "dxe5 dxe5 Qxd1+: đổi hậu xong, tốt e5 của Trắng yếu và khó giữ.", "en": "...dxe5 dxe5 ...Qxd1+: once the queens are off, White's e5-pawn is weak and hard to hold." }
     },
     {
       "id": "which-wing",
       "type": "choice",
-      "prompt": { "vi": "Trung tâm đã đóng: Trắng d5–e4, Đen d6–e5. Đen tấn công ở đâu?", "en": "The centre is closed: White d5–e4, Black d6–e5. Where does Black attack?" },
+      "prompt": { "vi": "Trung tâm đã khóa: Trắng d5–e4, Đen d6–e5. Đen tấn công ở đâu?", "en": "The centre is closed: White d5–e4, Black d6–e5. Where does Black attack?" },
       "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8",
       "choices": [
         {
@@ -218,7 +239,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Chuỗi tốt d6–e5 chỉ sang cánh vua. Trắng làm ngược lại với c5.", "en": "The d6–e5 chain points to the kingside. White does the opposite with c5." }
+      "explanation": { "vi": "Chuỗi tốt d6–e5 hướng sang cánh vua. Trắng thì ngược lại, đẩy c5 ở cánh hậu.", "en": "The d6–e5 chain points to the kingside. White does the opposite with c5." }
     },
     {
       "id": "concept",
@@ -240,7 +261,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Đen có thể chơi d5 (Grünfeld) nếu muốn ngăn. King's Indian chọn để Trắng chiếm rồi mới phá.", "en": "Black could play ...d5 (the Grünfeld) to prevent it. The King's Indian chooses to allow it and then break it down." }
+      "explanation": { "vi": "Nếu muốn ngăn, Đen có thể đi d5 (Grünfeld). King's Indian chọn cách để Trắng chiếm rồi mới phá.", "en": "Black could play ...d5 (the Grünfeld) to prevent it. The King's Indian chooses to allow it and then break it down." }
     }
   ]
 }

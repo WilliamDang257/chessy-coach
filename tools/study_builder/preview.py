@@ -13,6 +13,7 @@ from backend.study.models import (
     Exercise,
     Lesson,
     LineExercise,
+    Overview,
     PlayoutExercise,
     Section,
     Text,
@@ -31,6 +32,16 @@ h1{margin-top:48px;border-top:2px solid #ccc;padding-top:24px} h3{margin:28px 0 
 
 def _text(t: Text) -> str:
     return f"<p>{html.escape(t.vi)}</p><p class='en'>{html.escape(t.en)}</p>"
+
+
+def _overview(o: Overview) -> str:
+    out = _text(o.about)
+    groups = [("Mục tiêu của Trắng", [o.white]), ("Mục tiêu của Đen", [o.black])]
+    groups += [("Điểm mạnh", o.strengths), ("Điểm yếu", o.weaknesses), ("Nguyên tắc cần nhớ", o.principles)]
+    for title, items in groups:
+        if items:
+            out += f"<h4>{title}</h4><ul>{''.join(f'<li>{_text(t)}</li>' for t in items)}</ul>"
+    return out
 
 
 def _svg(fen: str | None, moves: str, orientation: str) -> str:
@@ -99,6 +110,7 @@ def render(items: list[tuple[Lesson, Report, str]]) -> str:
         body += [f"<p class='err'>LỖI {html.escape(x)}</p>" for x in report.errors]
         body += [f"<p class='warn'>Chú ý: {html.escape(x)}</p>" for x in report.warnings]
         body.append(_text(lesson.intro))
+        body.append(f"<h2>Tổng quan</h2>{_overview(lesson.overview)}")
         for s in lesson.sections:
             has_board = s.fen or s.moves
             svg = _svg(s.fen, "" if s.fen else s.moves, s.orientation) if has_board else ""

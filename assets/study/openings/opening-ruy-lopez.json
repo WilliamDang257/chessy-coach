@@ -4,7 +4,27 @@
   "order": 20,
   "level": 2,
   "title": { "vi": "Ruy Lopez (cầm Trắng)", "en": "Ruy Lopez (as White)" },
-  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bb5. Trắng gây áp lực lên mã c6, quân đang bảo vệ e5, rồi xây trung tâm bằng c3 và d4. Áp lực này chậm nhưng kéo dài.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bb5. White leans on the c6-knight, the defender of e5, and then builds a centre with c3 and d4. The pressure is slow but lasting." },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bb5. Trắng gây áp lực lên mã c6, quân đang giữ e5, rồi xây trung tâm bằng c3 và d4. Áp lực này không gấp nhưng kéo dài.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bb5. White leans on the c6-knight, the defender of e5, and then builds a centre with c3 and d4. The pressure is slow but lasting." },
+  "overview": {
+    "about": { "vi": "Ruy Lopez là khai cuộc kinh điển nhất sau 1.e4 e5. Trắng không tấn công ngay mà tạo áp lực dài hạn lên e5 qua con mã c6, rồi chuẩn bị c3 và d4. Học khai cuộc này là học cách xây trung tâm và chuyển quân.", "en": "The Ruy Lopez is the most classical opening after 1.e4 e5. White does not attack at once but builds long-term pressure on e5 through the c6-knight, then prepares c3 and d4. Learning it teaches how to build a centre and regroup pieces." },
+    "white": { "vi": "Giữ áp lực lên e5, đẩy d4 khi đã sẵn sàng, rồi chuyển mã b1 sang cánh vua.", "en": "Keep the pressure on e5, push d4 when ready, then bring the b1-knight over to the kingside." },
+    "black": { "vi": "Giữ vững e5, đuổi tượng bằng a6 và b5, rồi phản công ở cánh hậu hoặc trung tâm.", "en": "Hold e5, chase the bishop with ...a6 and ...b5, then counter on the queenside or in the centre." },
+    "strengths": [
+      { "vi": "Áp lực lâu dài lên trung tâm.", "en": "Lasting pressure on the centre." },
+      { "vi": "Kế hoạch rõ: c3, d4, rồi Nbd2–f1–g3.", "en": "A clear plan: c3, d4, then Nbd2–f1–g3." },
+      { "vi": "Vua nhập thành sớm và an toàn.", "en": "The king castles early and stays safe." }
+    ],
+    "weaknesses": [
+      { "vi": "Nhiều lý thuyết, Đen có nhiều hệ thống để chọn.", "en": "A lot of theory, with many systems for Black." },
+      { "vi": "Tượng Trắng có thể bị các tốt cánh hậu của Đen vây.", "en": "White's bishop can be trapped by Black's queenside pawns." }
+    ],
+    "principles": [
+      { "vi": "Nhập thành trước, đừng vội ăn e5.", "en": "Castle first; do not rush to take on e5." },
+      { "vi": "Đi c3 trước khi đẩy d4 để vừa giữ trung tâm vừa mở đường lùi cho tượng.", "en": "Play c3 before d4: it holds the centre and gives the bishop a retreat." },
+      { "vi": "Ngăn Bg4 bằng h3 trước khi mở trung tâm.", "en": "Stop ...Bg4 with h3 before opening the centre." }
+    ],
+    "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3"
+  },
   "sources": [
     "lichess-org/chess-openings (CC0)",
     "Stockfish"
@@ -22,17 +42,17 @@
   "sections": [
     {
       "title": { "vi": "Ý tưởng của 3.Bb5", "en": "The idea behind 3.Bb5" },
-      "body": { "vi": "Mã f3 tấn công e5, mã c6 bảo vệ e5, tượng b5 tấn công người bảo vệ. Trắng chưa dọa ăn tốt ngay, nhưng Đen phải tính tới Bxc6 ở mọi nước sau đó.", "en": "The f3-knight attacks e5, the c6-knight defends it, and the b5-bishop attacks the defender. White is not threatening to win the pawn yet, but Black has to reckon with Bxc6 from now on." },
+      "body": { "vi": "Mã f3 tấn công e5, mã c6 giữ e5, còn tượng b5 tấn công chính con mã đó. Trắng chưa dọa ăn tốt ngay, nhưng từ đây nước nào Đen cũng phải tính tới Bxc6.", "en": "The f3-knight attacks e5, the c6-knight defends it, and the b5-bishop attacks the defender. White is not threatening to win the pawn yet, but Black has to reckon with Bxc6 from now on." },
       "moves": "e4 e5 Nf3 Nc6 Bb5",
       "notes": {
         "3": { "vi": "Tấn công e5.", "en": "Attacks e5." },
-        "5": { "vi": "Tấn công quân bảo vệ e5.", "en": "Attacks the piece that protects e5." }
+        "5": { "vi": "Tấn công quân đang giữ e5.", "en": "Attacks the piece that protects e5." }
       },
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Thầy tu và cuốn sách năm 1561", "en": "The priest and the book of 1561" },
-          "body": { "vi": "Khai cuộc mang tên Ruy López de Segura, thầy tu người Tây Ban Nha viết sách cờ năm 1561. Ông cho rằng 3.Bb5 tốt hơn 3.Bc4, và khuyên Đen chơi 2...d6 để tránh luôn cả nước này.", "en": "The opening is named after Ruy López de Segura, a Spanish priest who wrote a chess book in 1561. He held that 3.Bb5 was better than 3.Bc4, and advised Black to play 2...d6 to avoid it altogether." },
+          "body": { "vi": "Khai cuộc mang tên Ruy López de Segura, thầy tu người Tây Ban Nha viết sách cờ năm 1561. Ông cho rằng 3.Bb5 tốt hơn 3.Bc4, và khuyên Đen chơi 2...d6 để tránh luôn nước này.", "en": "The opening is named after Ruy López de Segura, a Spanish priest who wrote a chess book in 1561. He held that 3.Bb5 was better than 3.Bc4, and advised Black to play 2...d6 to avoid it altogether." },
           "sources": [
             {
               "title": "Wikipedia, “Ruy Lopez”",
@@ -45,42 +65,42 @@
     },
     {
       "title": { "vi": "Sau 3...a6: có ăn được tốt e5 không?", "en": "After 3...a6: can White win the e5-pawn?" },
-      "body": { "vi": "Đen hỏi tượng muốn gì. Nhìn qua thì Bxc6 rồi Nxe5 thắng một tốt. Thử xem.", "en": "Black asks the bishop what it wants. At first sight Bxc6 followed by Nxe5 wins a pawn. Let us see." },
+      "body": { "vi": "Đen buộc tượng phải quyết định. Thoạt nhìn thì Bxc6 rồi Nxe5 ăn được một tốt. Hãy thử xem.", "en": "Black asks the bishop what it wants. At first sight Bxc6 followed by Nxe5 wins a pawn. Let us see." },
       "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
       "branches": [
         {
           "moves": "Ba4",
           "also": [],
-          "body": { "vi": "Biến chính. Tượng giữ áp lực, và khi Đen đẩy b5 thì lùi về b3, nhìn xuống f7.", "en": "The main line. The bishop keeps the pressure, and after ...b5 it drops back to b3, looking at f7." }
+          "body": { "vi": "Biến chính. Tượng giữ nguyên áp lực; khi Đen đẩy b5 thì lùi về b3 và nhắm vào f7.", "en": "The main line. The bishop keeps the pressure, and after ...b5 it drops back to b3, looking at f7." }
         },
         {
           "moves": "Bxc6 dxc6 Nxe5 Qd4",
           "also": [],
-          "body": { "vi": "Đen lấy lại tốt ngay: hậu đánh cùng lúc mã e5 và tốt e4. Vì vậy ở Exchange Variation, Trắng nhập thành trước chứ không ăn e5.", "en": "Black regains the pawn at once: the queen hits the e5-knight and the e4-pawn together. That is why in the Exchange Variation White castles first instead of taking on e5." }
+          "body": { "vi": "Đen lấy lại tốt ngay: hậu tấn công cùng lúc mã e5 và tốt e4. Vì vậy ở Exchange Variation, Trắng nhập thành trước chứ không ăn e5.", "en": "Black regains the pawn at once: the queen hits the e5-knight and the e4-pawn together. That is why in the Exchange Variation White castles first instead of taking on e5." }
         },
         {
           "moves": "Bc4 Nf6",
           "also": [],
-          "body": { "vi": "Chơi được, nhưng Trắng trở lại kiểu Italian mà Đen được thêm nước a6.", "en": "Playable, but White is back in an Italian-type position with Black having the extra move a6." }
+          "body": { "vi": "Chơi được, nhưng thế cờ trở thành kiểu Italian mà Đen được lợi thêm nước a6.", "en": "Playable, but White is back in an Italian-type position with Black having the extra move a6." }
         }
       ]
     },
     {
       "title": { "vi": "Closed Ruy Lopez: chuẩn bị d4", "en": "Closed Ruy Lopez: preparing d4" },
-      "body": { "vi": "Đây là biến chính. Mọi nước của Trắng đều phục vụ một việc: đẩy d4 mà vẫn giữ được trung tâm.", "en": "This is the main line. Every white move serves one aim: to play d4 and keep the centre." },
+      "body": { "vi": "Đây là biến chính. Mọi nước của Trắng đều nhằm một việc: đẩy d4 mà vẫn giữ được trung tâm.", "en": "This is the main line. Every white move serves one aim: to play d4 and keep the centre." },
       "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3",
       "notes": {
-        "9": { "vi": "Nhập thành trước. Tốt e4 tạm bỏ ngỏ nhưng Trắng luôn lấy lại được e5.", "en": "Castle first. The e4-pawn is left hanging, but White always wins e5 back." },
-        "11": { "vi": "Giờ e4 đã được giữ, và Bxc6 rồi Nxe5 trở thành lời dọa thật.", "en": "Now e4 is protected, and Bxc6 followed by Nxe5 becomes a real threat." },
-        "12": { "vi": "Đen giải lời dọa đó.", "en": "Black meets that threat." },
-        "15": { "vi": "Đỡ cho d4, và mở ô c2 cho tượng.", "en": "Supports d4 and opens c2 for the bishop." },
+        "9": { "vi": "Nhập thành trước. Tốt e4 tạm thời không ai giữ, nhưng Trắng luôn lấy lại được e5.", "en": "Castle first. The e4-pawn is left hanging, but White always wins e5 back." },
+        "11": { "vi": "Giờ e4 đã được giữ, nên Bxc6 rồi Nxe5 trở thành đòn dọa thật.", "en": "Now e4 is protected, and Bxc6 followed by Nxe5 becomes a real threat." },
+        "12": { "vi": "Đen hóa giải đòn dọa đó.", "en": "Black meets that threat." },
+        "15": { "vi": "Hỗ trợ d4, và mở ô c2 cho tượng.", "en": "Supports d4 and opens c2 for the bishop." },
         "17": { "vi": "Ngăn Bg4 trước khi đẩy d4.", "en": "Stops ...Bg4 before playing d4." }
       },
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Mã b1 đi đường vòng", "en": "The long route of the b1-knight" },
-          "body": { "vi": "Kế hoạch quen thuộc sau d4: Nbd2, f1 rồi g3 hoặc e3. Mã b1 bỏ ô c3 vì tốt đã đứng đó, và sang cánh vua để nhắm f5.", "en": "A standard plan after d4 is Nbd2, f1 and then g3 or e3. The knight gives up c3 because the pawn stands there, and heads for the kingside and f5." },
+          "body": { "vi": "Kế hoạch quen thuộc sau d4: Nbd2, Nf1 rồi Ng3 hoặc Ne3. Tốt đã chiếm ô c3 nên mã b1 vòng sang cánh vua để nhắm tới f5.", "en": "A standard plan after d4 is Nbd2, f1 and then g3 or e3. The knight gives up c3 because the pawn stands there, and heads for the kingside and f5." },
           "sources": [
             {
               "title": "Lichess Analysis (Stockfish)",
@@ -92,7 +112,7 @@
     },
     {
       "title": { "vi": "Berlin: khi Đen ăn e4", "en": "The Berlin: when Black takes on e4" },
-      "body": { "vi": "3...Nf6 rồi 4...Nxe4 dẫn tới tàn cuộc sớm. Trắng có đa số tốt cánh vua, Đen có cặp tượng nhưng vua không nhập thành được.", "en": "3...Nf6 and 4...Nxe4 leads to an early endgame. White has a kingside pawn majority; Black has the bishop pair but can no longer castle." },
+      "body": { "vi": "3...Nf6 rồi 4...Nxe4 dẫn tới tàn cuộc sớm. Trắng có nhiều tốt hơn ở cánh vua, Đen có cặp tượng nhưng vua không nhập thành được nữa.", "en": "3...Nf6 and 4...Nxe4 leads to an early endgame. White has a kingside pawn majority; Black has the bishop pair but can no longer castle." },
       "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8",
       "notes": {
         "9": { "vi": "Mở trung tâm khi vua Đen còn ở giữa.", "en": "Opens the centre while the black king is still in the middle." },
@@ -101,25 +121,25 @@
     },
     {
       "title": { "vi": "Noah's Ark: tượng bị nhốt", "en": "Noah's Ark: the trapped bishop" },
-      "body": { "vi": "Tượng ở b3 có thể bị ba tốt a6, b5, c4 vây lại. Thế này xuất hiện nếu Trắng đẩy d4 quá sớm. Tốt d4 đang mời Trắng ăn.", "en": "A bishop on b3 can be boxed in by the pawns on a6, b5 and c4. This position arises if White plays d4 too early. The d4-pawn is an invitation." },
+      "body": { "vi": "Tượng ở b3 có thể bị ba tốt a6, b5, c4 vây lại. Bẫy này xuất hiện khi Trắng đẩy d4 quá sớm. Tốt d4 của Đen đang mời Trắng ăn.", "en": "A bishop on b3 can be boxed in by the pawns on a6, b5 and c4. This position arises if White plays d4 too early. The d4-pawn is an invitation." },
       "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8",
       "branches": [
         {
           "moves": "Qxd4 c5",
           "also": [],
-          "body": { "vi": "Mất tượng: hậu phải đi, rồi c4 nhốt tượng b3.", "en": "The bishop is lost: the queen has to move, and then c4 traps the bishop on b3." }
+          "body": { "vi": "Mất tượng: hậu phải chạy, rồi c4 nhốt tượng b3.", "en": "The bishop is lost: the queen has to move, and then c4 traps the bishop on b3." }
         },
         {
           "moves": "c3 dxc3 Nxc3",
           "also": [],
-          "body": { "vi": "Bỏ hẳn tốt để đổi lấy phát triển. Tượng thoát được qua c2 hoặc d5.", "en": "Give up the pawn for development. The bishop can escape via c2 or d5." }
+          "body": { "vi": "Bỏ luôn tốt để phát triển nhanh. Tượng thoát được qua c2 hoặc d5.", "en": "Give up the pawn for development. The bishop can escape via c2 or d5." }
         }
       ],
       "asides": [
         {
           "kind": "tip",
-          "title": { "vi": "Hỏi tượng trước khi đẩy d4", "en": "Ask the bishop before playing d4" },
-          "body": { "vi": "Khi Đen đã có a6 và b5, hãy kiểm tra tượng b3 còn đường lùi không. c3 trước d4 giải quyết việc này.", "en": "Once Black has ...a6 and ...b5, check that the b3-bishop has a retreat. Playing c3 before d4 takes care of it." },
+          "title": { "vi": "Xem đường lùi của tượng trước khi đẩy d4", "en": "Ask the bishop before playing d4" },
+          "body": { "vi": "Khi Đen đã có a6 và b5, hãy xem tượng b3 còn đường lùi không. Đi c3 trước d4 là giải quyết được.", "en": "Once Black has ...a6 and ...b5, check that the b3-bishop has a retreat. Playing c3 before d4 takes care of it." },
           "sources": [
             {
               "title": "Wikipedia, “Ruy Lopez”",
@@ -186,7 +206,7 @@
       "color": "white",
       "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8",
       "name": "Ruy Lopez: Berlin Defense, l'Hermet Variation, Berlin Wall Defense",
-      "explanation": { "vi": "Tàn cuộc Berlin: Trắng có cánh vua, Đen có cặp tượng.", "en": "The Berlin endgame: White has the kingside majority, Black the bishop pair." }
+      "explanation": { "vi": "Tàn cuộc Berlin: Trắng có ưu thế tốt ở cánh vua, Đen có cặp tượng.", "en": "The Berlin endgame: White has the kingside majority, Black the bishop pair." }
     },
     {
       "id": "berlin-trap",
@@ -198,7 +218,7 @@
       "accept": [
         "Nxc6+"
       ],
-      "explanation": { "vi": "Mã mở cột e và chiếu bằng xe e1, đồng thời đánh hậu d8. Đen mất hậu.", "en": "The knight uncovers a check from the e1-rook and attacks the queen on d8. Black loses the queen." }
+      "explanation": { "vi": "Mã rời cột e để xe e1 check vua, đồng thời tấn công hậu d8. Đen mất hậu.", "en": "The knight uncovers a check from the e1-rook and attacks the queen on d8. Black loses the queen." }
     },
     {
       "id": "noah",
@@ -226,7 +246,7 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Qxd4 c5 rồi c4 mất tượng. c3 mở đường cho tượng và lấy phát triển bù lại.", "en": "After Qxd4 c5 and ...c4 the bishop is lost. c3 gives the bishop a way out and gains development in return." }
+      "explanation": { "vi": "Qxd4 c5 rồi c4 là mất tượng. c3 mở đường cho tượng, và Trắng phát triển nhanh để bù cho tốt.", "en": "After Qxd4 c5 and ...c4 the bishop is lost. c3 gives the bishop a way out and gains development in return." }
     },
     {
       "id": "riga",
@@ -236,7 +256,7 @@
       "accept": [
         "Re1"
       ],
-      "explanation": { "vi": "Re1 ghim mã e4 vào vua. Đen phải d5 để giữ mã.", "en": "Re1 pins the e4-knight to the king. Black has to play ...d5 to hold it." }
+      "explanation": { "vi": "Re1 ghim mã e4 vào vua. Đen phải đi d5 để giữ mã.", "en": "Re1 pins the e4-knight to the king. Black has to play ...d5 to hold it." }
     }
   ]
 }

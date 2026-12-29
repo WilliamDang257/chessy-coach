@@ -3,8 +3,18 @@
   "topic": "rook_endgame",
   "order": 80,
   "level": 3,
-  "title": { "vi": "Hai tốt liên kết chọi xe", "en": "Two connected pawns against a rook" },
-  "intro": { "vi": "Hai tốt thông đứng cạnh nhau ở hàng 6 có thể mạnh hơn cả một xe. Nhưng chỉ lùi lại một hàng, hoặc chậm một nước, là kết quả đảo ngược.", "en": "Two connected passed pawns on the sixth rank can be stronger than a rook. But move them back one rank, or lose one move, and the result flips." },
+  "title": { "vi": "Xe chống hai tốt liên kết", "en": "Two connected pawns against a rook" },
+  "intro": { "vi": "Hai tốt thông đứng cạnh nhau ở hàng 6 có thể mạnh hơn cả một xe. Nhưng chỉ cần chúng thấp hơn một hàng, hoặc đi chậm một nước, là kết quả đảo ngược.", "en": "Two connected passed pawns on the sixth rank can be stronger than a rook. But move them back one rank, or lose one move, and the result flips." },
+  "overview": {
+    "about": { "vi": "Hai tốt thông liên kết đi cùng nhau có thể thắng cả một xe, vì xe cản được tốt này thì tốt kia tiến. Ba yếu tố quyết định: tốt đã lên hàng mấy, đến lượt ai đi, và vua bên có xe có ở gần không.", "en": "Two connected passed pawns moving together can beat a whole rook: while the rook stops one, the other advances. Three things decide: how far the pawns are, whose move it is, and whether the rook's king is near." },
+    "white": { "vi": "Đưa cả hai tốt lên hàng 6 thật nhanh, trước khi xe hoặc vua Đen kịp chặn.", "en": "Get both pawns to the sixth rank fast, before the black rook or king can stop them." },
+    "black": { "vi": "Khóa hai tốt từ sớm khi chúng còn ở hàng 5 trở xuống, và đưa vua về trước mặt chúng.", "en": "Tie the pawns down early, while they are on the fifth rank or lower, and bring the king in front of them." },
+    "principles": [
+      { "vi": "Hai tốt liên kết ở hàng 6 mà không có vua chặn thì thường thắng xe.", "en": "Connected pawns on the sixth with no king in the way usually beat a rook." },
+      { "vi": "Cầm xe: tấn công hai tốt từ bên cạnh hoặc phía sau, đừng ngồi chờ ở hàng cuối.", "en": "With the rook: attack the pawns from the side or from behind; do not sit waiting on the back rank." },
+      { "vi": "Trước khi bỏ xe lấy tốt hoặc ngược lại, hãy đếm chính xác từng nước.", "en": "Before giving up a rook for pawns, or the reverse, count the moves exactly." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -16,31 +26,34 @@
   "sections": [
     {
       "title": { "vi": "Ở hàng 6: tốt thắng xe", "en": "On the sixth: the pawns win" },
-      "body": { "vi": "Đen đi trước mà vẫn thua. Xe cản được một tốt thì tốt kia lên.", "en": "Black moves first and still loses. The rook can stop one pawn, but then the other one goes." },
+      "body": { "vi": "Đen được đi trước mà vẫn thua: xe cản được tốt này thì tốt kia lên.", "en": "Black moves first and still loses. The rook can stop one pawn, but then the other one goes." },
       "fen": "8/8/1PP5/8/8/8/5k1r/K7 b - - 0 1",
       "moves": "Rh6 c7 Rh8 b7",
       "notes": {
-        "1": { "vi": "Đánh vào từ bên cạnh.", "en": "Attacking from the side." },
+        "1": { "vi": "Xe tấn công từ bên cạnh.", "en": "Attacking from the side." },
         "2": { "vi": "Một tốt lên, tốt kia vẫn đứng vững.", "en": "One pawn advances." },
-        "4": { "vi": "Hai tốt cùng ở hàng 7: xe không chặn nổi cả hai.", "en": "Both pawns on the seventh: the rook cannot stop them both." }
+        "4": { "vi": "Hai tốt cùng lên hàng 7: xe không cản nổi cả hai.", "en": "Both pawns on the seventh: the rook cannot stop them both." }
       },
       "orientation": "black",
       "facts": [
-        { "fen": "8/8/1PP5/8/8/8/5k1r/K7 b - - 0 1", "result": "loss" }
+        {
+          "fen": "8/8/1PP5/8/8/8/5k1r/K7 b - - 0 1",
+          "result": "loss"
+        }
       ],
       "branches": [
         {
           "moves": "Rh8 c7",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Lùi về hàng 8 cũng không khác: tốt kia sẽ lên b7.", "en": "Going to the eighth rank changes nothing: the other pawn comes to b7." }
+          "body": { "vi": "Xe về hàng 8 cũng không khá hơn: tốt kia sẽ lên b7.", "en": "Going to the eighth rank changes nothing: the other pawn comes to b7." }
         }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Hàng 6 là vạch ranh giới", "en": "The sixth rank is the borderline" },
-          "body": { "vi": "Nhớ một câu: hai tốt liên kết ở hàng 6, không bị vua chặn, thì thắng xe. Từ hàng 5 trở xuống thì xe thường kịp.", "en": "One sentence to remember: two connected pawns on the sixth, not stopped by a king, beat a rook. On the fifth or lower the rook usually copes." },
+          "body": { "vi": "Hai tốt liên kết đã lên hàng 6 mà không bị vua chặn thì thắng xe. Còn từ hàng 5 trở xuống thì xe thường kịp cản.", "en": "One sentence to remember: two connected pawns on the sixth, not stopped by a king, beat a rook. On the fifth or lower the rook usually copes." },
           "sources": [
             {
               "title": "Lichess Tablebase (Syzygy)",
@@ -55,20 +68,26 @@
       ]
     },
     {
-      "title": { "vi": "Ở hàng 5: đến lượt ai?", "en": "On the fifth: whose move is it?" },
-      "body": { "vi": "Lùi hai tốt xuống hàng 5. Trắng đi trước thì hòa. Đen đi trước thì xe thắng, nhưng chỉ bằng một nước.", "en": "Put the pawns back on the fifth. If White moves first it is a draw. If Black moves first the rook wins, but only with one move." },
+      "title": { "vi": "Ở hàng 5: đến lượt ai mới quan trọng", "en": "On the fifth: whose move is it?" },
+      "body": { "vi": "Vẫn hai tốt đó nhưng mới ở hàng 5. Trắng đi trước thì hòa. Đen đi trước thì xe thắng, nhưng chỉ có một nước đúng.", "en": "Put the pawns back on the fifth. If White moves first it is a draw. If Black moves first the rook wins, but only with one move." },
       "fen": "8/8/8/1PP5/8/8/5k1r/K7 b - - 0 1",
       "orientation": "black",
       "facts": [
-        { "fen": "8/8/8/1PP5/8/8/5k1r/K7 w - - 0 1", "result": "draw" },
-        { "fen": "8/8/8/1PP5/8/8/5k1r/K7 b - - 0 1", "result": "win" }
+        {
+          "fen": "8/8/8/1PP5/8/8/5k1r/K7 w - - 0 1",
+          "result": "draw"
+        },
+        {
+          "fen": "8/8/8/1PP5/8/8/5k1r/K7 b - - 0 1",
+          "result": "win"
+        }
       ],
       "branches": [
         {
           "moves": "Rh5 c6 Rxb5",
           "also": [],
           "result": "win",
-          "body": { "vi": "Ghim hai tốt trên hàng 5: tốt nào đi thì tốt kia mất.", "en": "Pins the pawns down on the fifth rank: whichever moves, the other falls." }
+          "body": { "vi": "Xe khóa cả hai tốt trên hàng 5: tốt này tiến thì mất tốt kia.", "en": "Pins the pawns down on the fifth rank: whichever moves, the other falls." }
         },
         {
           "moves": "Rh8 b6",
@@ -79,36 +98,42 @@
             "Rh3"
           ],
           "result": "draw",
-          "body": { "vi": "Đứng chờ ở hàng 8 thì Trắng kịp đưa một tốt lên hàng 6.", "en": "Waiting on the eighth rank gives White time to get a pawn to the sixth." }
+          "body": { "vi": "Xe đứng chờ ở hàng 8 thì Trắng kịp đưa một tốt lên hàng 6.", "en": "Waiting on the eighth rank gives White time to get a pawn to the sixth." }
         }
       ]
     },
     {
-      "title": { "vi": "Khi xe đang đánh sẵn một tốt", "en": "When the rook already attacks a pawn" },
-      "body": { "vi": "Hai tốt ở hàng 6 đứng cạnh nhau nhưng không bảo vệ nhau. Xe Đen ở c2 đang nhắm vào c6. Đến lượt Đen là xe ăn luôn và thắng, đến lượt Trắng thì Trắng thắng.", "en": "Side by side, the two pawns do not protect each other. The rook on c2 is already aiming at c6. With Black to move the rook takes it and wins; with White to move, White wins." },
+      "title": { "vi": "Khi xe đang tấn công sẵn một tốt", "en": "When the rook already attacks a pawn" },
+      "body": { "vi": "Hai tốt đứng cạnh nhau ở hàng 6 không tự bảo vệ nhau được. Xe Đen ở c2 đang nhắm vào c6. Nếu đến lượt Đen, xe ăn luôn và Đen thắng; nếu đến lượt Trắng thì Trắng thắng.", "en": "Side by side, the two pawns do not protect each other. The rook on c2 is already aiming at c6. With Black to move the rook takes it and wins; with White to move, White wins." },
       "fen": "7K/8/1PP5/8/8/8/2r2k2/8 b - - 0 1",
       "moves": "Rxc6 b7 Rb6",
       "notes": {
         "1": { "vi": "Ăn ngay.", "en": "Take it." },
-        "3": { "vi": "Ra sau tốt còn lại đúng lúc.", "en": "Just in time to get behind the other pawn." }
+        "3": { "vi": "Vừa kịp ra phía sau tốt còn lại.", "en": "Just in time to get behind the other pawn." }
       },
       "orientation": "black",
       "facts": [
-        { "fen": "7K/8/1PP5/8/8/8/2r2k2/8 b - - 0 1", "result": "win" },
-        { "fen": "7K/8/1PP5/8/8/8/2r2k2/8 w - - 0 1", "result": "win" }
+        {
+          "fen": "7K/8/1PP5/8/8/8/2r2k2/8 b - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "7K/8/1PP5/8/8/8/2r2k2/8 w - - 0 1",
+          "result": "win"
+        }
       ],
       "branches": [
         {
           "moves": "Rb2 c7",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Đổi sang đánh tốt b thì tốt c lên c7, và xe không cản nổi.", "en": "Switching to the b-pawn lets the c-pawn reach c7, and the rook can no longer cope." }
+          "body": { "vi": "Chuyển sang tấn công tốt b thì tốt c lên c7 và xe không cản nổi.", "en": "Switching to the b-pawn lets the c-pawn reach c7, and the rook can no longer cope." }
         }
       ]
     },
     {
-      "title": { "vi": "Vua đứng gần thì xe thắng", "en": "With the king nearby the rook wins" },
-      "body": { "vi": "Cũng hai tốt ở hàng 6, nhưng vua Đen ở d7. Vua chặn trước mặt còn xe đánh từ bên cạnh.", "en": "The same two pawns on the sixth, but the black king is on d7. The king blocks in front while the rook attacks from the side." },
+      "title": { "vi": "Có vua ở gần thì xe thắng", "en": "With the king nearby the rook wins" },
+      "body": { "vi": "Cũng hai tốt ở hàng 6 nhưng vua Đen đứng ở d7. Vua chặn phía trước, xe tấn công từ bên cạnh.", "en": "The same two pawns on the sixth, but the black king is on d7. The king blocks in front while the rook attacks from the side." },
       "fen": "8/3k4/1PP5/8/8/8/7r/K7 b - - 0 1",
       "moves": "Kc8",
       "notes": {
@@ -116,7 +141,10 @@
       },
       "orientation": "black",
       "facts": [
-        { "fen": "8/3k4/1PP5/8/8/8/7r/K7 b - - 0 1", "result": "win" }
+        {
+          "fen": "8/3k4/1PP5/8/8/8/7r/K7 b - - 0 1",
+          "result": "win"
+        }
       ],
       "branches": [
         {
@@ -126,7 +154,7 @@
             "Ke6"
           ],
           "result": "loss",
-          "body": { "vi": "Đi sai phía là hỏng: vua phải ở lại trước mặt hai tốt.", "en": "The wrong direction spoils everything: the king must stay in front of the pawns." }
+          "body": { "vi": "Vua đi sai phía là hỏng: phải ở lại trước mặt hai tốt.", "en": "The wrong direction spoils everything: the king must stay in front of the pawns." }
         }
       ]
     }
@@ -150,23 +178,23 @@
       "accept": [
         "Rh5"
       ],
-      "explanation": { "vi": "Rh5 đánh dọc hàng 5. Tốt nào tiến thì tốt kia bị ăn.", "en": "Rh5 attacks along the fifth rank. If one pawn advances, the other is taken." }
+      "explanation": { "vi": "Rh5 tấn công dọc theo hàng 5: tốt nào tiến thì tốt kia bị ăn.", "en": "Rh5 attacks along the fifth rank. If one pawn advances, the other is taken." }
     },
     {
       "id": "staggered",
       "type": "move",
       "prompt": { "vi": "Một tốt ở b6, một tốt ở c5. Đen đi và giữ hòa. Chỉ một nước.", "en": "One pawn on b6, one on c5. Black to move and draw. Only one move." },
-      "hint": { "vi": "Xe cần tới cột b từ phía sau.", "en": "The rook has to reach the b-file from behind." },
+      "hint": { "vi": "Xe cần ra được cột b, phía sau tốt.", "en": "The rook has to reach the b-file from behind." },
       "fen": "8/8/1P6/2P5/8/8/5k1r/K7 b - - 0 1",
       "accept": [
         "Rh4"
       ],
-      "explanation": { "vi": "Rh4 chuẩn bị ra sau tốt b qua hàng 4. Các nước khác đều chậm.", "en": "Rh4 prepares to get behind the b-pawn via the fourth rank. Everything else is too slow." }
+      "explanation": { "vi": "Rh4 chuẩn bị đi qua hàng 4 để ra sau tốt b. Các nước khác đều chậm.", "en": "Rh4 prepares to get behind the b-pawn via the fourth rank. Everything else is too slow." }
     },
     {
       "id": "tempo",
       "type": "choice",
-      "prompt": { "vi": "Xe Đen đang đánh tốt c6. Trắng đi trước. Kết quả?", "en": "The black rook attacks the c6-pawn. White to move. What is the result?" },
+      "prompt": { "vi": "Xe Đen đang tấn công tốt c6. Trắng đi trước. Kết quả?", "en": "The black rook attacks the c6-pawn. White to move. What is the result?" },
       "fen": "7K/8/1PP5/8/8/8/2r2k2/8 w - - 0 1",
       "choices": [
         {
@@ -186,10 +214,13 @@
       "claim": {
         "kind": "facts",
         "facts": [
-          { "fen": "7K/8/1PP5/8/8/8/2r2k2/8 w - - 0 1", "result": "win" }
+          {
+            "fen": "7K/8/1PP5/8/8/8/2r2k2/8 w - - 0 1",
+            "result": "win"
+          }
         ]
       },
-      "explanation": { "vi": "Đến lượt mình, Trắng đẩy một tốt lên hàng 7 và xe không kịp nữa.", "en": "On move, White pushes a pawn to the seventh and the rook is too late." }
+      "explanation": { "vi": "Được đi trước, Trắng đẩy một tốt lên hàng 7 và xe không cản kịp nữa.", "en": "On move, White pushes a pawn to the seventh and the rook is too late." }
     },
     {
       "id": "king-help",
@@ -202,7 +233,7 @@
         "Kd6",
         "Kxc6"
       ],
-      "explanation": { "vi": "Ở lại trước mặt hai tốt, hoặc ăn luôn c6. Đi sang cột e là thua.", "en": "Stay in front of the pawns or simply take on c6. Going to the e-file loses." }
+      "explanation": { "vi": "Vua ở lại trước mặt hai tốt, hoặc ăn luôn c6. Đi sang cột e là thua.", "en": "Stay in front of the pawns or simply take on c6. Going to the e-file loses." }
     }
   ]
 }

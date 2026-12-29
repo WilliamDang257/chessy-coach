@@ -4,7 +4,17 @@
   "order": 20,
   "level": 1,
   "title": { "vi": "Philidor: giữ hòa ở hàng 6", "en": "Philidor: holding on the third rank" },
-  "intro": { "vi": "Bạn thiếu một tốt trong tàn cuộc xe, nhưng vua đã đứng ở ô phong cấp. Cách của Philidor chỉ có hai bước và đủ để hòa.", "en": "You are a pawn down in a rook ending, but your king stands on the promotion square. Philidor's method has just two steps and is enough to draw." },
+  "intro": { "vi": "Bạn kém một tốt trong tàn cuộc xe, nhưng vua đã đứng ở ô phong cấp. Cách phòng thủ của Philidor chỉ gồm hai bước và đủ để giữ hòa.", "en": "You are a pawn down in a rook ending, but your king stands on the promotion square. Philidor's method has just two steps and is enough to draw." },
+  "overview": {
+    "about": { "vi": "Philidor là cách giữ hòa quan trọng nhất khi bạn kém một tốt trong tàn cuộc xe. Điều kiện: vua phòng thủ đứng trước tốt và xe chiếm được hàng ngay trước mặt vua đối phương. Biết thế này, bạn có thể chủ động đổi quân để vào tàn cuộc kém một tốt mà vẫn yên tâm.", "en": "Philidor is the most important way to hold a rook ending a pawn down. The conditions: the defending king stands in front of the pawn, and the rook controls the rank just ahead of the enemy king. Knowing it, you can trade into an ending a pawn down without fear." },
+    "white": { "vi": "Đưa vua lên hàng 6. Làm được điều đó trước khi Đen ổn định thì mới có cơ hội thắng.", "en": "Get the king to the sixth rank. Doing that before Black settles is the way to keep winning chances." },
+    "black": { "vi": "Giữ xe ở hàng 6 để chặn vua. Khi tốt lên hàng 6 thì đưa xe xuống xa và check từ phía sau.", "en": "Hold the sixth rank with the rook to stop the king. When the pawn reaches the sixth, drop the rook far away and check from behind." },
+    "principles": [
+      { "vi": "Tốt chưa lên thì xe chưa rời hàng 6.", "en": "Until the pawn moves up, the rook stays on the sixth rank." },
+      { "vi": "Tốt vừa lên hàng 6 là xe xuống thật xa ngay.", "en": "As soon as the pawn reaches the sixth, the rook goes far away at once." },
+      { "vi": "Tránh để xe bị động ở hàng cuối khi tốt đối phương ở các cột giữa.", "en": "Avoid a passive rook on the back rank against a central pawn." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -16,23 +26,26 @@
   "sections": [
     {
       "title": { "vi": "Bước 1: xe chắn hàng 6", "en": "Step 1: the rook holds the sixth rank" },
-      "body": { "vi": "Đen để xe ở hàng 6 (tính từ phía Đen là hàng 3). Vua Trắng không lên hàng 6 được, nên không có cách nào dọa vua Đen. Đen chỉ cần đi xe qua lại trên hàng đó và chờ.", "en": "Black keeps the rook on the sixth rank (the third rank from Black's side). The white king cannot step onto it, so it can never threaten the black king. Black just moves the rook along the rank and waits." },
+      "body": { "vi": "Đen đặt xe ở hàng 6 (nhìn từ phía Đen là hàng thứ ba). Vua Trắng không bước lên hàng 6 được nên không thể uy hiếp vua Đen. Đen chỉ cần đi xe qua lại trên hàng này và chờ.", "en": "Black keeps the rook on the sixth rank (the third rank from Black's side). The white king cannot step onto it, so it can never threaten the black king. Black just moves the rook along the rank and waits." },
       "fen": "4k3/7R/r7/3KP3/8/8/8/8 w - - 0 1",
       "moves": "Rb7 Rg6 Ra7 Rb6 e6 Rb1 Kd6 Rd1+ Ke5 Re1+",
       "notes": {
         "2": { "vi": "Chờ. Xe vẫn ở hàng 6.", "en": "Waiting. The rook stays on the sixth." },
-        "5": { "vi": "Trắng hết cách khác nên đẩy tốt. Đó là tín hiệu.", "en": "White has nothing else and pushes the pawn. That is the signal." },
-        "6": { "vi": "Bước 2: xe xuống xa ngay lập tức.", "en": "Step 2: the rook drops far back at once." },
+        "5": { "vi": "Trắng không còn cách nào khác ngoài đẩy tốt. Đó là tín hiệu chuyển sang bước 2.", "en": "White has nothing else and pushes the pawn. That is the signal." },
+        "6": { "vi": "Bước 2: lập tức đưa xe xuống thật xa.", "en": "Step 2: the rook drops far back at once." },
         "8": { "vi": "Tốt đã ở e6 nên vua Trắng không còn chỗ trốn check.", "en": "With the pawn on e6 the white king has nowhere to hide from the checks." }
       },
       "facts": [
-        { "fen": "4k3/7R/r7/3KP3/8/8/8/8 w - - 0 1", "result": "draw" }
+        {
+          "fen": "4k3/7R/r7/3KP3/8/8/8/8 w - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Philidor, 1777", "en": "Philidor, 1777" },
-          "body": { "vi": "François-André Danican Philidor phân tích thế này năm 1777. Cách giữ hàng thứ ba (tính từ bên phòng thủ) đến nay vẫn được gọi theo đó: third-rank defense.", "en": "François-André Danican Philidor analysed this position in 1777. Counting from the defender's side, the method is still known as the third-rank defense." },
+          "body": { "vi": "François-André Danican Philidor phân tích thế này vào năm 1777. Vì xe giữ hàng thứ ba tính từ phía bên phòng thủ, cách này còn có tên third-rank defense.", "en": "François-André Danican Philidor analysed this position in 1777. Counting from the defender's side, the method is still known as the third-rank defense." },
           "sources": [
             {
               "title": "Wikipedia, “Philidor position”",
@@ -45,7 +58,7 @@
     },
     {
       "title": { "vi": "Bước 2: tốt lên thì xe xuống", "en": "Step 2: pawn up, rook down" },
-      "body": { "vi": "Trắng vừa đẩy e6 và dọa Kd6. Trước đây tốt e5 không che được vua. Bây giờ ô e6 đã có tốt, vua Trắng mất chỗ núp, nên xe Đen phải ra sau lưng để check.", "en": "White has just pushed e6 and threatens Kd6. Now that the pawn sits on e6, the white king has lost its shelter there, so the black rook should go behind and check." },
+      "body": { "vi": "Trắng vừa đẩy e6 và dọa Kd6. Khi tốt còn ở e5, vua Trắng có thể núp ở e6; giờ ô đó đã bị chính tốt của mình chiếm. Vua hết chỗ tránh check, nên đây là lúc xe Đen ra phía sau để check.", "en": "White has just pushed e6 and threatens Kd6. Now that the pawn sits on e6, the white king has lost its shelter there, so the black rook should go behind and check." },
       "fen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
       "orientation": "black",
       "branches": [
@@ -56,36 +69,42 @@
             "Ra3"
           ],
           "result": "draw",
-          "body": { "vi": "Càng xa càng tốt: từ hàng 1 xe check được mãi. Trắng dọa mate nhưng không bao giờ có nước rảnh.", "en": "The further the better: from the first rank the rook can check forever. White threatens mate but never gets a free move." }
+          "body": { "vi": "Càng xa càng tốt: từ hàng 1, xe check được mãi. Trắng dọa mate nhưng không lúc nào rảnh để thực hiện.", "en": "The further the better: from the first rank the rook can check forever. White threatens mate but never gets a free move." }
         },
         {
           "moves": "Rxe6 Kxe6",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Ăn tốt thì mất xe: vua Trắng bảo vệ e6.", "en": "Taking the pawn loses the rook: the king protects e6." }
+          "body": { "vi": "Ăn tốt là mất xe, vì vua Trắng đang giữ e6.", "en": "Taking the pawn loses the rook: the king protects e6." }
         },
         {
           "moves": "Ra8 Rh8+ Ke7 Rxa8",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Hàng 8 không an toàn: vua và xe Đen đứng cùng hàng, Rh8+ ăn luôn xe.", "en": "The eighth rank is not safe: king and rook share it, and Rh8+ wins the rook." }
+          "body": { "vi": "Hàng 8 không an toàn: vua và xe Đen đứng cùng hàng nên Rh8+ là mất xe.", "en": "The eighth rank is not safe: king and rook share it, and Rh8+ wins the rook." }
         }
       ]
     },
     {
-      "title": { "vi": "Vì sao không nên thụ động", "en": "Why passivity fails" },
-      "body": { "vi": "Xe Đen đứng ở hàng 8 cạnh vua. Trắng có Rh8+ và xe Đen rơi vì đứng cùng hàng. Với tốt ở giữa bàn, xe nằm hàng cuối là thua.", "en": "The black rook sits on the eighth rank next to its king. White plays Rh8+ and wins the rook on the same rank. Against a central pawn, a rook on the back rank loses." },
+      "title": { "vi": "Vì sao không nên phòng thủ bị động", "en": "Why passivity fails" },
+      "body": { "vi": "Xe Đen lùi về hàng 8 đứng cạnh vua. Trắng đi Rh8+ là ăn được xe, vì vua và xe đứng cùng hàng. Với tốt ở các cột giữa, để xe bị động ở hàng cuối là thua.", "en": "The black rook sits on the eighth rank next to its king. White plays Rh8+ and wins the rook on the same rank. Against a central pawn, a rook on the back rank loses." },
       "fen": "r3k3/7R/3K4/4P3/8/8/8/8 w - - 0 1",
       "moves": "Rh8+ Kf7 Rxa8",
       "facts": [
-        { "fen": "r3k3/7R/3K4/4P3/8/8/8/8 w - - 0 1", "result": "win" },
-        { "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1", "result": "draw" }
+        {
+          "fen": "r3k3/7R/3K4/4P3/8/8/8/8 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1",
+          "result": "draw"
+        }
       ],
       "asides": [
         {
           "kind": "tip",
           "title": { "vi": "Ngoại lệ: tốt cột b và g", "en": "The exception: b- and g-pawns" },
-          "body": { "vi": "Với tốt cột g, cách thụ động ở hàng cuối lại giữ được hòa, vì xe Trắng không còn chỗ để đánh sang phía bên kia vua. Với tốt ở c, d, e, f thì đừng thử.", "en": "Against a g-pawn the passive back-rank defence does hold, because White has no room to attack from the other side of the king. Do not try it against c-, d-, e- or f-pawns." },
+          "body": { "vi": "Với tốt cột b hoặc g, phòng thủ bị động ở hàng cuối lại giữ được hòa, vì xe Trắng không còn chỗ để vòng sang phía bên kia vua. Với tốt ở cột c, d, e, f thì đừng thử.", "en": "Against a g-pawn the passive back-rank defence does hold, because White has no room to attack from the other side of the king. Do not try it against c-, d-, e- or f-pawns." },
           "sources": [
             {
               "title": "Lichess Tablebase (Syzygy)",
@@ -97,7 +116,7 @@
     },
     {
       "title": { "vi": "Lỡ mất hàng 6 thì sao?", "en": "What if you have lost the sixth rank?" },
-      "body": { "vi": "Vua Trắng đã lên d6. Chưa thua: Đen còn ba nước giữ hòa. Hay nhất là Re1, đứng sau tốt để buộc vua Trắng phải giữ nó.", "en": "The white king has reached d6. It is not lost yet: Black still has three moves that draw. The most useful is Re1, behind the pawn, which ties the white king to it." },
+      "body": { "vi": "Vua Trắng đã lên d6. Vẫn chưa thua: Đen còn ba nước giữ hòa. Hay nhất là Re1, đặt xe sau tốt để vua Trắng phải ở lại giữ nó.", "en": "The white king has reached d6. It is not lost yet: Black still has three moves that draw. The most useful is Re1, behind the pawn, which ties the white king to it." },
       "fen": "4k3/7R/3K4/4P3/8/8/8/r7 b - - 0 1",
       "orientation": "black",
       "branches": [
@@ -105,25 +124,25 @@
           "moves": "Re1 Ke6 Kf8",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Xe đứng sau tốt, vua đi về phía ngắn. Phần tiếp theo nằm ở bài Short side defence.", "en": "Rook behind the pawn, king to the short side. The lesson on the short side defence continues from here." }
+          "body": { "vi": "Xe đứng sau tốt, vua chạy về phía ngắn. Cách giữ tiếp theo có trong bài Short side defence.", "en": "Rook behind the pawn, king to the short side. The lesson on the short side defence continues from here." }
         },
         {
           "moves": "Ra6+ Kd5",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Quay lại hàng 6 bằng check: vua Trắng phải lùi và bạn trở về thế Philidor.", "en": "Back to the sixth rank with check: the king has to retreat and you are in Philidor's position again." }
+          "body": { "vi": "Check để giành lại hàng 6: vua Trắng phải lùi và bạn trở về thế Philidor.", "en": "Back to the sixth rank with check: the king has to retreat and you are in Philidor's position again." }
         },
         {
           "moves": "Rb1 Rh8+ Kf7 e6+",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Một nước chờ là đủ thua: Trắng check rồi đẩy tốt kèm check.", "en": "One waiting move is enough to lose: White checks and then pushes the pawn with check." }
+          "body": { "vi": "Chỉ một nước chờ là đủ thua: Trắng check rồi đẩy tốt kèm check.", "en": "One waiting move is enough to lose: White checks and then pushes the pawn with check." }
         },
         {
           "moves": "Rd1+ Ke6",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Check chỉ giúp vua Trắng tới đúng ô e6.", "en": "The check only helps the king to e6, exactly where it wants to go." }
+          "body": { "vi": "Check lúc này chỉ giúp vua Trắng bước vào đúng ô e6.", "en": "The check only helps the king to e6, exactly where it wants to go." }
         }
       ]
     }
@@ -157,7 +176,7 @@
         }
       ],
       "answer": "a",
-      "explanation": { "vi": "Tốt tới hàng 6 thì vua Trắng mất chỗ núp trước tốt. Đó là lúc check từ phía sau có tác dụng.", "en": "Once the pawn is on the sixth, the white king loses its shelter in front of it. That is when checks from behind work." }
+      "explanation": { "vi": "Khi tốt lên hàng 6, vua Trắng không còn chỗ núp trước tốt. Lúc đó check từ phía sau mới có tác dụng.", "en": "Once the pawn is on the sixth, the white king loses its shelter in front of it. That is when checks from behind work." }
     },
     {
       "id": "after-e6",
@@ -191,17 +210,17 @@
       "claim": {
         "kind": "best_move"
       },
-      "explanation": { "vi": "Ra1 chuẩn bị check từ xa. Rxe6 và Rd6+ mất xe, Ra8 thì thụ động và thua.", "en": "Ra1 prepares checks from a distance. Rxe6 and Rd6+ lose the rook, and Ra8 is passive and loses." }
+      "explanation": { "vi": "Ra1 chuẩn bị check từ xa. Rxe6 và Rd6+ mất xe, còn Ra8 thì bị động và thua.", "en": "Ra1 prepares checks from a distance. Rxe6 and Rd6+ lose the rook, and Ra8 is passive and loses." }
     },
     {
       "id": "skewer",
       "type": "move",
-      "prompt": { "vi": "Xe Đen đang thụ động. Trắng đi và thắng.", "en": "The black rook is passive. White to move and win." },
+      "prompt": { "vi": "Xe Đen đang bị động. Trắng đi và thắng.", "en": "The black rook is passive. White to move and win." },
       "fen": "r3k3/7R/3K4/4P3/8/8/8/8 w - - 0 1",
       "accept": [
         "Rh8+"
       ],
-      "explanation": { "vi": "Rh8+ đuổi vua rồi ăn xe ở a8.", "en": "Rh8+ drives the king away and takes the rook on a8." }
+      "explanation": { "vi": "Rh8+ buộc vua phải tránh, rồi Trắng ăn xe ở a8.", "en": "Rh8+ drives the king away and takes the rook on a8." }
     },
     {
       "id": "rescue",
@@ -213,7 +232,7 @@
         "Ra6+",
         "Kf8"
       ],
-      "explanation": { "vi": "Re1 trói vua Trắng vào tốt, Ra6+ đuổi vua về, Kf8 sang phía ngắn. Nước chờ là thua.", "en": "Re1 ties the king to the pawn, Ra6+ drives it back, and Kf8 heads for the short side. Any waiting move loses." }
+      "explanation": { "vi": "Re1 buộc vua Trắng ở lại giữ tốt, Ra6+ đuổi vua lùi lại, Kf8 đưa vua về phía ngắn. Các nước chờ đều thua.", "en": "Re1 ties the king to the pawn, Ra6+ drives it back, and Kf8 heads for the short side. Any waiting move loses." }
     },
     {
       "id": "hold",
@@ -225,7 +244,7 @@
       "goal": "draw",
       "finish": "hold",
       "max_moves": 15,
-      "explanation": { "vi": "Hàng 6 trước, check từ phía sau khi tốt lên e6.", "en": "Sixth rank first, checks from behind once the pawn reaches e6." }
+      "explanation": { "vi": "Giữ hàng 6 trước; khi tốt lên e6 thì check từ phía sau.", "en": "Sixth rank first, checks from behind once the pawn reaches e6." }
     }
   ]
 }

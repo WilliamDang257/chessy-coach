@@ -4,7 +4,17 @@
   "order": 30,
   "level": 1,
   "title": { "vi": "Opposition", "en": "The opposition" },
-  "intro": { "vi": "Hai vua đứng đối mặt, cách nhau một ô: bên không phải đi đang giữ opposition. Đây là chìa khóa của tàn cuộc vua và tốt chống vua: cùng một thế cờ, đổi lượt đi là đổi kết quả.", "en": "Two kings face each other with one square between them: the side that does not have to move holds the opposition. This is the key to king and pawn versus king: the same position can change result when the turn changes." },
+  "intro": { "vi": "Khi hai vua đứng đối mặt và chỉ cách nhau một ô, bên không phải đi là bên giữ opposition. Đây là chìa khóa của tàn cuộc vua và tốt chống vua: cùng một thế cờ, đổi lượt đi là đổi kết quả.", "en": "Two kings face each other with one square between them: the side that does not have to move holds the opposition. This is the key to king and pawn versus king: the same position can change result when the turn changes." },
+  "overview": {
+    "about": { "vi": "Opposition là cuộc giành đường giữa hai vua. Hai vua không thể đứng sát nhau, nên khi chúng đối mặt, bên phải đi trước sẽ phải nhường lối. Phần lớn tàn cuộc vua và tốt được quyết định bởi điều này.", "en": "Opposition is the fight between two kings for the right of way. Kings cannot stand next to each other, so when they face off, the side to move has to give way. Most king and pawn endings are decided by it." },
+    "white": { "vi": "Đưa vua lên trước tốt và giành opposition để buộc vua Đen nhường đường.", "en": "Bring the king in front of the pawn and take the opposition, forcing the black king aside." },
+    "black": { "vi": "Đứng trước tốt, lùi thẳng khi phải lùi, và luôn sẵn sàng đối mặt với vua Trắng.", "en": "Stay in front of the pawn, retreat straight back when you must, and always be ready to face the white king." },
+    "principles": [
+      { "vi": "Hai vua cách nhau một ô, đến lượt đối phương: bạn giữ opposition.", "en": "Kings one square apart, opponent to move: you have the opposition." },
+      { "vi": "Bên có tốt: vua đi trước tốt, và để dành nước đẩy tốt.", "en": "With the pawn: king in front, and keep pawn moves in reserve." },
+      { "vi": "Bên phòng thủ: lùi thẳng theo cột của tốt, đừng lùi chéo.", "en": "When defending: step straight back on the pawn's file, not diagonally." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -15,12 +25,18 @@
   },
   "sections": [
     {
-      "title": { "vi": "Vì sao đến lượt đi lại là bất lợi", "en": "Why having the move is a drawback" },
-      "body": { "vi": "Ở đây Đen phải đi. Vua Đen buộc nhường đường: sang một bên thì vua Trắng tiến lên bên kia, lùi lại thì vua Trắng tiến thẳng. Nếu đến lượt Trắng, Trắng mới là bên phải nhường và ván cờ hòa.", "en": "Black is to move here and the king has to give way: if it steps to one side, the white king advances on the other; if it steps back, the white king simply follows. With White to move, White would have to give way instead and the game is drawn." },
+      "title": { "vi": "Vì sao đến lượt đi lại bất lợi", "en": "Why having the move is a drawback" },
+      "body": { "vi": "Ở đây Đen phải đi, nên vua Đen buộc phải nhường đường: sang một bên thì vua Trắng tiến lên bên kia, lùi lại thì vua Trắng tiến thẳng. Nếu đến lượt Trắng thì chính Trắng phải nhường, và ván cờ hòa.", "en": "Black is to move here and the king has to give way: if it steps to one side, the white king advances on the other; if it steps back, the white king simply follows. With White to move, White would have to give way instead and the game is drawn." },
       "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1",
       "facts": [
-        { "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1", "result": "loss" },
-        { "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1", "result": "draw" }
+        {
+          "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1",
+          "result": "loss"
+        },
+        {
+          "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1",
+          "result": "draw"
+        }
       ],
       "branches": [
         {
@@ -45,8 +61,8 @@
       "asides": [
         {
           "kind": "story",
-          "title": { "vi": "Bên không phải đi mới là bên lợi", "en": "The side that does not move is better off" },
-          "body": { "vi": "Trong cờ, có lượt đi thường là lợi thế. Opposition là trường hợp đặc biệt của zugzwang: ai phải đi thì người đó thiệt.", "en": "In chess it is usually good to have the move. The opposition is a special case of zugzwang: whoever has to move suffers." },
+          "title": { "vi": "Không phải đi lại là có lợi", "en": "The side that does not move is better off" },
+          "body": { "vi": "Trong cờ, đến lượt mình đi thường là lợi thế. Opposition là một trường hợp zugzwang: ai phải đi thì người đó chịu thiệt.", "en": "In chess it is usually good to have the move. The opposition is a special case of zugzwang: whoever has to move suffers." },
           "sources": [
             {
               "title": "Wikipedia, “Opposition (chess)”",
@@ -64,14 +80,14 @@
       "moves": "Kd5 Ke7 Kc6",
       "notes": {
         "1": { "vi": "Vua chiếm opposition ngay trước tốt.", "en": "The king takes the opposition in front of its pawn." },
-        "3": { "vi": "Đi vòng sang bên kia và tiến lên hàng 6.", "en": "Going around the other side to the sixth rank." }
+        "3": { "vi": "Vua vòng sang bên kia và lên hàng 6.", "en": "Going around the other side to the sixth rank." }
       },
       "branches": [
         {
           "moves": "d5 Kd6 Kd4 Kd7",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Tốt đi trước vua: Trắng hết nước chờ và không vượt lên được.", "en": "The pawn goes ahead of its king: White has no spare tempo left and cannot get past." }
+          "body": { "vi": "Tốt đi trước vua: Trắng hết nước chờ và vua không vượt lên được.", "en": "The pawn goes ahead of its king: White has no spare tempo left and cannot get past." }
         },
         {
           "moves": "Ke5 Ke7",
@@ -83,8 +99,8 @@
       "asides": [
         {
           "kind": "tip",
-          "title": { "vi": "Tốt là nước chờ", "en": "The pawn is your spare move" },
-          "body": { "vi": "Khi hai vua đối mặt và đến lượt bạn, một nước tốt có thể trao lượt lại cho đối phương. Vì vậy đừng tiêu nước tốt khi chưa cần. Nhưng opposition chỉ là phương tiện, mục tiêu vẫn là đưa vua tới ô then chốt.", "en": "When the kings face each other and it is your move, a pawn move can hand the turn back. So do not spend pawn moves before you need them. But the opposition is only a means: the goal is still to reach the key squares." },
+          "title": { "vi": "Để dành nước đẩy tốt", "en": "The pawn is your spare move" },
+          "body": { "vi": "Khi hai vua đối mặt mà đến lượt bạn, một nước đẩy tốt có thể nhường lượt lại cho đối phương. Vì vậy đừng đẩy tốt khi chưa cần. Cũng đừng quên opposition chỉ là phương tiện; mục tiêu vẫn là đưa vua vào key square.", "en": "When the kings face each other and it is your move, a pawn move can hand the turn back. So do not spend pawn moves before you need them. But the opposition is only a means: the goal is still to reach the key squares." },
           "sources": [
             {
               "title": "Wikipedia, “Opposition (chess)”",
@@ -97,7 +113,7 @@
     },
     {
       "title": { "vi": "Bên phòng thủ: lùi thẳng", "en": "Defending: step straight back" },
-      "body": { "vi": "Khi tốt đã đi trước vua, bên phòng thủ thường hòa được. Hãy đứng ngay trước tốt. Khi phải lùi, lùi thẳng theo cột của tốt, để vua kia tiến lên thì bạn giành lại opposition. Ở thế này Kd8 là nước duy nhất giữ hòa.", "en": "When the pawn is ahead of its king, the defender can usually hold. Stay right in front of the pawn. When you must retreat, go straight back along the pawn's file, so that you can retake the opposition when the other king advances. Here Kd8 is the only move that draws." },
+      "body": { "vi": "Khi tốt đã vượt lên trước vua của nó, bên phòng thủ thường giữ được hòa. Hãy đứng ngay trước tốt. Khi phải lùi thì lùi thẳng theo cột của tốt, để khi vua kia tiến lên, bạn giành lại opposition. Ở thế này, Kd8 là nước duy nhất giữ hòa.", "en": "When the pawn is ahead of its king, the defender can usually hold. Stay right in front of the pawn. When you must retreat, go straight back along the pawn's file, so that you can retake the opposition when the other king advances. Here Kd8 is the only move that draws." },
       "fen": "8/3k4/3P4/3K4/8/8/8/8 b - - 0 1",
       "moves": "Kd8 Ke6 Ke8 d7+ Kd8 Kd6",
       "orientation": "black",
@@ -106,20 +122,20 @@
         "3": { "vi": "Đối mặt với vua Trắng.", "en": "Facing the white king." },
         "4": { "vi": "Trắng thử lần cuối.", "en": "White's last try." },
         "5": { "vi": "Vua chặn trước tốt.", "en": "The king blocks the pawn." },
-        "6": { "vi": "Stalemate. Nếu rời tốt thì mất tốt. Hòa.", "en": "Stalemate. Leaving the pawn would lose it. A draw." }
+        "6": { "vi": "Stalemate. Còn nếu vua Trắng rời đi thì mất tốt. Đằng nào cũng hòa.", "en": "Stalemate. Leaving the pawn would lose it. A draw." }
       },
       "branches": [
         {
           "moves": "Ke8 Ke6 Kd8 d7 Kc7 Ke7",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Lùi chéo thì vua Trắng đối mặt ngay. Rồi tốt lên d7 mà không kèm check, và Đen hết nước chờ. Quy tắc dễ nhớ: tốt lên hàng 7 kèm check là hòa, không kèm check là thắng.", "en": "After a diagonal step White faces the king at once. Then the pawn reaches d7 without check and Black has no waiting move. Easy to remember: reaching the seventh with check is a draw, without check a win." }
+          "body": { "vi": "Lùi chéo thì vua Trắng đối mặt ngay. Sau đó tốt lên d7 mà không check, và Đen hết nước chờ. Cách nhớ: tốt lên hàng 7 có check thì hòa, không check thì thắng.", "en": "After a diagonal step White faces the king at once. Then the pawn reaches d7 without check and Black has no waiting move. Easy to remember: reaching the seventh with check is a draw, without check a win." }
         },
         {
           "moves": "Kc8 Kc6",
           "also": [],
           "result": "loss",
-          "body": { "vi": "Bên kia cũng y như vậy.", "en": "The same on the other side." }
+          "body": { "vi": "Lùi sang bên kia cũng vậy.", "en": "The same on the other side." }
         }
       ]
     }
@@ -202,12 +218,12 @@
       "goal": "win",
       "finish": "promotion",
       "max_moves": 25,
-      "explanation": { "vi": "Vua đi trước để giành opposition, tốt chỉ đẩy khi cần nhường lượt hoặc khi vua đã mở được đường.", "en": "The king leads to win the opposition. Push the pawn only to pass the move or once the king has cleared the way." }
+      "explanation": { "vi": "Vua đi trước để giành opposition; chỉ đẩy tốt khi cần nhường lượt hoặc khi vua đã mở xong đường.", "en": "The king leads to win the opposition. Push the pawn only to pass the move or once the king has cleared the way." }
     },
     {
       "id": "hold-it",
       "type": "playout",
-      "prompt": { "vi": "Bạn cầm Đen. Giữ hòa trước tốt d.", "en": "You play Black. Hold the draw against the d-pawn." },
+      "prompt": { "vi": "Bạn cầm Đen, phòng thủ trước tốt d. Hãy giữ hòa.", "en": "You play Black. Hold the draw against the d-pawn." },
       "hint": { "vi": "Khi phải lùi, lùi thẳng theo cột của tốt.", "en": "When you have to retreat, go straight back along the pawn's file." },
       "fen": "8/8/3k4/8/3PK3/8/8/8 b - - 0 1",
       "goal": "draw",
@@ -223,7 +239,7 @@
         "d6d7",
         "e6d6"
       ],
-      "explanation": { "vi": "Luôn sẵn sàng đối mặt với vua Trắng. Lùi thẳng rồi giành lại opposition thì cuối cùng Trắng phải bỏ tốt hoặc để stalemate.", "en": "Always be ready to face the white king. By stepping straight back and retaking the opposition, you leave White to give up the pawn or allow stalemate." }
+      "explanation": { "vi": "Luôn sẵn sàng đối mặt với vua Trắng. Cứ lùi thẳng rồi giành lại opposition, cuối cùng Trắng phải bỏ tốt hoặc chấp nhận stalemate.", "en": "Always be ready to face the white king. By stepping straight back and retaking the opposition, you leave White to give up the pawn or allow stalemate." }
     }
   ]
 }

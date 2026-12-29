@@ -4,7 +4,17 @@
   "order": 20,
   "level": 1,
   "title": { "vi": "Key squares", "en": "Key squares" },
-  "intro": { "vi": "Mỗi tốt có vài ô đặc biệt: vua bạn vào được một ô trong số đó thì tốt sẽ phong cấp, dù đến lượt ai đi. Biết các ô này, bạn biết phải đưa vua đi đâu.", "en": "Every pawn has a few special squares: once your king gets to one of them, the pawn will promote no matter whose move it is. Know these squares and you know where your king has to go." },
+  "intro": { "vi": "Mỗi tốt có vài ô then chốt gọi là key squares: vua bạn vào được một trong các ô đó thì tốt sẽ phong cấp, bất kể đến lượt ai. Biết các ô này, bạn sẽ biết nên đưa vua đi đâu.", "en": "Every pawn has a few special squares: once your king gets to one of them, the pawn will promote no matter whose move it is. Know these squares and you know where your king has to go." },
+  "overview": {
+    "about": { "vi": "Trong tàn cuộc vua và tốt chống vua, kết quả phụ thuộc vào việc vua bên mạnh có vào được key square của tốt hay không. Nhớ được các ô này, bạn biết ngay thắng hay hòa trước khi quyết định đổi hết quân.", "en": "In king and pawn against king, the result depends on whether the stronger side's king can reach one of the pawn's key squares. Knowing them tells you win or draw at once, before you decide to trade everything off." },
+    "white": { "vi": "Đưa vua vào key square trước, chỉ đẩy tốt khi cần.", "en": "Get the king to a key square first, and push the pawn only when needed." },
+    "black": { "vi": "Đứng ở chỗ kịp chặn mọi key square, thường là nhờ giành opposition.", "en": "Stand where every key square can be covered in time, usually by taking the opposition." },
+    "principles": [
+      { "vi": "Tốt ở hàng 2 đến 4: ba ô nằm trước tốt hai hàng. Từ hàng 5: thêm ba ô ngay trước mặt.", "en": "Pawn on ranks 2 to 4: three squares two ranks ahead. From the fifth rank: also the three right in front." },
+      { "vi": "Vua đi trước, tốt theo sau.", "en": "King first, pawn after." },
+      { "vi": "Tiếp cận key square từ phía xa vua đối phương.", "en": "Approach the key squares from the side away from the enemy king." }
+    ]
+  },
   "sources": [
     "Lichess Tablebase (Syzygy)"
   ],
@@ -16,17 +26,23 @@
   "sections": [
     {
       "title": { "vi": "Tốt chưa qua giữa bàn: ba ô, cách hai hàng", "en": "Pawn on its own half: three squares, two ranks ahead" },
-      "body": { "vi": "Với tốt ở hàng 2, 3 hoặc 4 (trừ cột a và h), key squares là ba ô nằm trước tốt hai hàng. Tốt d2 có key squares c4, d4, e4. Vua Trắng đang ở c4, nên Trắng thắng dù bên nào đi trước.", "en": "For a pawn on the 2nd, 3rd or 4th rank (except on the a- and h-files), the key squares are the three squares two ranks in front of it. A d2-pawn has c4, d4 and e4. The white king is on c4, so White wins no matter who moves first." },
+      "body": { "vi": "Với tốt ở hàng 2, 3 hoặc 4 (trừ cột a và h), key squares là ba ô phía trước, cách tốt hai hàng. Tốt d2 có key squares là c4, d4, e4. Vua Trắng đang ở c4, nên Trắng thắng dù bên nào đi trước.", "en": "For a pawn on the 2nd, 3rd or 4th rank (except on the a- and h-files), the key squares are the three squares two ranks in front of it. A d2-pawn has c4, d4 and e4. The white king is on c4, so White wins no matter who moves first." },
       "fen": "8/8/3k4/8/2K5/8/3P4/8 w - - 0 1",
       "moves": "Kd4 Kc6 Ke5 Kd7 Kd5 Ke7 Kc6",
       "notes": {
-        "1": { "vi": "Chuyển sang một key square khác và giành luôn opposition. Đây là nước duy nhất còn thắng.", "en": "It shifts to another key square and takes the opposition. This is the only move that still wins." },
-        "3": { "vi": "Đen nhường bên nào, vua Trắng lên bên kia.", "en": "Whichever side Black gives way, the white king advances on the other." },
-        "7": { "vi": "Vua Trắng đã qua mặt vua Đen. Giờ mới tới lượt tốt.", "en": "The white king has got past its rival. Only now is it the pawn's turn." }
+        "1": { "vi": "Chuyển sang một key square khác và giành luôn opposition. Đây là nước thắng duy nhất.", "en": "It shifts to another key square and takes the opposition. This is the only move that still wins." },
+        "3": { "vi": "Vua Đen tránh sang một bên thì vua Trắng tiến lên bên kia.", "en": "Whichever side Black gives way, the white king advances on the other." },
+        "7": { "vi": "Vua Trắng đã vượt qua vua Đen. Giờ mới tới lượt tốt.", "en": "The white king has got past its rival. Only now is it the pawn's turn." }
       },
       "facts": [
-        { "fen": "8/8/3k4/8/2K5/8/3P4/8 w - - 0 1", "result": "win" },
-        { "fen": "8/8/3k4/8/2K5/8/3P4/8 b - - 0 1", "result": "loss" }
+        {
+          "fen": "8/8/3k4/8/2K5/8/3P4/8 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "8/8/3k4/8/2K5/8/3P4/8 b - - 0 1",
+          "result": "loss"
+        }
       ],
       "branches": [
         {
@@ -35,7 +51,7 @@
             "d3"
           ],
           "result": "draw",
-          "body": { "vi": "Đẩy tốt là dời luôn key squares: tốt d4 cần c6, d6, e6. Vua Trắng ở c4 bỗng không còn đứng trên ô nào cả.", "en": "Pushing the pawn moves the key squares too: a d4-pawn needs c6, d6 or e6. Suddenly the king on c4 is not on any of them." }
+          "body": { "vi": "Đẩy tốt thì key squares cũng dời theo: tốt d4 cần c6, d6, e6. Vua Trắng ở c4 không còn đứng trên key square nào nữa.", "en": "Pushing the pawn moves the key squares too: a d4-pawn needs c6, d6 or e6. Suddenly the king on c4 is not on any of them." }
         },
         {
           "moves": "Kb5 Kd5",
@@ -46,7 +62,7 @@
             "Kd3"
           ],
           "result": "draw",
-          "body": { "vi": "Rời khỏi key square mà không sang ô khác thì mất thế thắng.", "en": "Leaving a key square without reaching another one lets the win slip." }
+          "body": { "vi": "Rời key square mà không sang được key square khác là mất thế thắng.", "en": "Leaving a key square without reaching another one lets the win slip." }
         }
       ]
     },
@@ -57,24 +73,30 @@
       "moves": "Ke6 Kd8 Kf7 Kd7 e6+",
       "notes": {
         "1": { "vi": "Vua đứng trước tốt.", "en": "The king stands in front of its pawn." },
-        "3": { "vi": "f7 cũng là key square. Từ đây vua canh hết đường tới e8.", "en": "f7 is a key square as well. From here the king covers the whole path to e8." }
+        "3": { "vi": "f7 cũng là key square. Từ đây vua kiểm soát hết đường tới e8.", "en": "f7 is a key square as well. From here the king covers the whole path to e8." }
       },
       "facts": [
-        { "fen": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1", "result": "win" },
-        { "fen": "4k3/8/3K4/4P3/8/8/8/8 b - - 0 1", "result": "loss" }
+        {
+          "fen": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+          "result": "win"
+        },
+        {
+          "fen": "4k3/8/3K4/4P3/8/8/8/8 b - - 0 1",
+          "result": "loss"
+        }
       ],
       "branches": [
         {
           "moves": "e6 Kd8",
           "also": [],
           "result": "draw",
-          "body": { "vi": "Đẩy tốt sớm để vua Đen về chặn. Vua đi trước, tốt theo sau.", "en": "Pushing too soon lets the black king settle in front. King first, pawn second." }
+          "body": { "vi": "Đẩy tốt sớm là để vua Đen kịp về chặn. Vua đi trước, tốt theo sau.", "en": "Pushing too soon lets the black king settle in front. King first, pawn second." }
         }
       ]
     },
     {
       "title": { "vi": "Chọn đường tới key square", "en": "Choosing the route" },
-      "body": { "vi": "Vua Trắng cần tới một trong ba ô b4, c4, d4. Vua Đen ở e6 canh phía d4. Vậy hãy đi vòng phía xa vua Đen, tức là qua b2, b3.", "en": "The white king needs b4, c4 or d4. The black king on e6 covers the d4 side. So take the route on the side away from it, via b2 and b3." },
+      "body": { "vi": "Vua Trắng cần tới một trong ba ô b4, c4, d4. Vua Đen ở e6 đang canh phía d4, vì vậy hãy đi vòng phía xa vua Đen, qua b2 rồi b3.", "en": "The white king needs b4, c4 or d4. The black king on e6 covers the d4 side. So take the route on the side away from it, via b2 and b3." },
       "fen": "8/8/4k3/8/8/8/2P5/1K6 w - - 0 1",
       "moves": "Kb2 Kd5 Kb3 Kc5 Kc3",
       "notes": {
@@ -88,7 +110,7 @@
             "Ka1"
           ],
           "result": "draw",
-          "body": { "vi": "Đi thẳng vào giữa là đi về phía vua Đen. Đen tới trước và giữ cả ba ô.", "en": "Heading for the middle means walking towards the black king. Black gets there first and guards all three squares." }
+          "body": { "vi": "Đi thẳng ra giữa là đi về phía vua Đen. Đen tới trước và giữ được cả ba ô.", "en": "Heading for the middle means walking towards the black king. Black gets there first and guards all three squares." }
         },
         {
           "moves": "c4 Kd6",
@@ -96,18 +118,18 @@
             "c3"
           ],
           "result": "draw",
-          "body": { "vi": "Tốt lên c4 thì key squares nhảy lên b6, c6, d6, quá xa vua Trắng.", "en": "With the pawn on c4 the key squares jump to b6, c6 and d6, too far for the white king." }
+          "body": { "vi": "Tốt lên c4 thì key squares thành b6, c6, d6, quá xa vua Trắng.", "en": "With the pawn on c4 the key squares jump to b6, c6 and d6, too far for the white king." }
         }
       ]
     },
     {
-      "title": { "vi": "Bên phòng thủ cũng dùng key squares", "en": "The defender uses them too" },
-      "body": { "vi": "Tốt b4 có key squares a6, b6, c6. Đen phải ngăn vua Trắng vào cả ba ô. Chỉ có một nước làm được.", "en": "A b4-pawn has a6, b6 and c6. Black must keep the white king out of all three, and only one move does it." },
+      "title": { "vi": "Bên phòng thủ cũng cần biết key squares", "en": "The defender uses them too" },
+      "body": { "vi": "Tốt b4 có key squares là a6, b6, c6. Đen phải ngăn vua Trắng vào cả ba ô, và chỉ có một nước làm được.", "en": "A b4-pawn has a6, b6 and c6. Black must keep the white king out of all three, and only one move does it." },
       "fen": "2k5/8/8/8/1PK5/8/8/8 b - - 0 1",
       "moves": "Kb8 Kc5 Kc7 b5 Kb7",
       "notes": {
-        "1": { "vi": "Lùi lại để chờ. Trắng đi đâu, Đen đối mặt ở đó.", "en": "Step back and wait. Wherever White goes, Black faces it." },
-        "3": { "vi": "Vừa kịp giành opposition trước c6 và b6.", "en": "Just in time to take the opposition and cover b6 and c6." }
+        "1": { "vi": "Lùi lại chờ. Vua Trắng sang bên nào, vua Đen đối mặt ở bên đó.", "en": "Step back and wait. Wherever White goes, Black faces it." },
+        "3": { "vi": "Vừa kịp giành opposition, chặn đường vào b6 và c6.", "en": "Just in time to take the opposition and cover b6 and c6." }
       },
       "orientation": "black",
       "branches": [
@@ -119,14 +141,14 @@
             "Kd8"
           ],
           "result": "loss",
-          "body": { "vi": "Trông tự nhiên nhưng Trắng giành opposition bằng Kb5, rồi vào a6 hoặc c6.", "en": "It looks natural, but White takes the opposition with Kb5 and then gets to a6 or c6." }
+          "body": { "vi": "Nước này trông tự nhiên, nhưng Trắng giành opposition bằng Kb5 rồi vào a6 hoặc c6.", "en": "It looks natural, but White takes the opposition with Kb5 and then gets to a6 or c6." }
         }
       ],
       "asides": [
         {
           "kind": "story",
           "title": { "vi": "Fischer lùi một nước để hòa", "en": "Fischer steps back to draw" },
-          "body": { "vi": "Đây là thế cờ trong ván Gligorić–Fischer năm 1959. Fischer cầm Đen đi 57...Kb8, và ván cờ hòa. Lùi xa tốt lại chính là nước duy nhất ngăn vua Trắng tới key square.", "en": "This is from Gligorić–Fischer, 1959. Fischer, with Black, played 57...Kb8 and drew. Stepping away from the pawn was the only way to keep the white king off a key square." },
+          "body": { "vi": "Đây là thế cờ trong ván Gligorić–Fischer năm 1959. Fischer cầm Đen đi 57...Kb8 và ván cờ hòa. Lùi ra xa tốt lại chính là nước duy nhất ngăn vua Trắng vào key square.", "en": "This is from Gligorić–Fischer, 1959. Fischer, with Black, played 57...Kb8 and drew. Stepping away from the pawn was the only way to keep the white king off a key square." },
           "sources": [
             {
               "title": "Wikipedia, “Key square”",
@@ -166,13 +188,25 @@
       "claim": {
         "kind": "facts",
         "facts": [
-          { "fen": "8/4k3/8/3K4/8/4P3/8/8 w - - 0 1", "result": "win" },
-          { "fen": "8/4k3/8/3K4/8/4P3/8/8 b - - 0 1", "result": "loss" },
-          { "fen": "8/4k3/8/8/4K3/4P3/8/8 b - - 0 1", "result": "draw" },
-          { "fen": "8/4k3/8/8/3K4/4P3/8/8 b - - 0 1", "result": "draw" }
+          {
+            "fen": "8/4k3/8/3K4/8/4P3/8/8 w - - 0 1",
+            "result": "win"
+          },
+          {
+            "fen": "8/4k3/8/3K4/8/4P3/8/8 b - - 0 1",
+            "result": "loss"
+          },
+          {
+            "fen": "8/4k3/8/8/4K3/4P3/8/8 b - - 0 1",
+            "result": "draw"
+          },
+          {
+            "fen": "8/4k3/8/8/3K4/4P3/8/8 b - - 0 1",
+            "result": "draw"
+          }
         ]
       },
-      "explanation": { "vi": "Tốt e3 có key squares d5, e5, f5. Ở d4 hay e4, kết quả còn tùy lượt đi.", "en": "An e3-pawn has d5, e5 and f5. On d4 or e4 the result depends on whose move it is." }
+      "explanation": { "vi": "Tốt e3 có key squares là d5, e5, f5. Vua ở d4 hay e4 thì kết quả còn tùy đến lượt ai.", "en": "An e3-pawn has d5, e5 and f5. On d4 or e4 the result depends on whose move it is." }
     },
     {
       "id": "stay-on-key",
@@ -189,7 +223,7 @@
     {
       "id": "start",
       "type": "move",
-      "prompt": { "vi": "Vua hai bên đều ở nhà. Trắng đi và thắng.", "en": "Both kings are at home. White to move and win." },
+      "prompt": { "vi": "Hai vua đều còn ở vị trí ban đầu. Trắng đi và thắng.", "en": "Both kings are at home. White to move and win." },
       "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
       "accept": [
         "Kd2",
@@ -200,13 +234,13 @@
     {
       "id": "far-side",
       "type": "move",
-      "prompt": { "vi": "Trắng đi và thắng. Chọn đường nào?", "en": "White to move and win. Which route?" },
+      "prompt": { "vi": "Trắng đi và thắng. Nên đi đường nào?", "en": "White to move and win. Which route?" },
       "fen": "8/8/4k3/8/8/8/2P5/1K6 w - - 0 1",
       "accept": [
         "Kb2",
         "Ka2"
       ],
-      "explanation": { "vi": "Đi phía xa vua Đen để vào b4 hoặc c4.", "en": "Go around the side away from the black king to reach b4 or c4." }
+      "explanation": { "vi": "Đi vòng phía xa vua Đen để vào b4 hoặc c4.", "en": "Go around the side away from the black king to reach b4 or c4." }
     },
     {
       "id": "gligoric-fischer",
