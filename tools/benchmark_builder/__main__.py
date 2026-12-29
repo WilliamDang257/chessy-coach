@@ -31,6 +31,11 @@ DEFAULT_WORK = APP_ROOT / ".devdata" / "benchmark_work.sqlite"
 DEFAULT_OUT = APP_ROOT / "assets" / "benchmarks.sqlite"
 
 
+def elo_range(text: str) -> tuple[int, int]:
+    low, _, high = text.partition("-")
+    return int(low), int(high)
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)
 
@@ -58,6 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--source", required=True, help="URL hoặc file .pgn.zst / .pgn")
     sp.add_argument("--time-classes", default="blitz,rapid,classical")
     sp.add_argument("--max-games", type=int, default=20_000_000, help="dừng sau khi xem chừng này ván")
+    sp.add_argument("--per-band", type=int, default=None, help="số ván mỗi dải (mặc định: games_per_band)")
+    sp.add_argument("--elo", type=elo_range, default=None, help="chỉ lấy các dải trong khoảng, vd. 1800-2100")
     ap = sub.add_parser("analyse", help="phân tích ván mẫu (chạy tiếp từ chỗ dừng)")
     cpus = os.cpu_count() or 4
     ap.add_argument(
@@ -68,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--time-classes", default=None, help="vd. rapid hoặc rapid,classical (mặc định: tất cả)")
     ap.add_argument("--per-band", type=int, default=None, help="tối đa chừng này ván đã xong mỗi dải")
     ap.add_argument("--high-first", action="store_true", help="làm hết dải Elo cao trước rồi mới xuống thấp")
+    ap.add_argument(
+        "--elo-first", type=elo_range, default=None, help="làm khoảng Elo này trước rồi lan ra, vd. 1800-2100"
+    )
     pp = sub.add_parser("profiles", help="thu thập ván cho hồ sơ khai cuộc, rồi chấm biến chính")
     pp.add_argument("--source", default=None, help="URL hoặc file .pgn.zst / .pgn (bỏ trống: chỉ chấm)")
     pp.add_argument("--time-classes", default="rapid,classical")
@@ -89,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
             time_classes=args.time_classes.split(","),
             max_games=args.max_games,
             log=log,
+            per_band=args.per_band,
+            elo=args.elo,
         )
         log(f"Đã lấy thêm {added} ván mẫu.")
     elif args.cmd == "analyse":
@@ -116,6 +128,7 @@ def main(argv: list[str] | None = None) -> int:
                     per_band=args.per_band,
                     on_progress=progress,
                     high_first=args.high_first,
+                    elo_first=args.elo_first,
                 )
             )
             state = "finished"

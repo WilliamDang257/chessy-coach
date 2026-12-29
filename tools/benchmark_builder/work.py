@@ -96,9 +96,15 @@ def source_label(source: str) -> str:
 
 
 def quotas(
-    conn: sqlite3.Connection, cfg: AppConfig, time_classes: Iterable[str]
+    conn: sqlite3.Connection,
+    cfg: AppConfig,
+    time_classes: Iterable[str],
+    per_band: int | None = None,
+    elo: tuple[int, int] | None = None,
 ) -> dict[tuple[str, str], int]:
-    """Số ván còn thiếu cho mỗi (dải, thể thức); bỏ dải dưới ``time_class_band_min`` của thể thức."""
+    """Số ván còn thiếu cho mỗi (dải, thể thức); bỏ dải dưới ``time_class_band_min`` của thể thức.
+
+    ``per_band`` thay ``games_per_band``; ``elo`` = [thấp, cao) chỉ lấy các dải nằm trong khoảng đó."""
     b = cfg.benchmark
     have = {
         (r["band"], r["time_class"]): r["n"]
@@ -107,10 +113,10 @@ def quotas(
     out = {}
     for low in range(b.band_min, b.band_max, b.band_width):
         for tc in time_classes:
-            if low < band_min_for(tc, cfg):
+            if low < band_min_for(tc, cfg) or (elo and not elo[0] <= low < elo[1]):
                 continue
             key = (f"{low}-{low + b.band_width}", tc)
-            out[key] = max(0, b.games_per_band - have.get(key, 0))
+            out[key] = max(0, (per_band or b.games_per_band) - have.get(key, 0))
     return out
 
 
@@ -123,9 +129,11 @@ def sample(
     max_games: int,
     log: Log,
     games: Iterable[str] | None = None,
+    per_band: int | None = None,
+    elo: tuple[int, int] | None = None,
 ) -> int:
     """Đọc kho ván tới khi đủ mẫu mọi dải hoặc đã xem ``max_games`` ván; trả số ván mới lấy."""
-    need = quotas(conn, cfg, time_classes)
+    need = quotas(conn, cfg, time_classes, per_band, elo)
     label = source_label(source)
     stream = games if games is not None else iter_games(text_chunks(source, cfg.sync.user_agent))
     seen = added = 0
@@ -209,12 +217,14 @@ async def analyse_samples(
     per_band: int | None = None,
     on_progress: Callable[[int, int], None] | None = None,
     high_first: bool = False,
+    elo_first: tuple[int, int] | None = None,
 ) -> int:
     """Phân tích ván ``pending``, xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối.
 
     ``time_classes`` chỉ lấy các thể loại này; ``per_band`` dừng một dải khi số ván đã xong
     cộng ván sắp phân tích đạt mức đó (để chạy bản nhỏ trước, bổ sung sau). ``high_first``: làm hết
-    dải Elo cao trước rồi mới xuống dải thấp (trong một dải vẫn xen kẽ các thể thức).
+    dải Elo cao trước rồi mới xuống dải thấp (trong một dải vẫn xen kẽ các thể thức). ``elo_first`` =
+    [thấp, cao): làm các dải trong khoảng này trước (xen kẽ), rồi tới các dải gần khoảng này nhất.
     """
     where = ["status = 'pending'"]
     params: list[Any] = []
@@ -232,7 +242,12 @@ async def analyse_samples(
         sql += " WHERE k + done <= ?"
         params.append(per_band)
     band_low = "CAST(substr(band, 1, instr(band, '-') - 1) AS INTEGER)"
-    sql += f" ORDER BY {band_low} DESC, k, id" if high_first else " ORDER BY k, id"
+    if elo_first:
+        low, high = elo_first
+        sql += f" ORDER BY MAX(0, ? - {band_low}, {band_low} + ? - ?), k, id"
+        params.extend([low, cfg.benchmark.band_width, high])
+    else:
+        sql += f" ORDER BY {band_low} DESC, k, id" if high_first else " ORDER BY k, id"
     if limit:
         sql += " LIMIT ?"
         params.append(limit)

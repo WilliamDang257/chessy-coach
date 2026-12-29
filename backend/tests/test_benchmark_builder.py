@@ -170,6 +170,27 @@ async def test_analyse_high_first(tmp_path: Path) -> None:
     assert [r["band"] for r in done] == ["2100-2200"]
 
 
+async def test_elo_range_samples_extra_and_goes_first(tmp_path: Path) -> None:
+    conn = open_work(tmp_path / "work.sqlite")
+    games = [lichess_game("https://lichess.org/far", white=900, black=950),
+             lichess_game("https://lichess.org/near", white=1710, black=1750),
+             lichess_game("https://lichess.org/in", white=1810, black=1850)]  # fmt: skip
+    sample(conn, CFG, source="x.pgn", time_classes=["rapid"], max_games=10, log=print, games=games)
+    need = quotas(conn, CFG, ["rapid"], per_band=400, elo=(1800, 2100))
+    assert need == {("1800-1900", "rapid"): 399, ("1900-2000", "rapid"): 400, ("2000-2100", "rapid"): 400}
+    order = []
+    for _ in games:
+        await analyse_samples(conn, CFG, workers=1, threads=1, limit=1, log=print,
+                              engine_factory=FakeEngine, elo_first=(1800, 2100))  # fmt: skip
+        order.append(conn.execute("SELECT group_concat(band) AS b FROM samples WHERE status='done'"
+                                  " ORDER BY id").fetchone()["b"].count("-"))  # fmt: skip
+        if len(order) == 1:
+            assert conn.execute("SELECT band FROM samples WHERE status='done'").fetchone()[0] == "1800-1900"
+        if len(order) == 2:
+            assert conn.execute("SELECT band FROM samples WHERE status='pending'").fetchone()[0] == "900-1000"
+    assert order == [1, 2, 3]
+
+
 class HangingOnceEngine(FakeEngine):
     """Treo (TimeoutError) ở ván đầu tiên, sau đó chạy bình thường."""
 
