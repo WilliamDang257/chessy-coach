@@ -176,3 +176,34 @@ async def test_get_progress_trends_ratings_and_forecast(
     conn.execute("DELETE FROM rating_history")
     assert call(client, "get_progress", {"goal_id": goal_id})["forecast"]["insufficient_data"]["have"] == 0
     assert json.loads(json.dumps(out))  # JSON được
+
+
+async def test_review_backlog_leaves_room_for_puzzles(
+    client: TestClient,  # noqa: F811
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(goals_service, "BENCHMARKS_PATH", tmp_path / "none.sqlite")
+    conn = ctx_of(client).conn
+    await add_analysed_game(conn)
+    goal_id = make_goal(client)
+    conn.executemany(
+        "INSERT INTO review_cards (fen, answer_moves, kind, source, due, reps, created_at)"
+        " VALUES (?, '[\"e2e4\"]', 'mistake', 'app', ?, ?, ?)",
+        [(chess.STARTING_FEN, utcnow(), int(i < 400), utcnow()) for i in range(900)],
+    )
+    plan = client.get("/api/improve").json()["plan"]
+    b = plan["budget"]
+    assert b["review_cards_due"] == 400 + 7 * CFG.review.new_per_day  # thẻ mới tính theo hạn mức ngày
+    assert b["puzzle_minutes"] == 300 * CFG.plan.min_puzzle_share
+    assert b["review_minutes"] + b["puzzle_minutes"] == 300
+    assert sum(f["suggested_count"] for f in plan["focus"]) > 0
+
+    # Kế hoạch 0 bài do bản cũ lưu được đề xuất lại; kế hoạch người dùng tự đặt thì giữ.
+    conn.execute("UPDATE plan_focus SET suggested_count = 0")
+    again = client.get(f"/api/goals/{goal_id}/plan").json()["plan"]
+    assert again["plan_id"] == plan["plan_id"] and sum(f["suggested_count"] for f in again["focus"]) > 0
+    conn.execute("UPDATE plan_focus SET suggested_count = 0")
+    conn.execute("UPDATE plans SET author = 'app'")
+    kept = client.get(f"/api/goals/{goal_id}/plan").json()["plan"]
+    assert sum(f["suggested_count"] for f in kept["focus"]) == 0

@@ -70,6 +70,15 @@ describe('GoalsPage', () => {
     expect(screen.getByText('at level')).toBeInTheDocument()
     expect(screen.getByText('90%')).toBeInTheDocument()
   })
+
+  it('says when a metric has too few samples instead of showing a gap', async () => {
+    vi.spyOn(api, 'goals').mockResolvedValue([GOAL])
+    const metric = { ...GAP.metrics[0], metric: 'missed_tactic_rate', gap: undefined, priority: undefined,
+      insufficient_samples: { have: 1, need: 10 } }
+    vi.spyOn(api, 'goalGap').mockResolvedValue({ ...GAP, metrics: [metric], top_weaknesses: [] })
+    render(<GoalsPage />)
+    expect(await screen.findByText('not enough data (1/10 chances)')).toBeInTheDocument()
+  })
 })
 
 describe('formatMetric', () => {

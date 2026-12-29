@@ -390,12 +390,40 @@ def metrics_from_totals(t: list[float]) -> dict[MetricKey, float]:
     return {k: v for k, v in out.items() if v is not None}
 
 
-def window_metrics(games: list[GameStats]) -> dict[MetricKey, float]:
-    """Chỉ số của một cửa sổ ván. Chỉ số không tính được (mẫu số 0) thì không có trong kết quả."""
+def metric_samples(games: list[GameStats]) -> dict[MetricKey, int]:
+    """Số mẫu (mẫu số) của từng chỉ số trong cửa sổ: ván, nước đi hoặc cơ hội tactic tùy chỉ số."""
+    t = _totals(games)
+
+    def tot(field: str, phases: tuple[str, ...]) -> int:
+        return int(sum(t[_INDEX[(field, p)]] for p in phases))
+
+    def g(field: str) -> int:
+        return int(t[_INDEX[(field, "")]])
+
+    out: dict[MetricKey, int] = {}
+    for phase in (*PHASES, "all"):
+        ps: tuple[str, ...] = PHASES if phase == "all" else (phase,)
+        out[("blunders_per_game", phase)] = g("games") if phase == "all" else tot("reached", ps)
+        out[("avg_wp_drop", phase)] = tot("moves", ps)
+        out[("missed_tactic_rate", phase)] = tot("tactic_chances", ps)
+    out[("theory_depth", "all")] = g("theory_n")
+    out[("wp_end_of_opening", "all")] = g("end_wp_n")
+    out[("conversion_rate", "all")] = g("adv")
+    out[("timeout_loss_rate", "all")] = g("games")
+    out[("low_time_blunder_rate", "all")] = g("low_time_moves")
+    return out
+
+
+def _totals(games: list[GameStats]) -> list[float]:
     totals = [0.0] * len(_INDEX)
     for gs in games:
         totals = [a + b for a, b in zip(totals, game_vector(gs), strict=True)]
-    return metrics_from_totals(totals)
+    return totals
+
+
+def window_metrics(games: list[GameStats]) -> dict[MetricKey, float]:
+    """Chỉ số của một cửa sổ ván. Chỉ số không tính được (mẫu số 0) thì không có trong kết quả."""
+    return metrics_from_totals(_totals(games))
 
 
 def bootstrap(
@@ -404,7 +432,7 @@ def bootstrap(
     """Phân phối chỉ số trên các cửa sổ ``size`` ván lấy lại có hoàn lại từ ``games``.
 
     Người dùng: ``size = len(games)``, phân vị 10/90 = khoảng tin cậy 80%. Bảng mức chuẩn: ``size`` =
-    cửa sổ chỉ số (30 ván), phân vị 25/50/75, để phân phối cùng thang với chỉ số của người dùng.
+    cửa sổ chỉ số (``metrics.window_games``), phân vị 25/50/75, để cùng thang với chỉ số người dùng.
     """
     import random
 

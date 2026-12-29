@@ -209,7 +209,12 @@ def test_question_runs_tools_and_answers(llm: tuple[TestClient, int, FakeLLM], p
     c, game_id, fake = llm
     c.put("/api/chat/settings", json={"provider": provider})
     fake.script = [
-        {"calls": [("list_mistakes", {"game_id": game_id}), ("verify_line", {"moves": ["e4"]})]},
+        {
+            "calls": [
+                ("list_mistakes", {"game_id": game_id}),
+                ("compare_openings", {"openings": ["B12", "C50"]}),
+            ]
+        },
         {"text": "Bạn thua vì 3...Nf6, cho phép 4.Qxf7#."},
         {"text": "Không có gì."},
     ]
@@ -217,7 +222,7 @@ def test_question_runs_tools_and_answers(llm: tuple[TestClient, int, FakeLLM], p
     kinds = [e["type"] for e in events]
     assert kinds == ["started", "thinking", "tool", "tool", "thinking", "checking", "done"], events
     done = events[-1]
-    assert done["verified"] and done["tools"] == ["list_mistakes", "verify_line"]
+    assert done["verified"] and done["tools"] == ["list_mistakes", "compare_openings"]
 
     first, second = fake.requests
     assert "[Ngữ cảnh]" in json.dumps(first, ensure_ascii=False) and "coach_prefs" in json.dumps(first)

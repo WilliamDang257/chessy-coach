@@ -50,13 +50,31 @@ def goal_view(conn: sqlite3.Connection, cfg: AppConfig, row: sqlite3.Row) -> dic
     }
 
 
-def benchmarks_path() -> Path:
-    """Bảng xuất vào thư mục dữ liệu (mới nhất) nếu có, không thì bảng đóng gói."""
-    return live_benchmarks_path() or BENCHMARKS_PATH
+def _window_of(path: Path) -> str | None:
+    try:
+        db = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+        try:
+            row = db.execute("SELECT value FROM meta WHERE key = 'window_games'").fetchone()
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return None
+    return str(row[0]) if row else None
+
+
+def benchmarks_path(cfg: AppConfig) -> Path:
+    """Bảng xuất vào thư mục dữ liệu (mới nhất) nếu có, không thì bảng đóng gói. Bảng xuất còn sót từ bản app
+    có cửa sổ chỉ số khác thì bỏ qua: khoảng P25–P75 của nó không cùng thang với chỉ số hiện tại."""
+    live = live_benchmarks_path()
+    if live is not None and _window_of(live) in (None, str(cfg.metrics.window_games)):
+        return live
+    return BENCHMARKS_PATH
 
 
 def benchmarks(cfg: AppConfig, engine_version: str | None) -> Benchmarks:
-    return Benchmarks(benchmarks_path(), engine_version=engine_version or None, depth=cfg.engine.metric_depth)
+    return Benchmarks(
+        benchmarks_path(cfg), engine_version=engine_version or None, depth=cfg.engine.metric_depth
+    )
 
 
 def goal_row(conn: sqlite3.Connection, goal_id: int) -> sqlite3.Row:

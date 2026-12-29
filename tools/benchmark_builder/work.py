@@ -3,8 +3,8 @@
 1. ``sample``: lấy ván mẫu theo dải Elo và thể thức từ kho Lichess.
 2. ``analyse``: phân tích từng ván bằng đúng lượt đo chỉ số của app (Stockfish, độ sâu đo, MultiPV),
    lưu số liệu ván cho cả hai màu quân. Ván đã xong không phân tích lại.
-3. ``build``: gộp thành ``benchmarks.sqlite`` (p25/trung vị/p75 trên cửa sổ 30 ván, cùng thang với
-   chỉ số của người dùng), kèm ``engine_version``, ``depth``, ``metrics_version``.
+3. ``build``: gộp thành ``benchmarks.sqlite`` (p25/trung vị/p75 trên cửa sổ ``metrics.window_games`` ván,
+   cùng thang với chỉ số của người dùng), kèm ``engine_version``, ``depth``, ``metrics_version``.
 """
 
 from __future__ import annotations

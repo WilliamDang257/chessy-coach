@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.core.config import ReviewConfig
 from backend.core.errors import AppError
-from backend.profile.cards import answer_card, due_cards, puzzle_card, sync_mistake_cards
+from backend.profile.cards import answer_card, due_cards, puzzle_card, sync_mistake_cards, week_load
 from backend.puzzles.store import import_rows, parse_rows
 from backend.tests.test_analysis import CFG
 from backend.tests.test_api import client  # noqa: F401  (fixture)
@@ -49,7 +49,7 @@ def test_review_schedule_and_log(scholar: tuple[TestClient, int]) -> None:  # no
     c, _ = scholar
     conn = ctx_of(c).conn
     sync_mistake_cards(conn, REVIEW)
-    due = due_cards(conn, limit=10, now=NOW)
+    due = due_cards(conn, REVIEW, limit=10, now=NOW)
     assert due["due_count"] == 1 and due["total"] == 1
     card = due["cards"][0]
     assert card["game"]["played_san"] == "Nf6" and card["game"]["mistake_kind"] == "blunder"
@@ -61,7 +61,7 @@ def test_review_schedule_and_log(scholar: tuple[TestClient, int]) -> None:  # no
     later = NOW + timedelta(hours=1)
     good = answer_card(conn, REVIEW, card["id"], correct=True, seconds=8, now=later)
     assert good["rating"] == "good"
-    assert due_cards(conn, limit=10, now=later)["due_count"] == 0
+    assert due_cards(conn, REVIEW, limit=10, now=later)["due_count"] == 0
     log = conn.execute("SELECT rating, correct FROM card_reviews ORDER BY id").fetchall()
     assert [tuple(r) for r in log] == [(1, 0), (3, 1)]
     with pytest.raises(AppError, match="rating"):
@@ -108,3 +108,43 @@ def test_failed_puzzle_goes_to_review_and_updates_rating(client: TestClient) -> 
     assert ans["rating"] == "good" and {r["group"] for r in ans["ratings"]} >= {"overall", "mate"}
     src = conn.execute("SELECT source FROM puzzle_attempts ORDER BY id DESC LIMIT 1").fetchone()[0]
     assert src == "review"
+
+
+def test_new_cards_are_rationed_worst_first(client: TestClient) -> None:  # noqa: F811
+    """474 thẻ dồn một lúc từng nuốt hết quỹ tuần: thẻ mới phải ra theo hạn mức ngày, blunder nặng trước."""
+    conn = ctx_of(client).conn
+    cfg = REVIEW.model_copy(update={"new_per_day": 2})
+    conn.execute(
+        "INSERT INTO games (id, platform, source, pgn, played_at, time_class, color, result, created_at)"
+        " VALUES (1, 'lichess', 'import', 'x', '2026-12-01', 'blitz', 'white', 'loss', '2026-12-01')"
+    )
+    fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -"
+    for ply, kind, drop in ((1, "mistake", 15), (3, "blunder", 25), (5, "blunder", 60), (7, "mistake", 19)):
+        conn.execute(
+            "INSERT INTO move_analysis (game_id, ply, is_user_move, phase, epd_before, move_uci, best_uci,"
+            " wp_best, wp_played, wp_drop, class, engine_version, depth)"
+            " VALUES (1, ?, 1, 'opening', ?, 'a2a3', 'e2e4', 90, ?, ?, ?, 'x', 16)",
+            (ply, fen, 90 - drop, drop, kind),
+        )
+        conn.execute(
+            "INSERT INTO mistakes (game_id, ply, phase, kind) VALUES (1, ?, 'opening', ?)", (ply, kind)
+        )
+    assert sync_mistake_cards(conn, cfg) == 4
+
+    def plies(now: datetime) -> list[int]:
+        return [c["game"]["ply"] for c in due_cards(conn, cfg, limit=20, now=now)["cards"]]
+
+    first = due_cards(conn, cfg, limit=20, now=NOW)
+    assert plies(NOW) == [5, 3] and first["due_count"] == 2 and first["new_waiting"] == 2
+    assert first["total"] == 4 and first["next_due"] is not None  # ngày mai có lượt thẻ mới
+    # Người dùng tự thêm nước của ván: thẻ đó lên đầu hàng.
+    client.post("/api/training/cards", json={"game_id": 1, "ply": 1})
+    assert plies(NOW) == [1, 5]
+
+    for card in due_cards(conn, cfg, limit=20, now=NOW)["cards"]:
+        answer_card(conn, cfg, card["id"], correct=True, rating="easy", now=NOW)
+    done = due_cards(conn, cfg, limit=20, now=NOW)
+    assert done["due_count"] == 0 and done["new_waiting"] == 2  # hết hạn mức hôm nay
+    assert plies(NOW + timedelta(days=1))[-2:] == [3, 7]
+    assert week_load(conn, cfg, "2000-01-01T00:00:00Z") == 0
+    assert week_load(conn, cfg, "2100-01-01T00:00:00Z") == 4

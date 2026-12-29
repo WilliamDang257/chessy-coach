@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-29: thẻ ôn mới ra theo hạn mức ngày (`review.new_per_day`), `GET /training/due` và `/improve` thêm `new_waiting`; quỹ tuần luôn chừa `plan.min_puzzle_share` cho puzzle, kế hoạch 0 bài của bộ quy tắc được đề xuất lại. Gap analysis: `goals.min_samples` theo từng chỉ số, chỉ số thiếu mẫu có `insufficient_samples` thay cho `gap`/`priority`. Cửa sổ chỉ số 30 → 100 ván (`metrics.window_games`), bảng đóng gói dựng lại, bảng trong thư mục dữ liệu có cửa sổ khác bị bỏ qua; ảnh chụp chỉ số trước ngày này tính trên 30 ván nên xu hướng quanh mốc này không so thẳng được. Công cụ `verify_line` (`backend/tools/verify_line.py`). Không đổi schema.
 - 2026-12-29: bài Study có ghi chú từng nước, nhánh “nếu đi khác thì sao” và chuyện bên lề kèm nguồn (`notes`, `branches`, `asides`); `verify` kiểm cả các nhánh. `benchmark_builder`: `sample --elo/--per-band`, `analyse --elo-first`.
 - 2026-12-27: trang Study (migration 018): bài học `assets/study`, `backend/study/`, client Lichess Tablebase `backend/endgame/tablebase.py`, API `/study/*`, công cụ `tools/study_builder`, cấu hình `[study]`, `[tablebase]`. Xem mục Study.
 - 2026-12-25: truy vấn đọc nặng chạy ngoài vòng lặp sự kiện (`backend/db/access.py`, `ctx.db.read/write`): danh sách và chi tiết ván, Cải thiện, Mục tiêu, Repertoire, Hồ sơ, hồ sơ tư duy, thẻ đến hạn, chọn puzzle, các công cụ `get_gap_analysis`, `get_progress`, `get_player_profile`, `compare_with_past`, `get_puzzles`. `plan_focus.done_count` không còn được ghi khi đọc kế hoạch.
@@ -568,7 +569,7 @@ Một mã nguồn duy nhất (`goals/metrics.py`) tính mọi chỉ số, dùng 
 | Xác suất thắng | `wp(cp) = 50 + 50 × (2 / (1 + e^(−0,00368208 × cp)) − 1)`, tính từ góc nhìn bên đi; chiếu hết cho bên đi = 100, bị chiếu hết = 0 (công thức của Lichess) |
 | Mức giảm | `wp_drop = wp(nước tốt nhất) − wp(nước đã đi)`, đơn vị điểm %, không âm |
 | Ván được tính | Ván thật từ Chess.com, Lichess hoặc PGN nhập tay; loại bullet, daily và ván dưới 10 nước (`counts_for_metrics = 0`) |
-| Cửa sổ | 30 ván gần nhất cùng thể thức mục tiêu; hiển thị khoảng tin cậy 80% bằng bootstrap theo ván |
+| Cửa sổ | 100 ván gần nhất (`metrics.window_games`), dùng chung cho trang Mục tiêu, Hồ sơ và bảng mức chuẩn cùng thể thức mục tiêu; hiển thị khoảng tin cậy 80% bằng bootstrap theo ván |
 
 ### Phân loại nước
 
@@ -642,7 +643,7 @@ Chi tiết cách tính (`goals/metrics.py`: `game_stats` cho từng ván từ g�
 - `theory_depth` = `left_theory_ply − 1`; ván không rời cây khai cuộc thì lấy số ply của ván. `wp_end_of_opening` bỏ qua ván kết thúc ngay trong khai cuộc. `timeout_loss_rate` chia cho mọi ván trong cửa sổ.
 - Chỉ số có mẫu số 0 (ví dụ không có cơ hội đòn nào) thì không có giá trị, không coi là 0.
 - Khoảng tin cậy 80% của người dùng: bootstrap theo ván (`metrics.bootstrap_draws` lần), phân vị 10 và 90.
-- Phân vị của bảng mức chuẩn tính trên **cửa sổ 30 ván** lấy ngẫu nhiên có hoàn lại từ ván của dải (cùng `bootstrap`), không phải trên từng ván lẻ, để cùng thang với chỉ số của người dùng (vốn là trung bình 30 ván). Hạn chế: ván của nhiều người trong dải bị trộn nên p25–p75 hẹp hơn độ chênh thật giữa các người chơi.
+- Phân vị của bảng mức chuẩn tính trên **cửa sổ `metrics.window_games` ván** lấy ngẫu nhiên có hoàn lại từ ván của dải (cùng `bootstrap`), không phải trên từng ván lẻ, để cùng thang với chỉ số của người dùng (vốn là trung bình 30 ván). Hạn chế: ván của nhiều người trong dải bị trộn nên p25–p75 hẹp hơn độ chênh thật giữa các người chơi.
 - `SkillService` chụp `skill_snapshots` (nền tảng của ván và `all`, thể thức của ván) sau mỗi sự kiện `game_analyzed`, trong thread riêng với kết nối DB riêng.
 - `user_skills` (phát lại PGN và bootstrap, khoảng 1 s) được cache trong bộ nhớ theo (file DB, nền tảng, thể thức, danh sách ván của cửa sổ); sự kiện `game_analyzed` xóa cache vì ván phân tích lại giữ nguyên id. Vì vậy trang Mục tiêu, Cải thiện và kế hoạch tuần không tính lại khi chưa có ván mới.
 
@@ -654,7 +655,7 @@ Chạy phía nhà phát triển, ghi vào file làm việc `.devdata/benchmark_w
 2. `python -m tools.benchmark_builder analyse --workers N --threads T`: mỗi ván một lượt đo (`evaluate_positions`, giống hệt lượt đo ván của người dùng: độ sâu, MultiPV, giới hạn thời gian mỗi thế cờ), rồi `build_rows` + `game_stats` cho **cả hai màu quân** (mỗi ván cho hai mẫu). `left_theory_ply` tính bằng cùng cây `chess-openings`. Không chạy phần phân tích thêm cho nước sai (độ sâu hiển thị, thế bỏ lượt). Thứ tự xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối; `--high-first` thay vào đó làm hết dải Elo cao trước rồi mới xuống dải thấp (trong một dải vẫn xen kẽ thể thức); `--elo-first 1800-2100` làm hết khoảng đó rồi tới các dải gần nhất. `--time-classes rapid` chỉ lấy thể loại đó; `--per-band N` dừng mỗi dải khi đủ N ván đã xong (chạy bản nhỏ trước, sau đó chạy lại với N lớn hơn để bổ sung, ván cũ giữ nguyên). Đo thực tế (16 nhân, độ sâu đo theo config): khoảng 220 s/ván cho một worker 2 luồng.
 3. `python -m tools.benchmark_builder build`: ghi `assets/benchmarks.sqlite` (bảng `benchmarks` như DDL ở trên, thêm bảng `meta`). Phân vị 25/50/75 tính trên cửa sổ `metrics.window_games` ván lấy lại có hoàn lại từ các mẫu của dải; `n_games` = số ván (không phải số mẫu). Từ chối dựng nếu ván mẫu được phân tích bằng nhiều bản Stockfish khác nhau; cảnh báo số ván dừng trước độ sâu đo do giới hạn thời gian. Sau đó chép bảng vào thư mục dữ liệu của app bản cài và bản phát triển (`--no-publish` để bỏ).
 
-**Bảng mới nhất cho app.** App đọc `<thư mục dữ liệu>/benchmarks.sqlite` nếu có, không thì `assets/benchmarks.sqlite` đóng gói (`gap.use_data_dir` gọi khi khởi động; `goals.service.benchmarks_path`). Trong lúc `analyse` chạy, cứ `benchmark.publish_every` ván xong công cụ dựng lại bảng trong một thread riêng (kết nối SQLite riêng, WAL; khoảng 10–15 s) rồi ghi vào thư mục dữ liệu qua file tạm và đổi tên; kết thúc hoặc Ctrl+C thì dựng thêm một lần. App đang mở file thì bỏ qua lần đó. Trang **Mức chuẩn** (`GET /benchmarks`) và so sánh của trang Mục tiêu, Hồ sơ dùng chung bảng này nên số liệu tự cập nhật theo tiến độ phân tích.
+**Bảng mới nhất cho app.** App đọc `<thư mục dữ liệu>/benchmarks.sqlite` nếu có, không thì `assets/benchmarks.sqlite` đóng gói (`gap.use_data_dir` gọi khi khởi động; `goals.service.benchmarks_path`). Trong lúc `analyse` chạy, cứ `benchmark.publish_every` ván xong công cụ dựng lại bảng trong một thread riêng (kết nối SQLite riêng, WAL; khoảng 10–15 s) rồi ghi vào thư mục dữ liệu qua file tạm và đổi tên; kết thúc hoặc Ctrl+C thì dựng thêm một lần. App đang mở file thì bỏ qua lần đó. Trang **Mức chuẩn** (`GET /benchmarks`) và so sánh của trang Mục tiêu, Hồ sơ dùng chung bảng này nên số liệu tự cập nhật theo tiến độ phân tích. Bảng trong thư mục dữ liệu ghi `meta.window_games` khác `metrics.window_games` thì bị bỏ qua, dùng bảng đóng gói.
 
 `python -m tools.benchmark_builder status` in số ván xong/chờ/lỗi và thời gian trung bình mỗi ván theo dải.
 
@@ -686,17 +687,17 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 
 - Mỗi chỉ số có chiều tốt `dir` = +1 (càng cao càng tốt) hoặc −1 (càng thấp càng tốt).
 - `gap = clamp(dir × (median_band − value) / (p75_band − p25_band), 0, 3)`; gap = 0 nghĩa là đã đạt trung vị dải mục tiêu.
-- `priority = gap × weight(metric, band)`; trọng số mặc định ưu tiên chiến thuật ở dải thấp và tăng dần tàn cuộc, khai cuộc ở dải cao. Chỉ số có dưới 10 ván mẫu bị đánh dấu “chưa đủ dữ liệu” và không xếp hạng.
+- `priority = gap × weight(metric, band)`; trọng số mặc định ưu tiên chiến thuật ở dải thấp và tăng dần tàn cuộc, khai cuộc ở dải cao. Cửa sổ dưới `goals.min_sample_games` ván thì không xếp hạng. Ngoài ra mỗi chỉ số cần đủ số mẫu của chính nó, tính riêng từng giai đoạn (`goals.min_samples`: ván, nước đi hoặc cơ hội tactic), để một lần bỏ lỡ trên một cơ hội không thành “100%”.
 - Bảng ánh xạ chỉ số + giai đoạn → chủ đề puzzle (`curriculum`), ví dụ blunder trung cuộc có motif `fork` → \[`fork`, `middlegame`\]; tỷ lệ chuyển hóa thấp → \[`advantage`, `endgame`\]; motif được lấy từ các sai lầm thật của người dùng nên bộ puzzle bám sát điểm yếu. Chi tiết ở mục “Trọng tâm tuần”.
 
 ### Trọng tâm tuần (`backend/goals/plan.py`)
 
 - **Curriculum** (`puzzle_themes`): chỉ số chiến thuật (`blunders_per_game`, `missed_tactic_rate`, `avg_wp_drop`) lấy motif hay gặp nhất trong sai lầm của người dùng ở giai đoạn đó; không có motif thì theo bảng: `blunders_per_game` → `hangingPiece`, `conversion_rate` → `advantage` + `endgame`, `theory_depth`/`wp_end_of_opening`/`repertoire_recall` → `opening`, `timeout_loss_rate`/`low_time_blunder_rate` → `short`; `puzzle_rating:<nhóm>` → chủ đề đầu của nhóm. Sau đó thêm nhãn giai đoạn (`opening`/`middlegame`/`endgame`) nếu trọng tâm gắn giai đoạn. Chủ đề là giao: puzzle phải có đủ.
 - **Điểm yếu** (trang Cải thiện, bộ chọn): xếp theo `priority` của gap analysis (tối đa `plan.improve_weaknesses`), mỗi điểm kèm chủ đề puzzle và `plan.examples_per_weakness` ván minh họa (sai lầm nặng nhất đúng loại, ưu tiên đúng motif). Khi chưa xếp hạng được (chưa có bảng mức chuẩn, bảng không khớp, hoặc dưới `goals.min_sample_games` ván) thì dùng **dự phòng theo sai lầm thật** (`source: "mistakes"`): blunder và bỏ lỡ đòn theo giai đoạn trong cửa sổ ván, xếp theo số lần mỗi ván.
-- **Quỹ tuần**: `minutes_per_week` của mục tiêu trừ (số thẻ ôn đến hạn trước hết tuần × `review.minutes_per_card`); phần còn lại chia `plan.minutes_per_puzzle` ra số bài tối đa.
+- **Quỹ tuần**: `minutes_per_week` của mục tiêu trừ thời gian ôn thẻ (`review.minutes_per_card` × số thẻ: thẻ đã ôn đến hạn trước hết tuần, cộng thẻ mới tối đa 7 × `review.new_per_day`), nhưng phần cho puzzle không dưới `plan.min_puzzle_share` của quỹ; phần đó chia `plan.minutes_per_puzzle` ra số bài tối đa.
 - **Bộ chọn theo quy tắc**: `plan.focus_count` điểm yếu đầu; tổng số bài = số bài tối đa (phong cách “ít mà sâu” trong `coach_prefs.training_style` nhân `plan.deep_factor`), chia theo độ ưu tiên.
 - **Lưu** (`save_plan`, `PUT /goals/{id}/plan`): tuần quy về thứ Hai (giờ máy); kiểm tra theo thứ tự, lỗi trả mã để Claude tự sửa: `empty_plan`, `too_many_focus` (> `plan.max_focus`), `invalid_metric` (kèm danh sách mã hợp lệ), `unknown_theme` (không phải nhãn Lichess), `duplicate_focus` (trùng chỉ số + giai đoạn), `plan_over_budget` (kèm `total_puzzles`, `total_minutes`, `puzzle_minutes`, `review_minutes`, `max_puzzles`). Lưu lại cùng tuần thì ghi đè.
-- **Tuần mới**: khi đọc kế hoạch tuần hiện tại mà chưa có, kế hoạch tuần trước do Claude hoặc người dùng lập được mang sang nguyên (không kiểm tra quỹ); nếu tuần trước do bộ quy tắc lập hoặc không có thì lưu đề xuất mới của bộ quy tắc.
+- **Tuần mới**: khi đọc kế hoạch tuần hiện tại mà chưa có, kế hoạch tuần trước do Claude hoặc người dùng lập được mang sang nguyên (không kiểm tra quỹ); nếu tuần trước do bộ quy tắc lập hoặc không có thì lưu đề xuất mới của bộ quy tắc. Kế hoạch do bộ quy tắc lập mà tổng số bài bằng 0 cũng được đề xuất lại khi đọc.
 - **Số bài đã làm** (`done_count`): lượt giải puzzle trong tuần (không tính lượt ôn thẻ, nguồn `review`) gán cho trọng tâm đầu tiên có tập chủ đề là tập con chủ đề của puzzle; trọng tâm `repertoire_recall` đếm lượt ôn thẻ khai cuộc.
 - **Tiến độ** (`get_progress`, `GET /goals/{id}/progress?period=week|month|all`): chỉ số ở ảnh chụp mới nhất so với ảnh chụp tại đầu kỳ (`trend` = `improved`/`worse` theo chiều tốt; `achieved` khi tốt hơn hoặc bằng trung vị dải ở mọi ảnh chụp trong `plan.achieved_weeks` tuần qua và ảnh chụp ngay trước đó); Elo từng nền tảng (thể thức của mục tiêu) đầu kỳ và hiện tại; dự báo = hồi quy tuyến tính Elo theo ngày trong 90 ngày (cần `plan.forecast_min_points` mốc trải `plan.forecast_min_days` ngày) tới thời hạn, kèm `on_track` và số Elo cần mỗi tuần; số puzzle/thẻ đã làm trong kỳ; `repertoire_recall` (30 ngày); kế hoạch tuần.
 
@@ -719,7 +720,8 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Nguồn thẻ: sai lầm của người dùng có `kind` trong `review.mistake_kinds` (tạo khi khởi động cho các ván đã phân tích và sau mỗi sự kiện `game_analyzed`); nước Claude chọn trong `save_session_note.review_plies` (chỉ nước của người dùng, nước khác vào `cards_skipped`); nút “Thêm vào thẻ ôn” (`POST /training/cards`); puzzle giải sai hoặc xem đáp án; nút yếu hoặc được ghim trong repertoire (xem mục Repertoire).
 - Thẻ `mistake` khóa theo (`game_id`, `ply`) nên giữ lịch ôn khi phân tích lại ván; đáp án là `move_analysis.best_uci` (một nước). Thẻ puzzle bắt đầu sau nước đầu của đối phương, đáp án là cả lời giải.
 - Lịch ôn: thư viện `fsrs` (`review.desired_retention`, `review.enable_fuzzing`). Sai = Again; đúng = Good, người dùng có thể chọn Hard/Easy. Ôn thẻ puzzle còn ghi lượt giải nguồn `review` và cập nhật Elo puzzle.
-- API: `GET /training/due?limit=&kind=` (`due_count`, `total`, `next_due`, `cards[]` kèm ngữ cảnh ván hoặc puzzle), `POST /training/{id}/answer` (`correct`, `rating?`, `seconds?`), `POST /training/cards`, `DELETE /training/{id}` (tạm ẩn).
+- **Hạn mức thẻ mới**: thẻ chưa ôn lần nào (`reps = 0`) chỉ được đưa ra `review.new_per_day` thẻ mỗi ngày (giờ máy, trừ số thẻ đã ôn lần đầu trong ngày). Thứ tự: thẻ khai cuộc, puzzle và thẻ người dùng/Claude tự chọn (`source` khác `app`); rồi blunder, `missed_tactic`, mistake; trong mỗi nhóm `wp_drop` lớn trước. Thẻ đã ôn luôn được đưa ra khi đến hạn, xếp trước thẻ mới.
+- API: `GET /training/due?limit=&kind=` (`due_count` = thẻ ôn được ngay, `new_waiting` = thẻ mới còn xếp hàng, `total`, `next_due`, `cards[]` kèm ngữ cảnh ván hoặc puzzle), `POST /training/{id}/answer` (`correct`, `rating?`, `seconds?`), `POST /training/cards`, `DELETE /training/{id}` (tạm ẩn).
 
 ### Repertoire suy ra từ ván
 
@@ -853,7 +855,7 @@ Nếu câu `SELECT` không trả về dòng nào thì đây là ván mới: app 
 
 | Ván | Khi nào phân tích | Ưu tiên job |
 | --- | --- | --- |
-| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30, bằng cửa sổ chỉ số `metrics.window_games`) ván có `counts_for_metrics = 1`, chơi trong `analysis.auto_max_age_days` ngày gần đây (mặc định 90), thời gian ban đầu mỗi bên ≥ `analysis.auto_min_base_s` (mặc định 180 s, đọc từ `TimeControl`, không tính increment; ván không rõ thời gian bị bỏ qua) gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
+| Đồng bộ | Sau `sync_finished` và khi mở app: `analysis.auto_recent_games` (mặc định 30; cửa sổ chỉ số `metrics.window_games` rộng hơn và đầy dần qua các lần đồng bộ) ván có `counts_for_metrics = 1`, chơi trong `analysis.auto_max_age_days` ngày gần đây (mặc định 90), thời gian ban đầu mỗi bên ≥ `analysis.auto_min_base_s` (mặc định 180 s, đọc từ `TimeControl`, không tính increment; ván không rõ thời gian bị bỏ qua) gần nhất còn `analysis_status = 'pending'`, xếp mới nhất trước. Ván `failed` không tự xếp lại | 3 |
 | Nhập PGN | Ngay khi nhập (người dùng chủ động đưa vào) | 3 |
 | Người dùng mở ván / bấm “Phân tích lại” / bấm “Ưu tiên” hoặc “Phân tích” trên danh sách ván | Ngay (sau ván đang chạy); ván đang chờ trong hàng thì được nâng ưu tiên | 1 (trước cả `sync` = 2) |
 
@@ -955,7 +957,8 @@ Trạng thái 17 công cụ trong v1 (công cụ chưa làm vẫn được khai 
 | `compare_with_past` | Có | Ván cùng họ khai cuộc và cùng màu quân (điểm, 3 ván gần nhất); motif sai của ván này đã gặp ở ván khác |
 | `get_puzzles` | Có | `themes[]` (giao, có thể rỗng), `rating_min`/`rating_max` tùy chọn (mặc định Elo nhóm ± `puzzles.rating_window`), `count` ≤ 20; trả `start_fen`, `to_move`, `opponent_move`, `solution_san`, `rating`, `themes`; kho chưa nạp: `puzzles_not_imported` |
 | `save_plan`, `get_progress` | Có | Dùng chung `backend/goals/plan.py` với REST; `save_plan` ghi `author = claude`, xem mục “Trọng tâm tuần” |
-| `compare_openings`, `verify_line` | Giai đoạn 6 | `not_implemented` (v1 cho phép, quy tắc G2) |
+| `compare_openings` | Giai đoạn 6 | `not_implemented` (v1 cho phép, quy tắc G2) |
+| `verify_line` | Có | Nhận `moves` (1–30 SAN hoặc UCI, có thể kèm số nước), `fen?`; trả `legal`, `illegal` (`ply`, `number`, `move`, `legal_sample`; phần trước đó vẫn được kiểm tra), `opening` (`names[]` mỗi khi đổi tên, `left_theory_ply`), `first_bad` (nước mistake/blunder đầu tiên kèm `better`, hoặc `null`), `final_eval` (góc nhìn Trắng), `moves[]` (`class`, `wp_drop`, `share` = tỷ lệ ván Lichess chọn nước đó cho `tools.verify_popularity_plies` nửa nước đầu, `null` = ngoài các nước hay gặp). Mỗi thế cờ tối đa `tools.verify_time_s` giây. Thiếu engine: `engine.error`; thiếu token hoặc mạng: `popularity.error` |
 
 **`WS /api/analysis/stream`** (bảng phân tích top 3; điểm theo góc nhìn Trắng; thế cờ đã kết thúc trả `{"type": "game_over", "fen", "result", "reason"}` ngay, không chạy engine; lỗi trả `{"type": "error", "code", "message"}`):
 
@@ -1008,7 +1011,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 ```
 
 - Elo mục tiêu được quy đổi sang thang Lichess (`rating_map` trong config, bảng gần đúng, nội suy tuyến tính) rồi lấy dải chứa nó; ngoài phạm vi bảng thì lấy dải gần nhất.
-- `gap` theo công thức ở mục “Khoảng cách và độ ưu tiên”, chặn ở `goals.max_gap`; p25 = p75 mà có thiếu hụt thì gap tối đa. `priority = gap × weight`, trọng số nội suy theo dải từ `goals.weights`. Dưới `goals.min_sample_games` ván thì `priority = null` và không có `top_weaknesses`.
+- `gap` theo công thức ở mục “Khoảng cách và độ ưu tiên”, chặn ở `goals.max_gap`; p25 = p75 mà có thiếu hụt thì gap tối đa. `priority = gap × weight`, trọng số nội suy theo dải từ `goals.weights`. Dưới `goals.min_sample_games` ván thì `priority = null` và không có `top_weaknesses`. Chỉ số có ít mẫu hơn `goals.min_samples` thì có `insufficient_samples` (`have`, `need`) và không có `gap`, `priority`.
 - `insufficient_data` (có thể nhiều lý do): `few_games`; `no_benchmark_for_time_class` (thể thức ngoài blitz/rapid/classical, hoặc bảng đã cài chưa có dòng nào cho thể thức này); `missing` (chưa có bảng ở thư mục dữ liệu lẫn `assets/benchmarks.sqlite`); `benchmark_mismatch` (kèm `built_with`, `current` = [engine_version, depth, metrics_version]).
 - `focus_topics`: motif hay gặp nhất trong sai lầm của người dùng ở cửa sổ ván, chỉ cho chỉ số chiến thuật; chủ đề puzzle đầy đủ theo curriculum có ở `/goals/{id}/plan` và `/improve`.
 
@@ -1018,7 +1021,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - `GET /goals/{id}/plan/proposal`: đề xuất của bộ chọn quy tắc (không lưu): `source` (`gap`/`mistakes`), `training_style`, `budget`, `focus[]` kèm `priority`.
 - `PUT /goals/{id}/plan` với `{ "week_start"?, "focus": [{metric, phase, puzzle_themes, suggested_count}], "note"? }` (`author = app`); lỗi ràng buộc trả HTTP 400 cùng mã như `save_plan`.
 - `GET /goals/{id}/progress?period=week|month|all` = kết quả `get_progress`.
-- `GET /improve?goal_id=`: `goal` (mục tiêu đang theo đầu tiên hoặc theo `goal_id`, có thể `null`), `weaknesses` (`source`, `band`, `items[]` có `puzzle_themes`, `examples[]`, `insufficient_data`), `plan`, `review` (`due_count`, `total`, `next_due`), `repertoire_weak` (nút repertoire yếu), `puzzles_imported`.
+- `GET /improve?goal_id=`: `goal` (mục tiêu đang theo đầu tiên hoặc theo `goal_id`, có thể `null`), `weaknesses` (`source`, `band`, `items[]` có `puzzle_themes`, `examples[]`, `insufficient_data`), `plan`, `review` (`due_count`, `new_waiting`, `total`, `next_due`), `repertoire_weak` (nút repertoire yếu), `puzzles_imported`.
 
 (Số liệu trong ví dụ chỉ minh họa định dạng.)
 

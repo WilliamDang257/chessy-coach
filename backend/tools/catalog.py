@@ -21,6 +21,7 @@ from backend.tools import handlers
 from backend.tools.explain_tool import explain_fen, explain_in_game
 from backend.tools.game_facts import compact_pgn, load_game, move_number
 from backend.tools.registry import Params, Tool
+from backend.tools.verify_line import verify_line
 
 if TYPE_CHECKING:
     from backend.context import AppContext
@@ -310,8 +311,9 @@ def build_tools() -> list[Tool]:
              ExplainMove, explain_move),
         Tool("compare_openings", "knowledge", "Side-by-side statistics of 2-3 openings.",
              CompareOpenings, None),
-        Tool("verify_line", "knowledge", "Check a SAN line: legality, opening names, engine verdict.",
-             VerifyLine, None),
+        Tool("verify_line", "knowledge",
+             "Check a SAN line: legality, opening names, popularity, engine verdict, first bad move.",
+             VerifyLine, verify_line),
         Tool("detect_motifs", "analysis", "Tactical motifs in a line from a position (pieces and squares).",
              DetectMotifs, handlers.detect_motifs),
         Tool("lookup_knowledge", "knowledge",

@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from backend.context import AppContext
 
 CACHE_SIZE = 256
-_cache: OrderedDict[tuple[str, int], list[Line]] = OrderedDict()
+_cache: OrderedDict[tuple[str, int, float], list[Line]] = OrderedDict()
 
 
 def line_json(
@@ -40,9 +40,12 @@ def line_json(
             "wp": round(win_probability(score, ctx.cfg.winprob), 1)}  # fmt: skip
 
 
-async def analyse_position(ctx: AppContext, board: chess.Board, multipv: int) -> list[Line]:
-    """Top ``multipv`` biến của thế cờ (cache theo FEN và số biến)."""
-    key = (board.fen(), multipv)
+async def analyse_position(
+    ctx: AppContext, board: chess.Board, multipv: int, *, time_s: float | None = None
+) -> list[Line]:
+    """Top ``multipv`` biến, tối đa ``time_s`` giây (mặc định ``tools.engine_time_s``); có cache."""
+    limit = ctx.cfg.tools.engine_time_s if time_s is None else time_s
+    key = (board.fen(), multipv, limit)
     if key in _cache:
         _cache.move_to_end(key)
         return _cache[key]
@@ -53,7 +56,7 @@ async def analyse_position(ctx: AppContext, board: chess.Board, multipv: int) ->
             board,
             depth=ctx.cfg.engine.display_depth,
             multipv=multipv,
-            time_limit=ctx.cfg.tools.engine_time_s,
+            time_limit=limit,
         )
     except EngineUnavailable as exc:
         raise AppError("engine_unavailable", f"Stockfish không chạy: {exc}") from exc

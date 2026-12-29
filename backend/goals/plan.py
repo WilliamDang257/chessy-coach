@@ -2,9 +2,9 @@
 
 - Bộ chọn theo quy tắc: lấy ``plan.focus_count`` điểm yếu ưu tiên từ gap analysis; chưa có bảng mức chuẩn
   hoặc chưa đủ ván thì dựa vào sai lầm thật trong cửa sổ ván (blunder, bỏ lỡ đòn theo giai đoạn).
-- Quỹ tuần = ``minutes_per_week`` của mục tiêu trừ thời gian ôn thẻ đến hạn trong tuần; phần còn lại đổi
-  thành số puzzle (``plan.minutes_per_puzzle``; phong cách "ít mà sâu" nhân ``plan.deep_factor``), chia theo
-  độ ưu tiên.
+- Quỹ tuần = ``minutes_per_week`` của mục tiêu trừ thời gian ôn thẻ trong tuần (thẻ mới tính theo hạn mức mỗi
+  ngày), nhưng luôn chừa ``plan.min_puzzle_share`` cho puzzle; phần cho puzzle đổi thành số bài
+  (``plan.minutes_per_puzzle``; phong cách "ít mà sâu" nhân ``plan.deep_factor``), chia theo độ ưu tiên.
 - ``save_plan`` kiểm tra ràng buộc (số trọng tâm, mã chỉ số, chủ đề, quỹ thời gian) và trả lỗi Claude tự sửa
   được. Số bài đã làm tính từ lượt giải puzzle trong tuần có đủ chủ đề của trọng tâm.
 """
@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
@@ -23,6 +24,7 @@ from backend.goals.gap import top_motifs
 from backend.goals.metrics import METRIC_DIR
 from backend.goals.service import goal_gap, goal_row
 from backend.goals.skills import window_game_ids
+from backend.profile.cards import week_load
 from backend.profile.prefs import coach_prefs
 from backend.puzzles.store import current_rating
 from backend.puzzles.themes import KNOWN_THEMES, OVERALL, PHASE_THEMES, THEME_GROUPS, groups_of
@@ -97,13 +99,13 @@ def _iso(dt: datetime) -> str:
 
 def budget(conn: sqlite3.Connection, cfg: AppConfig, goal: sqlite3.Row, week_start: date) -> dict[str, Any]:
     _, end = week_bounds(week_start)
-    due = int(
-        conn.execute("SELECT COUNT(*) FROM review_cards WHERE suspended = 0 AND due < ?", (end,)).fetchone()[
-            0
-        ]
+    due = week_load(conn, cfg.review, end)
+    total = int(goal["minutes_per_week"])
+    # Thẻ ôn không được lấn hết quỹ: phần vượt để tuần sau.
+    review_minutes = min(
+        round(due * cfg.review.minutes_per_card), total - math.ceil(total * cfg.plan.min_puzzle_share)
     )
-    review_minutes = round(due * cfg.review.minutes_per_card)
-    available = max(int(goal["minutes_per_week"]) - review_minutes, 0)
+    available = total - review_minutes
     return {
         "minutes_per_week": goal["minutes_per_week"],
         "review_cards_due": due,
@@ -405,13 +407,20 @@ def current_plan(
     create: bool = True,
 ) -> dict[str, Any] | None:
     """Kế hoạch của tuần; chưa có thì mang sang kế hoạch tuần trước nếu do Claude/người dùng lập, nếu không
-    thì lưu đề xuất của bộ chọn quy tắc. None nếu không có gì để đề xuất."""
+    thì lưu đề xuất của bộ chọn quy tắc. Kế hoạch của bộ quy tắc mà không giao bài nào thì đề xuất lại.
+    None nếu không có gì để đề xuất."""
     goal_row(conn, goal_id)
     ws = monday(week_start or this_week())
     row = conn.execute(
-        "SELECT id FROM plans WHERE goal_id = ? AND week_start = ?", (goal_id, ws.isoformat())
+        "SELECT id, author, (SELECT COALESCE(SUM(suggested_count), 0) FROM plan_focus"
+        " WHERE plan_id = plans.id) AS puzzles FROM plans WHERE goal_id = ? AND week_start = ?",
+        (goal_id, ws.isoformat()),
     ).fetchone()
     if row is not None:
+        if create and row["author"] == "rules" and row["puzzles"] == 0:
+            again = propose(conn, cfg, goal_id, engine_version=engine_version, week_start=ws)
+            if any(f["suggested_count"] for f in again["focus"]):
+                return save_plan(conn, cfg, goal_id, ws, again["focus"], author="rules", check_budget=False)
         return plan_view(conn, cfg, int(row["id"]))
     if not create:
         return None

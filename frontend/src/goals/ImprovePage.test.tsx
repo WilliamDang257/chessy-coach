@@ -50,7 +50,7 @@ const DATA: ImproveData = {
     insufficient_data: [{ reason: 'missing' }],
   },
   plan: PLAN,
-  review: { due_count: 4, total: 20, next_due: null },
+  review: { due_count: 4, new_waiting: 0, total: 20, next_due: null },
   repertoire_weak: [
     { id: 9, color: 'white', fen: '', ply: 5, move_uci: 'f1c4', move_san: 'Bc4', times: 6, share: 0.8, score: 0.4, engine_ok: false,
       wp_drop: 12, best_uci: 'd2d4', best_san: 'd4', user_status: null },

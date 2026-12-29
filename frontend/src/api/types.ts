@@ -212,6 +212,7 @@ export interface GapMetric {
   band_games?: number
   gap?: number
   priority?: number | null
+  insufficient_samples?: { have: number; need: number }
 }
 export interface InsufficientData {
   reason: 'few_games' | 'no_benchmark_for_time_class' | 'missing' | 'benchmark_mismatch'
@@ -471,6 +472,7 @@ export interface ReviewCard {
 }
 export interface DueCards {
   due_count: number
+  new_waiting: number
   total: number
   next_due: string | null
   cards: ReviewCard[]
@@ -563,7 +565,7 @@ export interface ImproveData {
   goal: Goal | null
   weaknesses: { source: 'gap' | 'mistakes'; band: string; items: Weakness[]; insufficient_data?: InsufficientData[] } | null
   plan: WeeklyPlan | null
-  review: { due_count: number; total: number; next_due: string | null }
+  review: { due_count: number; new_waiting: number; total: number; next_due: string | null }
   repertoire_weak: RepertoireNode[]
   puzzles_imported: boolean
   mindset: MindsetProfile

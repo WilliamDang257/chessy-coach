@@ -100,6 +100,8 @@ class ToolsConfig(_Strict):
     default_budget: int
     line_max_plies: int
     engine_time_s: float
+    verify_time_s: float = Field(gt=0)
+    verify_popularity_plies: int = Field(ge=0)
     mistakes_default: int
     budgets: dict[str, int]
 
@@ -161,6 +163,7 @@ class GoalsConfig(_Strict):
     max_gap: float
     top_weaknesses: int
     weights: dict[str, tuple[float, float]]
+    min_samples: dict[str, int]
 
     @model_validator(mode="after")
     def _known_metrics(self) -> GoalsConfig:
@@ -169,6 +172,8 @@ class GoalsConfig(_Strict):
         unknown = sorted(set(self.weights) - set(METRIC_DIR))
         if unknown:
             raise ValueError(f"goals.weights: chỉ số không hợp lệ {unknown}")
+        if set(self.min_samples) != set(METRIC_DIR):
+            raise ValueError("goals.min_samples phải có đủ và đúng các chỉ số trong danh mục")
         return self
 
 
@@ -193,6 +198,7 @@ class ReviewConfig(_Strict):
     desired_retention: float = Field(gt=0, lt=1)
     enable_fuzzing: bool
     due_limit: int = Field(gt=0)
+    new_per_day: int = Field(ge=0)
     minutes_per_card: float = Field(gt=0)
 
 
@@ -246,6 +252,7 @@ class RepertoireConfig(_Strict):
 class PlanConfig(_Strict):
     focus_count: int = Field(ge=1)
     max_focus: int = Field(ge=1)
+    min_puzzle_share: float = Field(ge=0, le=1)
     minutes_per_puzzle: float = Field(gt=0)
     deep_factor: float = Field(gt=0, le=1)
     improve_weaknesses: int = Field(ge=1)

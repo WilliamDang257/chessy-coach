@@ -677,6 +677,17 @@
     "colBand": "Band {{band}}: median (p25–p75)",
     "colGap": "Gap",
     "reached": "at level",
+    "fewSamples": "not enough data ({{have}}/{{need}} {{unit}})",
+    "sampleUnit": {
+      "blunders_per_game": "games",
+      "missed_tactic_rate": "chances",
+      "avg_wp_drop": "moves",
+      "theory_depth": "games",
+      "wp_end_of_opening": "games",
+      "conversion_rate": "winning games",
+      "timeout_loss_rate": "games",
+      "low_time_blunder_rate": "low-time moves"
+    },
     "legend": "↑ higher is better, ↓ lower is better. Gap is measured in interquartile ranges of the target band; 0 means you are already at the band median.",
     "abandon": "Abandon goal",
     "abandonConfirm": "Abandon this goal?",
@@ -794,6 +805,7 @@
   "review": {
     "title": "Review",
     "counts": "{{due}} cards due · {{total}} cards in total",
+    "waiting": "{{n}} new cards waiting; a few are added each day, worst mistakes first",
     "fromGame": "Game {{white}} – {{black}} ({{date}}): you played {{move}} in this position.",
     "openGame": "Open game",
     "fromPuzzle": "A puzzle you missed before (rating {{rating}}).",

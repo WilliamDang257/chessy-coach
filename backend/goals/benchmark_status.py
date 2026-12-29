@@ -26,8 +26,7 @@ def _source(path: Path) -> str:
     return "bundled" if path == BENCHMARKS_PATH else "live"
 
 
-def installed_table(path: Path | None = None) -> dict[str, Any]:
-    path = path or goals_service.benchmarks_path()
+def installed_table(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {"installed": False}
     try:
@@ -48,7 +47,7 @@ def benchmark_table(cfg: AppConfig, engine_version: str | None, time_class: str)
     Hiện cả khi bảng dựng bằng engine/độ sâu khác (``status = benchmark_mismatch``): khi đó app không dùng
     bảng để so sánh, nhưng số liệu vẫn xem được.
     """
-    path = goals_service.benchmarks_path()
+    path = goals_service.benchmarks_path(cfg)
     status = Benchmarks(path, engine_version=engine_version or None, depth=cfg.engine.metric_depth)
     out: dict[str, Any] = {
         "status": status.status,
@@ -119,4 +118,7 @@ def read_progress(data_dir: Path, cfg: AppConfig, now: datetime | None = None) -
 
 
 def benchmark_status(data_dir: Path, cfg: AppConfig) -> dict[str, Any]:
-    return {"table": installed_table(), "analysis": read_progress(data_dir, cfg)}
+    return {
+        "table": installed_table(goals_service.benchmarks_path(cfg)),
+        "analysis": read_progress(data_dir, cfg),
+    }

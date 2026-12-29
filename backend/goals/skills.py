@@ -30,6 +30,7 @@ from backend.goals.metrics import (
     bootstrap,
     game_stats,
     initial_time_ms,
+    metric_samples,
     tactic_chance,
     window_metrics,
 )
@@ -65,6 +66,7 @@ class SkillValue:
     low: float | None
     high: float | None
     sample_games: int
+    samples: int  # mẫu số của chính chỉ số này (``metric_samples``)
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -207,6 +209,7 @@ def user_skills(
 def _compute_skills(conn: sqlite3.Connection, cfg: AppConfig, ids: list[int]) -> tuple[list[SkillValue], int]:
     stats = [s for s in (stats_for_game(conn, gid, cfg) for gid in ids) if s is not None]
     values = window_metrics(stats)
+    samples = metric_samples(stats)
     ci = bootstrap(stats, size=len(stats), draws=cfg.metrics.bootstrap_draws, quantiles=(0.1, 0.9))
     out = [
         SkillValue(
@@ -216,6 +219,7 @@ def _compute_skills(conn: sqlite3.Connection, cfg: AppConfig, ids: list[int]) ->
             low=ci[(metric, phase)][0] if (metric, phase) in ci else None,
             high=ci[(metric, phase)][1] if (metric, phase) in ci else None,
             sample_games=len(stats),
+            samples=samples[(metric, phase)],
         )
         for (metric, phase), value in sorted(values.items(), key=_order)
     ]

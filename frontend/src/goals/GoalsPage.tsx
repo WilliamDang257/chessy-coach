@@ -100,7 +100,11 @@ function MetricRow({ m, maxGap }: { m: GapMetric; maxGap: number }) {
         )}
       </td>
       <td>
-        {m.gap === undefined ? '—' : better ? <span className="ok">{t('goals.reached')}</span> : (
+        {m.insufficient_samples ? (
+          <span className="muted small">
+            {t('goals.fewSamples', { ...m.insufficient_samples, unit: t(`goals.sampleUnit.${m.metric}`) })}
+          </span>
+        ) : m.gap === undefined ? '—' : better ? <span className="ok">{t('goals.reached')}</span> : (
           <span className="gap-cell">
             <span className="gap-bar">
               <span style={{ width: `${(m.gap / maxGap) * 100}%` }} />

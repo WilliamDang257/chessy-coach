@@ -38,8 +38,8 @@ describe('ReviewPage', () => {
 
   it('shows the game context and records a revealed card as wrong', async () => {
     vi.spyOn(api, 'dueCards')
-      .mockResolvedValueOnce({ due_count: 1, total: 1, next_due: null, cards: [CARD] })
-      .mockResolvedValue({ due_count: 0, total: 1, next_due: '2026-12-19T10:00:00Z', cards: [] })
+      .mockResolvedValueOnce({ due_count: 1, new_waiting: 0, total: 1, next_due: null, cards: [CARD] })
+      .mockResolvedValue({ due_count: 0, new_waiting: 0, total: 1, next_due: '2026-12-19T10:00:00Z', cards: [] })
     const answer = vi
       .spyOn(api, 'answerCard')
       .mockResolvedValue({ card_id: 3, rating: 'again', due: '2026-12-18T10:10:00Z', state: 'learning' })
@@ -55,8 +55,14 @@ describe('ReviewPage', () => {
     expect(await screen.findByText(/All due cards reviewed/)).toBeInTheDocument()
   })
 
+  it('says how many new cards are waiting for the next days', async () => {
+    vi.spyOn(api, 'dueCards').mockResolvedValue({ due_count: 1, new_waiting: 458, total: 474, next_due: null, cards: [CARD] })
+    render(<ReviewPage />)
+    expect(await screen.findByText(/458 new cards waiting/)).toBeInTheDocument()
+  })
+
   it('explains where cards come from when there are none', async () => {
-    vi.spyOn(api, 'dueCards').mockResolvedValue({ due_count: 0, total: 0, next_due: null, cards: [] })
+    vi.spyOn(api, 'dueCards').mockResolvedValue({ due_count: 0, new_waiting: 0, total: 0, next_due: null, cards: [] })
     render(<ReviewPage />)
     expect(await screen.findByText(/No review cards yet/)).toBeInTheDocument()
   })

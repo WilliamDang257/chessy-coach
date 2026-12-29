@@ -22,7 +22,7 @@ display_time_per_position_s = 3.0        # lượt phụ (nước sai ở displa
 [analysis]
 # Tự phân tích nền sau đồng bộ: chỉ N ván gần nhất được tính chỉ số (counts_for_metrics), mới nhất trước.
 # Các ván khác được phân tích khi người dùng mở ván.
-auto_recent_games = 30                    # bằng metrics.window_games: đủ cho chỉ số và mức chuẩn
+auto_recent_games = 30                    # mỗi lần xếp hàng; cửa sổ chỉ số (metrics.window_games) đầy dần theo thời gian
 auto_min_base_s = 180                     # chỉ tự phân tích ván có thời gian ban đầu mỗi bên >= x giây
                                           # (theo TimeControl, không tính increment); 0 = không lọc
 auto_max_age_days = 90                    # không tự phân tích ván cũ hơn x ngày; 0 = không giới hạn
@@ -37,6 +37,8 @@ chars_per_token = 4                       # ước tính token = số ký tự J
 default_budget = 600                      # ngân sách token của một kết quả khi công cụ không khai báo riêng
 line_max_plies = 8                        # get_engine_lines: tối đa x nửa nước mỗi biến
 engine_time_s = 1.0                       # chạy Stockfish lúc hỏi: tối đa x giây mỗi thế cờ (cache theo FEN)
+verify_time_s = 0.4                       # verify_line: tối đa x giây mỗi thế cờ của chuỗi (tối đa 31 thế cờ)
+verify_popularity_plies = 12              # verify_line: tra độ phổ biến (Explorer) cho x nửa nước đầu
 mistakes_default = 5                      # list_mistakes: số sai lầm mặc định
 
 [coach]
@@ -67,6 +69,7 @@ chat_pack_moves = 6                       # gói dữ liệu cho chat AI: số n
 explain_move = 900
 get_game = 900
 lookup_knowledge = 1200
+verify_line = 1200
 compare_openings = 1000
 get_gap_analysis = 900
 get_engine_lines = 700
@@ -131,7 +134,7 @@ publish_every = 50                        # analyse: cứ x ván xong thì dựn
 progress_stale_min = 30                  # Cài đặt: tiến trình phân tích không cập nhật quá x phút = đã ngừng
 
 [goals]
-min_sample_games = 10                     # chỉ số có ít hơn x ván mẫu: "chưa đủ dữ liệu", không xếp hạng
+min_sample_games = 10                     # cửa sổ có ít hơn x ván: "chưa đủ dữ liệu", không xếp hạng chỉ số nào
 max_gap = 3.0                             # gap = clamp(dir * (median - value) / (p75 - p25), 0, max_gap)
 top_weaknesses = 3
 # Trọng số độ ưu tiên theo chỉ số: [trọng số ở band_min, trọng số ở band_max], nội suy tuyến tính theo dải.
@@ -144,6 +147,15 @@ weights.wp_end_of_opening = [0.6, 1.1]
 weights.conversion_rate = [0.8, 1.2]
 weights.timeout_loss_rate = [0.8, 0.8]
 weights.low_time_blunder_rate = [0.8, 0.8]
+# Số mẫu tối thiểu của từng chỉ số (mẫu số của nó, tính riêng từng giai đoạn); ít hơn thì không xếp hạng.
+min_samples.blunders_per_game = 10        # ván có tới giai đoạn đó
+min_samples.missed_tactic_rate = 10       # cơ hội tactic
+min_samples.avg_wp_drop = 100             # nước đi
+min_samples.theory_depth = 10             # ván
+min_samples.wp_end_of_opening = 10        # ván qua khỏi khai cuộc
+min_samples.conversion_rate = 10          # ván từng có ưu thế thắng
+min_samples.timeout_loss_rate = 10        # ván
+min_samples.low_time_blunder_rate = 50    # nước đi khi thiếu giờ
 
 [puzzles]
 url = "https://database.lichess.org/lichess_db_puzzle.csv.zst"  # kho puzzle Lichess (CC0), tải một lần
@@ -165,6 +177,7 @@ mistake_kinds = ["mistake", "blunder", "missed_tactic"]  # sai lầm của ngư�
 desired_retention = 0.9                   # FSRS
 enable_fuzzing = true                     # FSRS: dàn ngày đến hạn để thẻ không dồn cùng ngày
 due_limit = 20                            # số thẻ tối đa mỗi lần lấy
+new_per_day = 8                           # thẻ chưa ôn lần nào được đưa ra mỗi ngày; phần còn lại xếp hàng chờ
 minutes_per_card = 1.0                    # ước tính thời gian ôn một thẻ (trừ vào quỹ tuần của kế hoạch)
 
 [tablebase]
@@ -212,7 +225,8 @@ min_share = 0.6                           # và chiếm từ x số lần gặp 
 # Trọng tâm tuần (bộ chọn theo quy tắc, save_plan, get_progress).
 focus_count = 2                           # số trọng tâm bộ chọn quy tắc đề xuất
 max_focus = 3                             # save_plan nhận tối đa x trọng tâm
-minutes_per_puzzle = 2.0                  # quỹ tuần = minutes_per_week - thời gian ôn thẻ đến hạn
+minutes_per_puzzle = 2.0                  # quỹ tuần = minutes_per_week - thời gian ôn thẻ trong tuần
+min_puzzle_share = 0.5                    # luôn chừa ít nhất phần này của quỹ tuần cho puzzle
 deep_factor = 0.6                         # phong cách "ít mà sâu": số bài gợi ý nhân hệ số này
 improve_weaknesses = 5                    # số điểm yếu trên trang Cải thiện
 examples_per_weakness = 2                 # số ván minh họa mỗi điểm yếu
@@ -250,7 +264,7 @@ piece_values = { queen = 9, rook = 5, bishop = 3, knight = 3 }
 [metrics]
 min_moves_for_metrics = 10                # ván dưới 10 nước không tính chỉ số
 excluded_time_classes = ["bullet", "daily", "ultrabullet"]
-window_games = 30
+window_games = 100                        # dùng chung cho Mục tiêu, Hồ sơ và bảng mức chuẩn; đổi thì dựng lại bảng
 low_time_fraction = 0.10                  # "thiếu giờ" = còn dưới 10% thời gian ban đầu
 conversion_wp = 80.0
 bootstrap_draws = 1000                    # số lần lấy mẫu lại cho khoảng tin cậy và phân vị mức chuẩn

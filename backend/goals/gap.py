@@ -1,6 +1,7 @@
 """M11: so chỉ số của người dùng với bảng mức chuẩn của dải mục tiêu (gap analysis).
 
 ``gap = clamp(dir * (median - value) / (p75 - p25), 0, max_gap)``, ``priority = gap * weight(metric, dải)``.
+Chỉ số có ít mẫu hơn ``goals.min_samples`` nhận ``insufficient_samples`` thay cho gap và không được xếp hạng.
 Bảng mức chuẩn (``assets/benchmarks.sqlite``, chỉ đọc) chỉ được dùng khi ``engine_version``, ``depth`` và
 ``metrics_version`` khớp cấu hình hiện tại; không khớp thì trả ``insufficient_data`` với lý do.
 """
@@ -186,19 +187,23 @@ def gap_analysis(
         item = s.to_json()
         bench = benchmarks.get(band, time_class, s.metric, s.phase) if benchmarks.status == "ok" else None
         if bench is not None:
-            g = gap_value(
-                s.value, bench.median, bench.p25, bench.p75, METRIC_DIR[s.metric], cfg.goals.max_gap
-            )
             item.update(
                 band_median=round(bench.median, 4),
                 band_p25=round(bench.p25, 4) if bench.p25 is not None else None,
                 band_p75=round(bench.p75, 4) if bench.p75 is not None else None,
                 band_games=bench.n_games,
-                gap=round(g, 3),
-                priority=round(g * weight(s.metric, band, cfg), 3)
-                if n >= cfg.goals.min_sample_games
-                else None,
             )
+            need = cfg.goals.min_samples[s.metric]
+            if n >= cfg.goals.min_sample_games and s.samples < need:
+                item["insufficient_samples"] = {"have": s.samples, "need": need}
+            else:
+                g = gap_value(
+                    s.value, bench.median, bench.p25, bench.p75, METRIC_DIR[s.metric], cfg.goals.max_gap
+                )
+                item["gap"] = round(g, 3)
+                item["priority"] = (
+                    round(g * weight(s.metric, band, cfg), 3) if n >= cfg.goals.min_sample_games else None
+                )
         metrics.append(item)
     result["metrics"] = metrics
     if reasons:

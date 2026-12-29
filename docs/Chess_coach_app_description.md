@@ -50,7 +50,7 @@ Không có tiêu chuẩn chính thức nào quy định “Elo X phải biết g
 
 ### Bộ chỉ số kỹ năng
 
-Chỉ số chỉ tính trên ván thi đấu thật trên Chess.com, Lichess hoặc PGN nhập tay (loại bullet và cờ thư Daily), cửa sổ trượt 30 ván gần nhất cùng thể thức mục tiêu (mặc định rapid), hiển thị kèm khoảng dao động. Mọi chỉ số về nước đi được tách theo **giai đoạn ván** (khai cuộc / trung cuộc / tàn cuộc) để biết yếu ở giai đoạn nào. Nước đi được phân loại theo **mức giảm xác suất thắng**, dùng chung một bộ ngưỡng cho nhận xét trong ván, chỉ số và mức chuẩn. Định nghĩa chi tiết (công thức, ngưỡng, cách chia giai đoạn, độ sâu đo) nằm ở `docs/technical-design.md`, mục “Quy ước tính chỉ số” (mã chỉ số chuẩn ở mục “Danh mục chỉ số”).
+Chỉ số chỉ tính trên ván thi đấu thật trên Chess.com, Lichess hoặc PGN nhập tay (loại bullet và cờ thư Daily), cửa sổ trượt 100 ván gần nhất cùng thể thức mục tiêu (mặc định rapid), hiển thị kèm khoảng dao động. Mọi chỉ số về nước đi được tách theo **giai đoạn ván** (khai cuộc / trung cuộc / tàn cuộc) để biết yếu ở giai đoạn nào. Nước đi được phân loại theo **mức giảm xác suất thắng**, dùng chung một bộ ngưỡng cho nhận xét trong ván, chỉ số và mức chuẩn. Định nghĩa chi tiết (công thức, ngưỡng, cách chia giai đoạn, độ sâu đo) nằm ở `docs/technical-design.md`, mục “Quy ước tính chỉ số” (mã chỉ số chuẩn ở mục “Danh mục chỉ số”).
 
 | Kỹ năng | Chỉ số | Định nghĩa | Nguồn |
 | --- | --- | --- | --- |
@@ -585,7 +585,7 @@ Lưu ý: các gói trả phí dành cho người dùng (Claude Pro, ChatGPT Pro,
 
 1. Nhập username Chess.com và Lichess, thêm token Lichess (bắt buộc cho Opening Explorer) (lưu trong Windows Credential Manager qua `keyring`).
 2. Tải và nạp kho puzzle đầy đủ (vài phút); mô hình embedding chỉ tải khi bật kho sách; tên khai cuộc và bảng mức chuẩn đã có sẵn trong bộ cài.
-3. Đồng bộ ván và lịch sử Elo từ Chess.com và Lichess, phân tích nền tối đa 30 ván gần nhất trong 90 ngày, mỗi bên từ 3 phút (đủ cho cửa sổ chỉ số) để dựng hồ sơ ban đầu; ván cũ hơn được phân tích khi người dùng mở.
+3. Đồng bộ ván và lịch sử Elo từ Chess.com và Lichess, phân tích nền tối đa 30 ván gần nhất trong 90 ngày, mỗi bên từ 3 phút (cửa sổ chỉ số 100 ván đầy dần theo thời gian) để dựng hồ sơ ban đầu; ván cũ hơn được phân tích khi người dùng mở.
 4. **Chọn chế độ hỏi đáp:** Claude Desktop, chat trong app (nhập API key và giới hạn chi phí tháng) hoặc không dùng LLM. Với Claude Desktop, wizard kiểm tra Claude Desktop đã cài chưa, ghi cấu hình MCP (hoặc mở file extension), rồi nhắc người dùng khởi động lại Claude Desktop và kiểm tra `chess-coach` xuất hiện trong mục Connectors.
 5. **Tạo Project “Huấn luyện cờ” trong Claude:** wizard hiện sẵn đoạn hướng dẫn dưới đây để người dùng chép vào phần instructions của Project.
 
@@ -694,10 +694,10 @@ Xây theo 7 giai đoạn; mỗi giai đoạn kết thúc bằng một bản dùn
 3. **Chỉ số, mức chuẩn và hồ sơ khai cuộc (M11 phần 1):** bộ chỉ số kỹ năng theo giai đoạn; `tools/benchmark_builder` dựng bảng mức chuẩn và hồ sơ khai cuộc từ kho Lichess; trang “Mục tiêu” (đặt mục tiêu trong app, hiện tại so với mức chuẩn).
 4. **Kết nối Claude (M3):** tool registry trong backend, MCP server (proxy) với 17 công cụ và ngân sách token, game digest, câu hỏi gợi ý, `explain_move` đủ 5 tầng, bộ quy tắc AI coach có phiên bản (`backend/coach/rules/`, `GET /coach/rules`), Project “Huấn luyện cờ” và các mẫu câu lệnh.
 5. **Cải thiện và luyện tập (M11 phần 2, M6, M9):** bộ chọn trọng tâm theo quy tắc, trang “Cải thiện”, trang “Hồ sơ”, kho puzzle với bộ lọc, Elo puzzle theo chủ đề, repertoire suy ra từ ván, thẻ ôn FSRS, hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, tùy biến `coach_prefs`. Vòng lặp cốt lõi hoàn chỉnh.
-6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase, trang “Study” (bài học và bài tập khai cuộc, tàn cuộc tốt, tàn cuộc xe; tính điểm, ôn tập, gợi ý bài theo Hồ sơ). *Trạng thái 2026-12-29: đã làm client tablebase và trang Study với 26 bài (25 bài được tạm duyệt khi chưa đọc từng bài, lỗi lời văn sửa sau); các phần khác chưa làm.*
+6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase, trang “Study” (bài học và bài tập khai cuộc, tàn cuộc tốt, tàn cuộc xe; tính điểm, ôn tập, gợi ý bài theo Hồ sơ). *Trạng thái 2026-12-29: đã làm `verify_line`, client tablebase và trang Study với 26 bài (25 bài được tạm duyệt khi chưa đọc từng bài, lỗi lời văn sửa sau); các phần khác chưa làm.*
 7. **Chia sẻ và phát hành (M12):** chat trong app với API key riêng, kiểm tra câu trả lời tự động, giới hạn chi phí, chế độ không dùng LLM; kiểm tra bản mới qua GitHub Releases; file `.mcpb`; đóng gói kèm giấy phép GPLv3 và link mã nguồn. *Trạng thái 2026-12-25: đã làm, trừ ký số (không làm); chat mới thử với máy chủ giả lập, chưa thử với API thật.*
 
-**Phiên bản 1 (v1) = giai đoạn 1–5:** đủ để bạn tự dùng hằng tuần với Claude Desktop: đồng bộ và phân tích ván, giải thích nhiều tầng, chẩn đoán tư duy, mục tiêu và mức chuẩn, trang Cải thiện. Trong v1, `compare_openings` và `verify_line` có thể đã khai báo nhưng trả lỗi `not_implemented`; `lookup_knowledge` chỉ có phần `opening` (từ `opening_nodes`) và `stats` (Lichess Explorer, cần token), phần `books` và `tablebase` trả `not_implemented`. Claude nói rõ tính năng chưa có; vì chưa có `verify_line`, Claude không nêu biến nào ngoài kết quả công cụ (quy tắc G2). Giai đoạn 6–7 làm sau khi đã dùng v1 vài tuần.
+**Phiên bản 1 (v1) = giai đoạn 1–5:** đủ để bạn tự dùng hằng tuần với Claude Desktop: đồng bộ và phân tích ván, giải thích nhiều tầng, chẩn đoán tư duy, mục tiêu và mức chuẩn, trang Cải thiện. Trong v1, `compare_openings` và `verify_line` có thể đã khai báo nhưng trả lỗi `not_implemented` (`verify_line` có từ 2026-12-29); `lookup_knowledge` chỉ có phần `opening` (từ `opening_nodes`) và `stats` (Lichess Explorer, cần token), phần `books` và `tablebase` trả `not_implemented`. Claude nói rõ tính năng chưa có; vì chưa có `verify_line`, Claude không nêu biến nào ngoài kết quả công cụ (quy tắc G2). Giai đoạn 6–7 làm sau khi đã dùng v1 vài tuần.
 
 ### Phát triển bằng Claude Code
 
@@ -731,7 +731,7 @@ Code được viết với Claude Code (đi kèm gói Pro), theo từng giai đo
 | Rủi ro | Ảnh hưởng | Cách xử lý |
 | --- | --- | --- |
 | Mức chuẩn lệch so với người chơi Chess.com (khác nền tảng, khác thể thức) | Mục tiêu chỉ số quá cao hoặc quá thấp | Bảng quy đổi chỉnh được; dùng dải phân vị 25–75 thay vì một con số; kiểm tra lại sau khi Elo thật của người dùng thay đổi |
-| Ít ván nên chỉ số dao động | Đọc nhiễu thành xu hướng, đổi kế hoạch quá sớm | Cửa sổ 30 ván, hiển thị khoảng dao động; chỉ đánh dấu “đạt” khi giữ được 2 tuần |
+| Ít ván nên chỉ số dao động | Đọc nhiễu thành xu hướng, đổi kế hoạch quá sớm | Cửa sổ 100 ván, số mẫu tối thiểu cho từng chỉ số, hiển thị khoảng dao động; chỉ đánh dấu “đạt” khi giữ được 2 tuần |
 | Người dùng bỏ luyện tập | Vòng lặp không chạy | Kế hoạch vừa sức với quỹ thời gian khai báo; phiên đánh giá tuần xem tỷ lệ hoàn thành và giảm tải nếu cần |
 | Claude giảng sai hoặc bịa biến cờ | Người dùng học sai | Hướng dẫn Project yêu cầu chỉ nêu nước có trong kết quả công cụ; bảng phân tích trong app hiển thị số liệu gốc để đối chiếu |
 | Chạm hạn mức sử dụng của gói Pro | Tạm không hỏi đáp được | Luyện tập và đo chỉ số không cần Claude; mỗi ván một chat, công cụ trả về gọn |

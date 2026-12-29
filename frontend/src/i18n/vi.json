@@ -677,6 +677,17 @@
     "colBand": "Nhóm {{band}}: trung vị (p25–p75)",
     "colGap": "Khoảng cách",
     "reached": "đạt mức",
+    "fewSamples": "chưa đủ mẫu ({{have}}/{{need}} {{unit}})",
+    "sampleUnit": {
+      "blunders_per_game": "ván",
+      "missed_tactic_rate": "cơ hội",
+      "avg_wp_drop": "nước",
+      "theory_depth": "ván",
+      "wp_end_of_opening": "ván",
+      "conversion_rate": "ván thắng thế",
+      "timeout_loss_rate": "ván",
+      "low_time_blunder_rate": "nước thiếu giờ"
+    },
     "legend": "↑ càng cao càng tốt, ↓ càng thấp càng tốt. Khoảng cách tính theo số lần khoảng tứ phân vị của nhóm mục tiêu; 0 nghĩa là bạn đã bằng trung vị của nhóm.",
     "abandon": "Bỏ mục tiêu",
     "abandonConfirm": "Bỏ mục tiêu này?",
@@ -794,6 +805,7 @@
   "review": {
     "title": "Ôn tập",
     "counts": "{{due}} thẻ đến hạn · tổng {{total}} thẻ",
+    "waiting": "{{n}} thẻ mới đang chờ, mỗi ngày đưa ra vài thẻ, sai lầm nặng trước",
     "fromGame": "Ván {{white}} – {{black}} ({{date}}): bạn đã đi {{move}} ở thế này.",
     "openGame": "Mở ván",
     "fromPuzzle": "Puzzle bạn từng giải sai (Elo {{rating}}).",

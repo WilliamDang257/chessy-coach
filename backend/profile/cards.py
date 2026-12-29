@@ -4,6 +4,8 @@
   ``sync_mistake_cards`` nối lại ``mistake_id`` và cập nhật đáp án theo phân tích mới.
 - Đáp án là nước tốt nhất Stockfish đã lưu (``move_analysis.best_uci``); thẻ puzzle lưu cả lời giải (gồm nước
   đáp của đối phương).
+- Thẻ chưa ôn lần nào là "thẻ mới": mỗi ngày chỉ đưa ra ``review.new_per_day`` thẻ, thẻ được chọn tay,
+  khai cuộc và puzzle trước, rồi blunder mất nhiều win % nhất. Thẻ đã ôn luôn được đưa ra khi đến hạn.
 - Lịch ôn theo FSRS (thư viện ``fsrs``); sai = Again, đúng = Good trừ khi người dùng chọn mức khác.
 """
 
@@ -11,7 +13,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 from typing import Any, Literal
 
 import chess
@@ -112,7 +114,8 @@ def card_for_ply(conn: sqlite3.Connection, game_id: int, ply: int, source: str) 
         "INSERT INTO review_cards (fen, answer_moves, kind, source, mistake_id, game_id, ply, due,"
         " created_at)"
         " VALUES (?, ?, 'mistake', ?, ?, ?, ?, ?, ?) ON CONFLICT(game_id, ply) WHERE game_id IS NOT NULL"
-        " DO UPDATE SET suspended = 0",
+        " DO UPDATE SET suspended = 0,"
+        " source = CASE WHEN excluded.source = 'app' THEN source ELSE excluded.source END",
         (_fen(r["epd_before"]), json.dumps([r["best_uci"]]), source, r["mistake_id"], game_id, ply, now, now),
     )
     row = conn.execute("SELECT id FROM review_cards WHERE game_id = ? AND ply = ?", (game_id, ply)).fetchone()
@@ -185,29 +188,78 @@ def _card_json(conn: sqlite3.Connection, r: sqlite3.Row) -> dict[str, Any]:
     return card
 
 
+# Thứ tự thẻ mới. Nhóm 0: khai cuộc, puzzle, thẻ người dùng hoặc Claude chọn.
+_NEW_ORDER = """
+SELECT c.* FROM review_cards c
+LEFT JOIN mistakes m ON m.id = c.mistake_id
+LEFT JOIN move_analysis a ON a.game_id = c.game_id AND a.ply = c.ply
+WHERE c.suspended = 0 AND c.reps = 0 AND c.due <= ? {kind}
+ORDER BY CASE WHEN c.kind != 'mistake' OR c.source != 'app' OR m.id IS NULL THEN 0
+              WHEN m.kind = 'blunder' THEN 1 WHEN m.kind = 'missed_tactic' THEN 2 ELSE 3 END,
+         COALESCE(a.wp_drop, 0) DESC, c.due, c.id
+LIMIT ?
+"""
+
+
+def _local_midnight(at: datetime) -> datetime:
+    local = at.astimezone()
+    return datetime.combine(local.date(), time()).astimezone()
+
+
+def introduced_today(conn: sqlite3.Connection, at: datetime) -> int:
+    """Số thẻ được ôn lần đầu trong ngày (theo giờ máy)."""
+    row = conn.execute(
+        "SELECT COUNT(*) FROM (SELECT 1 FROM card_reviews GROUP BY card_id HAVING MIN(reviewed_at) >= ?)",
+        (_iso(_local_midnight(at)),),
+    ).fetchone()
+    return int(row[0])
+
+
 def due_cards(
-    conn: sqlite3.Connection, *, limit: int, now: datetime | None = None, kind: Kind | None = None
+    conn: sqlite3.Connection,
+    cfg: ReviewConfig,
+    *,
+    limit: int,
+    now: datetime | None = None,
+    kind: Kind | None = None,
 ) -> dict[str, Any]:
-    at = _iso(now or datetime.now(UTC))
-    where = "suspended = 0 AND due <= ?"
-    args: list[Any] = [at]
-    if kind is not None:
-        where += " AND kind = ?"
-        args.append(kind)
-    due_count = int(conn.execute(f"SELECT COUNT(*) FROM review_cards WHERE {where}", args).fetchone()[0])
-    rows = conn.execute(
-        f"SELECT * FROM review_cards WHERE {where} ORDER BY due, id LIMIT ?", [*args, limit]
-    ).fetchall()
+    """Thẻ cần ôn bây giờ: thẻ đã ôn đến hạn trước, rồi thẻ mới trong phần còn lại của hạn mức hôm nay."""
+    moment = now or datetime.now(UTC)
+    at = _iso(moment)
+    only = "" if kind is None else " AND kind = ?"
+    args: list[Any] = [at] if kind is None else [at, kind]
+    base = "FROM review_cards WHERE suspended = 0 AND due <= ?" + only
+    reviews = int(conn.execute(f"SELECT COUNT(*) {base} AND reps > 0", args).fetchone()[0])
+    waiting = int(conn.execute(f"SELECT COUNT(*) {base} AND reps = 0", args).fetchone()[0])
+    new = min(waiting, max(cfg.new_per_day - introduced_today(conn, moment), 0))
+    rows = conn.execute(f"SELECT * {base} AND reps > 0 ORDER BY due, id LIMIT ?", [*args, limit]).fetchall()
+    room = min(new, limit - len(rows))
+    if room > 0:
+        rows += conn.execute(_NEW_ORDER.format(kind=only.replace("kind", "c.kind")), [*args, room]).fetchall()
     total = int(conn.execute("SELECT COUNT(*) FROM review_cards WHERE suspended = 0").fetchone()[0])
     upcoming = conn.execute(
         "SELECT MIN(due) FROM review_cards WHERE suspended = 0 AND due > ?", (at,)
     ).fetchone()[0]
+    if waiting > new and cfg.new_per_day > 0:  # còn thẻ mới xếp hàng: sang ngày mai có lượt tiếp
+        tomorrow = _iso(_local_midnight(_local_midnight(moment) + timedelta(hours=36)))
+        upcoming = min(upcoming, tomorrow) if upcoming else tomorrow
     return {
-        "due_count": due_count,
+        "due_count": reviews + new,
+        "new_waiting": waiting - new,
         "total": total,
         "next_due": upcoming,
         "cards": [_card_json(conn, r) for r in rows],
     }
+
+
+def week_load(conn: sqlite3.Connection, cfg: ReviewConfig, week_end: str) -> int:
+    """Ước tính số thẻ ôn trong một tuần: thẻ đã ôn đến hạn trước ``week_end``, thẻ mới theo hạn mức."""
+    row = conn.execute(
+        "SELECT COALESCE(SUM(reps > 0), 0), COALESCE(SUM(reps = 0), 0) FROM review_cards"
+        " WHERE suspended = 0 AND due < ?",
+        (week_end,),
+    ).fetchone()
+    return int(row[0]) + min(int(row[1]), 7 * cfg.new_per_day)
 
 
 def answer_card(

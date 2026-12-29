@@ -597,7 +597,7 @@ async def improve(ctx: Ctx, goal_id: int | None = None) -> dict[str, Any]:
     def compute(conn: sqlite3.Connection) -> dict[str, Any]:
         goals = goals_service.active_goals(conn, ctx.cfg)
         goal = next((g for g in goals if goal_id is None or g["goal_id"] == goal_id), None)
-        due = cards.due_cards(conn, limit=0)
+        due = cards.due_cards(conn, ctx.cfg.review, limit=0)
         return {
             "goal": goal,
             "weaknesses": None
@@ -606,7 +606,7 @@ async def improve(ctx: Ctx, goal_id: int | None = None) -> dict[str, Any]:
                 conn, ctx.cfg, goal["goal_id"], engine_version=version, limit=ctx.cfg.plan.improve_weaknesses
             ),
             "plan": None,
-            "review": {k: due[k] for k in ("due_count", "total", "next_due")},
+            "review": {k: due[k] for k in ("due_count", "new_waiting", "total", "next_due")},
             "repertoire_weak": repertoire_mod.list_nodes(conn, weak_only=True),
             "puzzles_imported": puzzle_store.store_state(conn) is not None,
             "mindset": mindset_profile.profile(conn, ctx.cfg),
@@ -732,13 +732,13 @@ async def training_due(
     kind: Literal["mistake", "opening", "puzzle"] | None = None,
 ) -> dict[str, Any]:
     count = limit or ctx.cfg.review.due_limit
-    return await ctx.db.read(lambda conn: cards.due_cards(conn, limit=count, kind=kind))
+    return await ctx.db.read(lambda conn: cards.due_cards(conn, ctx.cfg.review, limit=count, kind=kind))
 
 
 @router.post("/training/cards")
 async def training_add_card(ctx: Ctx, body: CardIn) -> dict[str, Any]:
     """Nút “Thêm vào thẻ ôn” ở trang ván."""
-    card_id = cards.card_for_ply(ctx.conn, body.game_id, body.ply, "app")
+    card_id = cards.card_for_ply(ctx.conn, body.game_id, body.ply, "user")
     if card_id is None:
         raise AppError("invalid_ply", "Chỉ tạo thẻ cho nước của bạn trong ván đã phân tích")
     return {"card_id": card_id}

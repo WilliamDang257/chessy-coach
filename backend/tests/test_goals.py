@@ -14,6 +14,7 @@ from backend.engine.store import save_analysis
 from backend.goals import service as goals_service
 from backend.goals.gap import Benchmarks, band_for, gap_analysis, gap_value, to_lichess, weight
 from backend.goals.metrics import METRICS_VERSION
+from backend.goals.skills import SkillValue
 from backend.tests.test_analysis import CFG, SCHOLAR, scholar_fake_engine
 from backend.tests.test_api import client  # noqa: F401  (fixture)
 from tools.benchmark_builder.work import BENCH_SCHEMA
@@ -123,3 +124,62 @@ def test_goals_api(client: TestClient, tmp_path: Path, monkeypatch: pytest.Monke
     assert client.delete(f"/api/goals/{goal['goal_id']}").json()["status"] == "abandoned"
     assert client.get("/api/goals").json() == []
     assert client.get("/api/goals/999/gap").status_code == 404
+
+
+def test_metric_with_few_samples_is_not_ranked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Một lần bỏ lỡ trên một cơ hội = 100%: không được thành điểm yếu số một."""
+    import backend.goals.gap as gap_mod
+
+    def skill(metric: str, value: float, samples: int) -> SkillValue:
+        return SkillValue(metric, "all", value, value, value, sample_games=30, samples=samples)
+
+    skills = [skill("missed_tactic_rate", 1.0, 1), skill("blunders_per_game", 1.0, 30)]
+    monkeypatch.setattr(gap_mod, "user_skills", lambda *a, **k: (skills, 30))
+    path = tmp_path / "b.sqlite"
+    write_benchmarks(path)
+    db = sqlite3.connect(path)
+    db.execute(
+        "INSERT INTO benchmarks SELECT source, band, time_class, 'missed_tactic_rate', phase, 0.1, 0.2, 0.3,"
+        " n_games, engine_version, depth, metrics_version FROM benchmarks"
+    )
+    db.commit()
+    db.close()
+    bench = Benchmarks(path, engine_version="Stockfish 19", depth=CFG.engine.metric_depth)
+    conn = open_database(tmp_path / "c.db")
+    gap = gap_analysis(conn, CFG, bench, platform="lichess", time_class="rapid", target_elo=1650)
+    missed, blunders = gap["metrics"]
+    need = CFG.goals.min_samples["missed_tactic_rate"]
+    assert missed["insufficient_samples"] == {"have": 1, "need": need}
+    assert "gap" not in missed and "priority" not in missed and missed["band_median"] == 0.2
+    assert "insufficient_samples" not in blunders and blunders["priority"] > 0
+    assert [w["metric"] for w in gap["top_weaknesses"]] == ["blunders_per_game"]
+
+
+def test_exported_table_with_other_window_is_ignored(tmp_path: Path) -> None:
+    from backend.goals.gap import BENCHMARKS_FILE, use_data_dir
+
+    live = tmp_path / BENCHMARKS_FILE
+    write_benchmarks(live)
+    use_data_dir(tmp_path)
+    try:
+        assert goals_service.benchmarks_path(CFG) == live  # không ghi cửa sổ: vẫn dùng
+        db = sqlite3.connect(live)
+        db.execute("INSERT INTO meta VALUES ('window_games', ?)", (str(CFG.metrics.window_games),))
+        db.commit()
+        assert goals_service.benchmarks_path(CFG) == live
+        db.execute("UPDATE meta SET value = '30'")
+        db.commit()
+        db.close()
+        assert goals_service.benchmarks_path(CFG) == goals_service.BENCHMARKS_PATH
+    finally:
+        use_data_dir(None)
+
+
+def test_bundled_table_matches_metric_window() -> None:
+    """Đổi ``metrics.window_games`` mà quên dựng lại bảng đóng gói thì so sánh lệch thang."""
+    db = sqlite3.connect(f"file:{goals_service.BENCHMARKS_PATH.as_posix()}?mode=ro", uri=True)
+    try:
+        window = db.execute("SELECT value FROM meta WHERE key = 'window_games'").fetchone()[0]
+    finally:
+        db.close()
+    assert int(window) == CFG.metrics.window_games

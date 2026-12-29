@@ -176,7 +176,10 @@ export function ReviewPage() {
   return (
     <div className="review-page">
       <h2>{t('review.title')}</h2>
-      <p className="muted">{t('review.counts', { due: due.due_count, total: due.total })}</p>
+      <p className="muted">
+        {t('review.counts', { due: due.due_count, total: due.total })}
+        {due.new_waiting > 0 && <> · {t('review.waiting', { n: due.new_waiting })}</>}
+      </p>
       {last && <p className="muted">{t('review.nextDue', { date: localTime(last.due) })}</p>}
       <label className="small">
         <input type="checkbox" checked={drill} onChange={(e) => setDrill(e.target.checked)} /> {t('drill.toggle')}
