@@ -677,6 +677,9 @@ td.star-cell button.icon-only.on { color: var(--accent); }
 .study-choices button.wrong { border-color: var(--error-line); color: var(--error-text); }
 .study-moves { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .study-moves button[aria-pressed='true'] { background: var(--accent-soft); color: var(--link); }
+.study-notes { display: grid; }
+.study-notes > p { grid-area: 1 / 1; margin: 0; }
+.study-notes > p[hidden] { display: block; visibility: hidden; }
 .study-promote { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0; }
 .study-recs > li { margin-bottom: var(--sp-4); }
 .study-branches { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-4); display: grid; gap: var(--sp-2); }

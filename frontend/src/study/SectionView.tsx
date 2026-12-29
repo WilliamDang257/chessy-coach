@@ -26,7 +26,6 @@ export function SectionView({ section }: { section: StudySection }) {
           </button>
         ))}
       </p>
-      {step?.note && <p className="notice" role="status">{local(step.note, i18n.language)}</p>}
       <div className="study-actions">
         <button className="sm" disabled={index === 0} onClick={() => setIndex(0)}>{t('study.stepStart')}</button>
         <button className="sm" disabled={index === 0} onClick={() => setIndex(index - 1)}>{t('study.stepBack')}</button>
@@ -34,6 +33,14 @@ export function SectionView({ section }: { section: StudySection }) {
           {t('study.stepNext')}
         </button>
       </div>
+      {/* Mọi ghi chú xếp chồng một ô, chỉ hiện ghi chú của nước đang xem: chiều cao cố định, không đẩy phần dưới. */}
+      {steps.some((s) => s.note) && (
+        <div className="study-notes" role="status">
+          {steps.map((s, i) => s.note && (
+            <p key={i} className="notice" hidden={index !== i + 1}>{local(s.note, i18n.language)}</p>
+          ))}
+        </div>
+      )}
     </>
   )
 
