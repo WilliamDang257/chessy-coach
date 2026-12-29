@@ -10,6 +10,8 @@ import { ImprovePage } from './goals/ImprovePage'
 import { ProfilePage } from './profile/ProfilePage'
 import { PuzzlePage } from './puzzles/PuzzlePage'
 import { ReviewPage } from './review/ReviewPage'
+import { LessonPage, StudyReviewPage } from './study/LessonPage'
+import { StudyPage } from './study/StudyPage'
 import { SettingsPage } from './settings/SettingsPage'
 import { UpdateBanner } from './settings/Updates'
 import { TipsPage } from './tips/TipsPage'
@@ -28,6 +30,7 @@ export type Route =
   | { page: 'improve' }
   | { page: 'profile' }
   | { page: 'benchmarks' }
+  | { page: 'study'; lesson?: string }
 
 export function parseRoute(hash: string): Route {
   const game = /^#\/games\/(\d+)(?:\?ply=(\d+))?$/.exec(hash)
@@ -39,6 +42,8 @@ export function parseRoute(hash: string): Route {
   if (hash === '#/goals') return { page: 'goals' }
   if (hash === '#/review') return { page: 'review' }
   if (hash === '#/benchmarks') return { page: 'benchmarks' }
+  const study = /^#\/study(?:\/([a-z0-9-]+))?$/.exec(hash)
+  if (study) return study[1] ? { page: 'study', lesson: study[1] } : { page: 'study' }
   const puzzles = /^#\/puzzles(?:\?themes=([\w,]*))?$/.exec(hash)
   if (puzzles) return { page: 'puzzles', themes: (puzzles[1] ?? '').split(',').filter(Boolean) }
   return { page: 'games' }
@@ -50,6 +55,7 @@ const NAV = [
   { page: 'goals', icon: 'goals' },
   { page: 'benchmarks', icon: 'benchmarks' },
   { page: 'improve', icon: 'improve' },
+  { page: 'study', icon: 'study' },
   { page: 'puzzles', icon: 'puzzles' },
   { page: 'review', icon: 'review' },
   { page: 'tips', icon: 'tips' },
@@ -134,6 +140,9 @@ export default function App() {
         {route.page === 'improve' && <ImprovePage />}
         {route.page === 'profile' && <ProfilePage />}
         {route.page === 'benchmarks' && <BenchmarksPage />}
+        {route.page === 'study' && !route.lesson && <StudyPage />}
+        {route.page === 'study' && route.lesson === 'review' && <StudyReviewPage />}
+        {route.page === 'study' && route.lesson && route.lesson !== 'review' && <LessonPage key={route.lesson} id={route.lesson} />}
         {route.page === 'puzzles' && <PuzzlePage key={route.themes.join(',')} themes={route.themes} />}
         </main>
       </div>

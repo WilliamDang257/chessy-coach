@@ -26,6 +26,7 @@ from backend.core.secrets_store import LICHESS_TOKEN, SecretStore
 from backend.core.updates import DownloadProgress, LastUpdate, UpdateInfo
 from backend.db.access import Database
 from backend.db.database import open_database
+from backend.endgame.tablebase import Tablebase
 from backend.engine.digest import get_digest
 from backend.engine.live import LiveAnalyzer
 from backend.engine.service import AnalysisService
@@ -36,6 +37,8 @@ from backend.openings.book import OpeningBook, load_into_db
 from backend.openings.repertoire import RepertoireService
 from backend.profile.cards import sync_mistake_cards
 from backend.puzzles.service import PuzzleImporter
+from backend.study.content import DEFAULT_DIR as STUDY_DIR
+from backend.study.content import StudyLibrary
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
 from backend.sync.sync_service import SYNC_JOB, SyncService
@@ -51,6 +54,8 @@ class AppContext:
     data_dir: Path
     secrets: SecretStore
     token: str
+    study_dir: Path = STUDY_DIR
+    study_drafts: bool = False  # chạy --dev: hiện cả bài Study chưa duyệt
     conn: sqlite3.Connection = field(init=False)
     db: Database = field(init=False)  # đọc nặng ngoài vòng lặp sự kiện
     bus: EventBus = field(init=False)
@@ -71,6 +76,8 @@ class AppContext:
     puzzles: PuzzleImporter = field(init=False)
     repertoire: RepertoireService = field(init=False)
     chat: ChatService = field(init=False)
+    study: StudyLibrary = field(init=False)
+    tablebase: Tablebase = field(init=False)
     engine_error: str | None = None
     update_info: UpdateInfo | None = None  # kết quả kiểm tra bản mới, giữ trong phiên
     update_progress: DownloadProgress = field(default_factory=DownloadProgress)
@@ -138,6 +145,8 @@ class AppContext:
         if self.engine_error is None:
             self.analysis.enqueue_recent()
         self.http = httpx.AsyncClient(timeout=httpx.Timeout(30.0, read=120.0))
+        self.study = StudyLibrary.load(self.study_dir, drafts=self.study_drafts)
+        self.tablebase = Tablebase(self.conn, self.http, cfg.tablebase)
         self.lichess = LichessSource(self.http, cfg, token=self.secrets.get(LICHESS_TOKEN))
         self.sync = SyncService(
             self.conn,

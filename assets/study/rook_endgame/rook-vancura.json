@@ -1,0 +1,200 @@
+{
+  "id": "rook-vancura",
+  "topic": "rook_endgame",
+  "order": 50,
+  "level": 3,
+  "title": { "vi": "Vancura: xe đánh tốt từ bên cạnh", "en": "Vancura: attacking the pawn from the side" },
+  "intro": { "vi": "Tốt cột a đã tới a6 và xe Trắng đứng ngay trước nó. Đen hòa bằng cách để xe ở hàng 6, đánh vào tốt từ bên cạnh.", "en": "The rook pawn has reached a6 with the white rook in front of it. Black draws by keeping the rook on the sixth rank, attacking the pawn from the side." },
+  "requires": [
+    "rook-philidor"
+  ],
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "RP-R"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Hai việc của xe Đen", "en": "The black rook's two jobs" },
+      "body": { "vi": "Xe Đen ở f6 trói xe Trắng ở a8, vì rời đi là mất tốt a6. Khi vua Trắng tới bảo vệ tốt để giải phóng xe, xe Đen check ngang. Vua Đen ở g7 để xe Trắng không check được rồi thoát ra.", "en": "The rook on f6 ties the white rook to a8: if it leaves, the a6-pawn falls. When the white king comes to protect the pawn and free the rook, Black checks along the files. The black king stays on g7 so that the white rook cannot escape with a useful check." },
+      "fen": "R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1",
+      "moves": "Kb5 Rf5+ Kb6 Rf6+ Kb7 Rf7+",
+      "notes": {
+        "1": { "vi": "Vua tới bảo vệ tốt, xe Trắng sắp được tự do.", "en": "The king protects the pawn and the rook is about to be free." },
+        "2": { "vi": "Check ngay.", "en": "Check at once." },
+        "4": { "vi": "Vẫn trên cột f, vẫn nhắm vào a6.", "en": "Still on the f-file, still eyeing a6." },
+        "6": { "vi": "Vua Trắng không có chỗ núp ở phía này.", "en": "The white king has no shelter on this side." }
+      },
+      "facts": [
+        { "fen": "R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1", "result": "draw" }
+      ],
+      "branches": [
+        {
+          "moves": "a7 Ra6 Kb5 Ra1",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Tốt lên a7 thì xe sang cột a, đứng sau tốt. Vua Trắng không còn ô a7 để núp khỏi check.", "en": "When the pawn goes to a7, the rook switches to the a-file behind it. The white king no longer has a7 to hide on." }
+        },
+        {
+          "moves": "Rb8 Rxa6",
+          "also": [
+            "Rc8",
+            "Rd8",
+            "Re8"
+          ],
+          "result": "draw",
+          "body": { "vi": "Xe Trắng rời đi là mất tốt.", "en": "If the white rook leaves, the pawn goes." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Người tìm ra thế này", "en": "The man behind the position" },
+          "body": { "vi": "Josef Vančura chỉ sống tới năm 1921, mới ngoài hai mươi tuổi. Nghiên cứu mang tên ông được công bố năm 1924, ba năm sau khi ông mất.", "en": "Josef Vančura died in 1921, still in his twenties. The study that carries his name was published in 1924, three years after his death." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Rook and pawn versus rook endgame”",
+              "url": "https://en.wikipedia.org/wiki/Rook_and_pawn_versus_rook_endgame",
+              "quote": "It was studied by Josef Vančura (1898–1921), published in 1924."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Phải check đúng lúc", "en": "The check must come at once" },
+      "body": { "vi": "Vua Trắng vừa tới b5 và bảo vệ a6. Đen có đúng một nước hòa.", "en": "The white king has just reached b5 and protects a6. Black has exactly one move that draws." },
+      "fen": "R7/6k1/P4r2/1K6/8/8/8/8 b - - 0 1",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Rf5+ Kb6 Rf6+",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Check ngang, giữ xe trên cột f.", "en": "A check along the rank, staying on the f-file." }
+        },
+        {
+          "moves": "Rf1 Rc8",
+          "also": [
+            "Rf2",
+            "Rf3",
+            "Rf4",
+            "Rf7",
+            "Kf7",
+            "Kh7"
+          ],
+          "result": "loss",
+          "body": { "vi": "Chậm một nước: xe Trắng ra khỏi a8 và tốt chạy.", "en": "One move late: the white rook leaves a8 and the pawn runs." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Tới được thế Vancura", "en": "Reaching the Vancura" },
+      "body": { "vi": "Trong ván thật, xe Đen thường đang ở sau tốt, ví dụ a1. Vua Trắng còn xa ở f3 nên Đen kịp chuyển sang hàng 6.", "en": "In a real game the black rook is often behind the pawn, say on a1. The white king is still far away on f3, so Black has time to switch to the sixth rank." },
+      "fen": "R7/6k1/P7/8/8/5K2/8/r7 b - - 0 1",
+      "moves": "Ra5 Ke4 Rb5 Kd4 Rb6 Kc5 Rf6",
+      "notes": {
+        "1": { "vi": "Bắt đầu chuyển sang bên cạnh.", "en": "The switch to the side begins." },
+        "5": { "vi": "Đánh vào a6 từ bên cạnh.", "en": "Attacking a6 from the side." },
+        "7": { "vi": "Lùi ra xa để có khoảng cách check.", "en": "Moving away to gain checking distance." }
+      },
+      "orientation": "black",
+      "facts": [
+        { "fen": "R7/6k1/P7/8/8/5K2/8/r7 b - - 0 1", "result": "draw" }
+      ],
+      "branches": [
+        {
+          "moves": "Kf7 Ke4",
+          "also": [
+            "Kf6",
+            "Kg6",
+            "Kh6"
+          ],
+          "result": "loss",
+          "body": { "vi": "Đen tốn một nước nên không kịp dựng thế Vancura. Vua cũng nên ở yên g7 hoặc h7, vì ra giữa bàn sẽ vướng đòn ở phần sau.", "en": "Black spends a move and no longer has time to set up the Vancura. The king also belongs on g7 or h7, because in the centre it runs into the trick in the next section." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cái bẫy Rh8", "en": "The Rh8 trick" },
+      "body": { "vi": "Tốt đã ở a7, vua Đen lỡ đứng ở f7. Trắng có một đòn duy nhất, và nó thắng ngay.", "en": "The pawn is on a7 and the black king has strayed to f7. White has a single winning shot." },
+      "fen": "R7/P4k2/8/8/8/5K2/8/r7 w - - 0 1",
+      "moves": "Rh8 Rxa7 Rh7+",
+      "notes": {
+        "1": { "vi": "Dọa a8=Q. Đen buộc phải ăn tốt.", "en": "Threatens a8=Q. Black has to take the pawn." },
+        "3": { "vi": "Vua và xe Đen cùng hàng 7: mất xe.", "en": "King and rook share the seventh rank, and the rook is lost." }
+      },
+      "facts": [
+        { "fen": "R7/P4k2/8/8/8/5K2/8/r7 w - - 0 1", "result": "win" }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "check-now",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "fen": "R7/6k1/P4r2/1K6/8/8/8/8 b - - 0 1",
+      "accept": [
+        "Rf5+"
+      ],
+      "explanation": { "vi": "Rf5+ trước khi xe Trắng kịp thoát khỏi a8.", "en": "Rf5+ before the white rook can get out of a8." }
+    },
+    {
+      "id": "idea",
+      "type": "wdl",
+      "prompt": { "vi": "Trắng đi trước. Kết quả?", "en": "White to move. What is the result?" },
+      "fen": "R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Xe Đen trói xe Trắng vào tốt và có đủ chỗ để check ngang.", "en": "The black rook ties White's rook to the pawn and has room for side checks." }
+    },
+    {
+      "id": "trick",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Vua Đen đứng sai chỗ. Trắng đi và thắng.", "en": "The black king is misplaced. White to move and win." },
+      "hint": { "vi": "Vua và xe Đen có thể bị bắt trên cùng một hàng.", "en": "The black king and rook may end up on the same rank." },
+      "fen": "R7/P4k2/8/8/8/5K2/8/r7 w - - 0 1",
+      "accept": [
+        "Rh8"
+      ],
+      "explanation": { "vi": "Rh8! Nếu Rxa7 thì Rh7+ ăn xe.", "en": "Rh8! After Rxa7, Rh7+ wins the rook." }
+    },
+    {
+      "id": "king-place",
+      "type": "choice",
+      "prompt": { "vi": "Trong thế Vancura, vua Đen nên đứng ở đâu?", "en": "Where should the black king stand in the Vancura position?" },
+      "fen": "R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "g7 hoặc h7", "en": "g7 or h7" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "f7, gần tốt hơn", "en": "f7, closer to the pawn" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Ở đâu cũng được", "en": "Anywhere" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Ở g7 hoặc h7 thì vua không cản xe, không bị check và không dính đòn Rh8.", "en": "On g7 or h7 the king does not get in the way, cannot be checked usefully and avoids the Rh8 trick." }
+    },
+    {
+      "id": "hold",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Đen. Giữ hòa.", "en": "You play Black. Hold the draw." },
+      "fen": "R7/6k1/P4r2/1K6/8/8/8/8 b - - 0 1",
+      "goal": "draw",
+      "finish": "hold",
+      "max_moves": 15,
+      "explanation": { "vi": "Xe đánh a6 từ bên cạnh, check ngang mỗi khi vua Trắng bảo vệ tốt.", "en": "The rook hits a6 from the side and checks whenever the king protects the pawn." }
+    }
+  ]
+}

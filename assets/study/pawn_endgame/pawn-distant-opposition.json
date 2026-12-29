@@ -1,0 +1,217 @@
+{
+  "id": "pawn-distant-opposition",
+  "topic": "pawn_endgame",
+  "order": 40,
+  "level": 2,
+  "title": { "vi": "Distant opposition", "en": "The distant opposition" },
+  "intro": { "vi": "Hai vua còn cách xa nhau vẫn có thể giành opposition. Quy tắc: cùng cột (hoặc cùng hàng), giữa hai vua có một, ba hoặc năm ô, thì bên không phải đi đang giữ opposition.", "en": "Kings can fight for the opposition from a distance. The rule: on the same file (or rank), with one, three or five squares between them, the side not to move has the opposition." },
+  "requires": [
+    "pawn-opposition"
+  ],
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "P-"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Cách ba ô", "en": "Three squares apart" },
+      "body": { "vi": "Đi Kb3, vua Trắng ở b3 và vua Đen ở b7 cách nhau ba ô: b4, b5, b6. Đến lượt Đen, nên Trắng giữ distant opposition. Đen lại gần thì nó biến thành opposition thường, và vẫn thuộc về Trắng.", "en": "After Kb3 the kings on b3 and b7 have three squares between them: b4, b5 and b6. It is Black's turn, so White has the distant opposition. If Black comes closer it turns into ordinary opposition, and it still belongs to White." },
+      "fen": "8/1k6/8/8/8/8/K2P4/8 w - - 0 1",
+      "moves": "Kb3 Kb6 Kb4 Kc6 Kc4",
+      "notes": {
+        "1": { "vi": "Ba ô ở giữa, Đen phải đi.", "en": "Three squares in between, Black to move." },
+        "3": { "vi": "Từ xa thành gần: giờ chỉ còn một ô ở giữa.", "en": "From distant to direct: now just one square lies between them." },
+        "5": { "vi": "c4 là key square của tốt d2. Trắng thắng.", "en": "c4 is a key square of the d2-pawn. White wins." }
+      },
+      "branches": [
+        {
+          "moves": "Ka3 Kc6",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Lên cùng hàng 3 nhưng sai cột. Đen tới c6 và giành lại opposition khi vua Trắng tới gần.", "en": "The same rank but the wrong file. Black goes to c6 and takes over the opposition as the white king approaches." }
+        },
+        {
+          "moves": "Kb2 Kb6",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Đúng cột nhưng giữa hai vua có bốn ô, là số chẵn. Đen rút còn ba ô và chính Đen giữ opposition.", "en": "The right file, but four squares lie between the kings, an even number. Black cuts it to three and takes the opposition." }
+        },
+        {
+          "moves": "Kb1 Kc6 Kc2 Kd6",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Đếm thì đúng năm ô, nhưng tốt d2 chắn đường: khi Đen sang cột d, Trắng cần Kd2 để đối mặt mà ô đó đã có tốt đứng.", "en": "The count is right, five squares, but the d2-pawn is in the way: when Black goes to the d-file, White needs Kd2 to face it and the pawn is standing there." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Mẹo nhìn màu ô", "en": "Look at the colour of the squares" },
+          "body": { "vi": "Hai vua giữ thế opposition trên cùng cột luôn đứng ở hai ô cùng màu. Nếu khác màu thì chắc chắn chưa phải opposition.", "en": "Kings in opposition on the same file always stand on squares of the same colour. If the colours differ, it is not the opposition." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Opposition (chess)”",
+              "url": "https://en.wikipedia.org/wiki/Opposition_(chess)",
+              "quote": "If there are an odd number of squares between the kings, the player not having the move has the (distant) opposition."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cách năm ô", "en": "Five squares apart" },
+      "body": { "vi": "Vua Trắng ở h1, vua Đen ở g8. Chỉ có Kg2 thắng: cùng cột g, năm ô ở giữa. Sau đó Trắng bám theo vua Đen từng cột một.", "en": "The white king is on h1, the black king on g8. Only Kg2 wins: same file, five squares in between. From there White mirrors the black king file by file." },
+      "fen": "6k1/8/8/8/8/8/3P4/7K w - - 0 1",
+      "moves": "Kg2 Kg7 Kg3 Kf7 Kf3 Ke7 Ke3 Kd7 Kd3",
+      "notes": {
+        "1": { "vi": "Năm ô ở giữa.", "en": "Five squares in between." },
+        "3": { "vi": "Đen tiến một, Trắng tiến một: còn ba ô.", "en": "Black steps up, White steps up: three squares left." },
+        "5": { "vi": "Đen sang cột f, Trắng cũng sang cột f.", "en": "Black goes to the f-file, White follows." },
+        "9": { "vi": "Trắng tới gần tốt mà vẫn giữ opposition. Key squares sẽ mở ra.", "en": "White has reached the pawn and still holds the opposition. The key squares will open up." }
+      },
+      "branches": [
+        {
+          "moves": "Kg1 Kg7",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Đứng cùng cột nhưng có sáu ô ở giữa. Đen lên g7 thành năm ô, và đến lượt Trắng đi: Đen giữ opposition.", "en": "Same file, but six squares in between. Black goes to g7 to make it five with White to move, so Black has the opposition." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Dùng để phòng thủ", "en": "Using it in defence" },
+      "body": { "vi": "Đen phải giữ hòa. Vua Đen có tám nước đi nhưng chỉ một nước hòa: Ke7, đối mặt vua e3 với ba ô ở giữa.", "en": "Black has to hold. The king has eight moves and only one draws: Ke7, facing the king on e3 with three squares in between." },
+      "fen": "8/3k4/8/8/8/3PK3/8/8 b - - 0 1",
+      "moves": "Ke7 Ke4 Ke6",
+      "notes": {
+        "1": { "vi": "Cùng cột e, ba ô ở giữa, đến lượt Trắng.", "en": "Same file, three squares in between, White to move." },
+        "3": { "vi": "Trắng tiến thì thành opposition trực tiếp. Trắng không vượt lên được.", "en": "When White advances it becomes the direct opposition. White cannot get through." }
+      },
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Ke6 Ke4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Lại gần quá sớm. Trắng giành opposition trực tiếp và Đen phải nhường đường.", "en": "Coming close too early. White takes the direct opposition and Black has to give way." }
+        },
+        {
+          "moves": "Kd6 Kd4",
+          "also": [
+            "Kc6",
+            "Kc7",
+            "Kc8",
+            "Kd8",
+            "Ke8"
+          ],
+          "result": "loss",
+          "body": { "vi": "Cũng vậy, chỉ khác cột: Trắng đối mặt ở d4 và Đen phải nhường.", "en": "The same on another file: White faces it on d4 and Black must yield." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Opposition không phải là đích đến", "en": "The opposition is not the goal" },
+          "body": { "vi": "Giành opposition là để vua vào key square. Nếu đã vào được key square thì cứ vào, đừng giữ opposition cho đẹp.", "en": "You take the opposition in order to reach a key square. If you can already step onto one, do it; do not keep the opposition for its own sake." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Opposition (chess)”",
+              "url": "https://en.wikipedia.org/wiki/Opposition_(chess)",
+              "quote": "Taking the opposition is a means to an end."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "three",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng đi và thắng. Chỉ một nước đúng.", "en": "White to move and win. Only one move works." },
+      "hint": { "vi": "Đếm số ô giữa hai vua trên cùng một cột.", "en": "Count the squares between the kings on one file." },
+      "fen": "8/1k6/8/8/8/8/K2P4/8 w - - 0 1",
+      "accept": [
+        "Kb3"
+      ],
+      "explanation": { "vi": "Kb3 để lại ba ô ở giữa và lượt đi cho Đen.", "en": "Kb3 leaves three squares in between with Black to move." }
+    },
+    {
+      "id": "five",
+      "type": "move",
+      "prompt": { "vi": "Trắng đi và thắng.", "en": "White to move and win." },
+      "fen": "6k1/8/8/8/8/8/3P4/7K w - - 0 1",
+      "accept": [
+        "Kg2"
+      ],
+      "explanation": { "vi": "Cùng cột g, năm ô ở giữa, đến lượt Đen.", "en": "Same file, five squares in between, Black to move." }
+    },
+    {
+      "id": "defend",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "fen": "8/3k4/8/8/8/3PK3/8/8 b - - 0 1",
+      "accept": [
+        "Ke7"
+      ],
+      "explanation": { "vi": "Ke7 giành distant opposition với vua e3.", "en": "Ke7 takes the distant opposition against the king on e3." }
+    },
+    {
+      "id": "defend-far",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "fen": "7k/8/8/8/8/8/3P4/6K1 b - - 0 1",
+      "accept": [
+        "Kg7"
+      ],
+      "explanation": { "vi": "Vua g7 và vua g1 cách nhau năm ô, đến lượt Trắng.", "en": "The kings on g7 and g1 have five squares between them, with White to move." }
+    },
+    {
+      "id": "defend-edge",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "fen": "k7/8/8/8/8/1K1P4/8/8 b - - 0 1",
+      "accept": [
+        "Kb7"
+      ],
+      "explanation": { "vi": "Kb7 đối mặt vua b3 với ba ô ở giữa.", "en": "Kb7 faces the king on b3 with three squares in between." }
+    },
+    {
+      "id": "who-has-it",
+      "type": "choice",
+      "prompt": { "vi": "Vua Trắng e2, vua Đen e6, đến lượt Trắng. Ai giữ distant opposition?", "en": "White king on e2, black king on e6, White to move. Who has the distant opposition?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Trắng", "en": "White" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Đen", "en": "Black" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Không bên nào", "en": "Neither side" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Giữa hai vua có ba ô (e3, e4, e5), là số lẻ, và Trắng phải đi. Bên không phải đi là bên giữ opposition.", "en": "There are three squares between them (e3, e4, e5), an odd number, and White has to move. The side not to move has the opposition." }
+    },
+    {
+      "id": "win-it",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Trắng. Thắng ván này.", "en": "You play White. Win this." },
+      "fen": "8/1k6/8/8/8/8/K2P4/8 w - - 0 1",
+      "goal": "win",
+      "finish": "promotion",
+      "max_moves": 25,
+      "explanation": { "vi": "Giữ distant opposition, biến nó thành opposition thường, rồi vào key square.", "en": "Keep the distant opposition, turn it into the direct one, then step onto a key square." }
+    }
+  ]
+}

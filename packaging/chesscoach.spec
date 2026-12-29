@@ -21,6 +21,7 @@ datas = [
     (str(ROOT / "backend" / "core" / "default_config.toml"), "backend/core"),
     (str(ROOT / "backend" / "coach" / "rules"), "backend/coach/rules"),
     (str(ROOT / "assets" / "chess-openings"), "assets/chess-openings"),
+    (str(ROOT / "assets" / "study"), "assets/study"),
     (str(ROOT / "assets" / "stockfish" / "Copying.txt"), "assets/stockfish"),
     (str(ROOT / "LICENSES"), "LICENSES"),
     (str(ROOT / "LICENSE"), "."),

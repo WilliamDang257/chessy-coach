@@ -15,7 +15,8 @@
     "review": "Ôn tập",
     "improve": "Cải thiện",
     "profile": "Hồ sơ",
-    "benchmarks": "Mức chuẩn"
+    "benchmarks": "Mức chuẩn",
+    "study": "Study"
   },
   "common": {
     "loading": "Đang tải…",
@@ -1203,5 +1204,145 @@
     "usage": "Tháng này: {{cost}} USD, {{calls}} lượt gọi model.",
     "limitHint": "Ước tính theo bảng giá trong app. Chạm giới hạn thì chat dừng tới tháng sau hoặc tới khi bạn nâng giới hạn; lượt gọi cuối có thể vượt một chút. Hóa đơn thật xem ở trang của hãng.",
     "privacy": "Khi bạn hỏi, câu hỏi và số liệu ván liên quan được gửi tới hãng AI đã chọn."
+  },
+  "study": {
+    "title": "Study",
+    "intro": "Học lý thuyết, làm bài tập ngay trên bàn cờ, rồi ôn lại đúng lúc sắp quên.",
+    "topic": {
+      "openings": "Chess openings",
+      "pawn_endgame": "Pawn endgame",
+      "rook_endgame": "Rook endgame"
+    },
+    "level": {
+      "1": "Cơ bản",
+      "2": "Trung cấp",
+      "3": "Nâng cao"
+    },
+    "state": {
+      "new": "Chưa học",
+      "learning": "Đang học",
+      "completed": "Đã học xong",
+      "mastered": "Đã vững"
+    },
+    "draft": "Bản nháp, chưa duyệt",
+    "needsReview": "Cần ôn",
+    "recommended": "Gợi ý cho bạn",
+    "notPersonal": "Chưa đủ dữ liệu ván để chọn riêng cho bạn, nên đây là lộ trình cơ bản.",
+    "fromGames": "Dựa trên {{count}} ván gần nhất, cùng số liệu với trang Hồ sơ.",
+    "start": "Học bài này",
+    "continue": "Học tiếp",
+    "later": "Để sau",
+    "first": "Nên học trước bài “{{title}}”.",
+    "example": "xem ván {{n}}",
+    "reason": {
+      "opening_result": "{{family}} ({{color}}): {{pct}}% điểm trong {{games}} ván",
+      "repertoire": "Bạn đã đi {{move}} {{times}} lần, engine đánh giá {{best}} tốt hơn",
+      "metric": "{{name}}: {{value}}, dải {{band}} là {{median}}",
+      "endgame_kind": "{{topic}}: mỗi nước mất {{value}} điểm % xác suất thắng qua {{games}} ván, mốc so sánh là {{reference}}",
+      "positions_one": "Bạn đi sai {{count}} lần ở đúng loại thế cờ này",
+      "positions_other": "Bạn đi sai {{count}} lần ở đúng loại thế cờ này",
+      "puzzle": "Elo puzzle nhóm này {{rating}}, Elo puzzle chung {{overall}}",
+      "path": "Bài tiếp theo trong lộ trình cơ bản"
+    },
+    "color": {
+      "white": "Trắng",
+      "black": "Đen"
+    },
+    "due_one": "{{count}} bài đến hạn ôn",
+    "due_other": "{{count}} bài đến hạn ôn",
+    "review": "Ôn bài đến hạn",
+    "reviewDone": "Đã ôn hết bài đến hạn.",
+    "activity": "7 ngày qua: {{exercises}} bài tập, {{minutes}} phút.",
+    "reviewRate": "Ôn đúng {{pct}}% trong 30 ngày.",
+    "topicStats": "{{mastered}}/{{lessons}} bài đã vững, {{completed}} bài đã học xong",
+    "score": "Điểm {{score}}/100",
+    "done": "{{done}}/{{total}} bài tập",
+    "repertoire": "Có trong repertoire của bạn",
+    "history": "Điểm theo tuần",
+    "masteryHint": "“Đã vững”: từ {{score}} điểm và làm đúng lại các bài cốt lõi (★) sau ít nhất {{days}} ngày. Điểm Study không phải Elo.",
+    "impact": {
+      "score": "Trước khi học: {{before}} điểm % ({{n1}} ván). Sau khi học: {{after}} điểm % ({{n2}} ván).",
+      "avg_wp_drop": "Mỗi nước mất trước khi học: {{before}} điểm % ({{n1}} ván). Sau khi học: {{after}} ({{n2}} ván).",
+      "note": "Đây chỉ là so sánh trước và sau, không chứng minh do bài học."
+    },
+    "empty": "Chưa có bài học nào được phát hành.",
+    "back": "Study",
+    "requires": "Nên học trước:",
+    "sources": "Nguồn kiểm chứng: {{list}}",
+    "theory": "Bài giảng",
+    "exercises": "Bài tập",
+    "toExercises": "Làm bài tập",
+    "prev": "Trước",
+    "next": "Tiếp",
+    "stepStart": "Về đầu",
+    "stepBack": "Lùi",
+    "stepNext": "Nước tiếp",
+    "branches": "Nếu đi khác thì sao?",
+    "branchesOnly": "Thử từng nước",
+    "outcome": {
+      "white": "Trắng thắng",
+      "black": "Đen thắng",
+      "draw": "Hòa"
+    },
+    "aside": {
+      "story": "Chuyện bên lề",
+      "tip": "Mẹo"
+    },
+    "asideSource": "Nguồn:",
+    "exerciseN": "Bài {{n}}/{{total}}",
+    "keyExercise": "Bài cốt lõi",
+    "lessonDone": "Bạn đã làm hết bài tập. Điểm bài học: {{score}}/100.",
+    "again": "Làm lại từ đầu",
+    "backToStudy": "Về trang Study",
+    "result": {
+      "win": "Thắng",
+      "draw": "Hòa",
+      "loss": "Thua"
+    },
+    "correct": "Đúng!",
+    "correctRetry": "Đúng, được nửa điểm vì đã thử lại hoặc xem gợi ý.",
+    "wrong": "Chưa đúng.",
+    "tryAgain": "Chưa đúng, thử nước khác.",
+    "solution": "Đáp án: {{answer}}",
+    "hint": "Gợi ý",
+    "reveal": "Xem đáp án",
+    "retryMove": "Đi lại nước này",
+    "restart": "Chơi lại từ đầu",
+    "nextExercise": "Bài tiếp",
+    "finish": "Xong",
+    "goal": {
+      "mate": "Mục tiêu: chiếu hết trong {{n}} nước",
+      "promotion": "Mục tiêu: phong cấp an toàn trong {{n}} nước",
+      "hold": "Mục tiêu: giữ hòa {{n}} nước"
+    },
+    "line": "{{name}}, bạn đi {{n}} nước",
+    "failed": {
+      "result_lost": "{{move}} làm mất kết quả cần giữ.",
+      "too_slow": "Hết số nước cho phép mà chưa xong.",
+      "repetition": "Thế cờ lặp lại ba lần nên hòa.",
+      "off_line": "{{move}} không thuộc biến này."
+    },
+    "goodMoves": "Nên đi: {{moves}}.",
+    "otherTheory": "{{move}} cũng là lý thuyết, nhưng thuộc biến khác. Hãy đi theo biến đang học.",
+    "byEngine": "Không kết nối được tablebase nên nước này do engine đánh giá, có thể không chính xác tuyệt đối.",
+    "checked": {
+      "tablebase": "Đáp án kiểm bằng tablebase",
+      "stockfish": "Đáp án kiểm bằng Stockfish",
+      "theory": "Đáp án theo cây khai cuộc Lichess",
+      "review": "Câu khái niệm, người soạn duyệt"
+    },
+    "promote": "Phong cấp thành:",
+    "piece": {
+      "q": "Hậu",
+      "r": "Xe",
+      "b": "Tượng",
+      "n": "Mã"
+    },
+    "yourTurn": "Lượt của bạn",
+    "waiting": "Đang chấm…",
+    "profileTitle": "Study",
+    "open": "Mở Study",
+    "learnOpening": "Học bài này",
+    "improveLesson": "Học: {{title}}"
   }
 }

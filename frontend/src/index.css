@@ -663,3 +663,28 @@ td.star-cell button.icon-only.on { color: var(--accent); }
 .note-insight p { margin: 0 0 4px; }
 .note-recent blockquote { margin: 4px 0 0; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; white-space: pre-wrap; font-size: 0.88rem; }
 .q-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: 0.75rem; color: #fff; }
+
+/* --- Study --- */
+/* Trên bàn cờ còn tên bài, lời dẫn và nút chuyển tab: trừ thêm để cả bàn nằm gọn trong màn hình. */
+.study .board-col { width: min(calc(100vh - 270px), calc(100vw - var(--sidebar-w) - 56px - 24px - 340px)); }
+.study > .card { margin-bottom: 14px; }
+.study-prompt { font-size: var(--fs-lg); font-weight: 600; margin-top: 0; }
+.study-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.study-choices { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.study-choices button { justify-content: flex-start; text-align: left; height: auto; padding: var(--sp-2) var(--sp-3); white-space: normal; }
+.study-choices button:disabled { opacity: 1; }
+.study-choices button.right { border-color: var(--ok); color: var(--ok); }
+.study-choices button.wrong { border-color: var(--error-line); color: var(--error-text); }
+.study-moves { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.study-moves button[aria-pressed='true'] { background: var(--accent-soft); color: var(--link); }
+.study-promote { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.study-recs > li { margin-bottom: var(--sp-4); }
+.study-branches { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-4); display: grid; gap: var(--sp-2); }
+.study-branches > li > button { width: 100%; justify-content: space-between; gap: var(--sp-2); }
+.study-branch { padding: var(--sp-2) var(--sp-3) 0; }
+.study-aside { background: var(--accent-soft); border-radius: 8px; padding: var(--sp-3); margin-top: var(--sp-3); }
+.study-aside p { margin: 0 0 var(--sp-2); }
+.study-aside p:last-child { margin-bottom: 0; }
+.study-lessons { list-style: none; padding: 0; margin: var(--sp-3) 0 0; display: grid; gap: var(--sp-3); }
+.study-lessons p { margin: 2px 0 0; }
+.study-lesson-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }

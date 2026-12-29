@@ -17,5 +17,6 @@ Giấy phép đầy đủ của từng thư viện Python và JavaScript đượ
 | React, react-chessboard, chess.js, i18next và phụ thuộc | MIT / BSD / ISC | `THIRD_PARTY_NOTICES.txt` |
 | lichess-org/chess-openings (`assets/chess-openings`) | CC0-1.0 | `assets/chess-openings/SOURCE.md` |
 | Lichess Open Database (nguồn của `assets/benchmarks.sqlite`) và Lichess puzzle database (tải khi dùng) | CC0-1.0 | https://database.lichess.org |
+| Bài học Study (`assets/study`) | GPL-3.0-or-later (soạn cho dự án) | đáp án kiểm bằng Lichess Tablebase (Syzygy), Stockfish và lichess-org/chess-openings |
 
 Microsoft Edge WebView2 Runtime không đi kèm bản đóng gói; app dùng bản có sẵn trên Windows.

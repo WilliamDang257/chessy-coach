@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { ProfileData, ProfileSkill } from '../api/types'
+import type { ProfileData, ProfileSkill, StudySummary } from '../api/types'
 import { metricLabel } from '../goals/GoalsPage'
 import { errorText } from '../lib/errors'
 import { formatMetric } from '../lib/metrics'
@@ -38,6 +38,11 @@ export function ProfilePage() {
   const [data, setData] = useState<ProfileData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [trendMetric, setTrendMetric] = useState('blunders_per_game')
+  const [study, setStudy] = useState<StudySummary | null>(null)
+
+  useEffect(() => {
+    api.study().then(setStudy, () => {}) // mục phụ: lỗi thì chỉ ẩn phần Study
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -261,6 +266,7 @@ export function ProfilePage() {
                         <span className="muted small">
                           {Math.round(o.score * 100)}% · {t('profile.gamesN', { n: o.games })}
                         </span>
+                        {k === 'worst' && <OpeningLesson study={study} family={o.family} color={o.color} />}
                       </li>
                     ))}
                   </ul>
@@ -306,8 +312,29 @@ export function ProfilePage() {
           )}
         </section>
       </div>
+      {study && study.lessons.length > 0 && (
+        <section className="card">
+          <h3>{t('study.profileTitle')}</h3>
+          <ul>
+            {study.topics.filter((s) => s.lessons > 0).map((s) => (
+              <li key={s.topic}>
+                {t(`study.topic.${s.topic}`)} <strong>{s.score}/100</strong>{' '}
+                <span className="muted small">{t('study.topicStats', { ...s })}</span>
+              </li>
+            ))}
+          </ul>
+          <a className="button" href="#/study">{t('study.open')}</a>
+        </section>
+      )}
     </div>
   )
+}
+
+/** Link tới bài Study dạy đúng khai cuộc và màu quân này (nếu có). */
+function OpeningLesson({ study, family, color }: { study: StudySummary | null; family: string; color: string }) {
+  const { t } = useTranslation()
+  const lesson = study?.lessons.find((l) => l.openings.some((o) => o.color === color && o.families.includes(family)))
+  return lesson ? <> · <a className="small" href={`#/study/${lesson.id}`}>{t('study.learnOpening')}</a></> : null
 }
 
 function benchmarkNote(t: TFunction, data: ProfileData): string {

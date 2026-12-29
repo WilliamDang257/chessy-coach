@@ -152,24 +152,28 @@ def move_quality(conn: sqlite3.Connection, ids: list[int]) -> tuple[dict[str, An
     return quality, accuracy
 
 
-def results_and_openings(
-    conn: sqlite3.Connection, ids: list[int], min_games: int
-) -> tuple[dict[str, dict[str, int]], dict[str, list[dict[str, Any]]]]:
-    results = {c: {"win": 0, "draw": 0, "loss": 0} for c in ("white", "black")}
+def opening_scores(conn: sqlite3.Connection, ids: list[int], min_games: int) -> list[dict[str, Any]]:
+    """Điểm trung bình theo (họ khai cuộc, màu quân) đủ ``min_games`` ván, tốt nhất trước."""
     groups: dict[tuple[str, str], list[float]] = defaultdict(list)
     for r in conn.execute(f"SELECT color, result, opening_name FROM games WHERE id IN ({_marks(ids)})", ids):
-        if r["color"] in results and r["result"] in SCORE:
-            results[r["color"]][r["result"]] += 1
-            if r["opening_name"]:
-                groups[(family_of(r["opening_name"]), r["color"])].append(SCORE[r["result"]])
+        if r["color"] in ("white", "black") and r["result"] in SCORE and r["opening_name"]:
+            groups[(family_of(r["opening_name"]), r["color"])].append(SCORE[r["result"]])
     scored = sorted(
         (-round(sum(v) / len(v), 3), -len(v), fam, color)
         for (fam, color), v in groups.items()
         if len(v) >= min_games
     )
-    ranked: list[dict[str, Any]] = [
-        {"family": f, "color": c, "games": -n, "score": -s} for s, n, f, c in scored
-    ]
+    return [{"family": f, "color": c, "games": -n, "score": -s} for s, n, f, c in scored]
+
+
+def results_and_openings(
+    conn: sqlite3.Connection, ids: list[int], min_games: int
+) -> tuple[dict[str, dict[str, int]], dict[str, list[dict[str, Any]]]]:
+    results = {c: {"win": 0, "draw": 0, "loss": 0} for c in ("white", "black")}
+    for r in conn.execute(f"SELECT color, result FROM games WHERE id IN ({_marks(ids)})", ids):
+        if r["color"] in results and r["result"] in SCORE:
+            results[r["color"]][r["result"]] += 1
+    ranked = opening_scores(conn, ids, min_games)
     best = [o for o in ranked[:5] if o["score"] >= 0.5]
     worst = [o for o in reversed(ranked) if o["score"] < 0.5][:5]
     return results, {"best": best, "worst": worst}

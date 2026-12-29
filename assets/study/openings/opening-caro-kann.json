@@ -1,0 +1,252 @@
+{
+  "id": "opening-caro-kann",
+  "topic": "openings",
+  "order": 80,
+  "level": 1,
+  "title": { "vi": "Caro-Kann Defense (cầm Đen)", "en": "Caro-Kann Defense (as Black)" },
+  "intro": { "vi": "1.e4 c6 2.d4 d5. Cũng đánh e4 như French, nhưng tượng c8 không bị nhốt. Thế cờ chắc và dễ hiểu.", "en": "1.e4 c6 2.d4 d5. It hits e4 like the French, but without shutting in the c8-bishop. The positions are solid and easy to understand." },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Caro-Kann Defense"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Vì sao c6 chứ không phải e6?", "en": "Why ...c6 and not ...e6?" },
+      "body": { "vi": "Cả hai đều đỡ d5. c6 để đường chéo c8–h3 mở, nên tượng ra f5 trước rồi mới e6. Cái giá: mã b8 mất ô c6 đẹp nhất, và nếu sau này đẩy c5 thì mất một nước.", "en": "Both support d5. ...c6 keeps the c8–h3 diagonal open, so the bishop goes to f5 first and ...e6 comes later. The price: the b8-knight loses its best square, and a later ...c5 costs a move." },
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+      "notes": {
+        "2": { "vi": "Đỡ d5 mà không chặn tượng.", "en": "Supports d5 without blocking the bishop." },
+        "6": { "vi": "Nhường trung tâm một chút để giải phóng quân.", "en": "Gives up a little of the centre to free the pieces." },
+        "8": { "vi": "Tượng ra ngoài trước khi đi e6. Đây là lý do của cả khai cuộc.", "en": "The bishop gets out before ...e6. This is the point of the whole opening." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Caro và Kann, 1886", "en": "Caro and Kann, 1886" },
+          "body": { "vi": "Horatio Caro (người Anh) và Marcus Kann (người Áo) cùng phân tích khai cuộc này năm 1886. Kann từng dùng nó thắng Jacques Mieses chỉ trong 24 nước.", "en": "Horatio Caro, an Englishman, and Marcus Kann, an Austrian, both analysed the opening in 1886. Kann once used it to beat Jacques Mieses in just 24 moves." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Caro–Kann Defence”",
+              "url": "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence",
+              "quote": "both of whom analysed it in 1886. Kann scored an impressive 24-move victory with the Caro–Kann Defence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "6.h4: tượng g6 gặp nguy", "en": "6.h4: the g6-bishop in danger" },
+      "body": { "vi": "Trắng dọa h5 nhốt tượng. Nước nào cứu được nó?", "en": "White threatens h5, trapping the bishop. Which move saves it?" },
+      "fen": "rn1qkbnr/pp2pppp/2p3b1/8/3P3P/6N1/PPP2PP1/R1BQKBNR b KQkq - 0 6",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "h6 Nf3 Nd7 h5 Bh7",
+          "also": [],
+          "body": { "vi": "Mở ô h7. Đây là nước chính.", "en": "Makes room on h7. This is the main move." }
+        },
+        {
+          "moves": "Nf6 h5 Bf5 Nxf5 Qa5+ Bd2 Qxf5",
+          "also": [],
+          "body": { "vi": "Phát triển nhưng quên lời dọa. Đen còn lấy lại được quân nhờ Qa5+, nhưng mất tượng tốt nhất và hậu bị đuổi. Trắng hơn hẳn.", "en": "Developing, but missing the threat. Black does regain the piece with ...Qa5+, but has lost the best bishop and the queen will be chased. White is clearly better." }
+        },
+        {
+          "moves": "e6 h5 Bf5 Nxf5 exf5",
+          "also": [],
+          "body": { "vi": "Có tốt e6 đỡ f5 nên không mất hẳn quân, nhưng tốt của Đen thành chồng, tượng tốt đã mất và Trắng hơn hẳn.", "en": "With ...e6 the f5-square is protected so no piece is lost, but Black has doubled pawns, no good bishop and a clearly worse game." }
+        },
+        {
+          "moves": "h5 Nf3 Nd7",
+          "also": [],
+          "body": { "vi": "Chặn được h5, nhưng g5 thành ô yếu cho mã Trắng.", "en": "Stops h5, but leaves g5 as an outpost for a white knight." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Biến Classical đầy đủ", "en": "The full Classical line" },
+      "body": { "vi": "Sau khi đổi tượng, Đen có thế chắc và không còn quân xấu. Trắng hơn đất ở cánh vua. Đen hoàn thành bằng Ngf6, Be7, nhập thành rồi c5.", "en": "After the bishop trade Black is solid and has no bad pieces left. White has more space on the kingside. Black finishes with ...Ngf6, ...Be7, castling and ...c5." },
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6",
+      "notes": {
+        "12": { "vi": "Chừa ô h7.", "en": "Makes room on h7." },
+        "14": { "vi": "Ngăn Ne5 trước khi đi Ngf6.", "en": "Stops Ne5 before ...Ngf6." },
+        "18": { "vi": "Đổi quân tượng Trắng đang nhắm vào cánh vua.", "en": "Trades the bishop that was aiming at the kingside." },
+        "20": { "vi": "Tượng ô trắng đã đổi xong nên e6 không nhốt gì nữa.", "en": "The light-squared bishop is gone, so ...e6 locks nothing in." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "4...Nd7 và cái bẫy Nd6#", "en": "4...Nd7 and the Nd6# trap" },
+      "body": { "vi": "Karpov hay chơi 4...Nd7, chuẩn bị Ngf6 để đổi mã mà không hỏng tốt. Nhưng Trắng có 5.Qe2 rất ranh.", "en": "Karpov liked 4...Nd7, preparing ...Ngf6 to trade knights without damaging the pawns. But White has the sly 5.Qe2." },
+      "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Ngf6 Nd6#",
+          "also": [],
+          "body": { "vi": "Smothered mate! Tốt e7 bị hậu e2 ghim nên không ăn được mã d6.", "en": "Smothered mate! The e7-pawn is pinned by the queen on e2 and cannot take on d6." }
+        },
+        {
+          "moves": "Ndf6",
+          "also": [],
+          "body": { "vi": "Đi bằng mã kia: vua có ô d7 để thoát, và Đen vẫn đổi được mã.", "en": "Use the other knight: the king gets d7 as an escape square and Black still trades knights." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Hậu ra e2 sớm là có chuyện", "en": "An early Qe2 means trouble" },
+          "body": { "vi": "Khi hậu Trắng đứng trước vua mình ở e2, hãy nhìn ngay ô d6 và tốt e7.", "en": "When the white queen steps in front of its own king on e2, look at d6 and the e7-pawn at once." },
+          "sources": [
+            {
+              "title": "Lichess Analysis (Stockfish)",
+              "url": "https://lichess.org/analysis/standard/r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR_b_KQkq_-_2_5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Advance: vẫn tượng trước, e6 sau", "en": "The Advance: still bishop first, ...e6 second" },
+      "body": { "vi": "Cùng một nguyên tắc. Sau đó Đen đánh chân chuỗi tốt bằng c5, giống French nhưng tượng đã ở ngoài.", "en": "The same principle. Then Black hits the base of the chain with ...c5, as in the French, but with the bishop already outside." },
+      "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5",
+      "notes": {
+        "6": { "vi": "Ra ngoài trước.", "en": "Out first." },
+        "10": { "vi": "Đánh d4. Mất một nước so với French, nhưng đáng.", "en": "Hits d4. It costs a move compared with the French, but it is worth it." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 c6 2. d4 d5, đây là khai cuộc nào?", "en": "After 1. e4 c6 2. d4 d5, which opening is this?" },
+      "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "French Defense", "en": "French Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Caro-Kann Defense", "en": "Caro-Kann Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Slav Defense", "en": "Slav Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Scandinavian Defense", "en": "Scandinavian Defense" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 c6 d4 d5",
+        "name": "Caro-Kann Defense"
+      },
+      "explanation": { "vi": "1...c6 rồi 2...d5 trước 1.e4 là Caro-Kann.", "en": "1...c6 followed by 2...d5 against 1.e4 is the Caro-Kann." }
+    },
+    {
+      "id": "classical",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi lại biến Classical.", "en": "You play Black. Play through the Classical Variation." },
+      "hint": { "vi": "Tượng ra trước e6, và nhớ chừa ô h7.", "en": "Bishop before ...e6, and remember to make room on h7." },
+      "color": "black",
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6",
+      "name": "Caro-Kann Defense: Classical Variation, Spassky Variation",
+      "notes": {
+        "8": { "vi": "Tượng ra trước e6.", "en": "The bishop before ...e6." },
+        "12": { "vi": "Chừa ô h7.", "en": "Makes room on h7." }
+      },
+      "explanation": { "vi": "Thế chắc, không còn quân xấu.", "en": "A solid position with no bad pieces." }
+    },
+    {
+      "id": "advance",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Advance.", "en": "You play Black. White plays the Advance." },
+      "color": "black",
+      "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5",
+      "name": "Caro-Kann Defense: Advance Variation, Short Variation",
+      "explanation": { "vi": "Tượng đã ở ngoài, giờ đánh d4.", "en": "The bishop is out; now hit d4." }
+    },
+    {
+      "id": "h4",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng dọa h5. Đen đi nước nào?", "en": "White threatens h5. What does Black play?" },
+      "fen": "rn1qkbnr/pp2pppp/2p3b1/8/3P3P/6N1/PPP2PP1/R1BQKBNR b KQkq - 0 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nf6",
+          "text": { "vi": "Nf6", "en": "Nf6" }
+        },
+        {
+          "id": "b",
+          "move": "h6",
+          "text": { "vi": "h6", "en": "h6" }
+        },
+        {
+          "id": "c",
+          "move": "Nd7",
+          "text": { "vi": "Nd7", "en": "Nd7" }
+        },
+        {
+          "id": "d",
+          "move": "e6",
+          "text": { "vi": "e6", "en": "e6" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Chỉ h6 mở ô h7 cho tượng. Các nước kia để h5 nhốt hoặc đổi tượng rất hại.", "en": "Only ...h6 opens h7 for the bishop. The others let h5 trap it or trade it off on bad terms." }
+    },
+    {
+      "id": "smothered",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi 5.Qe2. Nước nào thua ngay?", "en": "White has just played 5.Qe2. Which move loses at once?" },
+      "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Ngf6", "en": "Ngf6" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Ndf6", "en": "Ndf6" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Qc7", "en": "Qc7" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "5...Ngf6?? 6.Nd6# là mate, vì tốt e7 bị ghim.", "en": "5...Ngf6?? 6.Nd6# is mate, because the e7-pawn is pinned." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Exchange.", "en": "You play Black. White plays the Exchange." },
+      "color": "black",
+      "moves": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4",
+      "name": "Caro-Kann Defense: Exchange Variation, Rubinstein Variation",
+      "explanation": { "vi": "Tượng ra g4 trước khi e6, vẫn cùng một nguyên tắc.", "en": "The bishop goes to g4 before ...e6: the same principle again." }
+    }
+  ]
+}

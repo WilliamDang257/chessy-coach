@@ -1,0 +1,244 @@
+{
+  "id": "opening-sicilian",
+  "topic": "openings",
+  "order": 60,
+  "level": 3,
+  "title": { "vi": "Sicilian Defense (cầm Đen)", "en": "Sicilian Defense (as Black)" },
+  "intro": { "vi": "1.e4 c5. Đen tranh ô d4 bằng tốt cánh thay vì đối xứng bằng e5. Ván cờ mất cân bằng ngay từ đầu: Trắng tấn công cánh vua, Đen phản công cánh hậu.", "en": "1.e4 c5. Black fights for d4 with a wing pawn instead of mirroring with ...e5. The game is unbalanced from the start: White attacks on the kingside, Black counterattacks on the queenside." },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Sicilian Defense"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Đổi tốt c lấy tốt d", "en": "Trading the c-pawn for the d-pawn" },
+      "body": { "vi": "Sau 3...cxd4, Đen còn hai tốt trung tâm (d, e) còn Trắng chỉ còn một (e). Đen cũng có cột c nửa mở cho xe. Đổi lại, Trắng phát triển nhanh hơn và nhiều đất hơn.", "en": "After 3...cxd4 Black has two centre pawns (d and e) against White's one (e), and a half-open c-file for the rook. In return White is ahead in development and has more space." },
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3",
+      "notes": {
+        "2": { "vi": "Kiểm soát d4.", "en": "Controls d4." },
+        "6": { "vi": "Tốt cánh đổi lấy tốt trung tâm.", "en": "A wing pawn for a centre pawn." },
+        "8": { "vi": "Đánh e4, buộc Trắng đi Nc3 trước khi kịp c4.", "en": "Hits e4 and makes White play Nc3 before c4." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Il gioco siciliano", "en": "Il gioco siciliano" },
+          "body": { "vi": "Tên này đi vào tiếng Anh năm 1813, khi J.H. Sarratt dịch cụm “il gioco siciliano” (ván cờ kiểu Sicily) từ một bản thảo Ý.", "en": "The name entered English in 1813, when J.H. Sarratt translated the phrase “il gioco siciliano” (the Sicilian game) from an Italian manuscript." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Sicilian Defence”",
+              "url": "https://en.wikipedia.org/wiki/Sicilian_Defence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Nước thứ năm: chọn hệ thống", "en": "Move five: choosing your system" },
+      "body": { "vi": "Đây là ngã tư của Open Sicilian. Mỗi nước cho một cấu trúc khác nhau. Vì sao không đi e5 ngay?", "en": "This is the crossroads of the Open Sicilian. Each move leads to a different structure. Why not ...e5 at once?" },
+      "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "a6 Be3 e5",
+          "also": [],
+          "body": { "vi": "Najdorf. a6 giữ ô b5 trước, nên e5 mới đi được êm.", "en": "The Najdorf. ...a6 guards b5 first, so that ...e5 can be played in peace." }
+        },
+        {
+          "moves": "e5 Bb5+ Bd7 Bxd7+ Qxd7",
+          "also": [],
+          "body": { "vi": "Thiếu a6 thì Trắng có Bb5+. Đổi tượng ô trắng xong, ô d5 của Đen rất yếu.", "en": "Without ...a6 White has Bb5+. Once the light-squared bishops are gone, Black's d5 square is very weak." }
+        },
+        {
+          "moves": "g6 Be3 Bg7",
+          "also": [],
+          "body": { "vi": "Dragon. Tượng g7 nhìn dọc đường chéo dài tới b2.", "en": "The Dragon. The g7-bishop looks down the long diagonal to b2." }
+        },
+        {
+          "moves": "Nc6",
+          "also": [],
+          "body": { "vi": "Classical. Phát triển tự nhiên.", "en": "The Classical. Natural development." }
+        },
+        {
+          "moves": "e6",
+          "also": [],
+          "body": { "vi": "Scheveningen. Trung tâm nhỏ d6 và e6, chắc nhưng chật hơn.", "en": "The Scheveningen. A small centre on d6 and e6, solid but more cramped." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Nước a6 không phải nước thừa", "en": "...a6 is not a wasted move" },
+          "body": { "vi": "Najdorf chuẩn bị e5 để giành đất trung tâm. a6 còn chặn cả hai mã Trắng khỏi ô b5 và chuẩn bị b5 cho phản công cánh hậu.", "en": "The Najdorf prepares ...e5 to gain central space. ...a6 also keeps both white knights out of b5 and prepares ...b5 with queenside counterplay." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Sicilian Defence”",
+              "url": "https://en.wikipedia.org/wiki/Sicilian_Defence",
+              "quote": "by playing 5...a6, Black deprives White of the check on b5, so that ...e5 might be possible next move."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Najdorf gặp English Attack: cuộc đua", "en": "Najdorf against the English Attack: a race" },
+      "body": { "vi": "Hai bên nhập thành ngược phía. Trắng đẩy g4, g5 và h4. Đen đẩy b5, b4 và dùng cột c. Ai chậm một nước là thua cuộc đua, nên đừng phí nước phòng thủ không cần thiết.", "en": "The kings castle on opposite sides. White pushes g4, g5 and h4. Black pushes ...b5, ...b4 and uses the c-file. One slow move can lose the race, so do not waste time on needless defence." },
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7",
+      "notes": {
+        "12": { "vi": "Đuổi mã, giành trung tâm.", "en": "Kicks the knight and takes space." },
+        "14": { "vi": "Kiểm soát d5, ô yếu nhất của Đen.", "en": "Controls d5, Black's weakest square." },
+        "19": { "vi": "Trắng nhập thành dài: cuộc đua bắt đầu.", "en": "White castles long: the race is on." },
+        "20": { "vi": "Đỡ e5 và hướng tới b6 hoặc c5. Tiếp theo là b5.", "en": "Supports e5 and heads for b6 or c5. Next comes ...b5." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Dragon: đừng vội Ng4", "en": "Dragon: do not rush ...Ng4" },
+      "body": { "vi": "Trắng vừa đi Be3. Đuổi tượng bằng Ng4 trông hấp dẫn. Trước Najdorf thì chơi được, nhưng ở đây không có tốt a6.", "en": "White has just played Be3. Chasing the bishop with ...Ng4 looks tempting. It is playable in the Najdorf, but here there is no pawn on a6." },
+      "fen": "rnbqkb1r/pp2pp1p/3p1np1/8/3NP3/2N1B3/PPP2PPP/R2QKB1R b KQkq - 1 6",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Ng4 Bb5+ Bd7 Qxg4",
+          "also": [],
+          "body": { "vi": "Bb5+ và Đen mất quân. Chắn bằng Bd7 thì hậu ăn mã g4, vì tượng d7 đang bị ghim. Chắn bằng Nc6 thì mất cả xe a8.", "en": "Bb5+ wins material. After ...Bd7 the queen takes on g4, because the d7-bishop is pinned. After ...Nc6 even the a8-rook falls." }
+        },
+        {
+          "moves": "Bg7 f3 O-O",
+          "also": [],
+          "body": { "vi": "Hoàn thành phát triển trước. f3 cũng chấm dứt chuyện Ng4.", "en": "Finish developing first. f3 then ends any ideas of ...Ng4." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Khi Trắng tránh: Alapin 2.c3", "en": "When White sidesteps: the Alapin 2.c3" },
+      "body": { "vi": "Trắng muốn d4 với tốt ăn lại để có trung tâm. Vì c3 đã bị chiếm, mã b1 không ra đó được, nên 2...Nf6 đánh e4 ngay là hợp lý.", "en": "White wants d4 with a pawn recapture and a full centre. Since c3 is occupied, the b1-knight cannot go there, so hitting e4 at once with 2...Nf6 makes sense." },
+      "moves": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4",
+      "notes": {
+        "4": { "vi": "Đánh e4 khi Trắng không có Nc3.", "en": "Hits e4 while White has no Nc3." },
+        "6": { "vi": "Mã đứng vững ở d5 vì Trắng không có Nc3 để đuổi.", "en": "The knight is comfortable on d5 because there is no Nc3 to challenge it." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "najdorf",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi lại Najdorf trước English Attack.", "en": "You play Black. Play the Najdorf against the English Attack." },
+      "hint": { "vi": "a6 trước, e5 sau.", "en": "First ...a6, then ...e5." },
+      "color": "black",
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O Nbd7",
+      "name": "Sicilian Defense: Najdorf Variation, English Attack",
+      "notes": {
+        "10": { "vi": "Giữ ô b5 trước khi đi e5.", "en": "Guards b5 before ...e5." }
+      },
+      "explanation": { "vi": "Đen đã nhập thành và sẵn sàng cho b5.", "en": "Black has castled and is ready for ...b5." }
+    },
+    {
+      "id": "alapin",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Alapin.", "en": "You play Black. White plays the Alapin." },
+      "color": "black",
+      "moves": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4",
+      "name": "Sicilian Defense: Alapin Variation, Smith-Morra Declined",
+      "explanation": { "vi": "Trung tâm của Trắng bị thách thức. Tiếp theo là d6.", "en": "White's centre is under pressure. Next comes ...d6." }
+    },
+    {
+      "id": "dragon-choice",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa đi 6.Be3. Đen đi nước nào?", "en": "White has just played 6.Be3. What does Black play?" },
+      "fen": "rnbqkb1r/pp2pp1p/3p1np1/8/3NP3/2N1B3/PPP2PPP/R2QKB1R b KQkq - 1 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Ng4",
+          "text": { "vi": "Ng4", "en": "Ng4" }
+        },
+        {
+          "id": "b",
+          "move": "Nxe4",
+          "text": { "vi": "Nxe4", "en": "Nxe4" }
+        },
+        {
+          "id": "c",
+          "move": "Bg7",
+          "text": { "vi": "Bg7", "en": "Bg7" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ng4? gặp Bb5+ mất quân. Nxe4 mất mã. Bg7 hoàn thành ý tưởng Dragon.", "en": "...Ng4? runs into Bb5+ and loses a piece. ...Nxe4 loses the knight. ...Bg7 completes the Dragon setup." }
+    },
+    {
+      "id": "siberian",
+      "type": "move",
+      "prompt": { "vi": "Trắng vừa đuổi mã bằng h3. Đen đi nước nào?", "en": "White has just kicked the knight with h3. What does Black play?" },
+      "hint": { "vi": "Hậu c7 nhìn vào h2. Quân nào đang giữ ô đó?", "en": "The c7-queen looks at h2. Which piece guards it?" },
+      "fen": "r1b1kb1r/ppqp1ppp/2n1p3/8/2B1P1n1/2N2N1P/PP2QPP1/R1B2RK1 b kq - 0 9",
+      "accept": [
+        "Nd4"
+      ],
+      "explanation": { "vi": "Nd4! đánh hậu e2 và gỡ mã f3, quân đang giữ h2. Trắng ăn d4 thì Qh2 là mate.", "en": "...Nd4! hits the e2-queen and removes the f3-knight, which guards h2. If White takes on d4, ...Qh2 is mate." }
+    },
+    {
+      "id": "why-a6",
+      "type": "choice",
+      "prompt": { "vi": "Vì sao Najdorf đi a6 trước e5?", "en": "Why does the Najdorf play ...a6 before ...e5?" },
+      "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Để Trắng không có Bb5+", "en": "To deny White Bb5+" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Để nhập thành cánh hậu", "en": "To castle queenside" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Để đưa xe ra a7", "en": "To bring the rook to a7" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Nếu đi e5 ngay, 6.Bb5+ buộc Đen đổi tượng hoặc lùi vụng, và ô d5 yếu đi.", "en": "After an immediate ...e5, 6.Bb5+ forces a bishop trade or an awkward retreat, and d5 becomes weak." }
+    },
+    {
+      "id": "majority",
+      "type": "choice",
+      "prompt": { "vi": "Sau khi đổi tốt c lấy tốt d, Đen có lợi gì lâu dài?", "en": "After trading the c-pawn for the d-pawn, what is Black's long-term asset?" },
+      "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Nhiều tốt trung tâm hơn", "en": "More centre pawns" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Phát triển nhanh hơn", "en": "Faster development" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Cặp tượng", "en": "The bishop pair" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Đen có tốt d và e, Trắng chỉ còn tốt e. Ngược lại, Trắng phát triển nhanh hơn.", "en": "Black has d- and e-pawns against White's e-pawn. Development, on the other hand, favours White." }
+    }
+  ]
+}

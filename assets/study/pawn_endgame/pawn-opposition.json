@@ -1,0 +1,229 @@
+{
+  "id": "pawn-opposition",
+  "topic": "pawn_endgame",
+  "order": 30,
+  "level": 1,
+  "title": { "vi": "Opposition", "en": "The opposition" },
+  "intro": { "vi": "Hai vua đứng đối mặt, cách nhau một ô: bên không phải đi đang giữ opposition. Đây là chìa khóa của tàn cuộc vua và tốt chống vua: cùng một thế cờ, đổi lượt đi là đổi kết quả.", "en": "Two kings face each other with one square between them: the side that does not have to move holds the opposition. This is the key to king and pawn versus king: the same position can change result when the turn changes." },
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "P-"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Vì sao đến lượt đi lại là bất lợi", "en": "Why having the move is a drawback" },
+      "body": { "vi": "Ở đây Đen phải đi. Vua Đen buộc nhường đường: sang một bên thì vua Trắng tiến lên bên kia, lùi lại thì vua Trắng tiến thẳng. Nếu đến lượt Trắng, Trắng mới là bên phải nhường và ván cờ hòa.", "en": "Black is to move here and the king has to give way: if it steps to one side, the white king advances on the other; if it steps back, the white king simply follows. With White to move, White would have to give way instead and the game is drawn." },
+      "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1",
+      "facts": [
+        { "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1", "result": "loss" },
+        { "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1", "result": "draw" }
+      ],
+      "branches": [
+        {
+          "moves": "Kd5 Kf4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Vua Đen sang trái thì vua Trắng tiến lên bên phải.", "en": "The black king goes left, the white king advances on the right." }
+        },
+        {
+          "moves": "Kf5 Kd4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Ngược lại cũng vậy.", "en": "And the mirror image." }
+        },
+        {
+          "moves": "Ke6 Ke4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Lùi thẳng thì Trắng tiến theo và lại giữ opposition.", "en": "If Black steps straight back, White follows and has the opposition again." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Bên không phải đi mới là bên lợi", "en": "The side that does not move is better off" },
+          "body": { "vi": "Trong cờ, có lượt đi thường là lợi thế. Opposition là trường hợp đặc biệt của zugzwang: ai phải đi thì người đó thiệt.", "en": "In chess it is usually good to have the move. The opposition is a special case of zugzwang: whoever has to move suffers." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Opposition (chess)”",
+              "url": "https://en.wikipedia.org/wiki/Opposition_(chess)",
+              "quote": "the player not having to move is said to have the opposition. / It is a special type of zugzwang"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Vua đi trước, tốt theo sau", "en": "King first, pawn second" },
+      "body": { "vi": "Bên có tốt nên đưa vua lên trước tốt để giành opposition. Đẩy tốt quá sớm thường làm mất cơ hội đó.", "en": "The side with the pawn should lead with the king and fight for the opposition. Pushing the pawn too early often throws that chance away." },
+      "fen": "8/3k4/8/8/3PK3/8/8/8 w - - 0 1",
+      "moves": "Kd5 Ke7 Kc6",
+      "notes": {
+        "1": { "vi": "Vua chiếm opposition ngay trước tốt.", "en": "The king takes the opposition in front of its pawn." },
+        "3": { "vi": "Đi vòng sang bên kia và tiến lên hàng 6.", "en": "Going around the other side to the sixth rank." }
+      },
+      "branches": [
+        {
+          "moves": "d5 Kd6 Kd4 Kd7",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Tốt đi trước vua: Trắng hết nước chờ và không vượt lên được.", "en": "The pawn goes ahead of its king: White has no spare tempo left and cannot get past." }
+        },
+        {
+          "moves": "Ke5 Ke7",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Trắng tiến nhưng Đen giành opposition trước.", "en": "White advances, but Black takes the opposition first." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Tốt là nước chờ", "en": "The pawn is your spare move" },
+          "body": { "vi": "Khi hai vua đối mặt và đến lượt bạn, một nước tốt có thể trao lượt lại cho đối phương. Vì vậy đừng tiêu nước tốt khi chưa cần. Nhưng opposition chỉ là phương tiện, mục tiêu vẫn là đưa vua tới ô then chốt.", "en": "When the kings face each other and it is your move, a pawn move can hand the turn back. So do not spend pawn moves before you need them. But the opposition is only a means: the goal is still to reach the key squares." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Opposition (chess)”",
+              "url": "https://en.wikipedia.org/wiki/Opposition_(chess)",
+              "quote": "Taking the opposition is a means to an end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Bên phòng thủ: lùi thẳng", "en": "Defending: step straight back" },
+      "body": { "vi": "Khi tốt đã đi trước vua, bên phòng thủ thường hòa được. Hãy đứng ngay trước tốt. Khi phải lùi, lùi thẳng theo cột của tốt, để vua kia tiến lên thì bạn giành lại opposition. Ở thế này Kd8 là nước duy nhất giữ hòa.", "en": "When the pawn is ahead of its king, the defender can usually hold. Stay right in front of the pawn. When you must retreat, go straight back along the pawn's file, so that you can retake the opposition when the other king advances. Here Kd8 is the only move that draws." },
+      "fen": "8/3k4/3P4/3K4/8/8/8/8 b - - 0 1",
+      "moves": "Kd8 Ke6 Ke8 d7+ Kd8 Kd6",
+      "orientation": "black",
+      "notes": {
+        "1": { "vi": "Lùi thẳng, chờ xem vua Trắng sang bên nào.", "en": "Straight back, waiting to see which side the white king chooses." },
+        "3": { "vi": "Đối mặt với vua Trắng.", "en": "Facing the white king." },
+        "4": { "vi": "Trắng thử lần cuối.", "en": "White's last try." },
+        "5": { "vi": "Vua chặn trước tốt.", "en": "The king blocks the pawn." },
+        "6": { "vi": "Stalemate. Nếu rời tốt thì mất tốt. Hòa.", "en": "Stalemate. Leaving the pawn would lose it. A draw." }
+      },
+      "branches": [
+        {
+          "moves": "Ke8 Ke6 Kd8 d7 Kc7 Ke7",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Lùi chéo thì vua Trắng đối mặt ngay. Rồi tốt lên d7 mà không kèm check, và Đen hết nước chờ. Quy tắc dễ nhớ: tốt lên hàng 7 kèm check là hòa, không kèm check là thắng.", "en": "After a diagonal step White faces the king at once. Then the pawn reaches d7 without check and Black has no waiting move. Easy to remember: reaching the seventh with check is a draw, without check a win." }
+        },
+        {
+          "moves": "Kc8 Kc6",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Bên kia cũng y như vậy.", "en": "The same on the other side." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "white-to-move",
+      "type": "wdl",
+      "prompt": { "vi": "Trắng đi trước. Kết quả nếu hai bên chơi đúng?", "en": "White to move. What is the result with best play?" },
+      "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Đen giữ opposition. Vua Trắng đi sang bên nào thì vua Đen đối mặt ở bên đó, nên Trắng không vượt lên được.", "en": "Black holds the opposition. Whichever side the white king goes to, the black king faces it again, so White cannot get through." }
+    },
+    {
+      "id": "black-to-move",
+      "type": "wdl",
+      "prompt": { "vi": "Vẫn thế cờ đó, nhưng Đen đi trước. Kết quả cho Đen?", "en": "The same position, but Black is to move. What is the result for Black?" },
+      "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1",
+      "result": "loss",
+      "explanation": { "vi": "Giờ Trắng giữ opposition. Vua Đen phải nhường đường và vua Trắng tiến lên trước tốt.", "en": "Now White holds the opposition. The black king must give way and the white king advances in front of its pawn." }
+    },
+    {
+      "id": "take-opposition",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng đi và thắng. Tìm nước duy nhất.", "en": "White to move and win. Find the only move." },
+      "hint": { "vi": "Vua hay tốt nên đi trước?", "en": "Which should go first, the king or the pawn?" },
+      "fen": "8/3k4/8/8/3PK3/8/8/8 w - - 0 1",
+      "accept": [
+        "Kd5"
+      ],
+      "explanation": { "vi": "Kd5 giành opposition. Đẩy d5 ngay thì chỉ hòa, vì vua Trắng không còn chỗ để vượt lên trước tốt.", "en": "Kd5 takes the opposition. The immediate d5 only draws, because the white king can no longer get in front of its pawn." }
+    },
+    {
+      "id": "sixth-rank",
+      "type": "choice",
+      "prompt": { "vi": "Trắng đi. Nước nào thắng?", "en": "White to move. Which move wins?" },
+      "fen": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "e6",
+          "text": { "vi": "e6: đẩy tốt", "en": "e6: push the pawn" }
+        },
+        {
+          "id": "b",
+          "move": "Ke6",
+          "text": { "vi": "Ke6: vua đứng trước tốt", "en": "Ke6: put the king in front of the pawn" }
+        },
+        {
+          "id": "c",
+          "move": "Kc7",
+          "text": { "vi": "Kc7: đi vòng", "en": "Kc7: go around" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ke6 vừa giành opposition vừa đứng trước tốt ở hàng 6. Các nước còn lại chỉ hòa.", "en": "Ke6 takes the opposition with the king on the sixth rank in front of its pawn. The other moves only draw." }
+    },
+    {
+      "id": "defend-step",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước đúng.", "en": "Black to move and draw. Only one move works." },
+      "hint": { "vi": "Đứng ở đâu để đối mặt với vua Trắng?", "en": "Which square faces the white king?" },
+      "fen": "8/3k4/8/3PK3/8/8/8/8 b - - 0 1",
+      "accept": [
+        "Ke7"
+      ],
+      "explanation": { "vi": "Ke7 giành opposition với vua ở e5. Mọi nước khác để vua Trắng lên hàng 6 trước tốt và thua.", "en": "Ke7 takes the opposition against the king on e5. Every other move lets the white king reach the sixth rank in front of its pawn and loses." }
+    },
+    {
+      "id": "win-it",
+      "type": "playout",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Thắng ván này: phong cấp tốt.", "en": "You play White. Win this: promote the pawn." },
+      "hint": { "vi": "Đưa vua lên trước tốt rồi mới đẩy tốt.", "en": "Bring the king in front of the pawn before pushing it." },
+      "fen": "8/8/2k5/8/8/3K4/3P4/8 w - - 0 1",
+      "goal": "win",
+      "finish": "promotion",
+      "max_moves": 25,
+      "explanation": { "vi": "Vua đi trước để giành opposition, tốt chỉ đẩy khi cần nhường lượt hoặc khi vua đã mở được đường.", "en": "The king leads to win the opposition. Push the pawn only to pass the move or once the king has cleared the way." }
+    },
+    {
+      "id": "hold-it",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Đen. Giữ hòa trước tốt d.", "en": "You play Black. Hold the draw against the d-pawn." },
+      "hint": { "vi": "Khi phải lùi, lùi thẳng theo cột của tốt.", "en": "When you have to retreat, go straight back along the pawn's file." },
+      "fen": "8/8/3k4/8/3PK3/8/8/8 b - - 0 1",
+      "goal": "draw",
+      "finish": "hold",
+      "max_moves": 12,
+      "plan": [
+        "d4d5",
+        "e4d4",
+        "d4e5",
+        "d5d6",
+        "e5d5",
+        "d5e6",
+        "d6d7",
+        "e6d6"
+      ],
+      "explanation": { "vi": "Luôn sẵn sàng đối mặt với vua Trắng. Lùi thẳng rồi giành lại opposition thì cuối cùng Trắng phải bỏ tốt hoặc để stalemate.", "en": "Always be ready to face the white king. By stepping straight back and retaking the opposition, you leave White to give up the pawn or allow stalemate." }
+    }
+  ]
+}

@@ -37,6 +37,29 @@ def scheduler(cfg: ReviewConfig) -> Scheduler:
     return Scheduler(desired_retention=cfg.desired_retention, enable_fuzzing=cfg.enable_fuzzing)
 
 
+def next_schedule(sched: Scheduler, row: sqlite3.Row, grade: Rating, at: datetime) -> dict[str, Any]:
+    """Các cột lịch FSRS sau một lượt ôn; ``row`` có đủ cột FSRS (``review_cards`` hoặc ``study_cards``)."""
+    card = Card(
+        card_id=row["id"],
+        state=State(row["state"]),
+        step=row["step"],
+        stability=row["stability"],
+        difficulty=row["difficulty"],
+        due=_dt(row["due"]),
+        last_review=_dt(row["last_review"]),
+    )
+    new, _log = sched.review_card(card, grade, review_datetime=at)
+    return {
+        "due": _iso(new.due),
+        "state": int(new.state),
+        "step": new.step,
+        "stability": new.stability,
+        "difficulty": new.difficulty,
+        "last_review": _iso(at),
+        "lapse": int(grade == Rating.Again and row["state"] == int(State.Review)),
+    }
+
+
 def _fen(epd: str) -> str:
     return epd if len(epd.split()) >= 6 else f"{epd} 0 1"
 
@@ -210,16 +233,7 @@ def answer_card(
     else:
         raise AppError("invalid_params", "rating phải là hard, good hoặc easy khi trả lời đúng")
     at = now or datetime.now(UTC)
-    card = Card(
-        card_id=card_id,
-        state=State(r["state"]),
-        step=r["step"],
-        stability=r["stability"],
-        difficulty=r["difficulty"],
-        due=_dt(r["due"]),
-        last_review=_dt(r["last_review"]),
-    )
-    new, _log = scheduler(cfg).review_card(card, grade, review_datetime=at)
+    new = next_schedule(scheduler(cfg), r, grade, at)
     conn.execute("BEGIN")
     try:
         conn.execute(
@@ -227,13 +241,13 @@ def answer_card(
             " last_review = ?,"
             " reps = reps + 1, lapses = lapses + ? WHERE id = ?",
             (
-                _iso(new.due),
-                int(new.state),
-                new.step,
-                new.stability,
-                new.difficulty,
-                _iso(at),
-                1 if (grade == Rating.Again and r["state"] == int(State.Review)) else 0,
+                new["due"],
+                new["state"],
+                new["step"],
+                new["stability"],
+                new["difficulty"],
+                new["last_review"],
+                new["lapse"],
                 card_id,
             ),
         )
@@ -249,8 +263,8 @@ def answer_card(
     return {
         "card_id": card_id,
         "rating": grade.name.lower(),
-        "due": _iso(new.due),
-        "state": new.state.name.lower(),
+        "due": new["due"],
+        "state": State(new["state"]).name.lower(),
     }
 
 

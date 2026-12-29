@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { ImproveData, MindsetProfile, PlanFocusInput, RepertoireNode, Weakness, WeeklyPlan } from '../api/types'
+import type { ImproveData, MindsetProfile, PlanFocusInput, RepertoireNode, StudyRecommendation, Weakness, WeeklyPlan } from '../api/types'
 import { errorText } from '../lib/errors'
 import { formatMetric } from '../lib/metrics'
+import { local } from '../study/text'
 import { metricLabel } from './GoalsPage'
 
 function moveNumber(ply: number): string {
@@ -14,8 +15,17 @@ function puzzleLink(themes: string[]): string {
   return themes.length ? `#/puzzles?themes=${themes.join(',')}` : '#/puzzles'
 }
 
-function WeaknessItem({ w }: { w: Weakness }) {
-  const { t } = useTranslation()
+/** Bài Study được gợi ý thuộc cùng giai đoạn với điểm yếu. */
+function lessonFor(w: Weakness, lessons: StudyRecommendation[]): StudyRecommendation | undefined {
+  const opening = w.phase === 'opening' || ['theory_depth', 'wp_end_of_opening', 'repertoire_recall'].includes(w.metric)
+  if (opening) return lessons.find((l) => l.topic === 'openings')
+  const endgame = w.phase === 'endgame' || w.metric === 'conversion_rate'
+  return endgame ? lessons.find((l) => l.topic !== 'openings') : undefined
+}
+
+function WeaknessItem({ w, lessons }: { w: Weakness; lessons: StudyRecommendation[] }) {
+  const { t, i18n } = useTranslation()
+  const lesson = lessonFor(w, lessons)
   return (
     <li className="weakness">
       <strong>{metricLabel(t, w)}</strong>
@@ -34,6 +44,9 @@ function WeaknessItem({ w }: { w: Weakness }) {
           {t('improve.practice')}
           {w.puzzle_themes.length > 0 && ` (${w.puzzle_themes.join(' + ')})`}
         </a>
+        {lesson && (
+          <span> · <a href={`#/study/${lesson.lesson_id}`}>{t('study.improveLesson', { title: local(lesson.title, i18n.language) })}</a></span>
+        )}
         {w.examples.map((e) => (
           <span key={`${e.game_id}-${e.ply}`}>
             {' '}· <a href={`#/games/${e.game_id}?ply=${e.ply}`}>
@@ -219,12 +232,16 @@ function MindsetSection({ profile }: { profile: MindsetProfile }) {
 export function ImprovePage() {
   const { t } = useTranslation()
   const [data, setData] = useState<ImproveData | null>(null)
+  const [lessons, setLessons] = useState<StudyRecommendation[]>([])
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(() => {
     api.improve().then(setData, (e: unknown) => setError(errorText(t, e)))
   }, [t])
   useEffect(load, [load])
+  useEffect(() => {
+    api.studyRecommendations().then((r) => setLessons(r.items), () => {}) // mục phụ: lỗi thì không hiện link
+  }, [])
 
   if (error) return <p className="error">{error}</p>
   if (!data) return <p>{t('common.loading')}</p>
@@ -253,7 +270,7 @@ export function ImprovePage() {
             <p>{t('improve.noWeakness')}</p>
           ) : (
             <ol>
-              {weak.items.map((w) => <WeaknessItem key={`${w.metric}-${w.phase}`} w={w} />)}
+              {weak.items.map((w) => <WeaknessItem key={`${w.metric}-${w.phase}`} w={w} lessons={lessons} />)}
             </ol>
           )}
         </section>

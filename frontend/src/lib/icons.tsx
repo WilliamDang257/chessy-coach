@@ -6,6 +6,7 @@ const PATHS: Record<string, string[]> = {
   improve: ['M3 17l6-6l4 4l8-8', 'M15 7h6v6'],
   benchmarks: ['M3 21h18', 'M6 21V13', 'M10 21V9', 'M14 21V11', 'M18 21V5'],
   puzzles: ['M13 2L4 14h7l-1 8l9-12h-7z'],
+  study: ['M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2c2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z', 'M12 6v14'],
   review: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5'],
   tips: ['M9 18h6', 'M10 21h4', 'M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z'],
   settings: ['M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3', 'M1 14h6M9 8h6M17 16h6'],

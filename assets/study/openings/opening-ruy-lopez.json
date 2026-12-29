@@ -1,0 +1,242 @@
+{
+  "id": "opening-ruy-lopez",
+  "topic": "openings",
+  "order": 20,
+  "level": 2,
+  "title": { "vi": "Ruy Lopez (cầm Trắng)", "en": "Ruy Lopez (as White)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bb5. Trắng gây áp lực lên mã c6, quân đang bảo vệ e5, rồi xây trung tâm bằng c3 và d4. Áp lực này chậm nhưng kéo dài.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bb5. White leans on the c6-knight, the defender of e5, and then builds a centre with c3 and d4. The pressure is slow but lasting." },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Ruy Lopez"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Ý tưởng của 3.Bb5", "en": "The idea behind 3.Bb5" },
+      "body": { "vi": "Mã f3 tấn công e5, mã c6 bảo vệ e5, tượng b5 tấn công người bảo vệ. Trắng chưa dọa ăn tốt ngay, nhưng Đen phải tính tới Bxc6 ở mọi nước sau đó.", "en": "The f3-knight attacks e5, the c6-knight defends it, and the b5-bishop attacks the defender. White is not threatening to win the pawn yet, but Black has to reckon with Bxc6 from now on." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5",
+      "notes": {
+        "3": { "vi": "Tấn công e5.", "en": "Attacks e5." },
+        "5": { "vi": "Tấn công quân bảo vệ e5.", "en": "Attacks the piece that protects e5." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Thầy tu và cuốn sách năm 1561", "en": "The priest and the book of 1561" },
+          "body": { "vi": "Khai cuộc mang tên Ruy López de Segura, thầy tu người Tây Ban Nha viết sách cờ năm 1561. Ông cho rằng 3.Bb5 tốt hơn 3.Bc4, và khuyên Đen chơi 2...d6 để tránh luôn cả nước này.", "en": "The opening is named after Ruy López de Segura, a Spanish priest who wrote a chess book in 1561. He held that 3.Bb5 was better than 3.Bc4, and advised Black to play 2...d6 to avoid it altogether." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Ruy Lopez”",
+              "url": "https://en.wikipedia.org/wiki/Ruy_Lopez",
+              "quote": "Lopez advocated 3.Bb5 as superior to 3.Bc4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Sau 3...a6: có ăn được tốt e5 không?", "en": "After 3...a6: can White win the e5-pawn?" },
+      "body": { "vi": "Đen hỏi tượng muốn gì. Nhìn qua thì Bxc6 rồi Nxe5 thắng một tốt. Thử xem.", "en": "Black asks the bishop what it wants. At first sight Bxc6 followed by Nxe5 wins a pawn. Let us see." },
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "branches": [
+        {
+          "moves": "Ba4",
+          "also": [],
+          "body": { "vi": "Biến chính. Tượng giữ áp lực, và khi Đen đẩy b5 thì lùi về b3, nhìn xuống f7.", "en": "The main line. The bishop keeps the pressure, and after ...b5 it drops back to b3, looking at f7." }
+        },
+        {
+          "moves": "Bxc6 dxc6 Nxe5 Qd4",
+          "also": [],
+          "body": { "vi": "Đen lấy lại tốt ngay: hậu đánh cùng lúc mã e5 và tốt e4. Vì vậy ở Exchange Variation, Trắng nhập thành trước chứ không ăn e5.", "en": "Black regains the pawn at once: the queen hits the e5-knight and the e4-pawn together. That is why in the Exchange Variation White castles first instead of taking on e5." }
+        },
+        {
+          "moves": "Bc4 Nf6",
+          "also": [],
+          "body": { "vi": "Chơi được, nhưng Trắng trở lại kiểu Italian mà Đen được thêm nước a6.", "en": "Playable, but White is back in an Italian-type position with Black having the extra move a6." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Closed Ruy Lopez: chuẩn bị d4", "en": "Closed Ruy Lopez: preparing d4" },
+      "body": { "vi": "Đây là biến chính. Mọi nước của Trắng đều phục vụ một việc: đẩy d4 mà vẫn giữ được trung tâm.", "en": "This is the main line. Every white move serves one aim: to play d4 and keep the centre." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3",
+      "notes": {
+        "9": { "vi": "Nhập thành trước. Tốt e4 tạm bỏ ngỏ nhưng Trắng luôn lấy lại được e5.", "en": "Castle first. The e4-pawn is left hanging, but White always wins e5 back." },
+        "11": { "vi": "Giờ e4 đã được giữ, và Bxc6 rồi Nxe5 trở thành lời dọa thật.", "en": "Now e4 is protected, and Bxc6 followed by Nxe5 becomes a real threat." },
+        "12": { "vi": "Đen giải lời dọa đó.", "en": "Black meets that threat." },
+        "15": { "vi": "Đỡ cho d4, và mở ô c2 cho tượng.", "en": "Supports d4 and opens c2 for the bishop." },
+        "17": { "vi": "Ngăn Bg4 trước khi đẩy d4.", "en": "Stops ...Bg4 before playing d4." }
+      },
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Mã b1 đi đường vòng", "en": "The long route of the b1-knight" },
+          "body": { "vi": "Kế hoạch quen thuộc sau d4: Nbd2, f1 rồi g3 hoặc e3. Mã b1 bỏ ô c3 vì tốt đã đứng đó, và sang cánh vua để nhắm f5.", "en": "A standard plan after d4 is Nbd2, f1 and then g3 or e3. The knight gives up c3 because the pawn stands there, and heads for the kingside and f5." },
+          "sources": [
+            {
+              "title": "Lichess Analysis (Stockfish)",
+              "url": "https://lichess.org/analysis/standard/r1bq1rk1/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N1P/PP1P1PP1/RNBQR1K1_b_-_-_0_9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Berlin: khi Đen ăn e4", "en": "The Berlin: when Black takes on e4" },
+      "body": { "vi": "3...Nf6 rồi 4...Nxe4 dẫn tới tàn cuộc sớm. Trắng có đa số tốt cánh vua, Đen có cặp tượng nhưng vua không nhập thành được.", "en": "3...Nf6 and 4...Nxe4 leads to an early endgame. White has a kingside pawn majority; Black has the bishop pair but can no longer castle." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8",
+      "notes": {
+        "9": { "vi": "Mở trung tâm khi vua Đen còn ở giữa.", "en": "Opens the centre while the black king is still in the middle." },
+        "15": { "vi": "Đổi hậu, vua Đen mất quyền nhập thành.", "en": "Queens come off and the black king loses the right to castle." }
+      }
+    },
+    {
+      "title": { "vi": "Noah's Ark: tượng bị nhốt", "en": "Noah's Ark: the trapped bishop" },
+      "body": { "vi": "Tượng ở b3 có thể bị ba tốt a6, b5, c4 vây lại. Thế này xuất hiện nếu Trắng đẩy d4 quá sớm. Tốt d4 đang mời Trắng ăn.", "en": "A bishop on b3 can be boxed in by the pawns on a6, b5 and c4. This position arises if White plays d4 too early. The d4-pawn is an invitation." },
+      "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8",
+      "branches": [
+        {
+          "moves": "Qxd4 c5",
+          "also": [],
+          "body": { "vi": "Mất tượng: hậu phải đi, rồi c4 nhốt tượng b3.", "en": "The bishop is lost: the queen has to move, and then c4 traps the bishop on b3." }
+        },
+        {
+          "moves": "c3 dxc3 Nxc3",
+          "also": [],
+          "body": { "vi": "Bỏ hẳn tốt để đổi lấy phát triển. Tượng thoát được qua c2 hoặc d5.", "en": "Give up the pawn for development. The bishop can escape via c2 or d5." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Hỏi tượng trước khi đẩy d4", "en": "Ask the bishop before playing d4" },
+          "body": { "vi": "Khi Đen đã có a6 và b5, hãy kiểm tra tượng b3 còn đường lùi không. c3 trước d4 giải quyết việc này.", "en": "Once Black has ...a6 and ...b5, check that the b3-bishop has a retreat. Playing c3 before d4 takes care of it." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Ruy Lopez”",
+              "url": "https://en.wikipedia.org/wiki/Ruy_Lopez",
+              "quote": "Black traps White's king's bishop with ...a6, ...b5, and ...c4 pawn advances on the queenside."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 Nc6 3. Bb5, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. Nf3 Nc6 3. Bb5, which opening is this?" },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Italian Game", "en": "Italian Game" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Ruy Lopez", "en": "Ruy Lopez" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Scotch Game", "en": "Scotch Game" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Vienna Game", "en": "Vienna Game" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 Nc6 Bb5",
+        "name": "Ruy Lopez"
+      },
+      "explanation": { "vi": "Tượng ở b5 là Ruy Lopez. Ở c4 thì là Italian Game.", "en": "The bishop on b5 makes it the Ruy Lopez. On c4 it would be the Italian Game." }
+    },
+    {
+      "id": "closed",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi lại biến Closed Ruy Lopez.", "en": "You play White. Play through the Closed Ruy Lopez." },
+      "hint": { "vi": "Nhập thành, Re1, c3, rồi h3.", "en": "Castle, Re1, c3, then h3." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3",
+      "name": "Ruy Lopez: Closed",
+      "notes": {
+        "7": { "vi": "Giữ áp lực.", "en": "Keeps the pressure." },
+        "15": { "vi": "Chuẩn bị d4 và ô lùi c2.", "en": "Prepares d4 and the c2 retreat." },
+        "17": { "vi": "Ngăn Bg4.", "en": "Stops ...Bg4." }
+      },
+      "explanation": { "vi": "Trắng đã sẵn sàng cho d4.", "en": "White is ready for d4." }
+    },
+    {
+      "id": "berlin",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Berlin Defense.", "en": "You play White. Black chooses the Berlin Defense." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8",
+      "name": "Ruy Lopez: Berlin Defense, l'Hermet Variation, Berlin Wall Defense",
+      "explanation": { "vi": "Tàn cuộc Berlin: Trắng có cánh vua, Đen có cặp tượng.", "en": "The Berlin endgame: White has the kingside majority, Black the bishop pair." }
+    },
+    {
+      "id": "berlin-trap",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen vừa đi 6...Nxb5. Trắng đi nước nào?", "en": "Black has just played 6...Nxb5. What does White play?" },
+      "hint": { "vi": "Xe e1 và vua e8 đứng cùng cột.", "en": "The rook on e1 and the king on e8 share a file." },
+      "fen": "r1bqkb1r/pppp1ppp/2n5/1n2N3/8/8/PPPP1PPP/RNBQR1K1 w kq - 0 7",
+      "accept": [
+        "Nxc6+"
+      ],
+      "explanation": { "vi": "Mã mở cột e và chiếu bằng xe e1, đồng thời đánh hậu d8. Đen mất hậu.", "en": "The knight uncovers a check from the e1-rook and attacks the queen on d8. Black loses the queen." }
+    },
+    {
+      "id": "noah",
+      "type": "choice",
+      "prompt": { "vi": "Đen mời ăn tốt d4. Nước nào đúng?", "en": "Black offers the d4-pawn. Which move is right?" },
+      "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Qxd4",
+          "text": { "vi": "Qxd4", "en": "Qxd4" }
+        },
+        {
+          "id": "b",
+          "move": "c3",
+          "text": { "vi": "c3", "en": "c3" }
+        },
+        {
+          "id": "c",
+          "move": "Qg4",
+          "text": { "vi": "Qg4", "en": "Qg4" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Qxd4 c5 rồi c4 mất tượng. c3 mở đường cho tượng và lấy phát triển bù lại.", "en": "After Qxd4 c5 and ...c4 the bishop is lost. c3 gives the bishop a way out and gains development in return." }
+    },
+    {
+      "id": "riga",
+      "type": "move",
+      "prompt": { "vi": "Đen vừa ăn d4 và mở cột e cho xe Trắng. Nước nào mạnh nhất?", "en": "Black has just taken on d4 and opened the e-file for the white rook. What is strongest?" },
+      "fen": "r1bqkb1r/1ppp1ppp/p1n5/8/B2pn3/5N2/PPP2PPP/RNBQ1RK1 w kq - 0 7",
+      "accept": [
+        "Re1"
+      ],
+      "explanation": { "vi": "Re1 ghim mã e4 vào vua. Đen phải d5 để giữ mã.", "en": "Re1 pins the e4-knight to the king. Black has to play ...d5 to hold it." }
+    }
+  ]
+}

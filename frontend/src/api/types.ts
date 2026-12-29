@@ -768,3 +768,156 @@ export type ChatEvent =
   | { type: 'tool'; name: string }
   | { type: 'done'; session_id: string; text: string; verified: boolean; unverified_items: string[]; usage: ChatUsage }
   | { type: 'error'; code: string; message: string }
+
+// --- Study ---
+
+export interface LocalText {
+  vi: string
+  en: string
+}
+export type StudyTopic = 'openings' | 'pawn_endgame' | 'rook_endgame'
+export type StudyResult = 'win' | 'draw' | 'loss'
+
+export interface StudyProgress {
+  score: number
+  done: number
+  total: number
+  state: 'new' | 'learning' | 'completed' | 'mastered'
+}
+
+export interface StudyExercise {
+  id: string
+  lesson_id: string
+  lesson_title?: LocalText
+  type: 'choice' | 'move' | 'wdl' | 'playout' | 'line'
+  key: boolean
+  prompt: LocalText
+  hint: LocalText | null
+  checked: 'tablebase' | 'stockfish' | 'theory' | 'review' | null
+  fen: string | null
+  side?: 'white' | 'black'
+  last_score?: number | null
+  choices?: { id: string; text: LocalText }[]
+  goal?: 'win' | 'draw'
+  finish?: 'mate' | 'promotion' | 'hold'
+  max_moves?: number
+  name?: string
+  lead?: string[]
+  user_moves?: number
+}
+
+export interface StudyStep {
+  uci: string
+  san: string
+  fen: string
+  note?: LocalText
+}
+
+export interface StudySection {
+  title: LocalText
+  body: LocalText
+  fen: string | null
+  steps: StudyStep[]
+  orientation: 'white' | 'black'
+  branches: { moves: string[]; outcome: 'white' | 'black' | 'draw' | null; body: LocalText; steps: StudyStep[] }[]
+  asides: { kind: 'story' | 'tip'; title: LocalText; body: LocalText; sources: { title: string; url: string }[] }[]
+}
+
+export interface StudyLesson {
+  id: string
+  topic: StudyTopic
+  level: number
+  title: LocalText
+  intro: LocalText
+  sources: string[]
+  draft: boolean
+  requires: { id: string; title: LocalText }[]
+  sections: StudySection[]
+  exercises: StudyExercise[]
+  progress: StudyProgress
+}
+
+export interface StudyLessonSummary {
+  id: string
+  topic: StudyTopic
+  level: number
+  title: LocalText
+  intro: LocalText
+  draft: boolean
+  openings: { families: string[]; color: 'white' | 'black' }[]
+  repertoire_times: number
+  progress: StudyProgress & { needs_review: boolean }
+  impact: {
+    metric: 'score' | 'avg_wp_drop'
+    before: { value: number; games: number }
+    after: { value: number; games: number }
+  } | null
+}
+
+export interface StudyTopicSummary {
+  topic: StudyTopic
+  score: number
+  lessons: number
+  started: number
+  completed: number
+  mastered: number
+}
+
+export interface StudySummary {
+  topics: StudyTopicSummary[]
+  lessons: StudyLessonSummary[]
+  due_count: number
+  activity: { week_exercises: number; week_minutes: number; reviews: number; review_rate: number | null }
+  history: ({ date: string } & Record<StudyTopic, number>)[]
+  mastery: { score: number; days: number }
+}
+
+/** Lý do gợi ý: `kind` chọn câu trong i18n (`study.reason.*`), các số liệu đi kèm thay vào câu. */
+export interface StudyReason {
+  kind: 'opening_result' | 'repertoire' | 'metric' | 'endgame_kind' | 'positions' | 'puzzle' | 'path'
+  examples: { game_id: number; ply: number }[]
+  [key: string]: unknown
+}
+
+export interface StudyRecommendation {
+  lesson_id: string
+  topic: StudyTopic
+  level: number
+  title: LocalText
+  progress: StudyProgress
+  prerequisite_for: LocalText | null
+  reasons: StudyReason[]
+}
+
+export interface StudyRecommendations {
+  personalized: boolean
+  games: number
+  items: StudyRecommendation[]
+}
+
+export interface StudyAttemptInput {
+  tries: number
+  hint: boolean
+  source: 'lesson' | 'review'
+  seconds: number
+}
+
+export interface StudyAnswer {
+  correct: boolean
+  final: boolean
+  solution: string | { uci: string; san: string }[] | null
+  explanation: LocalText | null
+  score: number
+}
+
+export interface StudyMove {
+  status: 'continue' | 'done' | 'failed' | 'other_theory'
+  reason: string | null
+  move_san: string
+  reply: { uci: string; san: string } | null
+  good_moves: string[]
+  method: 'tablebase' | 'engine' | null
+  notes: LocalText[]
+  explanation: LocalText | null
+  score?: number
+}

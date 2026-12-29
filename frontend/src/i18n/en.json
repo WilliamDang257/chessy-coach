@@ -15,7 +15,8 @@
     "review": "Review",
     "improve": "Improve",
     "profile": "Profile",
-    "benchmarks": "Benchmarks"
+    "benchmarks": "Benchmarks",
+    "study": "Study"
   },
   "common": {
     "loading": "Loading…",
@@ -1203,5 +1204,145 @@
     "usage": "This month: {{cost}} USD, {{calls}} model calls.",
     "limitHint": "Estimated from the price list in the app. At the limit, chat stops until next month or until you raise it; the last call may go slightly over. See the provider's site for the real bill.",
     "privacy": "When you ask, the question and the related game data are sent to the chosen AI provider."
+  },
+  "study": {
+    "title": "Study",
+    "intro": "Learn the theory, practise it on the board, then review it just before you forget.",
+    "topic": {
+      "openings": "Chess openings",
+      "pawn_endgame": "Pawn endgame",
+      "rook_endgame": "Rook endgame"
+    },
+    "level": {
+      "1": "Basic",
+      "2": "Intermediate",
+      "3": "Advanced"
+    },
+    "state": {
+      "new": "Not started",
+      "learning": "In progress",
+      "completed": "Completed",
+      "mastered": "Mastered"
+    },
+    "draft": "Draft, not reviewed",
+    "needsReview": "Review due",
+    "recommended": "Recommended for you",
+    "notPersonal": "There is not enough game data to personalise this yet, so here is the basic path.",
+    "fromGames": "Based on your last {{count}} games, using the same numbers as your Profile.",
+    "start": "Start lesson",
+    "continue": "Continue",
+    "later": "Not now",
+    "first": "Learn this before “{{title}}”.",
+    "example": "see game {{n}}",
+    "reason": {
+      "opening_result": "{{family}} ({{color}}): {{pct}}% score in {{games}} games",
+      "repertoire": "You played {{move}} {{times}} times; the engine prefers {{best}}",
+      "metric": "{{name}}: {{value}}, the {{band}} band has {{median}}",
+      "endgame_kind": "{{topic}}: each move costs {{value}} points of win probability over {{games}} games, compared with {{reference}}",
+      "positions_one": "You went wrong once in exactly this type of position",
+      "positions_other": "You went wrong {{count}} times in exactly this type of position",
+      "puzzle": "Your puzzle rating here is {{rating}}, against {{overall}} overall",
+      "path": "Next lesson on the basic path"
+    },
+    "color": {
+      "white": "White",
+      "black": "Black"
+    },
+    "due_one": "{{count}} exercise due for review",
+    "due_other": "{{count}} exercises due for review",
+    "review": "Review due exercises",
+    "reviewDone": "All due exercises are reviewed.",
+    "activity": "Last 7 days: {{exercises}} exercises, {{minutes}} minutes.",
+    "reviewRate": "{{pct}}% of reviews correct in 30 days.",
+    "topicStats": "{{mastered}}/{{lessons}} lessons mastered, {{completed}} completed",
+    "score": "Score {{score}}/100",
+    "done": "{{done}}/{{total}} exercises",
+    "repertoire": "In your repertoire",
+    "history": "Score by week",
+    "masteryHint": "“Mastered” means a score of at least {{score}} and getting the core exercises (★) right again after at least {{days}} days. The Study score is not an Elo rating.",
+    "impact": {
+      "score": "Before the lesson: {{before}}% score ({{n1}} games). After: {{after}}% ({{n2}} games).",
+      "avg_wp_drop": "Win probability lost per move before the lesson: {{before}} points ({{n1}} games). After: {{after}} ({{n2}} games).",
+      "note": "This only compares before and after; it does not prove the lesson caused the change."
+    },
+    "empty": "No lessons have been released yet.",
+    "back": "Study",
+    "requires": "Learn first:",
+    "sources": "Checked against: {{list}}",
+    "theory": "Lesson",
+    "exercises": "Exercises",
+    "toExercises": "Start exercises",
+    "prev": "Back",
+    "next": "Next",
+    "stepStart": "To start",
+    "stepBack": "Back",
+    "stepNext": "Next move",
+    "branches": "What if you play something else?",
+    "branchesOnly": "Try each move",
+    "outcome": {
+      "white": "White wins",
+      "black": "Black wins",
+      "draw": "Draw"
+    },
+    "aside": {
+      "story": "Story",
+      "tip": "Tip"
+    },
+    "asideSource": "Source:",
+    "exerciseN": "Exercise {{n}}/{{total}}",
+    "keyExercise": "Core exercise",
+    "lessonDone": "You have done every exercise. Lesson score: {{score}}/100.",
+    "again": "Start over",
+    "backToStudy": "Back to Study",
+    "result": {
+      "win": "Win",
+      "draw": "Draw",
+      "loss": "Loss"
+    },
+    "correct": "Correct!",
+    "correctRetry": "Correct, for half a point because you retried or used the hint.",
+    "wrong": "Not quite.",
+    "tryAgain": "Not quite, try another move.",
+    "solution": "Answer: {{answer}}",
+    "hint": "Hint",
+    "reveal": "Show answer",
+    "retryMove": "Take back this move",
+    "restart": "Play again from the start",
+    "nextExercise": "Next exercise",
+    "finish": "Finish",
+    "goal": {
+      "mate": "Goal: checkmate within {{n}} moves",
+      "promotion": "Goal: promote safely within {{n}} moves",
+      "hold": "Goal: hold the draw for {{n}} moves"
+    },
+    "line": "{{name}}, you play {{n}} moves",
+    "failed": {
+      "result_lost": "{{move}} throws away the result you need.",
+      "too_slow": "You ran out of moves before finishing.",
+      "repetition": "The position repeated three times, so it is a draw.",
+      "off_line": "{{move}} is not part of this line."
+    },
+    "goodMoves": "Better: {{moves}}.",
+    "otherTheory": "{{move}} is also theory, but it belongs to another line. Follow the line you are learning.",
+    "byEngine": "The tablebase could not be reached, so the engine judged this move. It may not be exact.",
+    "checked": {
+      "tablebase": "Answer checked with the tablebase",
+      "stockfish": "Answer checked with Stockfish",
+      "theory": "Answer taken from the Lichess opening tree",
+      "review": "Concept question, reviewed by the author"
+    },
+    "promote": "Promote to:",
+    "piece": {
+      "q": "Queen",
+      "r": "Rook",
+      "b": "Bishop",
+      "n": "Knight"
+    },
+    "yourTurn": "Your move",
+    "waiting": "Checking…",
+    "profileTitle": "Study",
+    "open": "Open Study",
+    "learnOpening": "Learn this opening",
+    "improveLesson": "Learn: {{title}}"
   }
 }

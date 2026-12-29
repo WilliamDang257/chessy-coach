@@ -1,0 +1,242 @@
+{
+  "id": "opening-scotch",
+  "topic": "openings",
+  "order": 30,
+  "level": 1,
+  "title": { "vi": "Scotch Game (cầm Trắng)", "en": "Scotch Game (as White)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.d4. Trắng mở trung tâm ngay ở nước thứ ba. Ít lý thuyết hơn Ruy Lopez và quân ra nhanh.", "en": "1.e4 e5 2.Nf3 Nc6 3.d4. White opens the centre on move three. There is less theory than in the Ruy Lopez and the pieces come out fast." },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Scotch Game"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Mở trung tâm ngay", "en": "Opening the centre at once" },
+      "body": { "vi": "Đổi tốt d lấy tốt e của Đen. Trắng còn tốt e4, nên có nhiều đất hơn ở trung tâm, và mã d4 đứng đẹp. Đổi lại, Đen có mục tiêu để tấn công: chính con mã đó.", "en": "White trades the d-pawn for Black's e-pawn. White keeps a pawn on e4 and so has more central space, with a fine knight on d4. In return Black gets a target: that same knight." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4",
+      "notes": {
+        "5": { "vi": "Không chờ c3 như trong Italian.", "en": "No waiting for c3 as in the Italian." },
+        "6": { "vi": "Đen nên ăn. Giữ e5 bằng d6 thì Trắng có d5 hoặc Bb5 và thoáng hơn.", "en": "Black should take. After ...d6 White gets easy play with d5 or Bb5." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Trận đấu qua thư", "en": "A match by post" },
+          "body": { "vi": "Tên “Scotch” đến từ trận đấu qua thư năm 1824 giữa Edinburgh và London. Hơn một thế kỷ sau, Kasparov đưa khai cuộc này trở lại đấu trường đỉnh cao.", "en": "The name comes from a correspondence match in 1824 between Edinburgh and London. Well over a century later Kasparov brought the opening back to the top level." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Scotch Game”",
+              "url": "https://en.wikipedia.org/wiki/Scotch_Game",
+              "quote": "The opening received its name from a correspondence match in 1824 between Edinburgh and London. / Garry Kasparov led a revival of the Scotch in the late 20th century"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đen trả lời thế nào?", "en": "How should Black reply?" },
+      "body": { "vi": "Hai nước chính là 4...Bc5 và 4...Nf6. Xem vì sao các nước khác kém hơn.", "en": "The two main moves are 4...Bc5 and 4...Nf6. See why the others are less good." },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Nxd4 Qxd4",
+          "also": [],
+          "body": { "vi": "Đen giúp hậu Trắng ra giữa bàn, và không còn mã c6 để đuổi nó đi.", "en": "Black helps the white queen to the centre and no longer has a c6-knight to chase it." }
+        },
+        {
+          "moves": "Bc5 Be3",
+          "also": [],
+          "body": { "vi": "Đánh vào d4. Be3 đỡ, và nếu mã d4 mở đường thì tượng c5 bị đánh.", "en": "Hits d4. Be3 defends, and if the knight steps aside the c5-bishop is under attack." }
+        },
+        {
+          "moves": "Nf6 Nxc6 bxc6 e5",
+          "also": [],
+          "body": { "vi": "Mieses Variation. Trắng đổi mã để có tốt e5 đuổi mã f6.", "en": "The Mieses Variation. White trades knights so that e5 can kick the f6-knight." }
+        },
+        {
+          "moves": "Qh4 Nc3",
+          "also": [],
+          "body": { "vi": "Ra hậu sớm để ăn e4. Ăn được, nhưng Đen phát triển chậm và vua kẹt ở giữa.", "en": "An early queen move to win e4. Black can win it, but falls behind in development with the king stuck in the centre." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "4...Bc5: đỡ mã d4", "en": "4...Bc5: holding the d4-knight" },
+      "body": { "vi": "Đen dồn ba quân vào d4: mã c6, tượng c5, hậu f6. Trắng đỡ bằng Be3 và c3, rồi phát triển.", "en": "Black aims three pieces at d4: the c6-knight, the c5-bishop and the f6-queen. White holds with Be3 and c3 and then develops." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 O-O O-O",
+      "notes": {
+        "9": { "vi": "Đỡ mã và nhắm c5.", "en": "Supports the knight and eyes c5." },
+        "11": { "vi": "Giữ d4 vững. Bù lại mã b1 mất ô c3, nên sẽ ra d2 hoặc a3.", "en": "Makes d4 solid. The b1-knight loses c3, so it will go to d2 or a3." },
+        "13": { "vi": "Phát triển và nhìn vào f7.", "en": "Develops and looks at f7." }
+      }
+    },
+    {
+      "title": { "vi": "Nếu bỏ qua c3 thì sao?", "en": "What if White skips c3?" },
+      "body": { "vi": "Thế này Đen đang dọa Bxd4 và Qxf2. Trắng có một nước tốt rõ ràng.", "en": "Black threatens to pile up on d4. White has one clearly good move." },
+      "fen": "r1b1k1nr/pppp1ppp/2n2q2/2b5/3NP3/4B3/PPP2PPP/RN1QKB1R w KQkq - 3 6",
+      "branches": [
+        {
+          "moves": "c3 Nge7",
+          "also": [],
+          "body": { "vi": "Chắc chắn. Mã d4 có đủ bảo vệ.", "en": "Solid. The knight has enough protection." }
+        },
+        {
+          "moves": "Nb5 Bxe3 fxe3 Qh4+",
+          "also": [],
+          "body": { "vi": "Trông hung hăng vì dọa Nxc7+, nhưng Đen đổi tượng rồi chiếu, và cấu trúc tốt của Trắng hỏng.", "en": "It looks aggressive because of Nxc7+, but Black trades bishops, gives check, and White's pawns are damaged." }
+        },
+        {
+          "moves": "Nf5 Qxb2 Nd2",
+          "also": [],
+          "body": { "vi": "Mã rời d4 là mở đường chéo cho hậu f6: mất tốt b2.", "en": "Once the knight leaves d4, the f6-queen's diagonal opens and the b2-pawn falls." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "4...Nf6: Mieses Variation", "en": "4...Nf6: the Mieses Variation" },
+      "body": { "vi": "Cả hai bên để hậu ra sớm, vì tốt e5 bị ghim qua lại. Trắng có nhiều đất hơn, Đen có quân hoạt động.", "en": "Both queens come out early because of the pins on the e-file. White has more space, Black has active pieces." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4",
+      "notes": {
+        "9": { "vi": "Đổi trước để e5 có tác dụng.", "en": "Trade first, so that e5 gains time." },
+        "12": { "vi": "Đánh e5, nhưng chặn tượng f8 của chính mình.", "en": "Hits e5 but blocks Black's own f8-bishop." },
+        "13": { "vi": "Đỡ e5, và chặn luôn tượng f1 của Trắng.", "en": "Defends e5, and blocks White's f1-bishop too." },
+        "15": { "vi": "Đuổi mã. Đen đáp Ba6 hoặc Nb6.", "en": "Kicks the knight. Black answers ...Ba6 or ...Nb6." }
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 Nc6 3. d4, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. Nf3 Nc6 3. d4, which opening is this?" },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Ruy Lopez", "en": "Ruy Lopez" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Scotch Game", "en": "Scotch Game" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Italian Game", "en": "Italian Game" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Vienna Game", "en": "Vienna Game" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 Nc6 d4",
+        "name": "Scotch Game"
+      },
+      "explanation": { "vi": "Đẩy d4 ở nước thứ ba là Scotch Game.", "en": "Playing d4 on move three makes it the Scotch Game." }
+    },
+    {
+      "id": "classical",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi lại biến Classical (4...Bc5).", "en": "You play White. Play through the Classical Variation (4...Bc5)." },
+      "hint": { "vi": "Đỡ mã bằng Be3 và c3 trước.", "en": "Support the knight with Be3 and c3 first." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 O-O O-O",
+      "name": "Scotch Game: Classical Variation",
+      "notes": {
+        "9": { "vi": "Đỡ mã.", "en": "Supports the knight." },
+        "11": { "vi": "Giữ d4.", "en": "Holds d4." }
+      },
+      "explanation": { "vi": "Mã d4 được giữ chắc và Trắng đã nhập thành.", "en": "The d4-knight is solid and White has castled." }
+    },
+    {
+      "id": "mieses",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đi lại Mieses Variation.", "en": "You play White. Play through the Mieses Variation." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4",
+      "name": "Scotch Game: Mieses Variation",
+      "explanation": { "vi": "Trắng có tốt e5 và nhiều đất.", "en": "White has the e5-pawn and more space." }
+    },
+    {
+      "id": "hold-d4",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Đen đang nhắm vào d4. Trắng đi nước nào?", "en": "Black is aiming at d4. What does White play?" },
+      "fen": "r1b1k1nr/pppp1ppp/2n2q2/2b5/3NP3/4B3/PPP2PPP/RN1QKB1R w KQkq - 3 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nf5",
+          "text": { "vi": "Nf5", "en": "Nf5" }
+        },
+        {
+          "id": "b",
+          "move": "Nb5",
+          "text": { "vi": "Nb5", "en": "Nb5" }
+        },
+        {
+          "id": "c",
+          "move": "c3",
+          "text": { "vi": "c3", "en": "c3" }
+        },
+        {
+          "id": "d",
+          "move": "Nxc6",
+          "text": { "vi": "Nxc6", "en": "Nxc6" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Chỉ c3 giữ được mọi thứ. Mã rời d4 là hậu f6 ăn vào b2 hoặc Đen đổi ở e3.", "en": "Only c3 keeps everything together. If the knight leaves d4, the f6-queen gets at b2 or Black trades on e3." }
+    },
+    {
+      "id": "steinitz",
+      "type": "move",
+      "prompt": { "vi": "Đen ra hậu sớm và vừa ghim mã c3. Nước nào tốt nhất?", "en": "Black has brought the queen out early and just pinned the c3-knight. What is best?" },
+      "hint": { "vi": "Phát triển quan trọng hơn tốt e4.", "en": "Development matters more than the e4-pawn." },
+      "fen": "r1b1k1nr/pppp1ppp/2n5/8/1b1NP2q/2N5/PPP2PPP/R1BQKB1R w KQkq - 3 6",
+      "accept": [
+        "Be2"
+      ],
+      "explanation": { "vi": "Be2 bỏ tốt e4 để nhập thành nhanh. Sau 6...Qxe4 7.Nb5, Đen phải lo đỡ c7 trong khi vua còn ở giữa.", "en": "Be2 gives up e4 for quick castling. After 6...Qxe4 7.Nb5 Black has to worry about c7 with the king still in the centre." }
+    },
+    {
+      "id": "why-not-nxd4",
+      "type": "choice",
+      "prompt": { "vi": "Vì sao 4...Nxd4 5.Qxd4 có lợi cho Trắng?", "en": "Why is 4...Nxd4 5.Qxd4 good for White?" },
+      "fen": "r1bqkbnr/pppp1ppp/8/8/3QP3/8/PPP2PPP/RNB1KB1R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Hậu ra giữa bàn mà không bị mã nào đuổi", "en": "The queen reaches the centre and no knight can chase it" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Trắng thắng một tốt", "en": "White wins a pawn" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đen không nhập thành được nữa", "en": "Black can no longer castle" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Bình thường hậu ra sớm sẽ bị Nc6 đuổi. Ở đây con mã đó đã đổi mất.", "en": "Normally an early queen is chased by ...Nc6. Here that knight has been traded off." }
+    }
+  ]
+}

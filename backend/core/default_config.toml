@@ -167,6 +167,41 @@ enable_fuzzing = true                     # FSRS: dàn ngày đến hạn để 
 due_limit = 20                            # số thẻ tối đa mỗi lần lấy
 minutes_per_card = 1.0                    # ước tính thời gian ôn một thẻ (trừ vào quỹ tuần của kế hoạch)
 
+[tablebase]
+# Lichess Tablebase (Syzygy, tối đa 7 quân): chỉ gửi FEN. Kết quả không đổi nên cache không hết hạn.
+url = "https://tablebase.lichess.ovh/standard"
+timeout_s = 8.0
+max_pieces = 7
+backoff_s = 60                            # bị giới hạn (HTTP 429): ngừng gọi x giây
+
+[study]
+# Trang Study: điểm bài học = trung bình có trọng số theo dạng bài.
+weights = { choice = 1.0, move = 1.0, wdl = 1.0, line = 2.0, playout = 3.0 }
+mastery_score = 80                        # "đã vững": điểm bài từ x
+mastery_days = 7                          # và làm đúng lại các bài cốt lõi sau ít nhất x ngày
+due_limit = 20
+dismiss_days = 14                         # "để sau": ẩn gợi ý x ngày
+# Playout khi không gọi được tablebase: Stockfish coi là thắng/thua khi xác suất thắng vượt ngưỡng.
+engine_depth = 22
+engine_time_s = 2.0
+engine_win_wp = 85.0
+verify_depth = 22                         # tools/study_builder verify: nước khai cuộc, đo wp_drop
+# Gợi ý bài học
+recommend_count = 3
+recommend_per_topic = 2
+min_need = 0.05                           # mức cần học (0-1) tối thiểu để tính là gợi ý theo Hồ sơ
+opening_min_games = 5                     # kết quả một khai cuộc theo màu quân cần ít nhất x ván
+opening_bad_margin = 0.3                  # điểm kém 0.5 chừng này = mức yếu tối đa
+endgame_min_moves = 30                    # loại tàn cuộc cần ít nhất x nước của người dùng
+puzzle_min_attempts = 5
+puzzle_bad_margin = 300                   # Elo puzzle nhóm kém Elo chung chừng này = mức yếu tối đa
+confidence_games = 5                      # độ tin cậy = n / (n + x)
+confidence_moves = 60
+general_weight = 0.5                      # chỉ số chung của cả giai đoạn yếu bằng chừng này so với tín hiệu đúng loại
+level_misfit = 0.6                        # bài lệch trình nhân hệ số này
+levels = [[0, 1500], [1200, 1900], [1600, 3200]]  # Elo thang Lichess của mức 1, 2, 3
+impact_min_games = 10                     # so trước/sau khi học: mỗi phía ít nhất x ván
+
 [repertoire]
 max_plies = 24                            # xét 12 nước đầu của mỗi bên
 min_times = 3                             # nước thuộc repertoire nếu đi từ x lần

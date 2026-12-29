@@ -1,0 +1,421 @@
+{
+  "id": "rook-lucena",
+  "topic": "rook_endgame",
+  "order": 10,
+  "level": 2,
+  "title": { "vi": "Lucena: dựng cầu để thắng", "en": "Lucena: building a bridge" },
+  "intro": { "vi": "Xe và tốt chống xe, tốt đã ở hàng 7, vua mình đứng ngay ô phong cấp và vua đối phương bị cắt ra ngoài. Đây là thế thắng cơ bản nhất của tàn cuộc xe. Cách thắng quen thuộc là dùng xe làm cầu che check.", "en": "Rook and pawn against rook, with the pawn on the seventh, its king on the promotion square and the enemy king cut off. This is the most basic winning position in rook endings. The standard method is to use the rook as a bridge that blocks the checks." },
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "RP-R"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Nhận ra thế Lucena", "en": "Recognising the Lucena" },
+      "body": { "vi": "Có ba dấu hiệu. Tốt Trắng đã tới hàng 7. Vua Trắng đứng ở ô phong cấp, ngay trước tốt. Xe Trắng cắt vua Đen ra xa, ở đây là qua cột f. Vấn đề của Trắng: vua đang chắn đường tốt, nhưng cứ bước ra là xe Đen check liên tục. Cả bài này là để giải bài toán đó. Thế này thắng dù bên nào đi trước.", "en": "Look for three signs. White's pawn is on the seventh. White's king stands on the promotion square, right in front of the pawn. White's rook cuts the black king off, here along the f-file. White's problem: the king blocks its own pawn, but as soon as it steps out, the black rook starts checking. This whole lesson solves that problem. White wins no matter who moves first." },
+      "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1",
+      "facts": [
+        { "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1", "result": "win" },
+        { "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 b - - 0 1", "result": "loss" }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vì sao gọi là Lucena?", "en": "Why is it called the Lucena?" },
+          "body": { "vi": "Tên này lấy từ Luis Ramírez de Lucena, người Tây Ban Nha viết một cuốn sách cờ in khoảng năm 1497. Điều thú vị là thế cờ này không hề có trong sách của ông! Bản in sớm nhất được biết là cuốn Il Puttino của Alessandro Salvio, năm 1634, trang 69. Salvio lại ghi công cho một người khác nữa: Scipione Genovino.", "en": "The name comes from Luis Ramírez de Lucena, a Spaniard whose chess book was printed around 1497. The twist: this position is not in his book at all! The earliest known printed source is Alessandro Salvio's Il Puttino of 1634, page 69. And Salvio credits yet another man, Scipione Genovino." },
+          "sources": [
+            {
+              "title": "Edward Winter, “The Lucena Position” (Chess Notes)",
+              "url": "https://www.chesshistory.com/winter/extra/lucena.html",
+              "quote": "on page 69 of Dr Alessandro Salvio's Il Puttino, dated 1634. / The attribution by Salvio of our position is to 'Scipione Genovino'."
+            },
+            {
+              "title": "Wikipedia, “Luis Ramírez de Lucena”",
+              "url": "https://en.wikipedia.org/wiki/Luis_Ram%C3%ADrez_de_Lucena",
+              "quote": "The Lucena position is named after him, even though it does not appear in his book. / published in Salamanca around 1497"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Dựng cầu ở hàng 4", "en": "Building the bridge on the fourth rank" },
+      "body": { "vi": "Ý tưởng: cho vua đi ra, rồi dùng xe che check cho vua. Muốn vậy xe phải đứng sẵn ở hàng 4 trước khi vua ra. Bấm từng nước để xem lý do.", "en": "The idea: let the king walk out, then use the rook to shield it from the checks. For that, the rook must already be on the fourth rank before the king leaves. Click through the moves to see why each one is played." },
+      "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1",
+      "moves": "Rf4 Rc1 Ke7 Re1+ Kd6 Rd1+ Ke6 Re1+ Kd5 Rd1+ Rd4",
+      "notes": {
+        "1": { "vi": "Xe đứng sẵn ở hàng 4 để sau này sang d4 che check. Xe vẫn ở cột f nên vua Đen vẫn bị cắt.", "en": "The rook waits on the fourth rank, ready to block on d4 later. It stays on the f-file, so the black king is still cut off." },
+        "2": { "vi": "Đen chỉ có thể chờ, rồi check khi vua Trắng ra.", "en": "Black can only wait and check once the white king comes out." },
+        "3": { "vi": "Vua mở đường cho tốt. Giờ Trắng dọa phong cấp nên Đen phải check.", "en": "The king clears the way. White now threatens to promote, so Black has to check." },
+        "5": { "vi": "Vua vẫn đứng sát tốt để bảo vệ d7.", "en": "The king stays next to the pawn to protect d7." },
+        "7": { "vi": "Xe Đen vừa sang cột d và đang nhắm vào tốt d7, nên vua phải tiếp tục giữ tốt.", "en": "The black rook has moved to the d-file and is eyeing the d7-pawn, so the king must keep guarding it." },
+        "9": { "vi": "Vua rời tốt được vì xe Đen đang ở cột e, chưa đánh vào d7. Vua cũng vừa tới ngay trên ô d4.", "en": "The king may leave the pawn now, because the black rook is on the e-file and does not attack d7. The king is also right above d4." },
+        "11": { "vi": "Cầu đã xong. Xe che check và được vua bảo vệ. Đen hết check, tốt sẽ phong cấp.", "en": "The bridge is complete. The rook blocks the check and the king protects it. Black has run out of checks and the pawn will promote." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Ai đặt tên “dựng cầu”?", "en": "Who came up with “building a bridge”?" },
+          "body": { "vi": "Aron Nimzowitsch, tác giả cuốn My System, đã gọi cách lấy xe che cho vua và tốt là “building a bridge”.", "en": "Aron Nimzowitsch, the author of My System, described shielding the king and pawn with the rook as “building a bridge”." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Lucena position”",
+              "url": "https://en.wikipedia.org/wiki/Lucena_position",
+              "quote": "Aron Nimzowitsch described this way for White to shield their king and pawn with their rook as 'building a bridge'. (dẫn Hooper & Whyld, The Oxford Companion to Chess, 1992, tr. 238)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Nếu xe không lên f4 thì sao?", "en": "What if the rook does not go to f4?" },
+      "body": { "vi": "Từ thế này xe có 14 nước đi: 9 nước vẫn thắng, 5 nước chỉ còn hòa. Rf4 là đường thắng ngắn nhất. Bấm từng nhánh để xem chuyện gì xảy ra.", "en": "The rook has 14 moves here: 9 still win and 5 only draw. Rf4 is the shortest way to win. Click each branch to see what happens." },
+      "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Rf5 Kg6 Rf4",
+          "also": [],
+          "result": "win",
+          "body": { "vi": "Dựng cầu ở hàng 5 về lý thuyết cũng được, vì xe có thể che ở d5 khi vua đứng ở d6. Nhưng xe ở f5 quá gần vua Đen: Kg6 tấn công xe ngay, và Trắng phải tốn thêm một nước để về f4.", "en": "A bridge on the fifth rank can work too: the rook blocks on d5 when the king is on d6. But on f5 the rook is too close to the black king. Kg6 attacks it at once, and White spends an extra move going back to f4." }
+        },
+        {
+          "moves": "Rf3 Rc1 Ke7 Re1+ Kd6 Rd1+ Ke6 Re1+ Kd5 Rd1+ Ke6",
+          "also": [],
+          "result": "win",
+          "body": { "vi": "Hàng 3 quá thấp. Khi vua ở d5 bị check, xe từ f3 chỉ sang được d3, nơi vua không bảo vệ nó. Vua đi xuống tiếp thì mất tốt d7. Trắng phải đưa vua quay lên, và vẫn cần Rf4 ở lúc nào đó.", "en": "The third rank is too low. When the king is checked on d5, the rook on f3 can only reach d3, where the king does not protect it. Walking further down loses the d7-pawn. White has to go back up and still needs Rf4 at some point." }
+        },
+        {
+          "moves": "Re1 Kf7 Rf1+ Kg7 Rf4",
+          "also": [
+            "Rd1",
+            "Rg1+",
+            "Ra1",
+            "Rb1",
+            "Rh1"
+          ],
+          "result": "win",
+          "body": { "vi": "Xe rời cột f nên vua Đen được lại gần, ví dụ Kf7, và nhốt vua Trắng. Vẫn chưa mất gì: Rf1+ đuổi vua Đen ra, rồi mới Rf4. Trắng chỉ đi vòng.", "en": "The rook leaves the f-file, so the black king can come closer, for example Kf7, and shut the white king in. Nothing is lost yet: Rf1+ drives the king away again, and then comes Rf4. White has just taken a detour." }
+        },
+        {
+          "moves": "Ke7 Re2+ Kd6 Rd2+ Ke6 Re2+ Kd5 Rd2+ Ke6",
+          "also": [
+            "Ke8"
+          ],
+          "result": "win",
+          "body": { "vi": "Đưa vua ra khi xe còn ở f1: vua xuống tới d5 nhưng không có gì để che ở d4, nên phải quay lên. Check cứ lặp lại cho tới khi Trắng chịu đưa xe lên hàng 4.", "en": "The king comes out while the rook is still on f1. It reaches d5, but nothing can block on d4, so it has to go back up. The checks repeat until White finally brings the rook to the fourth rank." }
+        },
+        {
+          "moves": "Rf2 Rxf2",
+          "also": [
+            "Rc1"
+          ],
+          "result": "draw",
+          "body": { "vi": "Xe Đen ăn mất xe. Trắng còn mỗi tốt d7, và xe Đen đủ sức giữ hòa.", "en": "The black rook simply takes. White is left with only the d7-pawn, and the black rook is good enough to draw." }
+        },
+        {
+          "moves": "Rf6 Kxf6",
+          "also": [
+            "Rf7+",
+            "Rf8"
+          ],
+          "result": "draw",
+          "body": { "vi": "Ba ô này đều sát vua Đen nên vua ăn mất xe. Kết quả cũng chỉ còn hòa.", "en": "All three squares are next to the black king, which takes the rook. Again it is only a draw." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Đi nhầm vẫn sửa được", "en": "A slip can be repaired" },
+          "body": { "vi": "Cả 5 nước làm mất thế thắng đều là nước để mất xe. Vì vậy nếu lỡ quên bài, hãy đặt xe ở ô an toàn trước. Vua Đen lại gần thì Rf1+ đuổi ra, rồi làm lại từ Rf4.", "en": "All 5 moves that throw away the win simply lose the rook. So if you forget the method, first put the rook on a safe square. If the black king comes closer, drive it away with Rf1+ and start again with Rf4." },
+          "sources": [
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=3K4/3P2k1/8/8/8/8/2r5/5R2_w_-_-_0_1"
+            }
+          ]
+        },
+        {
+          "kind": "tip",
+          "title": { "vi": "Hàng 4 hay hàng 5?", "en": "Fourth rank or fifth?" },
+          "body": { "vi": "Sách vở cũng nhắc tới cầu ở hàng 5, nhưng khuyên dùng hàng 4. Chỉ cần nhớ một cách: Rf4.", "en": "The literature also mentions a bridge on the fifth rank but recommends the fourth. One method is enough to remember: Rf4." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Lucena position”",
+              "url": "https://en.wikipedia.org/wiki/Lucena_position",
+              "quote": "but it is better to build one on the fourth rank"
+            },
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=3K4/3P2k1/8/5R2/8/8/2r5/8_b_-_-_0_1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Vua đi đâu khi bị check?", "en": "Where does the king go when checked?" },
+      "body": { "vi": "Đây là lúc dễ sai nhất. Xe Đen ở d1 vừa check vua vừa nhắm vào tốt d7. Vua phải tránh check mà vẫn giữ tốt.", "en": "This is where most slips happen. The rook on d1 checks the king and also eyes the d7-pawn. The king has to escape the check and still guard the pawn." },
+      "fen": "8/3P2k1/3K4/8/5R2/8/8/3r4 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Ke6 Re1+ Kd5 Rd1+ Rd4",
+          "also": [
+            "Kc6"
+          ],
+          "result": "win",
+          "body": { "vi": "Vua sang bên cạnh nhưng vẫn chạm tốt d7. Xe Đen phải rời cột d để check tiếp, và đó là lúc vua xuống d5.", "en": "The king steps aside but still touches d7. The black rook must leave the d-file to keep checking, and that is the moment to come down to d5." }
+        },
+        {
+          "moves": "Ke7 Re1+ Kd6 Rd1+ Ke6",
+          "also": [
+            "Kc7"
+          ],
+          "result": "win",
+          "body": { "vi": "Vẫn thắng, nhưng vua đang đi ngược lên và phải xuống lại từ đầu.", "en": "Still winning, but the king is walking back up and has to start its way down again." }
+        },
+        {
+          "moves": "Kc5 Rxd7",
+          "also": [
+            "Ke5"
+          ],
+          "result": "draw",
+          "body": { "vi": "Vua xuống quá sớm khi xe Đen còn ở cột d. Không ai giữ tốt, và Rxd7 là hòa.", "en": "The king comes down too early, while the black rook is still on the d-file. Nobody guards the pawn, and Rxd7 draws." }
+        },
+        {
+          "moves": "Rd4 Rxd4+",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Dựng cầu quá sớm: vua ở d6 không chạm tới d4 nên xe không được bảo vệ.", "en": "The bridge comes too early: from d6 the king does not reach d4, so the rook is unprotected." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Hai câu hỏi trước mỗi nước vua", "en": "Two questions before every king move" },
+          "body": { "vi": "Một: xe Đen có đang ở cột d không? Nếu có, vua phải đứng sát tốt d7. Hai: vua có đứng cạnh d4 chưa? Nếu có thì mới được che ở d4.", "en": "One: is the black rook on the d-file? If so, the king must stay next to the d7-pawn. Two: is the king next to d4 yet? Only then can you block there." },
+          "sources": [
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=8/3P2k1/3K4/8/5R2/8/8/3r4_w_-_-_0_1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đen có cách chống nào khác không?", "en": "Can Black defend differently?" },
+      "body": { "vi": "Sau Rf4, mọi nước của Đen đều thua. Dưới đây là ba cách chống hay gặp, và cả ba đều dẫn về cùng một chiếc cầu.", "en": "After Rf4 every black move loses. Here are three natural tries, and all of them lead to the same bridge." },
+      "fen": "3K4/3P2k1/8/8/5R2/8/2r5/8 b - - 0 1",
+      "branches": [
+        {
+          "moves": "Re2 Kc7 Rc2+ Kd6 Rd2+ Ke6 Re2+ Kd5 Rd2+ Rd4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Xe Đen canh cột e để chặn Ke7. Vua Trắng ra cửa bên kia: Kc7. Xe Đen không canh được cả hai cửa.", "en": "The rook guards the e-file to stop Ke7. The white king leaves by the other door: Kc7. The rook cannot watch both doors." }
+        },
+        {
+          "moves": "Rd2 Ke7 Re2+ Kd6 Rd2+ Ke6 Re2+ Kd5 Rd2+ Rd4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Xe Đen đứng sau tốt chờ sẵn. Vua Trắng vẫn ra bằng Ke7 và mọi thứ diễn ra như cũ.", "en": "The rook waits behind the pawn. The white king still comes out with Ke7 and everything goes as before." }
+        },
+        {
+          "moves": "Kg6 Ke7 Re2+ Kd6 Rd2+ Ke6 Re2+ Kd5 Rd2+ Rd4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Vua Đen muốn tới g5 đuổi xe f4, và đây là cách cầm cự lâu nhất. Nhưng Trắng đưa vua ra ngay, và Đen phải lo check để cản tốt.", "en": "The black king wants to reach g5 and chase the rook on f4. This holds out the longest. But White brings the king out at once, and Black has to keep checking to stop the pawn." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Cái tên sai bắt đầu từ đâu?", "en": "Where did the wrong name start?" },
+          "body": { "vi": "Nhà nghiên cứu Thomas Niessen cho rằng lỗi nằm ở bản thứ sáu của Handbuch des Schachspiels (1880): người biên tập Constantin Schwede ghi nhầm nguồn là Lucena, rồi các sách sau có lẽ chép lại. Đây là suy luận có căn cứ, chưa phải điều chắc chắn. Ông cũng cho rằng một bản thảo bài tập cờ thế kỷ 16 có lẽ còn cổ hơn cả sách của Salvio.", "en": "Researcher Thomas Niessen traces the error to the sixth edition of the Handbuch des Schachspiels (1880): its editor, Constantin Schwede, wrongly gave Lucena as the source, and later books probably copied it. This is a reasoned conclusion, not a certainty. He also thinks a 16th-century manuscript of chess problems is probably even older than Salvio's book." },
+          "sources": [
+            {
+              "title": "Edward Winter, “The Lucena Position” (Chess Notes)",
+              "url": "https://www.chesshistory.com/winter/extra/lucena.html",
+              "quote": "I therefore believe that Schwede originated the mistaken reference to Lucena. / the problem collection is probably the older source for the 'Lucena Position', although it is only a manuscript."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Ngoại lệ: rook pawn", "en": "The exception: a rook pawn" },
+      "body": { "vi": "Với tốt cột a hoặc h, vua chỉ có một bên để thoát nên khó hơn nhiều. Vua Đen ở d7 thì hòa. Vua Đen xa thêm một cột, ở e7, thì Trắng vẫn thắng nhưng chỉ bằng Rc8.", "en": "With an a- or h-pawn the king can escape on one side only, so it is much harder. With the black king on d7 the game is drawn. One file further away, on e7, White still wins, but only with Rc8." },
+      "fen": "K7/P2k4/8/8/8/8/1r6/2R5 w - - 0 1",
+      "facts": [
+        { "fen": "K7/P2k4/8/8/8/8/1r6/2R5 w - - 0 1", "result": "draw" },
+        { "fen": "K7/P3k3/8/8/8/8/1r6/2R5 w - - 0 1", "result": "win" }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Lucena mất một cái tên khác", "en": "Lucena missed out on another name" },
+          "body": { "vi": "Tên ông gắn với thế cờ không có trong sách của ông. Ngược lại, kiểu smothered mate thí hậu thì có trong sách, nhưng ngày nay lại mang tên Philidor's legacy, theo một kỳ thủ sống sau ông hơn hai trăm năm.", "en": "His name is attached to a position that is not in his book. The smothered mate, on the other hand, is in the book, yet today it is known as Philidor's legacy, after a player who lived more than two hundred years later." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Luis Ramírez de Lucena”",
+              "url": "https://en.wikipedia.org/wiki/Luis_Ram%C3%ADrez_de_Lucena",
+              "quote": "The smothered mate (later named Philidor's legacy) is in the book."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "recognise",
+      "type": "wdl",
+      "prompt": { "vi": "Đen đi trước. Kết quả cho Đen?", "en": "Black to move. What is the result for Black?" },
+      "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 b - - 0 1",
+      "result": "loss",
+      "explanation": { "vi": "Đen đi trước cũng không cứu được: vua Đen vẫn bị cắt khỏi cột e và Trắng dựng cầu như thường.", "en": "Moving first does not help Black: the king is still cut off from the e-file and White builds the bridge as usual." }
+    },
+    {
+      "id": "why-fourth",
+      "type": "choice",
+      "prompt": { "vi": "Trong cách dựng cầu, xe Trắng lên hàng 4 để làm gì?", "en": "When building the bridge, why does the white rook go to the fourth rank?" },
+      "fen": "3K4/3P2k1/8/8/5R2/8/2r5/8 b - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Để sau này che check cho vua", "en": "To block a check for the king later" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Để đổi xe ngay", "en": "To trade rooks at once" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Để chiếu hết ở hàng 4", "en": "To give checkmate along the fourth rank" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Khi vua đi xuống tới hàng 5, xe ở hàng 4 chen vào giữa vua và xe Đen. Đó là chiếc cầu.", "en": "When the king has come down to the fifth rank, the rook on the fourth steps between it and the black rook. That is the bridge." }
+    },
+    {
+      "id": "rook-square",
+      "type": "choice",
+      "prompt": { "vi": "Bạn quên mất Rf4. Nước xe nào dưới đây vứt mất thế thắng?", "en": "You have forgotten Rf4. Which of these rook moves throws away the win?" },
+      "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Rf3", "en": "Rf3" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Rf2", "en": "Rf2" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Rf5", "en": "Rf5" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Re1", "en": "Re1" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "facts",
+        "facts": [
+          { "fen": "3K4/3P2k1/8/8/8/8/2r2R2/8 b - - 1 1", "result": "draw" },
+          { "fen": "3K4/3P2k1/8/8/8/5R2/2r5/8 b - - 1 1", "result": "loss" },
+          { "fen": "3K4/3P2k1/8/5R2/8/8/2r5/8 b - - 1 1", "result": "loss" },
+          { "fen": "3K4/3P2k1/8/8/8/8/2r5/4R3 b - - 1 1", "result": "loss" }
+        ]
+      },
+      "explanation": { "vi": "Rf2 để xe Đen ở c2 ăn mất xe. Ba nước kia chưa phải tốt nhất nhưng vẫn thắng: xe còn an toàn thì Trắng vẫn quay lại Rf4 được.", "en": "Rf2 lets the rook on c2 take yours. The other three are not the best but still win: while the rook is safe, White can always return to Rf4." }
+    },
+    {
+      "id": "not-yet",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa check bằng xe ở d1. Trắng nên làm gì?", "en": "Black has just checked with the rook on d1. What should White do?" },
+      "fen": "8/3P2k1/3K4/8/5R2/8/8/3r4 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Rd4",
+          "text": { "vi": "Rd4: che ngay", "en": "Rd4: block at once" }
+        },
+        {
+          "id": "b",
+          "move": "Ke6",
+          "text": { "vi": "Ke6: đi tiếp, vẫn giữ tốt", "en": "Ke6: keep walking and guard the pawn" }
+        },
+        {
+          "id": "c",
+          "move": "Kc5",
+          "text": { "vi": "Kc5: chạy xuống nhanh", "en": "Kc5: run down quickly" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Che ở d4 lúc này thì xe chưa được vua bảo vệ: Đen ăn Rxd4+ và Trắng chỉ còn hòa. Kc5 bỏ rơi tốt: Đen ăn Rxd7, cũng hòa. Ke6 vẫn bảo vệ d7 và chuẩn bị xuống d5.", "en": "Blocking on d4 now leaves the rook without the king's protection: Black takes with Rxd4+ and White only draws. Kc5 abandons the pawn: Black plays Rxd7, which also draws. Ke6 keeps d7 protected and prepares to come down to d5." }
+    },
+    {
+      "id": "finish-bridge",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Vua đã xuống d5 và lại bị check. Nước nào thắng?", "en": "The king has reached d5 and is in check again. Which move wins?" },
+      "fen": "8/3P2k1/8/3K4/5R2/8/8/3r4 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Kc5",
+          "text": { "vi": "Kc5", "en": "Kc5" }
+        },
+        {
+          "id": "b",
+          "move": "Ke5",
+          "text": { "vi": "Ke5", "en": "Ke5" }
+        },
+        {
+          "id": "c",
+          "move": "Rd4",
+          "text": { "vi": "Rd4", "en": "Rd4" }
+        },
+        {
+          "id": "d",
+          "move": "Kc4",
+          "text": { "vi": "Kc4", "en": "Kc4" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Rd4 hoàn thành chiếc cầu. Giờ vua bảo vệ xe. Nếu Đen đổi xe thì vua Đen không kịp cản tốt phong cấp.", "en": "Rd4 completes the bridge. The king now protects the rook, and if Black trades, the black king is too late to stop the pawn." }
+    },
+    {
+      "id": "rook-pawn",
+      "type": "wdl",
+      "prompt": { "vi": "Tốt ở cột a, vua Đen ở d7. Trắng đi trước. Kết quả?", "en": "An a-pawn, with the black king on d7. White to move. What is the result?" },
+      "fen": "K7/P2k4/8/8/8/8/1r6/2R5 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Vua Trắng chỉ có thể thoát qua cột b, và vua Đen kịp về c7 hoặc c8 để nhốt lại.", "en": "The white king can only get out via the b-file, and the black king is close enough to shut it in from c7 or c8." }
+    },
+    {
+      "id": "win-it",
+      "type": "playout",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Dựng cầu và phong cấp tốt.", "en": "You play White. Build the bridge and promote." },
+      "hint": { "vi": "Rf4, đưa vua ra, rồi che check ở hàng 4.", "en": "Rf4, walk the king out, then block on the fourth rank." },
+      "fen": "3K4/3P2k1/8/8/8/8/2r5/5R2 w - - 0 1",
+      "goal": "win",
+      "finish": "promotion",
+      "max_moves": 20,
+      "explanation": { "vi": "Bạn đã thoát khỏi mọi check mà vẫn giữ được tốt. Nhớ ba bước: xe lên hàng 4, vua đi xuống, xe che check.", "en": "You escaped every check and kept the pawn. Remember the three steps: rook to the fourth, king down the board, rook blocks." }
+    }
+  ]
+}

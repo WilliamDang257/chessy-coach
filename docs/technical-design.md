@@ -6,6 +6,8 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-29: bài Study có ghi chú từng nước, nhánh “nếu đi khác thì sao” và chuyện bên lề kèm nguồn (`notes`, `branches`, `asides`); `verify` kiểm cả các nhánh. `benchmark_builder`: `sample --elo/--per-band`, `analyse --elo-first`.
+- 2026-12-27: trang Study (migration 018): bài học `assets/study`, `backend/study/`, client Lichess Tablebase `backend/endgame/tablebase.py`, API `/study/*`, công cụ `tools/study_builder`, cấu hình `[study]`, `[tablebase]`. Xem mục Study.
 - 2026-12-25: truy vấn đọc nặng chạy ngoài vòng lặp sự kiện (`backend/db/access.py`, `ctx.db.read/write`): danh sách và chi tiết ván, Cải thiện, Mục tiêu, Repertoire, Hồ sơ, hồ sơ tư duy, thẻ đến hạn, chọn puzzle, các công cụ `get_gap_analysis`, `get_progress`, `get_player_profile`, `compare_with_past`, `get_puzzles`. `plan_focus.done_count` không còn được ghi khi đọc kế hoạch.
 - 2026-12-25: kho puzzle tách sang `puzzles.sqlite` (migration 017). Migration này chép kho sang file mới, bỏ khóa ngoại của `puzzle_attempts`, xóa `puzzles`, `puzzle_theme`, `settings.puzzle_store` khỏi DB chính rồi `VACUUM`. Đo trên một DB thật: DB chính từ 2,8 GB còn 52 MB, lần nâng cấp này khoảng 6 phút.
 - 2026-12-25: chat trong app (M12, migration 016 `chat_messages`, `llm_usage`): `backend/coach/chat.py`, `backend/coach/llm/`, `backend/coach/validator.py`, API `/chat/*`, `/games/{id}/chat`, cấu hình `[chat]`; bản tiếng Anh của bộ quy tắc; gói `.mcpb` do app tạo (`backend/core/mcpb.py`, `POST /coach/claude-extension`).
@@ -58,6 +60,7 @@ chesscoach/
 │  ├─ puzzles/                   # M6/M9: kho puzzle Lichess, chọn bài, Elo Glicko-2 theo nhóm chủ đề
 │  ├─ profile/                   # M9: hồ sơ, FSRS (cards.py), ghi chú phiên
 │  ├─ endgame/                   # M10: client Lichess Tablebase
+│  ├─ study/                     # trang Study: nội dung, chấm bài, điểm, tín hiệu từ Hồ sơ, gợi ý
 │  ├─ goals/                     # M11: chỉ số, mức chuẩn, gap, kế hoạch, bài tập
 │  ├─ coach/                     # M12: LLMProvider + adapter anthropic/openai/gemini,
 │  │                              #      rules/ (coach_rules.*.md, project_instructions.*.md, chat_pack.*.md), validator.py,
@@ -72,8 +75,9 @@ chesscoach/
 │  └─ client.py                  # đọc runtime.json mỗi lần gọi, chuyển tới POST /tools/{name}; không tự cắt kết quả
 ├─ frontend/                    # M1: React + TypeScript, Vite
 │  └─ src/{board,analysis,games,goals,improve,openings,training,chat,settings,tips,i18n}/
-├─ assets/                      # stockfish(.exe), chess-openings, benchmarks.sqlite
+├─ assets/                      # stockfish(.exe), chess-openings, benchmarks.sqlite, study (bài học)
 ├─ tools/
+│  ├─ study_builder/             # kiểm đáp án, xem trước, đánh dấu đã duyệt bài Study
 │  └─ benchmark_builder/         # chạy phía nhà phát triển, tạo benchmarks.sqlite (mức chuẩn + hồ sơ khai cuộc)
 ├─ docs/                        # Chess_coach_app_description.md, technical-design.md, coach-rules.md
 ├─ packaging/                   # PyInstaller spec, Inno Setup script, build_macos.sh
@@ -500,6 +504,15 @@ CREATE TABLE llm_usage (
 CREATE INDEX idx_llm_usage_ts ON llm_usage(ts);
 ```
 
+### Study (migration 018)
+
+Nội dung bài học không vào DB. DDL đầy đủ ở `backend/db/migrations/018_study.sql`:
+
+- `study_attempts`: mỗi lượt trả lời (`exercise_id` = `<lesson_id>.<tên>`, `lesson_id`, `score` 0/0.5/1, `source` lesson/review, `seconds`, `detail`, `attempted_at`).
+- `study_lessons`: `started_at`, `completed_at` (lần đầu làm đủ bài tập), `dismissed_until`. Trạng thái “đã vững” suy ra từ `study_attempts`, không lưu.
+- `study_cards`: lịch FSRS theo bài tập, tách khỏi `review_cards` vì bảng đó bắt buộc FEN và CHECK `kind`.
+- `tablebase_cache`: `fen` (đồng hồ 50 nước đặt về 0), `body`, `fetched_at`; không hết hạn.
+
 ### Kho puzzle (`puzzles.sqlite`)
 
 File riêng cạnh `chesscoach.db`, dãy migration riêng `backend/db/store_migrations/`. `connect()` gắn file này dưới tên `store`; truy vấn dùng thẳng tên bảng. Không có khóa ngoại qua hai file: `puzzle_attempts.puzzle_id` và `review_cards.puzzle_id` chỉ là mã.
@@ -637,8 +650,8 @@ Chi tiết cách tính (`goals/metrics.py`: `game_stats` cho từng ván từ g�
 
 Chạy phía nhà phát triển, ghi vào file làm việc `.devdata/benchmark_work.sqlite` để dừng (Ctrl+C) rồi chạy tiếp được:
 
-1. `python -m tools.benchmark_builder sample --source <URL hoặc file .pgn.zst>`: đọc kho ván tháng của Lichess theo luồng (giải nén `zstd` bằng thư viện chuẩn của Python 3.15, không tải cả file), dừng khi đủ `benchmark.games_per_band` ván cho mỗi dải `[band_min, band_max)` rộng `band_width` và mỗi thể thức (mặc định blitz, rapid, classical; `--time-classes blitz` để chỉ bổ sung blitz). Thể thức có trong `benchmark.time_class_band_min` chỉ lấy mẫu từ dải đó trở lên (mặc định blitz từ 1500: 7 dải × `games_per_band`). Ván được lấy: rated, cờ tiêu chuẩn, `Termination` là `Normal` hoặc `Time forfeit`, không có bot, **cả hai** người chơi cùng dải, có `%clk`, đủ `min_moves_for_metrics` nước. Thể thức suy ra bằng cùng hàm `time_class_from_control` của app.
-2. `python -m tools.benchmark_builder analyse --workers N --threads T`: mỗi ván một lượt đo (`evaluate_positions`, giống hệt lượt đo ván của người dùng: độ sâu, MultiPV, giới hạn thời gian mỗi thế cờ), rồi `build_rows` + `game_stats` cho **cả hai màu quân** (mỗi ván cho hai mẫu). `left_theory_ply` tính bằng cùng cây `chess-openings`. Không chạy phần phân tích thêm cho nước sai (độ sâu hiển thị, thế bỏ lượt). Thứ tự xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối; `--high-first` thay vào đó làm hết dải Elo cao trước rồi mới xuống dải thấp (trong một dải vẫn xen kẽ thể thức). `--time-classes rapid` chỉ lấy thể loại đó; `--per-band N` dừng mỗi dải khi đủ N ván đã xong (chạy bản nhỏ trước, sau đó chạy lại với N lớn hơn để bổ sung, ván cũ giữ nguyên). Đo thực tế (16 nhân, độ sâu đo theo config): khoảng 220 s/ván cho một worker 2 luồng.
+1. `python -m tools.benchmark_builder sample --source <URL hoặc file .pgn.zst>`: đọc kho ván tháng của Lichess theo luồng (giải nén `zstd` bằng thư viện chuẩn của Python 3.15, không tải cả file), dừng khi đủ `benchmark.games_per_band` ván cho mỗi dải `[band_min, band_max)` rộng `band_width` và mỗi thể thức (mặc định blitz, rapid, classical; `--time-classes blitz` để chỉ bổ sung blitz). Thể thức có trong `benchmark.time_class_band_min` chỉ lấy mẫu từ dải đó trở lên (mặc định blitz từ 1500: 7 dải × `games_per_band`). `--elo 1800-2100 --per-band 400` lấy thêm mẫu riêng cho một khoảng Elo. Ván được lấy: rated, cờ tiêu chuẩn, `Termination` là `Normal` hoặc `Time forfeit`, không có bot, **cả hai** người chơi cùng dải, có `%clk`, đủ `min_moves_for_metrics` nước. Thể thức suy ra bằng cùng hàm `time_class_from_control` của app.
+2. `python -m tools.benchmark_builder analyse --workers N --threads T`: mỗi ván một lượt đo (`evaluate_positions`, giống hệt lượt đo ván của người dùng: độ sâu, MultiPV, giới hạn thời gian mỗi thế cờ), rồi `build_rows` + `game_stats` cho **cả hai màu quân** (mỗi ván cho hai mẫu). `left_theory_ply` tính bằng cùng cây `chess-openings`. Không chạy phần phân tích thêm cho nước sai (độ sâu hiển thị, thế bỏ lượt). Thứ tự xen kẽ các dải để dừng giữa chừng vẫn có số liệu cân đối; `--high-first` thay vào đó làm hết dải Elo cao trước rồi mới xuống dải thấp (trong một dải vẫn xen kẽ thể thức); `--elo-first 1800-2100` làm hết khoảng đó rồi tới các dải gần nhất. `--time-classes rapid` chỉ lấy thể loại đó; `--per-band N` dừng mỗi dải khi đủ N ván đã xong (chạy bản nhỏ trước, sau đó chạy lại với N lớn hơn để bổ sung, ván cũ giữ nguyên). Đo thực tế (16 nhân, độ sâu đo theo config): khoảng 220 s/ván cho một worker 2 luồng.
 3. `python -m tools.benchmark_builder build`: ghi `assets/benchmarks.sqlite` (bảng `benchmarks` như DDL ở trên, thêm bảng `meta`). Phân vị 25/50/75 tính trên cửa sổ `metrics.window_games` ván lấy lại có hoàn lại từ các mẫu của dải; `n_games` = số ván (không phải số mẫu). Từ chối dựng nếu ván mẫu được phân tích bằng nhiều bản Stockfish khác nhau; cảnh báo số ván dừng trước độ sâu đo do giới hạn thời gian. Sau đó chép bảng vào thư mục dữ liệu của app bản cài và bản phát triển (`--no-publish` để bỏ).
 
 **Bảng mới nhất cho app.** App đọc `<thư mục dữ liệu>/benchmarks.sqlite` nếu có, không thì `assets/benchmarks.sqlite` đóng gói (`gap.use_data_dir` gọi khi khởi động; `goals.service.benchmarks_path`). Trong lúc `analyse` chạy, cứ `benchmark.publish_every` ván xong công cụ dựng lại bảng trong một thread riêng (kết nối SQLite riêng, WAL; khoảng 10–15 s) rồi ghi vào thư mục dữ liệu qua file tạm và đổi tên; kết thúc hoặc Ctrl+C thì dựng thêm một lần. App đang mở file thì bỏ qua lần đó. Trang **Mức chuẩn** (`GET /benchmarks`) và so sánh của trang Mục tiêu, Hồ sơ dùng chung bảng này nên số liệu tự cập nhật theo tiến độ phân tích.
@@ -716,6 +729,18 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - Tính lại (`backend/openings/repertoire.py`, `RepertoireService`) chạy ở luồng riêng sau sự kiện `sync_finished` và khi khởi động; nút suy luận không còn đạt ngưỡng bị xóa cùng thẻ; dòng có `user_status` hoặc `origin = 'user'` không bị ghi đè hay xóa. Người dùng ghim (`pinned`) hoặc bỏ (`removed`, ẩn khỏi danh sách).
 - API: `GET /repertoire?weak=` (danh sách nút: `id`, `color`, `fen`, `ply`, `move_uci`, `move_san`, `times`, `share`, `score`, `engine_ok`, `wp_drop`, `best_uci`, `best_san`, `user_status`; `weak=true` chỉ nút yếu), `POST /repertoire/rebuild` (tính lại ngay, trả số nút thêm/cập nhật/xóa), `PUT /repertoire/{id}` với `{"status": "pinned" | "removed" | null}` (lỗi `repertoire_not_found`).
 - `lookup_knowledge` phần `opening` trả `in_repertoire` và, nếu có, `repertoire` (`move_san`, `times`, `share`, `score`, `engine_ok`, `best_san`) của thế cờ đó.
+
+### Study (`backend/study/`)
+
+- **Nội dung:** `assets/study/<openings|pawn_endgame|rook_endgame>/<id>.json`, định dạng ở `models.py`; lời văn có đủ `vi`, `en`. Dạng bài: `choice`, `move`, `wdl`, `playout`, `line`.
+- **Phần bài giảng (`sections`):** ngoài biến chính, mỗi phần có thể có `notes` (giải thích từng nước), `branches` (“nếu đi khác thì sao”: nước, kết quả, cách tiếp diễn; `verify` kiểm kết quả từng nước bằng tablebase) và `asides` (`story` hoặc `tip`, bắt buộc có `sources` với URL https). Máy không kiểm được chuyện lịch sử: `verify` liệt kê từng `story`, trang duyệt hiện đoạn trích `quote` để người duyệt đối chiếu. Điều nguồn chỉ nêu là phỏng đoán thì bài cũng phải viết là phỏng đoán.
+- **Kiểm và duyệt:** `python -m tools.study_builder verify|preview|approve`. `verify` so mọi đáp án với tablebase (≤ 7 quân) hoặc Stockfish (`study.verify_depth`) và cây khai cuộc, ghi hash nội dung vào `verified.json`. Có file Syzygy WDL 3–5 quân trong `.devdata/syzygy` thì tra tại chỗ, còn lại hỏi Lichess có giãn cách (`syzygy.py`). `verify` không đọc được lời văn: người soạn phải tự đối chiếu câu chữ với tablebase/engine và nguồn. `approve <id>` ghi hash vào `reviews.json`, chỉ chạy sau khi người dùng đã đọc bài. Bản phát hành chỉ nạp bài khớp cả hai hash; `--dev` nạp cả bài nháp.
+- **Tablebase:** chỉ gửi FEN. `cursed-win`/`blessed-loss` là hòa; `maybe-*`, `unknown` coi như không có kết quả. HTTP 429 thì ngừng gọi `tablebase.backoff_s` giây.
+- **Playout:** nước làm kết quả kém mục tiêu là sai. Máy đi theo `plan` của bài nếu vẫn giữ kết quả, không thì nước tablebase xếp đầu mà không lặp thế cờ. Không gọi được tablebase thì dùng `engine_live` (`method = "engine"`, giao diện ghi rõ).
+- **Điểm:** bài tập 1 (đúng ngay) / 0.5 (thử lại hoặc xem gợi ý) / 0, lấy lần gần nhất; bài học 0–100 theo `study.weights`. “Đã vững”: từ `mastery_score` và lần làm gần nhất của mọi bài cốt lõi là đúng ngay, sau khi học xong ít nhất `mastery_days` ngày. Không quy ra Elo, không ảnh hưởng `theme_ratings`.
+- **Lịch ôn:** bài sai ở lượt đầu và bài cốt lõi khi học xong. FSRS không dùng bước “học lại sau vài phút”.
+- **Tín hiệu (`signals.py`):** dùng cùng cửa sổ và số liệu với `profile_overview`: kết quả khai cuộc theo màu, nút repertoire yếu, chỉ số so với mức chuẩn, mức mất xác suất thắng theo loại tàn cuộc (chỉ tốt / xe và tốt), sai lầm ở đúng loại quân của bài (`signals.materials`), Elo puzzle tàn cuộc. Số theo loại tàn cuộc chỉ dùng ở đây, không thuộc danh mục chỉ số.
+- **Gợi ý (`recommend.py`):** `(1 − Π(1 − mức yếu × độ tin cậy)) × (1 − điểm/100) × độ hợp trình`; bỏ tín hiệu yếu hơn `min_need`; bài `requires` chưa xong được gợi ý trước; thiếu thì bổ sung theo lộ trình cơ bản. Không dùng LLM.
 
 ### Ghi chú nước đi (`backend/profile/move_notes.py`)
 
@@ -1137,6 +1162,18 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - **Tầng 5** (`principle`): tối đa 2 mã nguyên tắc rút theo quy tắc từ motif, sự kiện tầng 1, nhãn tư duy và tầng 3, mỗi mã kèm chủ đề puzzle (`PRINCIPLE_THEMES`).
 - **Mục 9** (`mindset`): nhãn và độ tin cậy đã lưu, câu giả thuyết, câu hỏi lẽ ra phải tự hỏi, thói quen để tập (văn bản ở `backend/coach/mindset_text.{vi,en}.json`, theo ngôn ngữ cài đặt), bằng chứng có cấu trúc. Với nước của đối thủ: `{"question": …, "for": "opponent_move"}`.
 - Chế độ FEN chạy Stockfish (tối đa `tools.engine_time_s` mỗi thế cờ, cache theo FEN); không có nhãn tư duy vì thiếu ngữ cảnh ván. `puzzle_rating` và `card_created` trong `training` có từ giai đoạn 5.
+
+### Study
+
+| API | Nội dung |
+| --- | --- |
+| `GET /study` | `topics[]` (điểm, số bài học xong/đã vững), `lessons[]` (kèm `progress`, `repertoire_times`, `impact` trước/sau khi học), `due_count`, `activity`, `history` |
+| `GET /study/recommendations?limit=` | `personalized`, `games`, `items[]` (`lesson_id`, `reasons[]` có `kind` và số liệu, `prerequisite_for`) |
+| `GET /study/lessons/{id}` | Bài giảng và bài tập, không kèm đáp án |
+| `GET /study/due` | `due_count`, `exercises[]` đến hạn ôn |
+| `POST /study/lessons/{id}/dismiss` | Ẩn khỏi gợi ý `study.dismiss_days` ngày |
+| `POST /study/exercises/{id}/answer` | `answer` (null = xem đáp án), `tries`, `hint`, `source`, `seconds` → `correct`, `final`, `solution`, `explanation`, `score`, `progress` |
+| `POST /study/exercises/{id}/move` | Cho `playout`/`line`: `moves[]` đã đi, `move` → `status` (`continue`/`done`/`failed`/`other_theory`), `reply`, `good_moves`, `method`, `notes`; không chấm được thì 503 `study_no_judge` |
 
 ## Log, xử lý lỗi, cấu hình và test
 

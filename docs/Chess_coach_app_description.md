@@ -694,7 +694,7 @@ Xây theo 7 giai đoạn; mỗi giai đoạn kết thúc bằng một bản dùn
 3. **Chỉ số, mức chuẩn và hồ sơ khai cuộc (M11 phần 1):** bộ chỉ số kỹ năng theo giai đoạn; `tools/benchmark_builder` dựng bảng mức chuẩn và hồ sơ khai cuộc từ kho Lichess; trang “Mục tiêu” (đặt mục tiêu trong app, hiện tại so với mức chuẩn).
 4. **Kết nối Claude (M3):** tool registry trong backend, MCP server (proxy) với 17 công cụ và ngân sách token, game digest, câu hỏi gợi ý, `explain_move` đủ 5 tầng, bộ quy tắc AI coach có phiên bản (`backend/coach/rules/`, `GET /coach/rules`), Project “Huấn luyện cờ” và các mẫu câu lệnh.
 5. **Cải thiện và luyện tập (M11 phần 2, M6, M9):** bộ chọn trọng tâm theo quy tắc, trang “Cải thiện”, trang “Hồ sơ”, kho puzzle với bộ lọc, Elo puzzle theo chủ đề, repertoire suy ra từ ván, thẻ ôn FSRS, hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, tùy biến `coach_prefs`. Vòng lặp cốt lõi hoàn chỉnh.
-6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase.
+6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase, trang “Study” (bài học và bài tập khai cuộc, tàn cuộc tốt, tàn cuộc xe; tính điểm, ôn tập, gợi ý bài theo Hồ sơ). *Trạng thái 2026-12-27: đã làm client tablebase và khung Study với 3 bài mẫu, chờ duyệt nội dung; các phần khác chưa làm.*
 7. **Chia sẻ và phát hành (M12):** chat trong app với API key riêng, kiểm tra câu trả lời tự động, giới hạn chi phí, chế độ không dùng LLM; kiểm tra bản mới qua GitHub Releases; file `.mcpb`; đóng gói kèm giấy phép GPLv3 và link mã nguồn. *Trạng thái 2026-12-25: đã làm, trừ ký số (không làm); chat mới thử với máy chủ giả lập, chưa thử với API thật.*
 
 **Phiên bản 1 (v1) = giai đoạn 1–5:** đủ để bạn tự dùng hằng tuần với Claude Desktop: đồng bộ và phân tích ván, giải thích nhiều tầng, chẩn đoán tư duy, mục tiêu và mức chuẩn, trang Cải thiện. Trong v1, `compare_openings` và `verify_line` có thể đã khai báo nhưng trả lỗi `not_implemented`; `lookup_knowledge` chỉ có phần `opening` (từ `opening_nodes`) và `stats` (Lichess Explorer, cần token), phần `books` và `tablebase` trả `not_implemented`. Claude nói rõ tính năng chưa có; vì chưa có `verify_line`, Claude không nêu biến nào ngoài kết quả công cụ (quy tắc G2). Giai đoạn 6–7 làm sau khi đã dùng v1 vài tuần.
@@ -716,7 +716,7 @@ Code được viết với Claude Code (đi kèm gói Pro), theo từng giai đo
 - Mâu thuẫn: schema/chỉ số/API theo technical-design.md; phạm vi/lộ trình theo Chess_coach_app_description.md; hành vi AI coach theo coach-rules.md.
 ## Quy ước
 - Python 3.15, FastAPI, ruff + mypy; React + TypeScript, ESLint.
-- Không tính nước đi bằng LLM; mọi đánh giá từ Stockfish.
+- Không tính nước đi bằng LLM; mọi đánh giá từ Stockfish, hoặc từ tablebase khi thế cờ ≤ 7 quân.
 - Ngưỡng phân loại nước và độ sâu đo chỉ số đọc từ config, không hard-code.
 - Chuỗi giao diện qua i18n (vi, en); thuật ngữ cờ giữ tiếng Anh.
 - Không ghi API key, token, nội dung sách vào log.

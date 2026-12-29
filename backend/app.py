@@ -22,7 +22,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from backend.api import chat, routes, ws
+from backend.api import chat, routes, study, ws
 from backend.api.common import COOKIE, AppError, app_error_handler, error_body
 from backend.context import AppContext
 from backend.core.config import APP_ROOT, get_config
@@ -81,6 +81,7 @@ def create_app(ctx: AppContext, *, manage_lifecycle: bool = True, run_background
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.include_router(routes.router)
     app.include_router(chat.router)
+    app.include_router(study.router)
     app.include_router(ws.router)
 
     @app.get("/auth", include_in_schema=False)
@@ -140,7 +141,9 @@ async def serve(dev: bool, port: int | None, on_ready: ReadyCallback | None = No
         lock.release()
         raise
     token = os.environ.get("CHESSCOACH_DEV_TOKEN") if dev else None
-    ctx = AppContext(cfg=cfg, data_dir=ddir, secrets=KeyringStore(), token=token or new_token())
+    ctx = AppContext(
+        cfg=cfg, data_dir=ddir, secrets=KeyringStore(), token=token or new_token(), study_drafts=dev
+    )
     sock = _bind(port if port is not None else (cfg.server.dev_port if dev else 0))
     actual_port = sock.getsockname()[1]
     app = create_app(ctx)

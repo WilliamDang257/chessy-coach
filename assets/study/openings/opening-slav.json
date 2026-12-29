@@ -1,0 +1,206 @@
+{
+  "id": "opening-slav",
+  "topic": "openings",
+  "order": 100,
+  "level": 2,
+  "title": { "vi": "Slav Defense (cầm Đen)", "en": "Slav Defense (as Black)" },
+  "intro": { "vi": "1.d4 d5 2.c4 c6. Đen giữ d5 bằng tốt c để tượng c8 còn tự do. Đây là anh em của Caro-Kann trước 1.d4.", "en": "1.d4 d5 2.c4 c6. Black holds d5 with the c-pawn so that the c8-bishop stays free. It is the Caro-Kann's cousin against 1.d4." },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Slav Defense"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "c6 so với e6", "en": "...c6 against ...e6" },
+      "body": { "vi": "2...e6 nhốt tượng c8. 2...c6 thì không, và còn thêm một ý: có c6 đỡ, Đen ăn c4 rồi b5 là dọa giữ tốt thật.", "en": "2...e6 locks in the c8-bishop. 2...c6 does not, and it brings another idea: with c6 supporting it, ...dxc4 followed by ...b5 is a real threat to keep the pawn." },
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+      "notes": {
+        "4": { "vi": "Đỡ d5, tượng c8 vẫn tự do.", "en": "Supports d5 and keeps the c8-bishop free." },
+        "8": { "vi": "Dọa b5 để giữ tốt.", "en": "Threatens ...b5 to keep the pawn." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Tượng ra f5 lúc nào?", "en": "When does the bishop go to f5?" },
+          "body": { "vi": "Ra ngay ở nước 3 là quá sớm: 3...Bf5? 4.cxd5 cxd5 5.Qb3 đánh cả b7 lẫn d5, và Đen phải lùi tượng về c8. Hãy ăn c4 trước, rồi mới Bf5.", "en": "Move three is too soon: 3...Bf5? 4.cxd5 cxd5 5.Qb3 hits b7 and d5, and Black has to go back to c8. Take on c4 first, then play ...Bf5." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Slav Defense”",
+              "url": "https://en.wikipedia.org/wiki/Slav_Defense",
+              "quote": "3...Bf5? is a mistake due to 4.cxd5 cxd5 5.Qb3, where Black must play 5...Bc8 to avoid losing the b-pawn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "5.a4 ngăn b5. Đen làm gì?", "en": "5.a4 stops ...b5. What now?" },
+      "body": { "vi": "Trắng tốn một nước để ngăn b5 và để yếu ô b4. Đen dùng nước đó để đưa tượng ra ngoài.", "en": "White spends a move stopping ...b5 and weakens b4. Black uses the time to bring the bishop out." },
+      "fen": "rnbqkb1r/pp2pppp/2p2n2/8/P1pP4/2N2N2/1P2PPPP/R1BQKB1R b KQkq - 0 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Bf5 e3 e6 Bxc4 Bb4",
+          "also": [],
+          "body": { "vi": "Biến chính. Tượng f5 còn ngăn e4, và tượng kia chiếm ô b4 vừa yếu.", "en": "The main line. The f5-bishop also stops e4, and the other bishop takes the freshly weakened b4 square." }
+        },
+        {
+          "moves": "b5 axb5 cxb5 Nxb5",
+          "also": [],
+          "body": { "vi": "Cố giữ tốt thì mất tốt: chuỗi b5–c4 không có gì đỡ.", "en": "Trying to keep the pawn loses one: the b5–c4 chain has no support." }
+        },
+        {
+          "moves": "e6 e3 c5",
+          "also": [],
+          "body": { "vi": "Chơi được, nhưng tượng c8 lại bị nhốt, trái với ý tưởng của Slav.", "en": "Playable, but the c8-bishop is locked in again, against the spirit of the Slav." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Biến chính đầy đủ", "en": "The full main line" },
+      "body": { "vi": "Cả hai bên phát triển trọn vẹn. Trắng muốn đẩy e4. Đen giữ e4 bằng tượng f5, mã f6 và tượng b4 (kìm mã c3).", "en": "Both sides are fully developed. White wants e4. Black controls it with the f5-bishop, the f6-knight and the b4-bishop, which restrains the c3-knight." },
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O",
+      "notes": {
+        "9": { "vi": "Ngăn b5, để yếu b4.", "en": "Stops ...b5, weakens b4." },
+        "10": { "vi": "Tượng ra ngoài và giữ e4.", "en": "The bishop gets out and controls e4." },
+        "12": { "vi": "Giờ mới đi e6.", "en": "Only now ...e6." },
+        "14": { "vi": "Chiếm ô b4.", "en": "Takes the b4 square." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Exchange Slav: đối xứng nhưng cẩn thận", "en": "The Exchange Slav: symmetrical, but careful" },
+      "body": { "vi": "Trắng đổi ở d5 để chơi an toàn. Đen làm theo: Nc6, Nf6, Bf5. Trắng đi trước một nhịp, nên đừng sao chép mãi.", "en": "White trades on d5 to play it safe. Black follows with ...Nc6, ...Nf6 and ...Bf5. White is a tempo ahead, so do not copy forever." },
+      "moves": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nc6 Bf4 Nf6 e3 Bf5",
+      "notes": {
+        "8": { "vi": "Có thêm ô c6 cho mã sau khi đổi.", "en": "After the trade the knight gets c6." },
+        "12": { "vi": "Tượng ra trước e6.", "en": "The bishop goes out before ...e6." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. d4 d5 2. c4 c6, đây là khai cuộc nào?", "en": "After 1. d4 d5 2. c4 c6, which opening is this?" },
+      "fen": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Queen's Gambit Declined", "en": "Queen's Gambit Declined" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Slav Defense", "en": "Slav Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Caro-Kann Defense", "en": "Caro-Kann Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "King's Indian Defense", "en": "King's Indian Defense" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "d4 d5 c4 c6",
+        "name": "Slav Defense"
+      },
+      "explanation": { "vi": "2...c6 là Slav Defense. Nếu 2...e6 thì là Queen's Gambit Declined.", "en": "2...c6 is the Slav. With 2...e6 it would be the Queen's Gambit Declined." }
+    },
+    {
+      "id": "main",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi lại biến chính.", "en": "You play Black. Play through the main line." },
+      "hint": { "vi": "Ăn c4, Bf5, e6, rồi Bb4.", "en": "Take on c4, then ...Bf5, ...e6 and ...Bb4." },
+      "color": "black",
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O O-O",
+      "name": "Slav Defense: Czech Variation, Dutch Variation",
+      "notes": {
+        "8": { "vi": "Ăn đúng lúc.", "en": "Taking at the right moment." },
+        "10": { "vi": "Tượng ra ngoài.", "en": "The bishop gets out." }
+      },
+      "explanation": { "vi": "Mọi quân đã ra và Đen đã nhập thành.", "en": "Everything is developed and Black has castled." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Exchange.", "en": "You play Black. White plays the Exchange." },
+      "color": "black",
+      "moves": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nc6 Bf4 Nf6 e3 Bf5",
+      "name": "Slav Defense: Exchange Variation",
+      "explanation": { "vi": "Tượng ở ngoài, và e6 là nước tiếp theo.", "en": "The bishop is outside, and ...e6 comes next." }
+    },
+    {
+      "id": "after-a4",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa đi 5.a4. Nước nào sai?", "en": "White has just played 5.a4. Which move is wrong?" },
+      "fen": "rnbqkb1r/pp2pppp/2p2n2/8/P1pP4/2N2N2/1P2PPPP/R1BQKB1R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "b5", "en": "b5" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Bf5", "en": "Bf5" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "e6", "en": "e6" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "b5? 6.axb5 cxb5 7.Nxb5: Đen mất tốt b5 mà không có gì bù lại.", "en": "...b5? 6.axb5 cxb5 7.Nxb5: Black loses the b5-pawn for nothing." }
+    },
+    {
+      "id": "too-early",
+      "type": "move",
+      "prompt": { "vi": "Đen ra tượng quá sớm và Trắng đã đổi ở d5. Tìm cách cho Trắng khai thác.", "en": "Black brought the bishop out too soon and pawns were traded on d5. Find how White exploits it." },
+      "hint": { "vi": "Tượng rời c8 thì ô nào mất người đỡ?", "en": "When the bishop leaves c8, what loses its defender?" },
+      "fen": "rn1qkbnr/pp2pppp/8/3p1b2/3P4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 5",
+      "accept": [
+        "Qb3"
+      ],
+      "explanation": { "vi": "Qb3 đánh b7, ô mà tượng c8 vừa bỏ lại, và nhìn cả d5.", "en": "Qb3 hits b7, which the c8-bishop has just left, and also eyes d5." }
+    },
+    {
+      "id": "idea",
+      "type": "choice",
+      "prompt": { "vi": "Ưu điểm chính của 2...c6 so với 2...e6?", "en": "What is the main advantage of 2...c6 over 2...e6?" },
+      "fen": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Tượng c8 không bị nhốt", "en": "The c8-bishop is not locked in" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Nhập thành nhanh hơn", "en": "Faster castling" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Mã b8 có ô c6", "en": "The b8-knight gets c6" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Đường chéo c8–h3 vẫn mở. Ngược lại, mã b8 mất ô c6.", "en": "The c8–h3 diagonal stays open. The b8-knight, on the other hand, loses c6." }
+    }
+  ]
+}

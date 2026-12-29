@@ -1,0 +1,197 @@
+{
+  "id": "rook-vs-pawn",
+  "topic": "rook_endgame",
+  "order": 70,
+  "level": 2,
+  "title": { "vi": "Rook vs pawn", "en": "Rook versus pawn" },
+  "intro": { "vi": "Một bên còn xe, bên kia còn một tốt sắp phong cấp. Kết quả thường chỉ hơn nhau một nước, và có hai ý đáng nhớ: cắt vua ở hàng 5, và phong cấp thành xe.", "en": "One side has a rook, the other a pawn about to promote. The result often hangs on a single move, and two ideas are worth remembering: cutting the king off on the fifth rank, and promoting to a rook." },
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "R-P"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Cuộc đua của hai vua", "en": "The race of the kings" },
+      "body": { "vi": "Xe một mình không thắng được: phải có vua tới giúp. Vua Trắng ở c7, tốt Đen ở c4 có vua b4 hộ tống. Trắng phải đưa vua xuống ngay, không được tốn nước cho xe.", "en": "The rook cannot win alone: its king has to help. The white king is on c7 and Black's c4-pawn is escorted by the king on b4. White must bring the king down at once, with no time for rook moves." },
+      "fen": "8/2K5/8/8/1kp5/8/8/7R w - - 0 1",
+      "moves": "Kd6 c3 Kd5 Kb3 Kd4 c2 Kd3 Kb2 Kd2",
+      "notes": {
+        "1": { "vi": "Vua đi vòng về phía bên kia của tốt.", "en": "The king comes around the other side of the pawn." },
+        "5": { "vi": "Hai vua đi song song.", "en": "The kings march side by side." },
+        "9": { "vi": "Vừa kịp. Trắng ăn tốt.", "en": "Just in time. White wins the pawn." }
+      },
+      "facts": [
+        { "fen": "8/2K5/8/8/1kp5/8/8/7R w - - 0 1", "result": "win" }
+      ],
+      "branches": [
+        {
+          "moves": "Rh4 Kb3",
+          "also": [
+            "Rh8",
+            "Rh2",
+            "Rh3",
+            "Rc1",
+            "Rb1+"
+          ],
+          "result": "draw",
+          "body": { "vi": "Mất một nước cho xe, vua tới chậm một nước, và Trắng phải đổi xe lấy tốt.", "en": "One rook move costs one king move, and White has to give the rook for the pawn." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cắt vua ở hàng 5", "en": "Cutting off on the fifth rank" },
+      "body": { "vi": "Vua Đen và tốt e5 chưa qua giữa bàn. Xe lên g5 thì vua Đen không bước qua hàng 5 để đi cùng tốt. Tốt đi một mình thì xe bắt được.", "en": "The black king and e5-pawn have not crossed the middle. With the rook on g5 the king cannot pass the fifth rank to accompany the pawn. A pawn that goes alone gets caught." },
+      "fen": "7K/8/3k4/4p3/8/8/8/6R1 w - - 0 1",
+      "moves": "Rg5 e4 Kg7 e3 Rg3 e2 Re3",
+      "notes": {
+        "1": { "vi": "Bức tường ngang. Trắng có cả ngày để đưa vua về.", "en": "A wall across the board. White has all day to bring the king." },
+        "5": { "vi": "Chỉ khi tốt đi quá xa, xe mới bắt.", "en": "Only when the pawn has gone too far does the rook go after it." },
+        "7": { "vi": "Tốt bị bắt.", "en": "The pawn is caught." }
+      },
+      "facts": [
+        { "fen": "7K/8/3k4/4p3/8/8/8/6R1 w - - 0 1", "result": "win" }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Tốt phải chưa qua hàng 5", "en": "The pawn must not have passed the fifth rank" },
+          "body": { "vi": "Cách này chỉ dùng được khi tốt Đen còn ở hàng 5 hoặc cao hơn và vua Đen đứng sau hàng đó. Tốt đã ở e4 có vua bên cạnh thì phải quay lại cuộc đua vua.", "en": "This works only while the black pawn is still on the fifth rank or further back, with its king behind that rank. Once the pawn is on e4 with the king beside it, it is a king race again." },
+          "sources": [
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=7K/8/3k4/4p3/8/8/8/6R1_w_-_-_0_1"
+            },
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=7K/8/8/8/3kp3/8/8/7R_w_-_-_0_1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Saavedra: trốn check và phong cấp thành xe", "en": "Saavedra: dodge the checks and make a rook" },
+      "body": { "vi": "Lần này bên có tốt lại thắng. Trắng đẩy c7, rồi vua đi xuống từng ô để tránh check. Đi nhầm một ô là hòa.", "en": "This time the side with the pawn wins. White pushes c7 and walks the king down square by square to dodge the checks. One wrong square and it is a draw." },
+      "fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+      "moves": "c7 Rd6+ Kb5 Rd5+ Kb4 Rd4+ Kb3 Rd3+ Kc2 Rd4 c8=R Ra4 Kb3",
+      "notes": {
+        "3": { "vi": "Không lên cột c: Kc5 thì Rd1 rồi Rc1+ bắt tốt.", "en": "Not to the c-file: Kc5 allows Rd1 and then Rc1+, winning the pawn." },
+        "9": { "vi": "Hết check. Nhưng Đen còn một cái bẫy.", "en": "No more checks. But Black has one last trap." },
+        "10": { "vi": "Mời Trắng phong cấp thành hậu: c8=Q Rc4+! Qxc4 là stalemate.", "en": "Inviting a queen: after c8=Q Rc4+! Qxc4 it is stalemate." },
+        "11": { "vi": "Phong cấp thành xe! Dọa Ra8 mate.", "en": "Promote to a rook! It threatens Ra8 mate." },
+        "13": { "vi": "Dọa Rc1 mate và dọa ăn xe a4. Đen không đỡ được cả hai.", "en": "Threatening Rc1 mate and the rook on a4. Black cannot meet both." }
+      },
+      "facts": [
+        { "fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1", "result": "win" }
+      ],
+      "branches": [
+        {
+          "moves": "Kb7 Kb2",
+          "also": [
+            "Kc7",
+            "Ka7",
+            "Ka6"
+          ],
+          "result": "draw",
+          "body": { "vi": "Chậm một nước thì xe Đen kịp ra sau tốt.", "en": "One slow move and the rook gets behind the pawn." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Thầy tu và nước c8=R", "en": "The priest and c8=R" },
+          "body": { "vi": "Thế cờ này từng được đăng như một thế hòa, cho tới khi Fernando Saavedra, một thầy tu người Tây Ban Nha, chỉ ra nước phong cấp thành xe. John Roycroft gọi đây là nghiên cứu tàn cuộc nổi tiếng nhất.", "en": "This position was once published as a draw, until Fernando Saavedra, a Spanish priest, pointed out the promotion to a rook. John Roycroft called it the most famous of all endgame studies." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Saavedra position”",
+              "url": "https://en.wikipedia.org/wiki/Saavedra_position",
+              "quote": "unquestionably the most famous of all endgame studies. / This is the move that Saavedra introduced."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "race",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng đi và thắng. Vua hay xe?", "en": "White to move and win. King or rook?" },
+      "fen": "8/2K5/8/8/1kp5/8/8/7R w - - 0 1",
+      "accept": [
+        "Kd6",
+        "Kc6"
+      ],
+      "explanation": { "vi": "Vua phải xuống ngay. Mọi nước xe đều chỉ hòa.", "en": "The king has to come down at once. Every rook move only draws." }
+    },
+    {
+      "id": "wall",
+      "type": "choice",
+      "prompt": { "vi": "Xe Trắng nên đứng ở đâu để vua Đen không theo được tốt?", "en": "Where should the white rook stand so that the black king cannot follow its pawn?" },
+      "fen": "7K/8/3k4/4p3/8/8/8/6R1 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "g5, cắt ngang hàng 5", "en": "g5, cutting along the fifth rank" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "c1, sau lưng vua Đen", "en": "c1, behind the black king" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "g2, chờ tốt ở dưới", "en": "g2, waiting for the pawn below" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "facts",
+        "facts": [
+          { "fen": "7K/8/3k4/4p1R1/8/8/8/8 b - - 0 1", "result": "loss" },
+          { "fen": "7K/8/3k4/4p3/8/8/8/2R5 b - - 0 1", "result": "draw" },
+          { "fen": "7K/8/3k4/4p3/8/8/6R1/8 b - - 0 1", "result": "draw" }
+        ]
+      },
+      "explanation": { "vi": "Ở g5, xe chặn vua Đen bước qua hàng 5. Rc1 và Rg2 chỉ hòa.", "en": "On g5 the rook stops the king from crossing the fifth rank. Rc1 and Rg2 only draw." }
+    },
+    {
+      "id": "saavedra-start",
+      "type": "move",
+      "prompt": { "vi": "Trắng đi và thắng.", "en": "White to move and win." },
+      "fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+      "accept": [
+        "c7"
+      ],
+      "explanation": { "vi": "c7 buộc xe Đen phải check, và vua Trắng bắt đầu đi xuống.", "en": "c7 forces the rook to start checking, and the white king begins its walk." }
+    },
+    {
+      "id": "underpromote",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen vừa đi Rd4. Trắng thắng bằng cách nào?", "en": "Black has just played Rd4. How does White win?" },
+      "hint": { "vi": "Nếu phong cấp thành hậu, Đen có Rc4+. Rồi sao?", "en": "If you make a queen, Black has Rc4+. Then what?" },
+      "fen": "8/2P5/8/8/3r4/8/2K5/k7 w - - 0 1",
+      "accept": [
+        "c8=R",
+        "Kb3",
+        "Kc3"
+      ],
+      "explanation": { "vi": "c8=R tránh stalemate và dọa Ra8 mate. c8=Q chỉ hòa vì Rc4+.", "en": "c8=R avoids stalemate and threatens Ra8 mate. c8=Q only draws because of Rc4+." }
+    },
+    {
+      "id": "win-race",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Trắng, có xe. Thắng ván này.", "en": "You play White with the rook. Win this." },
+      "fen": "8/2K5/8/8/1kp5/8/8/7R w - - 0 1",
+      "goal": "win",
+      "finish": "mate",
+      "max_moves": 35,
+      "explanation": { "vi": "Vua xuống trước, bắt tốt, rồi mate bằng xe.", "en": "King first, win the pawn, then mate with the rook." }
+    }
+  ]
+}

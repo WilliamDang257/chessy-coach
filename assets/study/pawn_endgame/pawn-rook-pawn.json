@@ -1,0 +1,215 @@
+{
+  "id": "pawn-rook-pawn",
+  "topic": "pawn_endgame",
+  "order": 50,
+  "level": 2,
+  "title": { "vi": "Rook pawn: tốt cột a và h", "en": "The rook pawn" },
+  "intro": { "vi": "Tốt cột a và h khó thắng hơn hẳn các tốt khác, vì vua chỉ đi vòng được một phía. Biết điều này, bạn cứu được nhiều thế tưởng đã thua.", "en": "A pawn on the a- or h-file is much harder to promote than any other, because the king can only go around it on one side. Knowing this saves many positions that look lost." },
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "P-",
+      "BP-"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Hai key squares, không phải ba hay sáu", "en": "Two key squares, not three or six" },
+      "body": { "vi": "Tốt a chỉ có key squares b7 và b8. Vua Trắng ở b6 đang dọa Kb7. Đen phải tới được góc hoặc c8, c7 kịp lúc.", "en": "An a-pawn has only b7 and b8 as key squares. The white king on b6 threatens Kb7. Black must reach the corner, or c8 and c7, in time." },
+      "fen": "8/3k4/1K6/P7/8/8/8/8 b - - 0 1",
+      "moves": "Kc8 Ka7 Kc7 a6 Kc8",
+      "notes": {
+        "1": { "vi": "Canh cả b7 lẫn b8.", "en": "Covers both b7 and b8." },
+        "3": { "vi": "Vua Trắng bị nhốt trước tốt của chính mình.", "en": "The white king is shut in, in front of its own pawn." },
+        "5": { "vi": "Trắng không thoát ra được. Nếu Kb6 thì Kb8.", "en": "White cannot get out. After Kb6 comes Kb8." }
+      },
+      "orientation": "black",
+      "facts": [
+        { "fen": "8/3k4/1K6/P7/8/8/8/8 b - - 0 1", "result": "draw" }
+      ],
+      "branches": [
+        {
+          "moves": "Kd8 Kb7",
+          "also": [
+            "Kd6",
+            "Ke6",
+            "Ke7",
+            "Ke8"
+          ],
+          "result": "loss",
+          "body": { "vi": "Chậm một bước: vua Trắng vào b7 và tốt chạy lên không ai cản.", "en": "One step late: the white king gets to b7 and nothing stops the pawn." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Vua vào được góc là hòa", "en": "King in the corner means a draw" },
+          "body": { "vi": "Với tốt cột a hoặc h, vua phòng thủ đứng ở ô phong cấp là đủ hòa. Không cần tính opposition.", "en": "Against a rook pawn, a defending king on the promotion square is enough to draw. There is no need to count oppositions." },
+          "sources": [
+            {
+              "title": "Wikipedia, “King and pawn versus king endgame”",
+              "url": "https://en.wikipedia.org/wiki/King_and_pawn_versus_king_endgame",
+              "quote": "has much less chance of promoting than other pawns."
+            },
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=k7/8/1K6/P7/8/8/8/8_w_-_-_0_1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Nhốt luôn vua tấn công", "en": "Locking in the attacker" },
+      "body": { "vi": "Vua Trắng đứng ở a7, vua Đen ở c7. Trắng muốn thoát ra nhưng không có lối, và đẩy tốt thì tự stalemate.", "en": "The white king is on a7, the black king on c7. White wants to get out but there is no way, and pushing the pawn stalemates itself." },
+      "fen": "8/K1k5/P7/8/8/8/8/8 w - - 0 1",
+      "moves": "Ka8 Kc8 a7 Kc7",
+      "notes": {
+        "2": { "vi": "Vua Đen chỉ cần đi lại giữa c7 và c8.", "en": "The black king just shuffles between c7 and c8." },
+        "4": { "vi": "Trắng không còn nước đi: stalemate.", "en": "White has no moves left: stalemate." }
+      },
+      "facts": [
+        { "fen": "8/K1k5/P7/8/8/8/8/8 w - - 0 1", "result": "draw" }
+      ]
+    },
+    {
+      "title": { "vi": "Khi nào thắng được?", "en": "When does it win?" },
+      "body": { "vi": "Khi vua tấn công tới được g7 hoặc g8 (với tốt h) trước vua phòng thủ. Ở đây vua Đen còn xa, nên Trắng đi thẳng tới g7.", "en": "When the attacking king reaches g7 or g8 (for an h-pawn) before the defender. Here the black king is far enough away, so White walks straight to g7." },
+      "fen": "8/8/2k5/8/5K2/7P/8/8 w - - 0 1",
+      "moves": "Kg5 Kd7 Kg6 Ke7 Kg7",
+      "notes": {
+        "5": { "vi": "Key square. Vua Đen không vào góc được nữa.", "en": "The key square. The black king can no longer get into the corner." }
+      },
+      "facts": [
+        { "fen": "8/8/2k5/8/5K2/7P/8/8 w - - 0 1", "result": "win" }
+      ],
+      "branches": [
+        {
+          "moves": "h4 Kd6",
+          "also": [
+            "Kg4",
+            "Ke4",
+            "Kg3",
+            "Kf3",
+            "Ke3"
+          ],
+          "result": "draw",
+          "body": { "vi": "Tốt không vội. Trắng mất một nước và vua Đen kịp về f8 hoặc góc.", "en": "The pawn is in no hurry. White loses a move and the black king gets back to f8 or the corner." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Najdorf đầu hàng vì ô g7", "en": "Najdorf resigns because of g7" },
+          "body": { "vi": "Trong ván Panno–Najdorf năm 1968, Trắng cũng có tốt h và cũng đi vua qua g5, g6, g7 trước khi đẩy tốt. Khi vua đã chiếm g7, Đen đầu hàng.", "en": "In Panno–Najdorf, 1968, White also had an h-pawn and also marched the king via g5 and g6 to g7 before pushing it. With the king on g7, Black resigned." },
+          "sources": [
+            {
+              "title": "Wikipedia, “King and pawn versus king endgame”",
+              "url": "https://en.wikipedia.org/wiki/King_and_pawn_versus_king_endgame",
+              "quote": "59.Kg4 Kc7 60.Kg5 Kd7 61.Kg6 Ke7 62.Kg7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Thêm cả một tượng vẫn hòa", "en": "A whole extra bishop, still a draw" },
+      "body": { "vi": "Trắng hơn một tượng và một tốt mà chỉ hòa! Ô phong cấp h8 là ô đen, còn tượng d3 đi ô trắng, nên không bao giờ đuổi được vua Đen ra khỏi góc. Đây gọi là “tượng sai màu”.", "en": "White is a bishop and a pawn up and it is only a draw! The promotion square h8 is dark and the d3-bishop moves on light squares, so it can never drive the king out of the corner. This is the “wrong bishop”." },
+      "fen": "7k/8/6K1/8/8/3B4/7P/8 w - - 0 1",
+      "moves": "h4 Kg8 h5 Kh8 h6 Kg8 h7+ Kh8",
+      "notes": {
+        "4": { "vi": "Đen chỉ đi qua lại g8 và h8.", "en": "Black just goes back and forth between g8 and h8." },
+        "8": { "vi": "Trắng giữ tốt thì Đen stalemate, vua rời đi thì mất tốt.", "en": "If White keeps the pawn protected it is stalemate; if the king leaves, the pawn falls." }
+      },
+      "facts": [
+        { "fen": "7k/8/6K1/8/8/3B4/7P/8 w - - 0 1", "result": "draw" },
+        { "fen": "7k/8/6K1/8/8/4B3/7P/8 w - - 0 1", "result": "win" }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Kiểm tra màu ô phong cấp", "en": "Check the colour of the promotion square" },
+          "body": { "vi": "Trước khi đổi quân vào tàn cuộc tượng và tốt cột a hoặc h, hãy nhìn màu ô phong cấp. Cũng thế cờ trên, tượng ở e3 (ô đen) thì Trắng thắng.", "en": "Before trading into an ending with a bishop and a rook pawn, look at the colour of the promotion square. In the same position with the bishop on e3 (dark squares), White wins." },
+          "sources": [
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=7k/8/6K1/8/8/3B4/7P/8_w_-_-_0_1"
+            },
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=7k/8/6K1/8/8/4B3/7P/8_w_-_-_0_1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "hold",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "fen": "8/3k4/1K6/P7/8/8/8/8 b - - 0 1",
+      "accept": [
+        "Kc8"
+      ],
+      "explanation": { "vi": "Kc8 canh b7 và b8, hai key squares duy nhất.", "en": "Kc8 guards b7 and b8, the only key squares." }
+    },
+    {
+      "id": "corner",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "fen": "2k5/8/1K6/P7/8/8/8/8 b - - 0 1",
+      "accept": [
+        "Kb8"
+      ],
+      "explanation": { "vi": "Vua vào b8 rồi a8. Rời đi thì Kb7 thắng ngay.", "en": "The king goes to b8 and then a8. Anything else allows Kb7." }
+    },
+    {
+      "id": "go-g7",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng đi và thắng. Tìm một nước đúng.", "en": "White to move and win. Find a correct move." },
+      "hint": { "vi": "Tốt h có hai key squares nào?", "en": "Which two key squares does an h-pawn have?" },
+      "fen": "8/8/2k5/8/5K2/7P/8/8 w - - 0 1",
+      "accept": [
+        "Kg5",
+        "Kf5",
+        "Ke5"
+      ],
+      "explanation": { "vi": "Vua đi trước để chiếm g7. Đẩy tốt ngay chỉ hòa.", "en": "The king goes first, heading for g7. Pushing the pawn only draws." }
+    },
+    {
+      "id": "wrong-bishop",
+      "type": "wdl",
+      "prompt": { "vi": "Trắng hơn một tượng và một tốt. Trắng đi trước. Kết quả?", "en": "White is a bishop and a pawn up. White to move. What is the result?" },
+      "fen": "7k/8/6K1/8/8/3B4/7P/8 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Tượng ô trắng không kiểm soát được h8, nên vua Đen ở yên trong góc.", "en": "The light-squared bishop cannot control h8, so the black king stays in the corner." }
+    },
+    {
+      "id": "run-to-corner",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Vua cần chạy về đâu?", "en": "Black to move and draw. Where should the king run?" },
+      "fen": "4k3/8/8/6KP/8/3B4/8/8 b - - 0 1",
+      "accept": [
+        "Kf8",
+        "Kf7"
+      ],
+      "explanation": { "vi": "Vào được góc h8 là hòa, dù Trắng hơn cả một tượng.", "en": "Reaching the h8 corner draws, even a whole bishop down." }
+    },
+    {
+      "id": "fortress",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Đen. Giữ hòa trước tượng và tốt.", "en": "You play Black. Hold the draw against bishop and pawn." },
+      "fen": "4k3/8/8/6KP/8/3B4/8/8 b - - 0 1",
+      "goal": "draw",
+      "finish": "hold",
+      "max_moves": 15,
+      "explanation": { "vi": "Cứ ở quanh h8 và g8. Trắng không có cách nào đuổi bạn ra.", "en": "Stay around h8 and g8. White has no way to drive you out." }
+    }
+  ]
+}

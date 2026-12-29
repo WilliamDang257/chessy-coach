@@ -33,6 +33,13 @@ import type {
   PuzzleSet,
   PuzzleStoreStatus,
   SessionNote,
+  StudyAnswer,
+  StudyAttemptInput,
+  StudyExercise,
+  StudyLesson,
+  StudyMove,
+  StudyRecommendations,
+  StudySummary,
   Settings,
   BenchmarkStatus,
   BenchmarkTable,
@@ -165,6 +172,15 @@ export const api = {
   mindsetFeedback: (id: number, body: { verdict: 'confirm' | 'reject' | 'relabel' | null; label?: string | null; note?: string | null }) =>
     request<{ id: number; mindset: MindsetLabel | null; mindset_feedback: 'confirm' | 'reject' | 'relabel' | null; mindset_user_label: MindsetLabel | null; mindset_user_note: string | null }>('POST', `/api/mistakes/${id}/mindset-feedback`, body),
   drill: (cardId: number, body: DrillInput) => request<DrillResult>('POST', `/api/training/${cardId}/drill`, body),
+  study: () => request<StudySummary>('GET', '/api/study'),
+  studyRecommendations: () => request<StudyRecommendations>('GET', '/api/study/recommendations'),
+  studyDue: () => request<{ due_count: number; exercises: StudyExercise[] }>('GET', '/api/study/due'),
+  studyLesson: (id: string) => request<StudyLesson>('GET', `/api/study/lessons/${id}`),
+  dismissLesson: (id: string) => request<{ dismissed_until: string }>('POST', `/api/study/lessons/${id}/dismiss`),
+  studyAnswer: (id: string, body: StudyAttemptInput & { answer: string | null }) =>
+    request<StudyAnswer>('POST', `/api/study/exercises/${id}/answer`, body),
+  studyMove: (id: string, body: StudyAttemptInput & { moves: string[]; move: string }) =>
+    request<StudyMove>('POST', `/api/study/exercises/${id}/move`, body),
   improve: () => request<ImproveData>('GET', '/api/improve'),
   profile: (params: { platform?: string; time_class?: string; games?: string } = {}) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString()

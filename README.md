@@ -20,7 +20,7 @@ Hướng dẫn chi tiết (Claude Desktop, chuyển dữ liệu, sự cố): [do
 
 - Ván cờ, ghi chú và cài đặt chỉ lưu trên máy bạn, trong `%LOCALAPPDATA%\ChessCoach`. App không có máy chủ riêng.
 - Token Lichess (nếu nhập) nằm trong Windows Credential Manager, không lưu trong file.
-- App chỉ kết nối tới: Lichess và Chess.com (tải ván và puzzle), GitHub (kiểm tra bản cập nhật). Phân tích Stockfish chạy offline.
+- App chỉ kết nối tới: Lichess và Chess.com (tải ván, puzzle và tra kết quả tàn cuộc: chỉ gửi thế cờ), GitHub (kiểm tra bản cập nhật). Phân tích Stockfish chạy offline.
 - Nếu dùng AI coach, nội dung chat đi qua Claude theo tài khoản của chính bạn.
 
 ## Giấy phép

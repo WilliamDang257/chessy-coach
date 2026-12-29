@@ -196,6 +196,47 @@ class ReviewConfig(_Strict):
     minutes_per_card: float = Field(gt=0)
 
 
+class TablebaseConfig(_Strict):
+    url: str
+    timeout_s: float = Field(gt=0)
+    max_pieces: int = Field(ge=3, le=7)
+    backoff_s: float = Field(ge=0)
+
+
+class StudyWeights(_Strict):
+    choice: float = Field(gt=0)
+    move: float = Field(gt=0)
+    wdl: float = Field(gt=0)
+    line: float = Field(gt=0)
+    playout: float = Field(gt=0)
+
+
+class StudyConfig(_Strict):
+    weights: StudyWeights
+    mastery_score: float = Field(gt=0, le=100)
+    mastery_days: float = Field(ge=0)
+    due_limit: int = Field(gt=0)
+    dismiss_days: int = Field(gt=0)
+    engine_depth: int = Field(gt=0)
+    engine_time_s: float = Field(gt=0)
+    engine_win_wp: float = Field(gt=50, lt=100)
+    verify_depth: int = Field(gt=0)
+    recommend_count: int = Field(gt=0)
+    recommend_per_topic: int = Field(gt=0)
+    min_need: float = Field(ge=0, le=1)
+    opening_min_games: int = Field(gt=0)
+    opening_bad_margin: float = Field(gt=0)
+    endgame_min_moves: int = Field(gt=0)
+    puzzle_min_attempts: int = Field(gt=0)
+    puzzle_bad_margin: float = Field(gt=0)
+    confidence_games: float = Field(gt=0)
+    confidence_moves: float = Field(gt=0)
+    general_weight: float = Field(ge=0, le=1)
+    level_misfit: float = Field(ge=0, le=1)
+    levels: list[tuple[int, int]] = Field(min_length=3, max_length=3)
+    impact_min_games: int = Field(gt=0)
+
+
 class RepertoireConfig(_Strict):
     max_plies: int = Field(gt=0)
     min_times: int = Field(ge=1)
@@ -337,6 +378,8 @@ class AppConfig(_Strict):
     puzzles: PuzzlesConfig
     review: ReviewConfig
     repertoire: RepertoireConfig
+    tablebase: TablebaseConfig
+    study: StudyConfig
     plan: PlanConfig
     rating_map: RatingMapConfig
     classification: ClassificationConfig

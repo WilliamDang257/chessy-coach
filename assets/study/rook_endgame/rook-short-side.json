@@ -1,0 +1,207 @@
+{
+  "id": "rook-short-side",
+  "topic": "rook_endgame",
+  "order": 40,
+  "level": 3,
+  "title": { "vi": "Short side defence", "en": "The short side defence" },
+  "intro": { "vi": "Vua Trắng đã lên hàng 6 và vua bạn phải rời ô phong cấp. Đi về phía nào? Câu trả lời luôn là phía ngắn, để chừa phía dài cho xe.", "en": "The white king has reached the sixth rank and your king must leave the promotion square. Which way? Always towards the short side, leaving the long side for the rook." },
+  "requires": [
+    "rook-philidor"
+  ],
+  "sources": [
+    "Lichess Tablebase (Syzygy)"
+  ],
+  "signals": {
+    "materials": [
+      "RP-R"
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Ngắn cho vua, dài cho xe", "en": "Short for the king, long for the rook" },
+      "body": { "vi": "Tốt e chia bàn cờ thành hai phía: bên phải ba cột (f, g, h), bên trái bốn cột (a, b, c, d). Trắng đang dọa Rh8 mate. Hãy thử từng nước.", "en": "The e-pawn divides the board: three files on the right (f, g, h) and four on the left (a, b, c, d). White threatens Rh8 mate. Try each move." },
+      "fen": "4k3/7R/4K3/4P3/8/8/8/r7 b - - 0 1",
+      "orientation": "black",
+      "facts": [
+        { "fen": "4k3/7R/4K3/4P3/8/8/8/r7 b - - 0 1", "result": "draw" }
+      ],
+      "branches": [
+        {
+          "moves": "Kf8 Rh8+ Kg7 Re8 Rb1",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Vua về phía ngắn. Xe ở phía dài còn đủ chỗ để check ngang.", "en": "The king goes to the short side. The rook has enough room on the long side for checks along the ranks." }
+        },
+        {
+          "moves": "Ra6+ Kf5",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Cũng hòa: vua Trắng phải lùi khỏi hàng 6 và Đen trở về thế Philidor.", "en": "Also a draw: the white king has to leave the sixth rank and Black is back in Philidor's position." }
+        },
+        {
+          "moves": "Kd8 Rh8+ Kc7 Ke7",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Vua chiếm mất phía dài. Xe Đen hết chỗ, còn vua Trắng lên e7 và tốt đi tiếp.", "en": "The king takes the long side for itself. The rook runs out of room, the white king goes to e7 and the pawn advances." }
+        },
+        {
+          "moves": "Rb1 Rh8#",
+          "also": [
+            "Rc1",
+            "Rd1",
+            "Re1",
+            "Rf1",
+            "Rg1"
+          ],
+          "result": "loss",
+          "body": { "vi": "Quên mất lời dọa.", "en": "Forgetting the threat." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Check ngang từ xa", "en": "Checks from the side, from far away" },
+      "body": { "vi": "Vua Đen ở g7, xe ở cột a. Khi vua Trắng rời tốt để mở đường, xe check ngang và vua Trắng không có chỗ núp.", "en": "Black king on g7, rook on the a-file. When the white king steps away to clear the path, the rook checks along the ranks and the king has no shelter." },
+      "fen": "4R3/6k1/4K3/4P3/8/8/8/r7 w - - 0 1",
+      "moves": "Kd7 Ra7+ Kd6 Ra6+ Kd5 Ra5+",
+      "notes": {
+        "2": { "vi": "Bốn cột ở giữa là đủ xa.", "en": "Far enough away." },
+        "6": { "vi": "Vua Trắng lại gần xe thì bỏ rơi tốt.", "en": "If the white king approaches the rook, it abandons the pawn." }
+      },
+      "facts": [
+        { "fen": "4R3/6k1/4K3/4P3/8/8/8/r7 w - - 0 1", "result": "draw" }
+      ]
+    },
+    {
+      "title": { "vi": "Khoảng cách check", "en": "The checking distance" },
+      "body": { "vi": "Tốt Trắng đã tới e6, vua Trắng ở d7. Xe Đen ở cột a thì Đen có nhiều cách hòa. Cũng thế cờ đó, xe ở cột c thì chỉ còn hai nước cứu: check từ sau lưng, hoặc chạy ngay về cột a.", "en": "The white pawn is on e6 and the king on d7. With the rook on the a-file Black has many ways to draw. With the rook on the c-file only two moves save the game: a check from behind, or running straight to the a-file." },
+      "fen": "4R3/3K2k1/4P3/8/8/8/8/2r5 b - - 0 1",
+      "orientation": "black",
+      "facts": [
+        { "fen": "4R3/3K2k1/4P3/8/8/8/8/r7 b - - 0 1", "result": "draw" }
+      ],
+      "branches": [
+        {
+          "moves": "Ra1 Ke7 Ra7+",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Về cột a để lấy lại khoảng cách.", "en": "Back to the a-file to regain the distance." }
+        },
+        {
+          "moves": "Rd1+ Ke7",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Check trước để vua Trắng phải chọn chỗ.", "en": "A check first, forcing the king to commit." }
+        },
+        {
+          "moves": "Rc7+ Kd6",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Check quá gần: vua Trắng tấn công luôn xe.", "en": "Too close: the white king attacks the rook with tempo." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Ba cột trống ở giữa", "en": "Three files in between" },
+          "body": { "vi": "Tarrasch nêu quy tắc: phải cách ít nhất ba cột thì xe mới check được liên tục. Vì vậy hãy đưa xe ra cột a (hoặc h) trước khi cần tới nó.", "en": "Tarrasch's rule: only a distance of at least three files lets the rook keep giving check. So bring the rook to the a-file (or h-file) before you need it." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Chess endgame”",
+              "url": "https://en.wikipedia.org/wiki/Chess_endgame",
+              "quote": "Nothing less than a distance of three files makes it possible for the rook to keep on giving check."
+            },
+            {
+              "title": "Lichess Tablebase (Syzygy)",
+              "url": "https://syzygy-tables.info/?fen=4R3/3K2k1/4P3/8/8/8/8/2r5_b_-_-_0_1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "which-way",
+      "type": "choice",
+      "prompt": { "vi": "Vua Đen ở e8, tốt Trắng cột e. Phía nào là phía ngắn?", "en": "Black king on e8, white pawn on the e-file. Which is the short side?" },
+      "fen": "4k3/7R/4K3/4P3/8/8/8/r7 b - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Phía cột f, g, h", "en": "The f-, g- and h-files" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Phía cột a, b, c, d", "en": "The a-, b-, c- and d-files" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Bên phải chỉ có ba cột, nên dành cho vua. Bốn cột bên trái dành cho xe.", "en": "There are only three files on the right, so the king goes there. The four files on the left belong to the rook." }
+    },
+    {
+      "id": "go",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng dọa Rh8 mate. Đen đi nước nào?", "en": "White threatens Rh8 mate. What does Black play?" },
+      "fen": "4k3/7R/4K3/4P3/8/8/8/r7 b - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Kd8",
+          "text": { "vi": "Kd8", "en": "Kd8" }
+        },
+        {
+          "id": "b",
+          "move": "Kf8",
+          "text": { "vi": "Kf8", "en": "Kf8" }
+        },
+        {
+          "id": "c",
+          "move": "Rb1",
+          "text": { "vi": "Rb1", "en": "Rb1" }
+        },
+        {
+          "id": "d",
+          "move": "Re1",
+          "text": { "vi": "Re1", "en": "Re1" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Kf8 về phía ngắn. Kd8 chiếm chỗ của xe và thua.", "en": "Kf8 goes to the short side. Kd8 takes the rook's space and loses." }
+    },
+    {
+      "id": "side-check",
+      "type": "move",
+      "prompt": { "vi": "Vua Trắng dọa phong cấp. Đen đi và giữ hòa.", "en": "White is about to promote. Black to move and draw." },
+      "hint": { "vi": "Xe đang đứng quá gần vua Trắng.", "en": "The rook is too close to the white king." },
+      "fen": "4R3/3K2k1/4P3/8/8/8/8/2r5 b - - 0 1",
+      "accept": [
+        "Rd1+",
+        "Ra1"
+      ],
+      "explanation": { "vi": "Xe cần khoảng cách: về a1, hoặc check từ d1 trước.", "en": "The rook needs distance: go to a1, or check from d1 first." }
+    },
+    {
+      "id": "distance",
+      "type": "wdl",
+      "prompt": { "vi": "Vua g7, xe cột a. Trắng đi trước. Kết quả?", "en": "King on g7, rook on the a-file. White to move. What is the result?" },
+      "fen": "4R3/6k1/4K3/4P3/8/8/8/r7 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Vua ở phía ngắn và xe ở xa trên phía dài: đúng bài.", "en": "King on the short side, rook far away on the long side: textbook." }
+    },
+    {
+      "id": "hold",
+      "type": "playout",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Giữ hòa.", "en": "You play Black. Hold the draw." },
+      "fen": "4k3/7R/4K3/4P3/8/8/8/r7 b - - 0 1",
+      "goal": "draw",
+      "finish": "hold",
+      "max_moves": 15,
+      "explanation": { "vi": "Vua phía ngắn, xe phía dài, check ngang khi vua Trắng rời tốt.", "en": "King short, rook long, and side checks whenever the white king leaves the pawn." }
+    }
+  ]
+}
