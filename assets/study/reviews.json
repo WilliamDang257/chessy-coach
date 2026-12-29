@@ -1,6 +1,106 @@
 {
+  "opening-caro-kann": {
+    "hash": "52a6d0e470827d543e9b3b27e9bea7b99c2ad8c87199e4205110a2f173b18e20",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-french": {
+    "hash": "f9da6686868865750ff9db7e29cdd6e63d92a51d005b71ffd9394995d0e871bb",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-italian": {
+    "hash": "4981b34b12526238cbe5f51a10286acb482eb3646382f45a5155d74b7f976e70",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-kings-indian": {
+    "hash": "c5424708e37e418945d891ac56c8e4a259894142aafa704cee6546c0b20973bc",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-london": {
+    "hash": "73e0d392e79e38f618ed53daa4c8146b5bcc629083b76e27a53210d8ccf2510e",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-queens-gambit": {
+    "hash": "e79ee8a4ce80581648f3bbccf78fa86e5a88e328b571102d07091a85dd75fe7a",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-ruy-lopez": {
+    "hash": "f6045d86fce0f38a8f2c603e94c46b43d80adbf92b7448f2ec2570a9ee06fbf3",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-scotch": {
+    "hash": "832fd545e16a74ac79d6104eb6e2679cef8a4e7fe3b21111d55af2d5dde53400",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-sicilian": {
+    "hash": "a1e43490f55dba735c6c662564ff01fc8fd9e53cf3bd00c6a0727d8ab045e41c",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "opening-slav": {
+    "hash": "f58338e146ab23a28353d60c0293950100f2a8a4632f3065ab2c5899b44eea82",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-breakthrough": {
+    "hash": "d62e6b89df0321057e0367a2cf67fd070b68d4bbe1e078773ef90bc46856dd26",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-distant-opposition": {
+    "hash": "108250297330a076776d0f695ea970027796bd99cc184dc4f729ae090ed518bd",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-key-squares": {
+    "hash": "ec617e8589206d8ac41e2b7ca0e36b1105c3b8097d81d532478cec1f2213adf4",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-opposition": {
+    "hash": "edbf2ebe6d97da142d8f7116011fa7621445e9db14729fa1d453f26427779ee8",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-outside-passer": {
+    "hash": "4d2300e53affb17311ec1789b93a5744361469f31a6d6d35d3e11d61ab660461",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-rook-pawn": {
+    "hash": "57b5cca361f15b9b8655c7e3c136a9bbb7f5621cf2728d859032459378cebc0b",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-square": {
+    "hash": "eceb6608bf5d49e123b39fe5a9c3bc4b4ceed2601d46fb1208a47147de3b5931",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "pawn-triangulation": {
+    "hash": "fc0f5e67a3dfabc58acb5f7b94485b7568a2593665c72985fb0478fb16875ba2",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "rook-behind-passer": {
+    "hash": "057ea2f2e3df1affeb3fdb8a544ffdf76e31e77f4cd5c98bf83aaab7d589091a",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "rook-cut-king": {
+    "hash": "b26ec04eb5b7220947b6e293885c8606ae4b8698fc01ff2e8e69cf2a0a3783bf",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
   "rook-lucena": {
     "hash": "0595ef52334323f02e3627bf4ccc31035521656b3b474049a602daa3f5e9b045",
     "approved_at": "2026-12-28T19:07:57Z"
+  },
+  "rook-philidor": {
+    "hash": "d4fd00ec80b13ceeed5f1366db5e5e19648663100a025ab9434936e99f9eb82b",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "rook-short-side": {
+    "hash": "0fbfbd3c92dfe106bd13b6569e15583af737004ed1c6ae4d7ae4a464fbafb73b",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "rook-vancura": {
+    "hash": "6f85661930e93786374615faf798787313b06c80597b37d9d64807efab0986ef",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "rook-vs-connected": {
+    "hash": "12c93c83a5a4eba3c4f4658f206accb208d67cf95583454cc711a190f403d01b",
+    "approved_at": "2026-12-29T03:32:19Z"
+  },
+  "rook-vs-pawn": {
+    "hash": "9ad0d983fa5d0dc38c1e0143a472153d224b5f8a54343580c431d95c480f5b82",
+    "approved_at": "2026-12-29T03:32:19Z"
   }
 }
