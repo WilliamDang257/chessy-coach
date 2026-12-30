@@ -1,0 +1,241 @@
+{
+  "id": "opening-kings-gambit-black",
+  "topic": "openings",
+  "order": 55,
+  "level": 2,
+  "title": { "vi": "King's Gambit (cầm Đen)", "en": "King's Gambit (as Black)" },
+  "intro": { "vi": "1.e4 e5 2.f4. Trắng thí tốt để tấn công. Cách chơi chắc nhất: ăn, rồi trả lại đúng lúc.", "en": "1.e4 e5 2.f4. White gives a pawn to attack. The most reliable plan: take it, then give it back at the right time." },
+  "overview": {
+    "about": { "vi": "Với 2.f4, Trắng làm yếu vua mình ngay từ nước 2 để kéo tốt e5 đi và chiếm trung tâm. Stockfish cho rằng Đen hơn một chút. Nhưng nếu ham giữ tốt mà quên ra quân thì sẽ bị tấn công thật.", "en": "With 2.f4 White loosens their own king on move 2 to lure the e5-pawn away and take the centre. Stockfish slightly prefers Black, but clinging to the pawn and forgetting development invites a real attack." },
+    "white": { "vi": "Mở cột f, chiếm trung tâm bằng d4, dồn quân vào f7.", "en": "Open the f-file, take the centre with d4 and pile up on f7." },
+    "black": { "vi": "Ăn tốt, phát triển nhanh và đánh lại trung tâm bằng d5.", "en": "Take the pawn, develop fast and hit back with ...d5." },
+    "strengths": [
+      { "vi": "Vua Trắng yếu hơn vua Đen.", "en": "White's king is weaker than Black's." },
+      { "vi": "Đen được trả lại tốt để lấy thế cờ dễ chơi.", "en": "Black can return the pawn for an easy game." }
+    ],
+    "weaknesses": [
+      { "vi": "Thế cờ sắc, dễ sai nếu không quen.", "en": "Sharp positions, easy to mishandle." },
+      { "vi": "Trắng ra quân nhanh nếu Đen chậm trễ.", "en": "White develops quickly if Black dawdles." }
+    ],
+    "principles": [
+      { "vi": "Ăn tốt f4, nhưng đừng coi việc giữ nó là mục tiêu.", "en": "Take on f4, but do not make keeping it your goal." },
+      { "vi": "Đẩy d5 sớm để mở đường cho quân.", "en": "Play ...d5 early to free your pieces." },
+      { "vi": "Luôn để ý chiếu ở h4 khi Trắng đã đẩy f4.", "en": "Always look for a check on h4 once White has played f4." }
+    ],
+    "moves": "e4 e5 f4 exf4"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "King's Gambit",
+          "King's Gambit Accepted",
+          "King's Gambit Declined"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Có nên ăn f4 không?", "en": "Should you take on f4?" },
+      "body": { "vi": "Trắng đang mở toang đường chéo e1–h4. So các cách đáp.", "en": "White has thrown open the e1–h4 diagonal. Compare the replies." },
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "exf4 Nf3 d5",
+          "also": [],
+          "body": { "vi": "Nước tốt nhất. Đen thật sự được một tốt, và đường chéo tới vua Trắng đã mở.", "en": "The best move. Black really wins a pawn, and the diagonal to White's king is open." }
+        },
+        {
+          "moves": "d5 exd5 exf4 Nf3 Nf6",
+          "also": [],
+          "body": { "vi": "Falkbeer Countergambit. Đánh trung tâm trước rồi mới ăn f4, cũng tốt.", "en": "The Falkbeer Countergambit. Hit the centre first, take on f4 second. Also good." }
+        },
+        {
+          "moves": "Bc5 Nf3 d6",
+          "also": [],
+          "body": { "vi": "Từ chối chắc chắn. Chơi được nhưng bỏ qua cơ hội hơn tốt.", "en": "A solid way to decline. Playable, but it passes up the chance to win a pawn." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Bài báo của Fischer", "en": "Fischer's article" },
+          "body": { "vi": "Thập niên 1960, Bobby Fischer viết “A Bust to the King's Gambit”, cho rằng khai cuộc này thua cưỡng bức. Vậy mà sau đó chính ông vẫn chơi nó.", "en": "In the 1960s Bobby Fischer wrote “A Bust to the King's Gambit”, claiming the opening loses by force. He later played it himself." },
+          "sources": [
+            {
+              "title": "Wikipedia, “King's Gambit”",
+              "url": "https://en.wikipedia.org/wiki/King%27s_Gambit",
+              "quote": "In the 1960s, Bobby Fischer argued in a famous article, \"A Bust to the King's Gambit\", that the opening loses by force"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cách đơn giản: 3...d5", "en": "The simple way: 3...d5" },
+      "body": { "vi": "Đen trả lại tốt để ra quân thoải mái. Không còn đòn tấn công nào của Trắng, chỉ còn vua Trắng hơi hở.", "en": "Black gives the pawn back for free development. White's attack is gone, and only the loose white king remains." },
+      "moves": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bc4 Nxd5 O-O Be7",
+      "notes": {
+        "6": { "vi": "Mở đường cho hậu và tượng c8.", "en": "Opens lines for the queen and the c8-bishop." },
+        "8": { "vi": "Ra quân, chưa vội ăn d5.", "en": "Develops first; d5 can wait." },
+        "10": { "vi": "Lấy lại tốt, mã giữ luôn f4.", "en": "Regains the pawn, and the knight protects f4." },
+        "12": { "vi": "Chuẩn bị nhập thành.", "en": "Ready to castle." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Giữ tốt kiểu Fischer: 3...d6", "en": "Keeping the pawn, Fischer style: 3...d6" },
+      "body": { "vi": "Đen đi d6 trước để ngăn Ne5, rồi mới g5 giữ f4. Trắng phải đánh vào chuỗi tốt bằng h4.", "en": "Black plays ...d6 first to stop Ne5, and only then ...g5 to hold f4. White has to attack the chain with h4." },
+      "moves": "e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1 Bh6",
+      "notes": {
+        "6": { "vi": "Kiểm soát e5. Mã Trắng sẽ không có ô này.", "en": "Controls e5, so the white knight cannot use it." },
+        "8": { "vi": "Giữ f4.", "en": "Protects f4." },
+        "10": { "vi": "Mã f3 phải lui vì không còn ô e5.", "en": "The f3-knight must retreat because e5 is covered." },
+        "12": { "vi": "Giữ f4 thêm lần nữa.", "en": "Supports f4 again." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Từ chối bằng 2...Bc5: bẫy cho Trắng", "en": "Declining with 2...Bc5: a trap for White" },
+      "body": { "vi": "Nếu Trắng ham ăn e5, Đen thắng ngay. Tìm nước đó.", "en": "If White grabs on e5, Black wins on the spot. Find the move." },
+      "fen": "rnbqk1nr/pppp1ppp/8/2b1P3/4P3/8/PPPP2PP/RNBQKBNR b KQkq - 0 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Qh4+ g3 Qxe4+",
+          "also": [],
+          "body": { "vi": "Chiếu ở h4. Chặn bằng g3 thì mất xe h1, còn Ke2 thì bị Qxe4#.", "en": "Check on h4. After g3 the h1-rook falls, and Ke2 allows Qxe4#." }
+        },
+        {
+          "moves": "d6 Nf3",
+          "also": [],
+          "body": { "vi": "Bỏ lỡ đòn chiếu, Trắng hơn một tốt.", "en": "Misses the check, and White is a pawn up." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Bishop's Gambit: 3.Bc4", "en": "The Bishop's Gambit: 3.Bc4" },
+      "body": { "vi": "Trắng cho phép chiếu ở h4 để ra tượng nhanh. Đen không cần chiếu: Nf6 rồi c6 và d5 là gọn nhất.", "en": "White allows the check on h4 for the sake of quick development. Black does not need it: ...Nf6 followed by ...c6 and ...d5 is cleanest." },
+      "moves": "e4 e5 f4 exf4 Bc4 Nf6 Nc3 c6 Bb3 d5",
+      "notes": {
+        "6": { "vi": "Ra quân và đánh vào e4.", "en": "Develops and hits e4." },
+        "8": { "vi": "Chuẩn bị d5 để đuổi tượng.", "en": "Prepares ...d5 to hit the bishop." },
+        "10": { "vi": "Đạt được mục tiêu quen thuộc.", "en": "The usual goal is reached." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. f4 exf4, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. f4 exf4, which opening is this?" },
+      "fen": "rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "King's Gambit Accepted", "en": "King's Gambit Accepted" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "King's Gambit Declined", "en": "King's Gambit Declined" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Vienna Gambit", "en": "Vienna Gambit" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Falkbeer Countergambit", "en": "Falkbeer Countergambit" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 f4 exf4",
+        "name": "King's Gambit Accepted"
+      },
+      "explanation": { "vi": "Đen ăn tốt f4 nên là King's Gambit Accepted.", "en": "Black takes the pawn, so it is the King's Gambit Accepted." }
+    },
+    {
+      "id": "accept",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi 2.f4. Đen đi nước nào?", "en": "White has just played 2.f4. What does Black play?" },
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2",
+      "choices": [
+        {
+          "id": "a",
+          "move": "f6",
+          "text": { "vi": "f6", "en": "f6" }
+        },
+        {
+          "id": "b",
+          "move": "Nf6",
+          "text": { "vi": "Nf6", "en": "Nf6" }
+        },
+        {
+          "id": "c",
+          "move": "exf4",
+          "text": { "vi": "exf4", "en": "exf4" }
+        },
+        {
+          "id": "d",
+          "move": "Bd6",
+          "text": { "vi": "Bd6", "en": "Bd6" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ăn tốt là cách tốt nhất. f6 còn làm vua Đen yếu đi.", "en": "Taking is best. ...f6 only weakens Black's own king." }
+    },
+    {
+      "id": "modern",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi biến 3...d5.", "en": "You play Black. Play the 3...d5 line." },
+      "color": "black",
+      "moves": "e4 e5 f4 exf4 Nf3 d5 exd5 Nf6 Bc4 Nxd5 O-O Be7",
+      "name": "King's Gambit Accepted: Abbazia Defense",
+      "explanation": { "vi": "Phát triển xong, thế cờ dễ chơi.", "en": "Developed, with an easy game." }
+    },
+    {
+      "id": "qh4",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa ăn 3.fxe5. Trừng phạt ngay.", "en": "White has just taken with 3.fxe5. Punish it." },
+      "hint": { "vi": "Đường chéo nào tới vua Trắng đang mở?", "en": "Which diagonal to White's king is open?" },
+      "fen": "rnbqk1nr/pppp1ppp/8/2b1P3/4P3/8/PPPP2PP/RNBQKBNR b KQkq - 0 3",
+      "accept": [
+        "Qh4+"
+      ],
+      "explanation": { "vi": "Qh4+ rồi Qxe4+ thắng xe h1, hoặc chiếu bí nếu vua ra e2.", "en": "...Qh4+ and ...Qxe4+ win the h1-rook, or mate if the king goes to e2." }
+    },
+    {
+      "id": "fischer",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Giữ tốt theo cách của Fischer.", "en": "You play Black. Hold the pawn the Fischer way." },
+      "color": "black",
+      "moves": "e4 e5 f4 exf4 Nf3 d6 d4 g5 h4 g4 Ng1 Bh6",
+      "name": "King's Gambit Accepted: Fischer Defense",
+      "explanation": { "vi": "d6 trước, g5 sau.", "en": "...d6 first, ...g5 second." }
+    },
+    {
+      "id": "bishops-gambit",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi 3.Bc4.", "en": "You play Black. White plays 3.Bc4." },
+      "color": "black",
+      "moves": "e4 e5 f4 exf4 Bc4 Nf6 Nc3 c6 Bb3 d5",
+      "name": "King's Gambit Accepted: Bishop's Gambit, Bogoljubow Defense",
+      "explanation": { "vi": "Đẩy được d5 là Đen thoải mái.", "en": "Once ...d5 is in, Black is comfortable." }
+    }
+  ]
+}

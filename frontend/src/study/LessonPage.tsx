@@ -42,10 +42,15 @@ export function LessonPage({ id }: { id: string }) {
   return (
     <div className="study">
       <p><a href="#/study">← {t('study.back')}</a></p>
-      <h2>
-        {local(lesson.title, i18n.language)} {lesson.draft && <span className="pill">{t('study.draft')}</span>}
-      </h2>
-      <p>{local(lesson.intro, i18n.language)}</p>
+      <header className="study-lesson-head">
+        <p className="study-card-tags">
+          <span className="pill">{t(`study.topic.${lesson.topic}`)}</span>
+          <span className="pill">{t(`study.level.${lesson.level}`)}</span>
+          {lesson.draft && <span className="pill">{t('study.draft')}</span>}
+        </p>
+        <h2>{local(lesson.title, i18n.language)}</h2>
+        <p className="muted">{local(lesson.intro, i18n.language)}</p>
+      </header>
       {lesson.requires.length > 0 && (
         <p className="muted">
           {t('study.requires')}{' '}
@@ -64,6 +69,31 @@ export function LessonPage({ id }: { id: string }) {
             {t('study.exercises')}
           </button>
         </div>
+        {exercise === null && !overview && (
+          <div className="study-steps">
+            {lesson.sections.map((s, i) => {
+              const label = t('study.part', { n: i + 1, title: local(s.title, i18n.language) })
+              return (
+                <button key={i} aria-pressed={i === section} aria-label={label} title={label} onClick={() => setSection(i)}>
+                  {i + 1}
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {exercise !== null && (
+          <div className="study-steps">
+            {lesson.exercises.map((e, i) => {
+              const label = t('study.exerciseN', { n: i + 1, total })
+              const state = e.last_score == null ? '' : e.last_score > 0 ? 'right' : 'wrong'
+              return (
+                <button key={e.id} className={state} aria-pressed={i === exercise} aria-label={label} title={label} onClick={() => setExercise(i)}>
+                  {i + 1}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {exercise === null && overview && (

@@ -214,6 +214,8 @@ general_weight = 0.5                      # chỉ số chung của cả giai đo
 level_misfit = 0.6                        # bài lệch trình nhân hệ số này
 levels = [[0, 1500], [1200, 1900], [1600, 3200]]  # Elo thang Lichess của mức 1, 2, 3
 impact_min_games = 10                     # so trước/sau khi học: mỗi phía ít nhất x ván
+quiz_count = 10                           # số câu một lượt trắc nghiệm tổng hợp
+coords_seconds = [30, 60, 120]            # các mức thời gian của bài tìm tọa độ
 
 [repertoire]
 max_plies = 24                            # xét 12 nước đầu của mỗi bên

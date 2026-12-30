@@ -1219,9 +1219,10 @@
   },
   "study": {
     "title": "Study",
-    "intro": "Học lý thuyết, làm bài tập ngay trên bàn cờ, rồi ôn lại đúng lúc sắp quên.",
+    "intro": "Học lý thuyết, luyện ngay trên bàn cờ, rồi ôn lại đúng lúc sắp quên.",
     "topic": {
       "openings": "Chess openings",
+      "middlegame": "Middlegame",
       "pawn_endgame": "Pawn endgame",
       "rook_endgame": "Rook endgame"
     },
@@ -1264,8 +1265,6 @@
     "due_other": "{{count}} bài đến hạn ôn",
     "review": "Ôn bài đến hạn",
     "reviewDone": "Đã ôn hết bài đến hạn.",
-    "activity": "7 ngày qua: {{exercises}} bài tập, {{minutes}} phút.",
-    "reviewRate": "Ôn đúng {{pct}}% trong 30 ngày.",
     "topicStats": "{{mastered}}/{{lessons}} bài đã vững, {{completed}} bài đã học xong",
     "score": "Điểm {{score}}/100",
     "done": "{{done}}/{{total}} bài tập",
@@ -1365,6 +1364,82 @@
     "profileTitle": "Study",
     "open": "Mở Study",
     "learnOpening": "Học bài này",
-    "improveLesson": "Học: {{title}}"
+    "improveLesson": "Học: {{title}}",
+    "stats": {
+      "mastered": "Bài đã vững",
+      "week": "Bài tập 7 ngày qua",
+      "minutes": "Phút học 7 ngày qua",
+      "review": "Ôn đúng trong 30 ngày"
+    },
+    "practice": "Luyện nhanh",
+    "lessons": "Bài học",
+    "side": {
+      "all": "Cả hai bên",
+      "white": "Cầm Trắng",
+      "black": "Cầm Đen"
+    },
+    "allTopics": "Tất cả",
+    "reviewNone": "Chưa có bài nào đến hạn.",
+    "quiz": {
+      "title": "Trắc nghiệm tổng hợp",
+      "about": "Câu hỏi ngẫu nhiên từ mọi chủ đề: tên thế cờ, nước tiếp theo, chuỗi nước, ý nghĩa của nước đi.",
+      "open": "Làm trắc nghiệm",
+      "topics": "Chủ đề",
+      "start": "Bắt đầu {{n}} câu",
+      "empty": "Chưa có đủ bài học để tạo câu hỏi.",
+      "history": "Đã làm {{plays}} lượt, đúng {{pct}}%.",
+      "progress": "Câu {{n}}/{{total}}",
+      "kind": {
+        "name": "Tên thế cờ",
+        "next_move": "Nước tiếp theo",
+        "sequence": "Chuỗi nước",
+        "why": "Vì sao đi vậy?",
+        "idea": "Điều gì xảy ra?",
+        "result": "Thắng, hòa hay thua?",
+        "lesson": "Câu hỏi trong bài"
+      },
+      "ask": {
+        "name": "Thế cờ này thuộc khai cuộc và biến nào?",
+        "next_move": "{{side}} đi nước nào tiếp theo trong biến chính của bài?",
+        "sequence": "Chuỗi nước nào đi đúng biến chính của bài?",
+        "why": "{{side}} vừa đi {{move}}. Lời giải thích nào đúng?",
+        "idea": "{{side}} vừa đi {{move}}. Nhận xét nào đúng?",
+        "result": "{{side}} đi trước. Nếu hai bên đi đúng, kết quả của {{side}} là gì?"
+      },
+      "skip": "Xem đáp án",
+      "next": "Câu tiếp",
+      "finish": "Xem kết quả",
+      "lesson": "Học bài: {{title}}",
+      "done": "Đúng {{correct}}/{{total}} câu",
+      "missed": "Nên xem lại",
+      "perfect": "Đúng hết, không có gì phải xem lại.",
+      "again": "Làm lượt mới",
+      "keys": "Phím 1–4 để chọn, Enter để sang câu tiếp."
+    },
+    "coords": {
+      "title": "Tìm tọa độ",
+      "about": "Đề hiện một tọa độ, bạn bấm đúng ô đó trên bàn cờ trước khi hết giờ.",
+      "open": "Luyện tọa độ",
+      "time": "Thời gian",
+      "seconds": "{{n}} giây",
+      "side": "Nhìn từ bên",
+      "white": "Trắng",
+      "black": "Đen",
+      "random": "Ngẫu nhiên",
+      "start": "Bắt đầu",
+      "stop": "Dừng",
+      "again": "Chơi lại",
+      "find": "Tìm ô",
+      "left": "Còn {{n}} giây",
+      "score": "Đúng {{n}}",
+      "wrong": "Sai {{n}}",
+      "best": "Kỷ lục: {{n}} ô",
+      "noBest": "Chưa có kỷ lục cho kiểu chơi này.",
+      "done": "Đúng {{correct}} ô trong {{seconds}} giây",
+      "accuracy": "Chính xác {{pct}}%, trung bình {{avg}} giây mỗi ô.",
+      "record": "Kỷ lục mới!",
+      "missed": "Ô hay nhầm: {{list}}"
+    },
+    "part": "Phần {{n}}: {{title}}"
   }
 }

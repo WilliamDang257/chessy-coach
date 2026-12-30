@@ -777,7 +777,7 @@ export interface LocalText {
   vi: string
   en: string
 }
-export type StudyTopic = 'openings' | 'pawn_endgame' | 'rook_endgame'
+export type StudyTopic = 'openings' | 'middlegame' | 'pawn_endgame' | 'rook_endgame'
 export type StudyResult = 'win' | 'draw' | 'loss'
 
 export interface StudyProgress {
@@ -860,6 +860,7 @@ export interface StudyLessonSummary {
   draft: boolean
   openings: { families: string[]; color: 'white' | 'black' }[]
   repertoire_times: number
+  cover: { fen: string | null; orientation: 'white' | 'black' }
   progress: StudyProgress & { needs_review: boolean }
   impact: {
     metric: 'score' | 'avg_wp_drop'
@@ -884,6 +885,44 @@ export interface StudySummary {
   activity: { week_exercises: number; week_minutes: number; reviews: number; review_rate: number | null }
   history: ({ date: string } & Record<StudyTopic, number>)[]
   mastery: { score: number; days: number }
+}
+
+export type QuizKind = 'name' | 'next_move' | 'sequence' | 'why' | 'idea' | 'result' | 'lesson'
+
+/** Câu trắc nghiệm tổng hợp, sinh từ nội dung bài học; đáp án chỉ có sau khi trả lời. */
+export interface QuizQuestion {
+  id: string
+  kind: QuizKind
+  topic: StudyTopic
+  lesson_id: string
+  lesson_title: LocalText
+  fen: string | null
+  side: 'white' | 'black' | null
+  last_move: string | null
+  line: string[]
+  prompt: LocalText | null
+  params: { name?: string | null; move?: string }
+  choices: { id: string; text: LocalText }[]
+}
+
+export interface QuizAnswer {
+  correct: boolean
+  answer: string
+  explanation: LocalText | null
+}
+
+export interface DrillResultInput {
+  kind: 'quiz' | 'coords'
+  variant: string
+  correct: number
+  total: number
+  seconds: number
+}
+
+export interface StudyDrills {
+  quiz_count: number
+  coords_seconds: number[]
+  stats: { kind: 'quiz' | 'coords'; variant: string; plays: number; best: number; correct: number; total: number }[]
 }
 
 /** Lý do gợi ý: `kind` chọn câu trong i18n (`study.reason.*`), các số liệu đi kèm thay vào câu. */

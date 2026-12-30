@@ -1,0 +1,262 @@
+{
+  "id": "opening-ruy-lopez-black",
+  "topic": "openings",
+  "order": 25,
+  "level": 2,
+  "title": { "vi": "Ruy Lopez (cầm Đen)", "en": "Ruy Lopez (as Black)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bb5. Trắng gây sức ép lên mã c6. Đen hỏi tượng ngay bằng 3...a6.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bb5. White leans on the c6-knight. Black questions the bishop at once with 3...a6." },
+  "overview": {
+    "about": { "vi": "Ruy Lopez là khai cuộc lâu đời và khó chịu nhất mà Trắng có sau 1...e5. Trắng không dọa gì ngay, nhưng sức ép kéo dài. Cầm Đen, bạn cần giữ chắc e5, nhập thành rồi tìm đất ở cánh hậu.", "en": "The Ruy Lopez is the oldest and most testing try after 1...e5. Nothing is threatened yet, but the pressure lasts. Black keeps e5 firm, castles, then gains space on the queenside." },
+    "white": { "vi": "Giữ sức ép lên e5, chuẩn bị c3 và d4.", "en": "Keep pressure on e5 and prepare c3 and d4." },
+    "black": { "vi": "Củng cố e5, đuổi tượng bằng a6 và b5, rồi phản công bằng c5.", "en": "Support e5, chase the bishop with ...a6 and ...b5, then counter with ...c5." },
+    "strengths": [
+      { "vi": "Trung tâm vững, ít bị chiếu bí sớm.", "en": "A firm centre and few early disasters." },
+      { "vi": "Có đất ở cánh hậu nhờ a6 và b5.", "en": "Queenside space thanks to ...a6 and ...b5." },
+      { "vi": "Thế cờ dạy nhiều về chơi chiến lược.", "en": "Positions that teach strategic play." }
+    ],
+    "weaknesses": [
+      { "vi": "Trắng giữ thế chủ động lâu.", "en": "White keeps the initiative for a long time." },
+      { "vi": "b5 đẩy sớm có thể để lại điểm yếu ở cánh hậu.", "en": "An early ...b5 can leave queenside weaknesses." }
+    ],
+    "principles": [
+      { "vi": "Hỏi tượng bằng a6 trước, quyết định sau.", "en": "Ask the bishop with ...a6 first, decide later." },
+      { "vi": "Trắng đổi ở c6 thì ăn lại bằng tốt d để mở đường cho quân.", "en": "If White takes on c6, recapture with the d-pawn to free your pieces." },
+      { "vi": "Trước khi nhập thành, kiểm tra tốt e5 còn đủ quân giữ không.", "en": "Before castling, check that e5 is still protected." }
+    ],
+    "moves": "e4 e5 Nf3 Nc6 Bb5 a6"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Ruy Lopez"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Biến Closed: đuổi tượng rồi giành đất", "en": "The Closed line: chase the bishop, gain space" },
+      "body": { "vi": "Sau 5...Be7 6.Re1, Trắng đã giữ e4 nên giờ mới thật sự dọa Bxc6 rồi Nxe5. Vì thế Đen đẩy b5 ngay. Sau đó mã sang a5 đuổi tượng và mở đường cho tốt c.", "en": "After 5...Be7 6.Re1 White has covered e4, so Bxc6 followed by Nxe5 is now a real threat. That is why Black plays ...b5 at once. Then the knight goes to a5, hitting the bishop and freeing the c-pawn." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7",
+      "notes": {
+        "6": { "vi": "Hỏi tượng: đổi hay lui?", "en": "Asks the bishop: trade or retreat?" },
+        "12": { "vi": "Giờ mới cần b5, vì e4 đã được giữ.", "en": "Only now is ...b5 needed, because e4 is covered." },
+        "18": { "vi": "Đuổi tượng và mở đường cho tốt c.", "en": "Hits the bishop and clears the c-pawn's path." },
+        "20": { "vi": "Đánh vào d4, giành đất ở cánh hậu.", "en": "Fights for d4 and gains queenside space." },
+        "22": { "vi": "Giữ e5 thêm một lần.", "en": "Gives e5 extra support." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "4.Bxc6 dxc6 5.Nxe5: mất tốt à?", "en": "4.Bxc6 dxc6 5.Nxe5: is a pawn lost?" },
+      "body": { "vi": "Mã c6 không còn nên e5 có vẻ hết người giữ. Đen lấy lại tốt như thế nào?", "en": "With the c6-knight gone, e5 seems to hang. How does Black win the pawn back?" },
+      "fen": "r1bqkbnr/1pp2ppp/p1p5/4N3/4P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Qd4 Nf3 Qxe4+",
+          "also": [],
+          "body": { "vi": "Tấn công cả mã e5 lẫn tốt e4. Đen lấy lại tốt, lại còn cặp tượng.", "en": "Hits the knight and the e4-pawn. Black regains the pawn and keeps the bishop pair." }
+        },
+        {
+          "moves": "Qe7 d4 f6 Nf3 Qxe4+",
+          "also": [],
+          "body": { "vi": "Cũng lấy lại được tốt, chỉ chậm hơn một chút.", "en": "This also regains the pawn, just a little more slowly." }
+        },
+        {
+          "moves": "Bd6 d4",
+          "also": [],
+          "body": { "vi": "Tượng ra đẹp nhưng Trắng giữ mã bằng d4 và hơn hẳn một tốt.", "en": "A nice-looking move, but White supports the knight with d4 and stays a clear pawn up." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Exchange Variation: 5.O-O", "en": "The Exchange Variation: 5.O-O" },
+      "body": { "vi": "Trắng nhập thành trước, lần này dọa Nxe5 thật. Đen giữ bằng f6. Sau khi đổi hậu, Trắng có cấu trúc tốt đẹp hơn, Đen có hai tượng. Hai thứ này bù cho nhau.", "en": "White castles first, and now Nxe5 is a real threat. Black holds with ...f6. After the queen trade White has the better pawns and Black the bishop pair. They balance out." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1",
+      "notes": {
+        "8": { "vi": "Ăn bằng tốt d để mở đường cho tượng c8 và hậu.", "en": "Takes with the d-pawn to free the c8-bishop and queen." },
+        "10": { "vi": "Giữ e5. Qd4 không còn hiệu quả vì Trắng đã nhập thành.", "en": "Holds e5. The ...Qd4 trick no longer works now that White has castled." },
+        "14": { "vi": "Đuổi mã khỏi trung tâm.", "en": "Chases the knight from the centre." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "3...d6: chắc nhưng có một cái bẫy", "en": "3...d6: solid, with one trap" },
+      "body": { "vi": "Steinitz Defense hoàn toàn chơi được, nhưng chật chội. Ở thế này Đen rất muốn nhập thành. Có được không?", "en": "The Steinitz Defense is playable but cramped. Here Black would love to castle. Is it safe?" },
+      "fen": "r2qk2r/pppbbppp/2np1n2/1B2p3/3PP3/2N2N2/PPP2PPP/R1BQR1K1 b kq - 6 7",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "exd4 Nxd4 O-O",
+          "also": [],
+          "body": { "vi": "Đúng thứ tự: đổi ở d4 trước, nhập thành sau.", "en": "The right order: trade on d4 first, castle second." }
+        },
+        {
+          "moves": "O-O Bxc6 Bxc6 dxe5 dxe5 Qxd8 Raxd8 Nxe5",
+          "also": [],
+          "body": { "vi": "Mất tốt e5. Đây là Tarrasch Trap. Ăn lại ở e4 thì Đen còn mất thêm.", "en": "The e5-pawn drops: this is the Tarrasch Trap. Trying to win it back on e4 only costs more." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Bẫy đã dùng thật", "en": "A trap that worked in real games" },
+          "body": { "vi": "Có hai cái bẫy mang tên Tarrasch trong Ruy Lopez. Cả hai đều từng được ông dùng để thắng kiện tướng trong ván giải, chứ không chỉ có trên giấy.", "en": "Two traps in the Ruy Lopez carry Tarrasch's name. He caught masters with them in tournament games, not just in analysis." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Ruy Lopez, Tarrasch Trap”",
+              "url": "https://en.wikipedia.org/wiki/Tarrasch_Trap",
+              "quote": "Tarrasch actually sprung his traps against masters in tournament games"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6, đây là biến nào của Ruy Lopez?", "en": "After 1. e4 e5 2. Nf3 Nc6 3. Bb5 d6, which line of the Ruy Lopez is this?" },
+      "fen": "r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Berlin Defense", "en": "Berlin Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Steinitz Defense", "en": "Steinitz Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Morphy Defense", "en": "Morphy Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Schliemann Defense", "en": "Schliemann Defense" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 Nc6 Bb5 d6",
+        "name": "Ruy Lopez: Steinitz Defense"
+      },
+      "explanation": { "vi": "3...d6 là Steinitz Defense, 3...a6 là Morphy Defense, 3...Nf6 là Berlin Defense.", "en": "3...d6 is the Steinitz Defense, 3...a6 the Morphy Defense and 3...Nf6 the Berlin Defense." }
+    },
+    {
+      "id": "closed",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi biến Closed tới 11...Qc7.", "en": "You play Black. Play the Closed line up to 11...Qc7." },
+      "hint": { "vi": "Đẩy b5 ngay khi Trắng đã giữ e4.", "en": "Play ...b5 as soon as White has covered e4." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7",
+      "name": "Ruy Lopez: Closed, Chigorin Defense",
+      "explanation": { "vi": "Trung tâm vững, Đen có đất ở cánh hậu.", "en": "The centre is firm and Black has queenside space." }
+    },
+    {
+      "id": "recapture",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đổi 4.Bxc6. Ăn lại bằng tốt nào?", "en": "White has just traded with 4.Bxc6. Which pawn recaptures?" },
+      "fen": "r1bqkbnr/1ppp1ppp/p1B5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "bxc6",
+          "text": { "vi": "bxc6", "en": "bxc6" }
+        },
+        {
+          "id": "b",
+          "move": "dxc6",
+          "text": { "vi": "dxc6", "en": "dxc6" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ăn bằng tốt d mở đường cho hậu và tượng c8. Ăn bằng tốt b thì Trắng ăn được e5.", "en": "The d-pawn frees the queen and the c8-bishop. After ...bxc6 White can simply take on e5." }
+    },
+    {
+      "id": "regain",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa ăn 5.Nxe5. Lấy lại tốt bằng nước nào?", "en": "White has just played 5.Nxe5. How do you win the pawn back?" },
+      "fen": "r1bqkbnr/1pp2ppp/p1p5/4N3/4P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Bd6",
+          "text": { "vi": "Bd6", "en": "Bd6" }
+        },
+        {
+          "id": "b",
+          "move": "Be6",
+          "text": { "vi": "Be6", "en": "Be6" }
+        },
+        {
+          "id": "c",
+          "move": "Qd4",
+          "text": { "vi": "Qd4", "en": "Qd4" }
+        },
+        {
+          "id": "d",
+          "move": "f6",
+          "text": { "vi": "f6", "en": "f6" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "5...Qd4 đánh đôi mã e5 và tốt e4.", "en": "5...Qd4 forks the knight on e5 and the pawn on e4." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Exchange với 5.O-O.", "en": "You play Black. White plays the Exchange with 5.O-O." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1",
+      "name": "Ruy Lopez: Exchange Variation, Gligoric Variation",
+      "explanation": { "vi": "Đen có hai tượng, Trắng có cấu trúc tốt đẹp hơn. Thế cờ cân bằng.", "en": "Black has the bishop pair, White the better pawns. The position is balanced." }
+    },
+    {
+      "id": "tarrasch",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Steinitz Defense, Trắng vừa đi 7.Re1. Nước nào an toàn cho Đen?", "en": "Steinitz Defense, White has just played 7.Re1. Which move is safe?" },
+      "fen": "r2qk2r/pppbbppp/2np1n2/1B2p3/3PP3/2N2N2/PPP2PPP/R1BQR1K1 b kq - 6 7",
+      "choices": [
+        {
+          "id": "a",
+          "move": "O-O",
+          "text": { "vi": "O-O", "en": "O-O" }
+        },
+        {
+          "id": "b",
+          "move": "Nxe4",
+          "text": { "vi": "Nxe4", "en": "Nxe4" }
+        },
+        {
+          "id": "c",
+          "move": "exd4",
+          "text": { "vi": "exd4", "en": "exd4" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Phải đổi ở d4 trước. Nhập thành ngay thì mất tốt e5.", "en": "Trade on d4 first. Castling at once drops the e5-pawn." }
+    }
+  ]
+}

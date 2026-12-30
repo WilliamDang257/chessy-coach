@@ -1,12 +1,14 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseRoute } from '../App'
 import { api } from '../api/client'
-import type { StudyExercise, StudyLesson, StudyRecommendations, StudySummary } from '../api/types'
+import type { QuizQuestion, StudyExercise, StudyLesson, StudyRecommendations, StudySummary } from '../api/types'
 import i18n from '../i18n'
+import { CoordinatesPage } from './CoordinatesPage'
 import { ExerciseView } from './ExerciseView'
 import { LessonPage } from './LessonPage'
+import { QuizPage } from './QuizPage'
 import { SectionView } from './SectionView'
 import { StudyPage } from './StudyPage'
 import { legalMoves } from './StudyBoard'
@@ -26,7 +28,7 @@ const SUMMARY: StudySummary = {
     { topic: 'rook_endgame', score: 40, lessons: 1, started: 1, completed: 0, mastered: 0 },
   ],
   lessons: [
-    { id: 'rook-lucena', topic: 'rook_endgame', level: 2, title: T('Lucena'), intro: T('i'), draft: true, openings: [], repertoire_times: 0, progress: PROGRESS, impact: null },
+    { id: 'rook-lucena', topic: 'rook_endgame', level: 2, title: T('Lucena'), intro: T('i'), draft: true, openings: [], repertoire_times: 0, cover: { fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1', orientation: 'white' }, progress: PROGRESS, impact: null },
   ],
   due_count: 2,
   activity: { week_exercises: 3, week_minutes: 5, reviews: 0, review_rate: null },
@@ -42,6 +44,13 @@ const RECS: StudyRecommendations = {
       reasons: [{ kind: 'positions', count: 4, examples: [{ game_id: 7, ply: 81 }] }],
     },
   ],
+}
+
+const DRILLS = { quiz_count: 2, coords_seconds: [30, 60], stats: [{ kind: 'coords' as const, variant: '30-white', plays: 1, best: 9, correct: 9, total: 10 }] }
+const QUESTION: QuizQuestion = {
+  id: 'why~x~s0.1~1', kind: 'why', topic: 'openings', lesson_id: 'opening-x', lesson_title: T('X'), side: 'black', prompt: null,
+  fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', last_move: 'e2e4', line: ['e4'], params: { move: 'e4' },
+  choices: [{ id: '0', text: T('Takes the centre') }, { id: '1', text: T('Guards the king') }],
 }
 
 describe('Study', () => {
@@ -118,6 +127,54 @@ describe('Study', () => {
     await user.click(screen.getByRole('button', { name: 'Not now' }))
     expect(dismiss).toHaveBeenCalledWith('rook-lucena')
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+  })
+
+  it('runs a mixed quiz, links the missed lesson and saves the round', async () => {
+    vi.spyOn(api, 'studyDrills').mockResolvedValue(DRILLS)
+    const quiz = vi.spyOn(api, 'studyQuiz').mockResolvedValue({ questions: [QUESTION, { ...QUESTION, id: 'q2' }] })
+    vi.spyOn(api, 'studyQuizAnswer').mockImplementation((_, choice) =>
+      Promise.resolve({ correct: choice === '0', answer: '0', explanation: T('Because e4') }))
+    const save = vi.spyOn(api, 'saveDrill').mockResolvedValue({ best: 1, record: false })
+    const user = userEvent.setup()
+    render(<QuizPage />)
+    await user.click(screen.getByRole('button', { name: 'Middlegame' }))
+    await user.click(await screen.findByRole('button', { name: 'Start 2 questions' }))
+    expect(quiz).toHaveBeenCalledWith(['middlegame'])
+    expect(await screen.findByText(/White has just played e4/)).toBeInTheDocument()
+    expect(screen.queryByText('Because e4')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Guards the king/ }))
+    expect(await screen.findByText('Because e4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next question' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    await user.keyboard('1') // chọn bằng phím số
+    await user.click(await screen.findByRole('button', { name: 'See the result' }))
+    expect(screen.getByText('1/2 correct')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'X' })).toHaveAttribute('href', '#/study/opening-x')
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ kind: 'quiz', variant: 'middlegame', correct: 1, total: 2 }))
+  })
+
+  it('scores clicks on the asked square until time runs out', async () => {
+    vi.spyOn(api, 'studyDrills').mockResolvedValue(DRILLS)
+    const save = vi.spyOn(api, 'saveDrill').mockResolvedValue({ best: 2, record: true })
+    const { container } = render(<CoordinatesPage />)
+    expect(await screen.findByText('Best: 9 squares')).toBeInTheDocument()
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      const target = () => container.querySelector('.study-target')!.textContent
+      const click = (sq: string) => fireEvent.click(container.querySelector(`[data-square="${sq}"]`)!)
+      click(target())
+      click(target())
+      click(target() === 'a1' ? 'h8' : 'a1')
+      expect(screen.getByText('2 right')).toBeInTheDocument()
+      expect(screen.getByText('1 wrong')).toBeInTheDocument()
+      await act(() => vi.advanceTimersByTimeAsync(30_200))
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledWith({ kind: 'coords', variant: '30-white', correct: 2, total: 3, seconds: 30 })
+    expect(await screen.findByText('New best!')).toBeInTheDocument()
   })
 
   it('formats reasons with the numbers from the backend', () => {

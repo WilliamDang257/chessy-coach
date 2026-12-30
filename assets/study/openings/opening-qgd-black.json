@@ -1,0 +1,270 @@
+{
+  "id": "opening-qgd-black",
+  "topic": "openings",
+  "order": 105,
+  "level": 2,
+  "title": { "vi": "Queen's Gambit Declined (cầm Đen)", "en": "Queen's Gambit Declined (as Black)" },
+  "intro": { "vi": "1.d4 d5 2.c4 e6. Đen giữ d5 bằng tốt e. Thế cờ chắc, đổi lại tượng c8 ra chậm.", "en": "1.d4 d5 2.c4 e6. Black holds d5 with the e-pawn. A solid setup; the price is a slow c8-bishop." },
+  "overview": {
+    "about": { "vi": "Đây là cách đáp cổ điển nhất trước Queen's Gambit. Đen giữ một tốt ở trung tâm, nhập thành nhanh, rồi giải quyết con tượng c8 bằng b6 hoặc đổi quân. Ở các trận vô địch thế giới, nó đã được thử thách rất nhiều lần.", "en": "This is the most classical answer to the Queen's Gambit. Black keeps a pawn in the centre, castles quickly, then solves the c8-bishop with ...b6 or by trading pieces. It has been tested in many world championship matches." },
+    "white": { "vi": "Ép vào d5, phát triển thoải mái, có thể tấn công bằng tốt ở cánh hậu.", "en": "Press on d5, develop freely, perhaps start a queenside pawn attack." },
+    "black": { "vi": "Giữ d5, nhập thành, giải phóng tượng c8, rồi đẩy c5.", "en": "Hold d5, castle, free the c8-bishop, then play ...c5." },
+    "strengths": [
+      { "vi": "Vua an toàn sớm.", "en": "An early safe king." },
+      { "vi": "Luôn có một tốt vững ở trung tâm.", "en": "Always a firm pawn in the centre." },
+      { "vi": "Dùng được trước hầu hết các thứ tự nước 1.d4.", "en": "Works against almost any 1.d4 move order." }
+    ],
+    "weaknesses": [
+      { "vi": "Tượng c8 bị tốt e6 chặn.", "en": "The c8-bishop is blocked by the e6-pawn." },
+      { "vi": "Ít đất hơn Trắng.", "en": "Less space than White." }
+    ],
+    "principles": [
+      { "vi": "Giữ trung tâm bằng tốt, đừng giữ bằng mã.", "en": "Hold the centre with a pawn, not a knight." },
+      { "vi": "Thấy chật thì đổi bớt quân nhẹ.", "en": "If you feel cramped, trade minor pieces." },
+      { "vi": "Đen luôn tìm cơ hội đẩy c5.", "en": "Black is always looking for ...c5." }
+    ],
+    "moves": "d4 d5 c4 e6"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Queen's Gambit Declined",
+          "Queen's Gambit",
+          "Queen's Gambit Accepted",
+          "Tarrasch Defense"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Bốn cách đáp 2.c4", "en": "Four replies to 2.c4" },
+      "body": { "vi": "Trắng tấn công d5. Đen giữ bằng gì?", "en": "White attacks d5. How should Black respond?" },
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "e6 Nc3 Nf6",
+          "also": [],
+          "body": { "vi": "Giữ bằng tốt, mở đường cho tượng f8. Đây là Queen's Gambit Declined.", "en": "A pawn supports d5 and the f8-bishop is free. This is the Queen's Gambit Declined." }
+        },
+        {
+          "moves": "c6 Nf3 Nf6",
+          "also": [],
+          "body": { "vi": "Slav: cũng giữ bằng tốt, và tượng c8 còn đường ra. Có bài riêng.", "en": "The Slav: also a pawn, and the c8-bishop stays free. It has its own lesson." }
+        },
+        {
+          "moves": "dxc4 e3 Nf6 Bxc4",
+          "also": [],
+          "body": { "vi": "Queen's Gambit Accepted: ăn rồi trả lại, chơi vào trung tâm sau.", "en": "The Queen's Gambit Accepted: take, give it back, and play against the centre later." }
+        },
+        {
+          "moves": "Nf6 cxd5 Nxd5 e4 Nf6 Nc3",
+          "also": [],
+          "body": { "vi": "Giữ bằng mã thì bị tốt e4 đuổi. Trắng được trọn trung tâm.", "en": "A knight on d5 gets kicked by e4, and White owns the centre." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Biến chính: giải phóng tượng c8", "en": "The main line: freeing the c8-bishop" },
+      "body": { "vi": "Đen nhập thành, hỏi tượng g5 bằng h6, rồi b6 để đưa tượng ra b7 hoặc e6. Đổi bớt hai cặp quân nhẹ là hết chật.", "en": "Black castles, asks the g5-bishop with ...h6, then plays ...b6 so the bishop can come out to b7 or e6. Two pairs of minor pieces come off and the cramp is gone." },
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5",
+      "notes": {
+        "8": { "vi": "Gỡ ghim cho mã f6.", "en": "Breaks the pin on the f6-knight." },
+        "14": { "vi": "Tìm đường ra cho tượng c8.", "en": "Gives the c8-bishop a way out." },
+        "16": { "vi": "Đổi quân khi đang chật.", "en": "Trade when cramped." },
+        "20": { "vi": "Cột e mở, tượng c8 cũng có đường ra e6.", "en": "The e-file opens and the c8-bishop can use e6." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Exchange Variation: Trắng đổi ở d5", "en": "The Exchange Variation: White trades on d5" },
+      "body": { "vi": "Đổi xong thì tượng c8 tự do. Trắng thường đẩy b4–b5 để làm yếu c6. Đen chơi ở cánh vua: Re8, Nf8, rồi đưa mã tới e4 hoặc g6.", "en": "After the trade the c8-bishop is free. White often plays b4–b5 to weaken c6. Black plays on the kingside with ...Re8, ...Nf8 and a knight to e4 or g6." },
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8",
+      "notes": {
+        "8": { "vi": "Ăn bằng tốt để mở đường cho tượng c8.", "en": "Take with the pawn to free the c8-bishop." },
+        "10": { "vi": "Củng cố d5.", "en": "Supports d5." },
+        "20": { "vi": "Giữ h7 và nhường ô d7. Mã có thể sang g6 hoặc e6.", "en": "Covers h7 and clears d7. The knight can go to g6 or e6." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Elephant Trap: khi Trắng ham ăn d5", "en": "The Elephant Trap: when White grabs d5" },
+      "body": { "vi": "Đen đi 4...Nbd7, và Trắng tưởng mã f6 bị ghim nên ăn tốt d5. Ghim này có thật không?", "en": "Black plays 4...Nbd7 and White, trusting the pin on f6, takes on d5. Is that pin real?" },
+      "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8",
+          "also": [],
+          "body": { "vi": "Cho luôn hậu, nhưng chiếu ở b4 buộc Trắng trả lại hậu. Đen lời một quân nhẹ.", "en": "Black gives the queen, but the check on b4 forces White to return it. Black ends up a piece ahead." }
+        },
+        {
+          "moves": "Be7 Nxe7",
+          "also": [],
+          "body": { "vi": "Quá hiền. Đen chỉ mất tốt.", "en": "Too timid. Black is just a pawn down." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Ăn c4 thì đừng cố giữ", "en": "If you take on c4, do not cling to it" },
+      "body": { "vi": "Nhiều người ăn c4 rồi đẩy b5 giữ tốt. Thử xem.", "en": "Many players take on c4 and then hold the pawn with ...b5. Try it." },
+      "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Nf6 Bxc4 e6 Nf3 c5",
+          "also": [],
+          "body": { "vi": "Trả lại tốt, ra quân và đánh vào d4. Đây là cách chơi đúng.", "en": "Return the pawn, develop and hit d4. This is the right approach." }
+        },
+        {
+          "moves": "e5 Bxc4 exd4 exd4",
+          "also": [],
+          "body": { "vi": "Đánh vào trung tâm ngay, cũng tốt.", "en": "Hits the centre at once. Also good." }
+        },
+        {
+          "moves": "b5 a4 c6 axb5 cxb5 Qf3",
+          "also": [],
+          "body": { "vi": "Hậu ra f3 tấn công xe a8 không ai giữ. Đen mất quân.", "en": "The queen on f3 hits the undefended rook on a8, and Black loses material." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. d4 d5 2. c4 e6 3. Nc3 c5, đây là khai cuộc nào?", "en": "After 1. d4 d5 2. c4 e6 3. Nc3 c5, which opening is this?" },
+      "fen": "rnbqkbnr/pp3ppp/4p3/2pp4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Slav Defense", "en": "Slav Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Tarrasch Defense", "en": "Tarrasch Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Benoni Defense", "en": "Benoni Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Semi-Slav Defense", "en": "Semi-Slav Defense" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "d4 d5 c4 e6 Nc3 c5",
+        "name": "Tarrasch Defense"
+      },
+      "explanation": { "vi": "3...c5 là Tarrasch Defense: Đen chấp nhận tốt d5 cô lập để quân hoạt động thoải mái.", "en": "3...c5 is the Tarrasch Defense: Black accepts an isolated d-pawn for active pieces." }
+    },
+    {
+      "id": "tartakower",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi biến chính với h6 và b6.", "en": "You play Black. Play the main line with ...h6 and ...b6." },
+      "color": "black",
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5",
+      "name": "Queen's Gambit Declined: Tartakower Defense, Makogonov Exchange Variation",
+      "explanation": { "vi": "Hết chật, tượng c8 sắp ra.", "en": "No more cramp, and the c8-bishop is about to come out." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đổi ở d5.", "en": "You play Black. White trades on d5." },
+      "color": "black",
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 c6 e3 Be7 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8",
+      "name": "Queen's Gambit Declined: Exchange Variation, Reshevsky Variation",
+      "explanation": { "vi": "Bố trí chuẩn của Đen trong Exchange.", "en": "Black's standard setup in the Exchange." }
+    },
+    {
+      "id": "elephant",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa ăn 6.Nxd5. Nước nào thắng quân?", "en": "White has just played 6.Nxd5. Which move wins material?" },
+      "hint": { "vi": "Mã bị ghim vào hậu, nhưng có nước chiếu nào sau đó không?", "en": "The knight is pinned to the queen, but is there a check afterwards?" },
+      "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+      "accept": [
+        "Nxd5"
+      ],
+      "explanation": { "vi": "7.Bxd8 Bb4+ và Trắng phải trả lại hậu.", "en": "7.Bxd8 Bb4+ and White must give the queen back." }
+    },
+    {
+      "id": "knight-kicked",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi 4.e4 đuổi mã. Đen đi nước nào ít thiệt nhất?", "en": "White has just kicked the knight with 4.e4. What is Black's best reply?" },
+      "fen": "rnbqkb1r/ppp1pppp/8/3n4/3PP3/8/PP3PPP/RNBQKBNR b KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "e5",
+          "text": { "vi": "e5", "en": "e5" }
+        },
+        {
+          "id": "b",
+          "move": "Nb4",
+          "text": { "vi": "Nb4", "en": "Nb4" }
+        },
+        {
+          "id": "c",
+          "move": "Nf6",
+          "text": { "vi": "Nf6", "en": "Nf6" }
+        },
+        {
+          "id": "d",
+          "move": "Nc6",
+          "text": { "vi": "Nc6", "en": "Nc6" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Mã phải lùi, Trắng hơn một chút. Lần sau hãy giữ d5 bằng e6 hoặc c6.", "en": "The knight has to retreat and White is slightly better. Next time support d5 with ...e6 or ...c6." }
+    },
+    {
+      "id": "qga",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Đen đã ăn c4, Trắng vừa đi 3.e3. Nước nào đúng?", "en": "Black has taken on c4 and White has just played 3.e3. Which move is right?" },
+      "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "move": "b5",
+          "text": { "vi": "b5", "en": "b5" }
+        },
+        {
+          "id": "b",
+          "move": "Nf6",
+          "text": { "vi": "Nf6", "en": "Nf6" }
+        },
+        {
+          "id": "c",
+          "move": "f5",
+          "text": { "vi": "f5", "en": "f5" }
+        },
+        {
+          "id": "d",
+          "move": "Qd5",
+          "text": { "vi": "Qd5", "en": "Qd5" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Trả lại tốt và phát triển. Giữ bằng b5 thì bị a4 rồi Qf3.", "en": "Return the pawn and develop. Holding it with ...b5 runs into a4 and Qf3." }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "id": "opening-french-white",
+  "topic": "openings",
+  "order": 72,
+  "level": 1,
+  "title": { "vi": "Chống French Defense (cầm Trắng)", "en": "Meeting the French Defense (as White)" },
+  "intro": { "vi": "1.e4 e6 2.d4 d5. Trắng đẩy 3.e5 để giành đất và nhốt tượng c8 của Đen.", "en": "1.e4 e6 2.d4 d5. White pushes 3.e5 to gain space and shut in Black's c8-bishop." },
+  "overview": {
+    "about": { "vi": "Advance Variation là cách chống French dễ hiểu nhất: đẩy e5, giữ chuỗi tốt d4–e5, rồi chơi ở cánh vua. Đen sẽ đánh liên tục vào d4. Giữ được d4 là Trắng có thế cờ đẹp.", "en": "The Advance is the easiest anti-French system to understand: push e5, hold the d4–e5 chain and play on the kingside. Black will keep hitting d4. If White holds it, the position is a pleasure." },
+    "white": { "vi": "Giữ d4 bằng c3 và Nf3, tận dụng đất ở cánh vua.", "en": "Hold d4 with c3 and Nf3 and use the kingside space." },
+    "black": { "vi": "Tấn công d4 bằng c5, Nc6, Qb6 và Nh6–f5.", "en": "Attack d4 with ...c5, ...Nc6, ...Qb6 and ...Nh6–f5." },
+    "strengths": [
+      { "vi": "Nhiều đất ở cánh vua.", "en": "More space on the kingside." },
+      { "vi": "Tượng c8 của Đen bị nhốt.", "en": "Black's c8-bishop is locked in." },
+      { "vi": "Kế hoạch dễ nhớ.", "en": "An easy plan to remember." }
+    ],
+    "weaknesses": [
+      { "vi": "d4 luôn bị ép.", "en": "d4 is under constant pressure." },
+      { "vi": "Trắng chưa phát triển đã phải lo giữ tốt.", "en": "White must defend a pawn before finishing development." }
+    ],
+    "principles": [
+      { "vi": "Mỗi nước đầu ván đều hỏi: d4 còn đủ người giữ không?", "en": "On every early move ask: is d4 still protected?" },
+      { "vi": "Đi c3 ngay khi Đen đẩy c5.", "en": "Play c3 as soon as Black plays ...c5." },
+      { "vi": "Giữ xong trung tâm mới tấn công vua.", "en": "Secure the centre before attacking the king." }
+    ],
+    "moves": "e4 e6 d4 d5 e5 c5 c3"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "French Defense"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Advance: giữ chuỗi tốt", "en": "The Advance: holding the chain" },
+      "body": { "vi": "Trắng đi a3 để chuẩn bị b4 giành đất và đuổi quân Đen. Nếu Đen đẩy c4 ngăn lại thì áp lực lên d4 cũng mất.", "en": "White plays a3 to prepare b4, gaining space and chasing pieces. If Black stops it with ...c4, the pressure on d4 is gone too." },
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Nbd2 Na5",
+      "notes": {
+        "5": { "vi": "Giành đất, nhốt tượng c8.", "en": "Gains space and locks in the c8-bishop." },
+        "7": { "vi": "Giữ d4 bằng tốt.", "en": "Supports d4 with a pawn." },
+        "11": { "vi": "Chuẩn bị b4. Đây cũng là nước chờ rất có ích.", "en": "Prepares b4, and is a very useful waiting move." },
+        "13": { "vi": "Khi Đen đã đẩy c4, trung tâm khóa lại và Trắng rảnh tay ở cánh vua.", "en": "After ...c4 the centre is closed and White is free to play on the kingside." }
+      }
+    },
+    {
+      "title": { "vi": "Đen đánh vào d4 và b2: chọn nước nào?", "en": "Black hits d4 and b2: which move?" },
+      "body": { "vi": "Hậu b6 nhìn cả hai tốt. Trắng có ba nước tốt, nhưng mỗi nước một ý khác nhau.", "en": "The queen on b6 eyes both pawns. White has three good moves with different ideas." },
+      "fen": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6",
+      "branches": [
+        {
+          "moves": "a3 Nh6 b4",
+          "also": [],
+          "body": { "vi": "Giành đất ở cánh hậu. Dễ chơi nhất.", "en": "Gains queenside space. The easiest to play." }
+        },
+        {
+          "moves": "Be2 cxd4 cxd4 Nh6 Nc3 Nf5 Na4",
+          "also": [],
+          "body": { "vi": "Phát triển và nhập thành. Mã a4 đuổi hậu.", "en": "Develops and castles. The knight on a4 chases the queen." }
+        },
+        {
+          "moves": "Bd3 cxd4 cxd4 Bd7",
+          "also": [],
+          "body": { "vi": "Đẹp nhất cho tượng, nhưng từ giờ phải trông chừng d4. Xem phần sau.", "en": "The best square for the bishop, but d4 now needs watching. See the next section." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Bẫy ở d4", "en": "The trap on d4" },
+      "body": { "vi": "Trắng đi Bd3 và Đen tham ăn d4 hai lần. Hậu Đen đang đứng một mình ở d4.", "en": "White played Bd3 and Black greedily took on d4 twice. The black queen stands alone on d4." },
+      "fen": "r1b1kbnr/pp3ppp/4p3/3pP3/3q4/3B4/PP3PPP/RNBQK2R w KQkq - 0 9",
+      "branches": [
+        {
+          "moves": "Bb5+ Bd7 Bxd7+ Kxd7 Qxd4",
+          "also": [],
+          "body": { "vi": "Tượng rời d3 với nước chiếu, cột d mở ra và Trắng ăn hậu.", "en": "The bishop leaves d3 with check, the d-file opens and White wins the queen." }
+        },
+        {
+          "moves": "O-O",
+          "also": [],
+          "body": { "vi": "Bỏ lỡ cơ hội thắng hậu.", "en": "Misses the chance to win the queen." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Vì sao Đen phải đi Bd7 trước", "en": "Why Black must play ...Bd7 first" },
+          "body": { "vi": "Khi tượng Đen đã ở d7 thì Bb5 không còn là chiếu, và d4 bị dọa thật. Lúc đó hãy giữ d4 bằng Be2, Bc2 hoặc nhập thành.", "en": "Once Black's bishop is on d7, Bb5 is no longer check and d4 really hangs. Then respond with Be2, Bc2 or castling." },
+          "sources": [
+            {
+              "title": "Lichess Analysis (Stockfish)",
+              "url": "https://lichess.org/analysis/standard/r3kbnr/pp1b1ppp/1qn1p3/3pP3/3P4/3B1N2/PP3PPP/RNBQK2R_w_KQkq_-_1_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đen chơi chậm: 5...Bd7", "en": "The slower 5...Bd7" },
+      "body": { "vi": "Trắng cứ ra quân và nhập thành. Đất ở cánh vua vẫn còn đó.", "en": "White simply develops and castles. The kingside space is not going anywhere." },
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7 Be2 Nge7 O-O",
+      "notes": {
+        "11": { "vi": "Ra quân, chuẩn bị nhập thành.", "en": "Develops and prepares to castle." }
+      }
+    },
+    {
+      "title": { "vi": "Muốn chơi đơn giản: Exchange", "en": "Keeping it simple: the Exchange" },
+      "body": { "vi": "Đổi ở d5 cho thế đối xứng. Trắng đi trước nên quân ra nhanh hơn một nhịp, nhưng tượng c8 của Đen cũng được thả tự do.", "en": "Trading on d5 gives a symmetrical position. White is a tempo ahead, but Black's c8-bishop is freed as well." },
+      "moves": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O Bg5",
+      "notes": {
+        "5": { "vi": "Giải tỏa trung tâm.", "en": "Releases the centre." },
+        "13": { "vi": "Ghim mã trước khi Đen kịp làm điều tương tự.", "en": "Pins the knight before Black does the same." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vì sao ít người đỉnh cao dùng Exchange?", "en": "Why few top players use the Exchange" },
+          "body": { "vi": "Howard Staunton từng khuyên dùng biến này ở thế kỷ 19, nhưng từ đó nó ít được ưa chuộng dần. Đầu thập niên 1990 Kasparov thử một thời gian rồi quay lại 3.Nc3.", "en": "Howard Staunton recommended it in the 19th century, but it has declined since. Kasparov tried it briefly in the early 1990s before going back to 3.Nc3." },
+          "sources": [
+            {
+              "title": "Wikipedia, “French Defence”",
+              "url": "https://en.wikipedia.org/wiki/French_Defence",
+              "quote": "The Exchange Variation was recommended by Howard Staunton in the 19th century, but has been in decline ever since."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e6 2. d4 d5 3. e5, đây là biến nào?", "en": "After 1. e4 e6 2. d4 d5 3. e5, which variation is this?" },
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Winawer Variation", "en": "Winawer Variation" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Advance Variation", "en": "Advance Variation" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Tarrasch Variation", "en": "Tarrasch Variation" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Exchange Variation", "en": "Exchange Variation" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e6 d4 d5 e5",
+        "name": "French Defense: Advance Variation"
+      },
+      "explanation": { "vi": "Đẩy tốt lên e5 là Advance Variation.", "en": "Pushing the pawn to e5 is the Advance Variation." }
+    },
+    {
+      "id": "advance",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi Advance với a3.", "en": "You play White. Play the Advance with a3." },
+      "color": "white",
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 a3 c4 Nbd2 Na5",
+      "name": "French Defense: Advance Variation, Main Line",
+      "explanation": { "vi": "Trung tâm khóa, Trắng rảnh tay ở cánh vua.", "en": "The centre is closed and White is free on the kingside." }
+    },
+    {
+      "id": "bb5",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen vừa ăn d4 lần thứ hai bằng hậu. Trắng đi nước nào?", "en": "Black has just taken on d4 a second time, with the queen. What does White play?" },
+      "hint": { "vi": "Tượng d3 đang chắn giữa hai hậu.", "en": "The d3-bishop stands between the two queens." },
+      "fen": "r1b1kbnr/pp3ppp/4p3/3pP3/3q4/3B4/PP3PPP/RNBQK2R w KQkq - 0 9",
+      "accept": [
+        "Bb5+"
+      ],
+      "explanation": { "vi": "Chiếu mở cột d, sau đó Qxd4.", "en": "The check opens the d-file, then Qxd4." }
+    },
+    {
+      "id": "c3",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa đánh vào d4 bằng 3...c5. Trắng đi nước nào?", "en": "Black has just hit d4 with 3...c5. What does White play?" },
+      "fen": "rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "c4",
+          "text": { "vi": "c4", "en": "c4" }
+        },
+        {
+          "id": "b",
+          "move": "c3",
+          "text": { "vi": "c3", "en": "c3" }
+        },
+        {
+          "id": "c",
+          "move": "Qg4",
+          "text": { "vi": "Qg4", "en": "Qg4" }
+        },
+        {
+          "id": "d",
+          "move": "b3",
+          "text": { "vi": "b3", "en": "b3" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Giữ d4 bằng tốt, chuỗi tốt đứng vững.", "en": "Support d4 with a pawn and the chain stands." }
+    },
+    {
+      "id": "euwe",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đi 5...Bd7.", "en": "You play White. Black plays 5...Bd7." },
+      "color": "white",
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Bd7 Be2 Nge7 O-O",
+      "name": "French Defense: Advance Variation, Euwe Variation",
+      "explanation": { "vi": "Ra quân, nhập thành, giữ đất.", "en": "Develop, castle, keep the space." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Chơi Exchange.", "en": "You play White. Play the Exchange." },
+      "color": "white",
+      "moves": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O Bg5",
+      "name": "French Defense: Exchange Variation",
+      "explanation": { "vi": "Thế đối xứng, Trắng đi trước một nhịp.", "en": "Symmetrical, with White a tempo ahead." }
+    }
+  ]
+}

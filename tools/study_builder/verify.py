@@ -37,7 +37,7 @@ from backend.study.models import (
 from tools.study_builder.syzygy import LocalTablebase
 
 BROAD_ANSWER = 0.5  # cảnh báo khi hơn nửa số nước hợp lệ đều đúng: bài không kiểm tra được gì
-VERIFY_TIME_S = 2.5
+VERIFY_TIME_S = 10.0  # trần cho mỗi thế cờ; để rộng vì máy bận mà cắt sớm thì đánh giá nông và sai
 FLIP: dict[Result, Result] = {"win": "loss", "draw": "draw", "loss": "win"}
 CACHE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS tablebase_cache (
@@ -57,7 +57,7 @@ class Report:
 
 def open_cache(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, isolation_level=None)
+    conn = sqlite3.connect(path, isolation_level=None, timeout=60)  # vài tiến trình verify dùng chung cache
     conn.row_factory = sqlite3.Row
     conn.executescript(CACHE_SCHEMA)
     return conn
@@ -92,6 +92,8 @@ class Verifier:
         if row is None:
             lines = await self.engine.analyse(board, depth=depth, multipv=multipv, time_limit=VERIFY_TIME_S)
             body = [(x.pv[0].uci(), win_probability(x.score, self.cfg.winprob)) for x in lines]
+            if not body:  # engine vừa khởi động lại: đừng lưu kết quả rỗng vào cache
+                raise ValueError(f"Stockfish không trả kết quả cho {board.epd()}, chạy lại verify")
             self.cache.execute("INSERT OR REPLACE INTO engine_cache VALUES (?, ?)", (key, json.dumps(body)))
             return body
         return [(str(u), float(w)) for u, w in json.loads(row["body"])]

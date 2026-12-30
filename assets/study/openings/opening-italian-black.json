@@ -1,0 +1,284 @@
+{
+  "id": "opening-italian-black",
+  "topic": "openings",
+  "order": 15,
+  "level": 1,
+  "title": { "vi": "Italian Game (cầm Đen)", "en": "Italian Game (as Black)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.Bc4. Trắng nhắm vào f7. Đen có hai cách đáp tốt: 3...Bc5 và 3...Nf6.", "en": "1.e4 e5 2.Nf3 Nc6 3.Bc4. White eyes f7. Black has two good replies: 3...Bc5 and 3...Nf6." },
+  "overview": {
+    "about": { "vi": "Đây là khai cuộc bạn sẽ gặp thường xuyên nếu đáp 1.e4 bằng 1...e5. Tượng c4 nhìn thẳng vào f7, ô chỉ có vua giữ. Đen không cần sợ: phát triển nhanh và giành lại trung tâm bằng d5 là đủ cân bằng.", "en": "You will meet this all the time if you answer 1.e4 with 1...e5. The c4-bishop looks at f7, a square only the king protects. There is nothing to fear: quick development and a timely ...d5 give Black an equal game." },
+    "white": { "vi": "Ép vào f7, nhập thành sớm, chuẩn bị d4 bằng c3.", "en": "Press on f7, castle early and prepare d4 with c3." },
+    "black": { "vi": "Ra quân không chậm nhịp, nhập thành, rồi tìm lúc đẩy d5.", "en": "Develop without losing time, castle, then look for ...d5." },
+    "strengths": [
+      { "vi": "Quân ra tự nhiên, dễ nhớ.", "en": "Natural, easy-to-remember development." },
+      { "vi": "Có nước đẩy d5 để giải phóng thế cờ.", "en": "The ...d5 break frees the position." },
+      { "vi": "Hai lựa chọn: Bc5 chơi chậm, Nf6 chơi sắc.", "en": "Two choices: ...Bc5 for quiet play, ...Nf6 for sharper play." }
+    ],
+    "weaknesses": [
+      { "vi": "Ô f7 dễ bị tấn công khi vua chưa nhập thành.", "en": "f7 is a target until the king castles." },
+      { "vi": "Sau 3...Nf6 phải thuộc cách đáp 4.Ng5.", "en": "After 3...Nf6 you must know how to meet 4.Ng5." }
+    ],
+    "principles": [
+      { "vi": "Mỗi nước đầu ván nên đưa thêm một quân ra.", "en": "Every early move should bring out a piece." },
+      { "vi": "Trắng đánh vào f7 thì đáp bằng d5.", "en": "When White goes for f7, answer with ...d5." },
+      { "vi": "Trắng lập tốt d4–e4 thì đánh vào ngay, đừng để yên.", "en": "If White gets pawns on d4 and e4, hit them at once." }
+    ],
+    "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Italian Game"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "3...Bc5: chơi chậm mà chắc", "en": "3...Bc5: slow and sound" },
+      "body": { "vi": "Hai bên phát triển gần như đối xứng. Tượng Đen lui về a7 để tránh bị tốt đuổi mà vẫn giữ đường chéo a7–g1. Kế hoạch tiếp theo là h6, Re8, Be6 và khi đủ quân thì d5.", "en": "Both sides develop almost symmetrically. Black's bishop drops to a7, out of reach of the pawns but still on the a7–g1 diagonal. Next come ...h6, ...Re8, ...Be6 and, when ready, ...d5." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7",
+      "notes": {
+        "6": { "vi": "Chiếm đường chéo a7–g1, ngăn d4.", "en": "Takes the a7–g1 diagonal and restrains d4." },
+        "8": { "vi": "Tấn công e4, buộc Trắng phải lo cho tốt này.", "en": "Hits e4, so White has to look after it." },
+        "14": { "vi": "Chừa a7 cho tượng, phòng khi Trắng đẩy b4 hoặc d4.", "en": "Clears a7 for the bishop in case of b4 or d4." },
+        "16": { "vi": "Tượng an toàn mà vẫn nhìn xuống f2.", "en": "Safe, and still looking at f2." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Nước 3...h6 có gì chưa ổn?", "en": "What is wrong with 3...h6?" },
+      "body": { "vi": "Nhiều người đi h6 vì sợ Ng5. Nước này không thua, nhưng tặng Trắng một nhịp. So thử các lựa chọn.", "en": "Many players choose ...h6 out of fear of Ng5. It does not lose, but it hands White a free move. Compare the options." },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Bc5",
+          "also": [],
+          "body": { "vi": "Ra quân, giữ d4. Trắng đi Ng5 lúc này không được gì vì hậu d8 giữ g5.", "en": "Develops and covers d4. Ng5 does nothing here because the queen on d8 covers g5." }
+        },
+        {
+          "moves": "Nf6",
+          "also": [],
+          "body": { "vi": "Ra quân và tấn công e4. Đổi lại phải biết cách đáp 4.Ng5 ở phần sau.", "en": "Develops and hits e4. In return you need to know how to meet 4.Ng5, covered below." }
+        },
+        {
+          "moves": "h6 d4 exd4 Nxd4 Nf6 Nc3",
+          "also": [],
+          "body": { "vi": "Trắng mở trung tâm ngay khi Đen chưa ra quân nào ở cánh vua. Đen vẫn chơi được nhưng Trắng thoải mái hơn.", "en": "White opens the centre before Black has a single kingside piece out. Playable, but White is the more comfortable side." }
+        },
+        {
+          "moves": "d6 O-O Nf6",
+          "also": [],
+          "body": { "vi": "Chắc nhưng thụ động: tượng f8 bị tốt d6 chặn đường.", "en": "Solid but passive: the d6-pawn blocks the f8-bishop." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Hỏi trước khi đi h6", "en": "Ask before playing ...h6" },
+          "body": { "vi": "Hãy tự hỏi: Ng5 có thật sự dọa gì không? Nếu tượng đã ở c5 và hậu còn giữ g5 thì chưa cần h6.", "en": "Ask yourself whether Ng5 is a real threat. With the bishop on c5 and the queen still covering g5, ...h6 can wait." },
+          "sources": [
+            {
+              "title": "Lichess Analysis (Stockfish)",
+              "url": "https://lichess.org/analysis/standard/r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R_w_KQkq_-_4_4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "3...Nf6 4.Ng5: chỉ có một câu trả lời hay", "en": "3...Nf6 4.Ng5: one good answer" },
+      "body": { "vi": "Trắng tấn công f7 hai lần. Đen đáp bằng 4...d5, rồi 5...Na5 đuổi tượng. Đen thí một tốt nhưng ra quân nhanh hơn, còn quân Trắng phải lùi liên tục.", "en": "White hits f7 twice. Black replies 4...d5 and then 5...Na5, chasing the bishop. Black gives up a pawn but develops faster while White's pieces keep retreating." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6 Nf3 e4 Ne5 Bd6",
+      "notes": {
+        "8": { "vi": "Chặn đường của tượng c4.", "en": "Blocks the c4-bishop." },
+        "10": { "vi": "Đuổi tượng thay vì ăn lại d5.", "en": "Chases the bishop instead of retaking on d5." },
+        "16": { "vi": "Đuổi tiếp con mã.", "en": "Now the knight has to move." },
+        "18": { "vi": "Mã lại phải đi. Mỗi nước đuổi là một nhịp cho Đen.", "en": "The knight moves again. Every kick is a tempo for Black." },
+        "20": { "vi": "Ra quân, tấn công luôn mã e5.", "en": "Develops and hits the knight on e5." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Vì sao không ăn 5...Nxd5?", "en": "Why not 5...Nxd5?" },
+      "body": { "vi": "Đây là chỗ nhiều người cầm Đen thua nhanh nhất. Nhìn thì tự nhiên, nhưng ăn lại tốt là mắc đúng ý Trắng.", "en": "This is where many Black players lose quickly. Taking back looks natural, and it is exactly what White wants." },
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Na5 Bb5+ c6 dxc6 bxc6",
+          "also": [],
+          "body": { "vi": "Nước chính. Đen mất một tốt nhưng được phát triển và chủ động.", "en": "The main move. A pawn down, but with development and the initiative." }
+        },
+        {
+          "moves": "Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+          "also": [],
+          "body": { "vi": "Fried Liver Attack. Vua Đen phải ra e6 để giữ mã d5 và đứng giữa bàn cờ rất lâu.", "en": "The Fried Liver Attack. The king must step to e6 to hold d5 and stays in the middle for a long time." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Fried Liver là món ăn thật", "en": "Fried Liver is a real dish" },
+          "body": { "vi": "Tên khác của đòn này là Fegatello, theo một món ăn Ý. Ván sớm nhất được biết là của Giulio Cesare Polerio, trước năm 1606.", "en": "It is also called the Fegatello Attack, after an Italian dish. The earliest known example was played by Giulio Cesare Polerio before 1606." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Fried Liver Attack”",
+              "url": "https://en.wikipedia.org/wiki/Fried_Liver_Attack",
+              "quote": "the earliest known example being a game played by Giulio Cesare Polerio before 1606"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Khi Trắng đẩy d4 ngay", "en": "When White plays d4 at once" },
+      "body": { "vi": "Trắng có hai tốt đẹp ở d4 và e4. Đen phải đánh vào ngay: chiếu ở b4, đổi tượng rồi đẩy d5. Trắng còn lại tốt d4 cô lập.", "en": "White gets a proud pair on d4 and e4. Black must strike at once: check on b4, trade bishops, then ...d5. White is left with an isolated d-pawn." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5",
+      "notes": {
+        "12": { "vi": "Lui tượng thì Trắng tràn lên. Phải chiếu.", "en": "Retreating lets White roll forward. Check instead." },
+        "16": { "vi": "Phá trung tâm đúng lúc. Đây là ý chính của cả biến.", "en": "Breaks the centre in time. This is the whole point." },
+        "18": { "vi": "Mã đứng vững trên d5, ngay trước tốt cô lập.", "en": "The knight sits firmly on d5, right in front of the isolated pawn." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6, which opening is this?" },
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Two Knights Defense", "en": "Two Knights Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Giuoco Piano", "en": "Giuoco Piano" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Petrov's Defense", "en": "Petrov's Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Ruy Lopez", "en": "Ruy Lopez" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+        "name": "Italian Game: Two Knights Defense"
+      },
+      "explanation": { "vi": "Hai mã Đen cùng ra c6 và f6 nên gọi là Two Knights Defense.", "en": "Both black knights are out on c6 and f6, hence the Two Knights Defense." }
+    },
+    {
+      "id": "giuoco",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi biến chậm với 3...Bc5.", "en": "You play Black. Play the quiet line with 3...Bc5." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7",
+      "name": "Italian Game: Classical Variation, Giuoco Pianissimo",
+      "explanation": { "vi": "Quân ra hết, tượng an toàn ở a7.", "en": "Everything is out and the bishop is safe on a7." }
+    },
+    {
+      "id": "ng5",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa đi 4.Ng5, dọa f7. Đen đi nước nào?", "en": "White has just played 4.Ng5, hitting f7. What does Black play?" },
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "d5",
+          "text": { "vi": "d5", "en": "d5" }
+        },
+        {
+          "id": "b",
+          "move": "Qe7",
+          "text": { "vi": "Qe7", "en": "Qe7" }
+        },
+        {
+          "id": "c",
+          "move": "Nxe4",
+          "text": { "vi": "Nxe4", "en": "Nxe4" }
+        },
+        {
+          "id": "d",
+          "move": "h6",
+          "text": { "vi": "h6", "en": "h6" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Chỉ 4...d5 chặn được tượng c4. Các nước khác đều để mất f7 trong thế xấu.", "en": "Only 4...d5 blocks the c4-bishop. The others lose f7 under bad circumstances." }
+    },
+    {
+      "id": "na5",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa ăn 5.exd5. Đen đi nước nào?", "en": "White has just taken with 5.exd5. What does Black play?" },
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nxd5",
+          "text": { "vi": "Nxd5", "en": "Nxd5" }
+        },
+        {
+          "id": "b",
+          "move": "Ne7",
+          "text": { "vi": "Ne7", "en": "Ne7" }
+        },
+        {
+          "id": "c",
+          "move": "Na5",
+          "text": { "vi": "Na5", "en": "Na5" }
+        },
+        {
+          "id": "d",
+          "move": "Nb8",
+          "text": { "vi": "Nb8", "en": "Nb8" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "5...Na5 đuổi tượng. 5...Nxd5 cho Trắng thí mã ở f7 và tấn công mạnh.", "en": "5...Na5 chases the bishop. 5...Nxd5 allows the knight sacrifice on f7 with a strong attack." }
+    },
+    {
+      "id": "two-knights",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đi đúng biến chính trước 4.Ng5.", "en": "You play Black. Play the main line against 4.Ng5." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2 h6 Nf3 e4 Ne5 Bd6",
+      "name": "Italian Game: Two Knights Defense, Polerio Defense, Suhle Defense",
+      "explanation": { "vi": "Kém một tốt nhưng quân Đen năng động hơn hẳn.", "en": "A pawn down, but Black's pieces are far more active." }
+    },
+    {
+      "id": "bb4",
+      "type": "move",
+      "prompt": { "vi": "Trắng vừa lập được hai tốt d4 và e4. Tìm nước đúng cho Đen.", "en": "White has just set up pawns on d4 and e4. Find Black's move." },
+      "hint": { "vi": "Tượng đang bị tấn công. Lui nó mà không mất nhịp.", "en": "The bishop is attacked. Move it without losing time." },
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BPP3/5N2/PP3PPP/RNBQK2R b KQkq - 0 6",
+      "accept": [
+        "Bb4+"
+      ],
+      "explanation": { "vi": "Chiếu để không mất nhịp, sau đó đẩy d5 phá trung tâm.", "en": "The check gains time; then ...d5 breaks the centre." }
+    }
+  ]
+}

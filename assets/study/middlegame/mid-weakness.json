@@ -1,0 +1,195 @@
+{
+  "id": "mid-weakness",
+  "topic": "middlegame",
+  "order": 40,
+  "level": 2,
+  "title": { "vi": "Tìm điểm yếu rồi mới tấn công", "en": "Find the weakness, then attack" },
+  "intro": { "vi": "Tấn công vào chỗ chắc thì vô ích. Trước tiên hãy tìm, hoặc tạo ra, một ô hay một tốt yếu.", "en": "Attacking a strong point is pointless. First find, or create, a weak square or pawn." },
+  "overview": {
+    "about": { "vi": "Điểm yếu là ô hoặc tốt mà tốt khác không giữ được. Kế hoạch gồm ba bước: xác định điểm yếu, loại bỏ quân đang giữ nó, rồi đưa quân mình tới. Đảo thứ tự là hỏng.", "en": "A weakness is a square or pawn that no pawn can protect. The plan has three steps: identify it, remove the defenders, then occupy it. Get the order wrong and it fails." },
+    "white": { "vi": "Trong ví dụ chính: chiếm ô d5 bằng mã.", "en": "In the main example: plant a knight on d5." },
+    "black": { "vi": "Tránh để lại ô yếu, và giữ lại quân canh giữ nó.", "en": "Avoid leaving holes, and keep the pieces that guard them." },
+    "principles": [
+      { "vi": "Tìm ô mà tốt đối phương không kiểm soát được nữa.", "en": "Look for squares enemy pawns can no longer control." },
+      { "vi": "Đổi quân đang giữ ô đó trước.", "en": "Trade off its defenders first." },
+      { "vi": "Ăn lại ở ô yếu bằng quân, tránh lấp nó bằng tốt.", "en": "Recapture on the weak square with a piece, not a pawn." }
+    ]
+  },
+  "sources": [
+    "Stockfish"
+  ],
+  "sections": [
+    {
+      "title": { "vi": "Ô yếu d5: chiếm ngay hay chờ?", "en": "The weak d5-square: now or later?" },
+      "body": { "vi": "Tốt c và e của Đen không còn giữ được d5. Nhưng mã f6 vẫn giữ. So các cách làm.", "en": "Black's c- and e-pawns can no longer guard d5, but the f6-knight still does. Compare the options." },
+      "fen": "2r2rk1/1p1qbppp/p2p1n2/4p3/4P3/2N1BP2/PPPQ2PP/2KR3R w - - 0 1",
+      "branches": [
+        {
+          "moves": "Bg5 Rc6 Bxf6 Bxf6 Nd5",
+          "also": [],
+          "body": { "vi": "Đổi tượng lấy mã f6, quân duy nhất tranh chấp d5. Sau đó mã Trắng đứng ở d5 mãi.", "en": "Trades the bishop for the f6-knight, the only piece fighting for d5. Then White's knight stays there for good." }
+        },
+        {
+          "moves": "Nd5 Nxd5 exd5",
+          "also": [],
+          "body": { "vi": "Chiếm quá sớm. Sau khi đổi, tốt Trắng lấp mất ô d5 và điểm yếu biến mất.", "en": "Too early. After the trade a white pawn fills d5 and the weakness is gone." }
+        },
+        {
+          "moves": "h4",
+          "also": [],
+          "body": { "vi": "Tấn công vua mà bỏ qua mục tiêu rõ nhất trên bàn.", "en": "Attacks the king and ignores the clearest target on the board." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Khi mã đã tới d5", "en": "Once the knight lands" },
+      "body": { "vi": "Không quân nhẹ nào của Đen đuổi được mã: tượng f6 đi ô đen, d5 là ô trắng. Từ đây Trắng tấn công ở cánh nào cũng được.", "en": "No black minor piece can challenge the knight: the f6-bishop runs on dark squares and d5 is light. White can now play on either wing." },
+      "fen": "5rk1/1p1q1ppp/p1rp1b2/4p3/4P3/2N2P2/PPPQ2PP/2KR3R w - - 0 1",
+      "moves": "Nd5 Rfc8 c3",
+      "notes": {
+        "1": { "vi": "Điểm đứng vĩnh viễn.", "en": "A permanent outpost." },
+        "3": { "vi": "Có ưu thế lâu dài thì không cần vội.", "en": "With a lasting edge there is no hurry." }
+      },
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Thế nào là outpost?", "en": "What is an outpost?" },
+          "body": { "vi": "Outpost là ô ở phần sân đối phương hoặc giữa bàn, được tốt mình giữ và tốt đối phương không đuổi được.", "en": "An outpost is an advanced square protected by your pawn that no enemy pawn can attack." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Outpost (chess)”",
+              "url": "https://en.wikipedia.org/wiki/Outpost_%28chess%29",
+              "quote": "a square protected by a pawn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Không có điểm yếu thì tạo ra", "en": "No weakness? Create one" },
+      "body": { "vi": "Cấu trúc Đen đang chắc. Trắng dùng tốt b để buộc nó phải thay đổi.", "en": "Black's structure is sound. White uses the b-pawn to force a change." },
+      "fen": "r1bqrnk1/1p2bp1p/2p2np1/p2p2B1/3P4/P1NBPN2/1PQ2PPP/1R3RK1 w - - 0 13",
+      "moves": "b4 axb4 axb4 Ne6 Bh4 Ng7 b5 Bf5 bxc6 bxc6",
+      "notes": {
+        "7": { "vi": "Hỏi tốt c6.", "en": "Questions the c6-pawn." },
+        "10": { "vi": "Giờ c6 không còn tốt nào giữ. Trắng đã có mục tiêu.", "en": "Now no pawn protects c6. White has a target." }
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "spot",
+      "type": "choice",
+      "prompt": { "vi": "Ô nào là điểm yếu rõ nhất của Đen?", "en": "Which square is Black's clearest weakness?" },
+      "fen": "2r2rk1/1p1qbppp/p2p1n2/4p3/4P3/2N1BP2/PPPQ2PP/2KR3R w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "b6", "en": "b6" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "d5", "en": "d5" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "g5", "en": "g5" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "c4", "en": "c4" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Không tốt Đen nào còn kiểm soát được d5.", "en": "No black pawn can control d5 any more." }
+    },
+    {
+      "id": "plan",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Muốn chiếm d5 lâu dài, Trắng bắt đầu bằng nước nào?", "en": "To occupy d5 for good, how should White begin?" },
+      "fen": "2r2rk1/1p1qbppp/p2p1n2/4p3/4P3/2N1BP2/PPPQ2PP/2KR3R w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nd5",
+          "text": { "vi": "Nhảy mã vào d5 ngay", "en": "Jump in with Nd5 at once" }
+        },
+        {
+          "id": "b",
+          "move": "Bg5",
+          "text": { "vi": "Bg5, đổi mã f6 trước", "en": "Bg5, trading the f6-knight first" }
+        },
+        {
+          "id": "c",
+          "move": "g3",
+          "text": { "vi": "g3, chuẩn bị Bh3", "en": "g3, preparing Bh3" }
+        },
+        {
+          "id": "d",
+          "move": "h4",
+          "text": { "vi": "h4, tấn công vua", "en": "h4, going for the king" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Loại quân giữ trước, chiếm ô sau.", "en": "Remove the defender first, occupy second." }
+    },
+    {
+      "id": "land",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Quân giữ d5 đã bị đổi. Hoàn thành kế hoạch.", "en": "The defender of d5 is gone. Complete the plan." },
+      "fen": "5rk1/1p1q1ppp/p1rp1b2/4p3/4P3/2N2P2/PPPQ2PP/2KR3R w - - 0 1",
+      "accept": [
+        "Nd5"
+      ],
+      "explanation": { "vi": "Mã ở d5 không bao giờ bị đuổi, còn tượng Đen đi khác màu ô.", "en": "The knight on d5 can never be chased, and Black's bishop is on the other colour." }
+    },
+    {
+      "id": "why-b5",
+      "type": "choice",
+      "prompt": { "vi": "Trắng đẩy b4–b5 để làm gì?", "en": "Why does White push b4–b5?" },
+      "fen": "r1bqrnk1/1p2bp1p/2p2np1/p2p2B1/3P4/P1NBPN2/1PQ2PPP/1R3RK1 w - - 0 13",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Để lại cho Đen một tốt yếu ở c6", "en": "To leave Black with a weak pawn on c6" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Để phong cấp tốt b", "en": "To promote the b-pawn" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Để chiếu vua Đen", "en": "To check the black king" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Đổi tốt ở c6 xong, tốt c của Đen không còn tốt nào giữ.", "en": "After the trade on c6 no pawn protects Black's c-pawn." }
+    },
+    {
+      "id": "order",
+      "type": "choice",
+      "prompt": { "vi": "Thứ tự nào đúng khi tấn công một ô yếu?", "en": "What is the right order when attacking a weak square?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Chiếm ô, đổi quân giữ, tìm ô mới", "en": "Occupy, trade the defenders, find a new square" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Đẩy tốt vào ô đó trước", "en": "Push a pawn there first" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Xác định ô, đổi quân giữ, rồi chiếm", "en": "Identify it, trade the defenders, then occupy" }
+        }
+      ],
+      "answer": "c",
+      "explanation": { "vi": "Chiếm trước khi loại quân giữ thì dễ bị đổi mất và ô yếu bị lấp.", "en": "Occupy too soon and your piece gets traded and the hole is filled." }
+    }
+  ]
+}

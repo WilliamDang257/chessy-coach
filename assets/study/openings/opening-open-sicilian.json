@@ -1,0 +1,245 @@
+{
+  "id": "opening-open-sicilian",
+  "topic": "openings",
+  "order": 62,
+  "level": 2,
+  "title": { "vi": "Open Sicilian (cầm Trắng)", "en": "Open Sicilian (as White)" },
+  "intro": { "vi": "1.e4 c5 2.Nf3 rồi 3.d4. Trắng mở trung tâm, ra quân nhanh và tấn công trước.", "en": "1.e4 c5 2.Nf3 followed by 3.d4. White opens the centre, develops fast and attacks first." },
+  "overview": {
+    "about": { "vi": "Sicilian là câu trả lời bạn sẽ gặp rất nhiều khi đi 1.e4. Trắng đổi tốt d lấy tốt c để có quân hoạt động. Đen có nhiều hệ thống, nhưng Trắng chỉ cần nhớ vài bố trí quen thuộc.", "en": "You will face the Sicilian a lot after 1.e4. White trades the d-pawn for the c-pawn to get active pieces. Black has many systems, but White only needs a few familiar setups." },
+    "white": { "vi": "Phát triển nhanh, giữ d5, tấn công cánh vua.", "en": "Develop fast, control d5 and attack the kingside." },
+    "black": { "vi": "Dùng cột c và nhiều tốt trung tâm hơn để phản công.", "en": "Use the c-file and the extra central pawn to counterattack." },
+    "strengths": [
+      { "vi": "Trắng phát triển nhanh hơn.", "en": "White develops faster." },
+      { "vi": "Kế hoạch tấn công rõ ràng: Be3, f3, Qd2, O-O-O.", "en": "A clear attacking plan: Be3, f3, Qd2, O-O-O." },
+      { "vi": "Ô d5 thường là chỗ đứng đẹp cho mã.", "en": "d5 is often a great square for a knight." }
+    ],
+    "weaknesses": [
+      { "vi": "Phải biết đáp nhiều hệ thống của Đen.", "en": "You need an answer to several black systems." },
+      { "vi": "Nếu tấn công hết đà, tàn cuộc thường hợp với Đen.", "en": "If the attack runs out, endgames often suit Black." }
+    ],
+    "principles": [
+      { "vi": "Đen đi e5 đuổi mã sớm thì Nb5.", "en": "If Black kicks the knight with an early ...e5, play Nb5." },
+      { "vi": "Đen đi g6 không vội Nc3 thì nghĩ tới c4.", "en": "If Black plays ...g6 before Nc3, think of c4." },
+      { "vi": "Nhập thành khác cánh thì đẩy tốt trước, đừng chần chừ.", "en": "With opposite-side castling, push pawns without delay." }
+    ],
+    "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Sicilian Defense"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Vì sao đẩy d4?", "en": "Why push d4?" },
+      "body": { "vi": "Trắng đổi một tốt trung tâm nhưng được mã ở d4, hai đường chéo mở và ra quân trước. Đen có thêm tốt trung tâm và cột c. Cuộc chơi là tốc độ đấu với cấu trúc.", "en": "White gives up a centre pawn but gets a knight on d4, two open diagonals and a lead in development. Black gets an extra centre pawn and the c-file. It is speed against structure." },
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3",
+      "notes": {
+        "5": { "vi": "Mở trung tâm khi quân mình ra nhanh hơn.", "en": "Opens the centre while ahead in development." },
+        "7": { "vi": "Mã kiểm soát f5, b5 và e6.", "en": "The knight eyes f5, b5 and e6." },
+        "9": { "vi": "Giữ e4 và nhìn vào d5.", "en": "Protects e4 and looks at d5." }
+      }
+    },
+    {
+      "title": { "vi": "Gặp 2...Nc6 và 4...e5", "en": "Facing 2...Nc6 and 4...e5" },
+      "body": { "vi": "Đen đuổi mã nhưng để hở d6 và d5. Nb5 nhắm ngay vào d6. Nếu Đen giữ bằng d6, Trắng đi c4 khóa chặt d5.", "en": "Black kicks the knight but weakens d6 and d5. Nb5 heads straight for d6. If Black covers it with ...d6, White clamps d5 with c4." },
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5 Nb5 d6 c4 Be7 N1c3 a6 Na3",
+      "notes": {
+        "9": { "vi": "Nhắm ô d6 yếu.", "en": "Aims at the weak d6-square." },
+        "11": { "vi": "Khóa d5. Đen khó đẩy d5 được nữa.", "en": "Clamps d5, so ...d5 becomes very hard." },
+        "15": { "vi": "Mã sẽ đi c2 rồi e3 để vào d5.", "en": "The knight reroutes via c2 and e3 to d5." }
+      }
+    },
+    {
+      "title": { "vi": "Đen đuổi mã bằng 5...a6", "en": "Black kicks with 5...a6" },
+      "body": { "vi": "Mã b5 bị tấn công. Trắng đi nước nào?", "en": "The b5-knight is attacked. What should White do?" },
+      "fen": "r1bqkbnr/1p1p1ppp/p1n5/1N2p3/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 0 6",
+      "branches": [
+        {
+          "moves": "Nd6+ Bxd6 Qxd6 Qf6 Qd1",
+          "also": [],
+          "body": { "vi": "Đổi mã lấy tượng ô đen. Các ô đen của Đen yếu hẳn, Trắng có hai tượng.", "en": "Trades the knight for the dark-squared bishop. Black's dark squares are weak and White has the bishop pair." }
+        },
+        {
+          "moves": "N5a3",
+          "also": [],
+          "body": { "vi": "Mã ra rìa bàn cờ, Đen ra quân thoải mái.", "en": "The knight goes to the rim and Black develops freely." }
+        },
+        {
+          "moves": "N5c3",
+          "also": [],
+          "body": { "vi": "An toàn nhưng Đen thở được.", "en": "Safe, but Black can breathe." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Yugoslav Attack trước Dragon", "en": "The Yugoslav Attack against the Dragon" },
+      "body": { "vi": "Đen đặt tượng ở g7. Trắng đi Be3, f3, Qd2, rồi nhập thành cánh hậu và đẩy h4–h5. Ai tấn công trước người đó thắng.", "en": "Black puts a bishop on g7. White plays Be3, f3 and Qd2, castles queenside and pushes h4–h5. Whoever lands first wins." },
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O",
+      "notes": {
+        "13": { "vi": "Giữ e4 và ngăn Ng4.", "en": "Protects e4 and stops ...Ng4." },
+        "15": { "vi": "Chuẩn bị Bh6 đổi con tượng mạnh nhất của Đen.", "en": "Prepares Bh6 to trade Black's best bishop." },
+        "17": { "vi": "Nhìn vào f7 và ngăn d5.", "en": "Eyes f7 and stops ...d5." },
+        "19": { "vi": "Vua sang cánh hậu, tốt cánh vua được rảnh tay.", "en": "King to the queenside; the kingside pawns are free to run." }
+      }
+    },
+    {
+      "title": { "vi": "Maróczy Bind: khóa d5", "en": "The Maróczy Bind: clamping d5" },
+      "body": { "vi": "Đen đi g6 sớm trước khi Trắng ra mã c3. Vì tốt c chưa bị chặn, Trắng đi c4 ngay. Đen rất khó đẩy d5.", "en": "Black plays ...g6 before White has put a knight on c3. The c-pawn is still free, so White plays c4 at once. Black will struggle to get ...d5 in." },
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O",
+      "notes": {
+        "9": { "vi": "Đi trước khi ra mã c3, nếu không tốt sẽ bị chặn.", "en": "Before Nc3, otherwise the pawn is blocked." },
+        "11": { "vi": "Giữ d4 trước tượng g7.", "en": "Supports d4 against the g7-bishop." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Đặt theo tên người cầm Đen", "en": "Named after the man with Black" },
+          "body": { "vi": "Ván đầu tiên có cấu trúc này là Swiderski–Maróczy, Monte Carlo 1904, và Maróczy cầm Đen. Ông chưa từng chơi nó bằng quân Trắng.", "en": "The first known game with this structure was Swiderski–Maróczy, Monte Carlo 1904, with Maróczy as Black. He never played it as White." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Maróczy Bind”",
+              "url": "https://en.wikipedia.org/wiki/Mar%C3%B3czy_Bind",
+              "quote": "Oddly, Maróczy never played it as White."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Gặp 2...e6 và a6", "en": "Facing 2...e6 and ...a6" },
+      "body": { "vi": "Kan Variation khá linh hoạt. Bố trí đơn giản cho Trắng: Bd3, nhập thành, rồi c4 để giành đất.", "en": "The Kan is flexible. A simple setup for White: Bd3, castle, then c4 for space." },
+      "moves": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bd3 Nf6 O-O d6 c4",
+      "notes": {
+        "9": { "vi": "Giữ e4 mà chưa cần mã c3.", "en": "Protects e4 without needing Nc3." },
+        "13": { "vi": "Lại là ý khóa d5.", "en": "The d5 clamp again." }
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4, cấu trúc này tên là gì?", "en": "After 1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4, what is this structure called?" },
+      "fen": "r1bqkbnr/pp1ppp1p/2n3p1/8/2PNP3/8/PP3PPP/RNBQKB1R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Yugoslav Attack", "en": "Yugoslav Attack" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "English Attack", "en": "English Attack" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Maróczy Bind", "en": "Maróczy Bind" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Alapin Variation", "en": "Alapin Variation" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4",
+        "name": "Sicilian Defense: Accelerated Dragon, Maróczy Bind"
+      },
+      "explanation": { "vi": "Hai tốt c4 và e4 khóa ô d5: Maróczy Bind.", "en": "Pawns on c4 and e4 clamp d5: the Maróczy Bind." }
+    },
+    {
+      "id": "yugoslav",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Dragon.", "en": "You play White. Black plays the Dragon." },
+      "color": "white",
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O",
+      "name": "Sicilian Defense: Dragon Variation, Yugoslav Attack",
+      "explanation": { "vi": "Sẵn sàng đẩy h4–h5.", "en": "Ready for h4–h5." }
+    },
+    {
+      "id": "nd6",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Đen vừa đuổi mã bằng 5...a6. Trắng đi nước nào?", "en": "Black has just kicked the knight with 5...a6. What does White play?" },
+      "fen": "r1bqkbnr/1p1p1ppp/p1n5/1N2p3/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 0 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "N5a3",
+          "text": { "vi": "N5a3", "en": "N5a3" }
+        },
+        {
+          "id": "b",
+          "move": "Bg5",
+          "text": { "vi": "Bg5", "en": "Bg5" }
+        },
+        {
+          "id": "c",
+          "move": "Nd6+",
+          "text": { "vi": "Nd6+", "en": "Nd6+" }
+        },
+        {
+          "id": "d",
+          "move": "N1c3",
+          "text": { "vi": "N1c3", "en": "N1c3" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Đổi mã lấy tượng ô đen, để lại nhiều ô yếu cho Đen.", "en": "Trades the knight for the dark-squared bishop and leaves Black full of holes." }
+    },
+    {
+      "id": "bb5",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Dragon, Đen vừa đi 6...Ng4 đuổi tượng e3. Trắng đi nước nào?", "en": "Dragon, Black has just played 6...Ng4 hitting the e3-bishop. What does White play?" },
+      "hint": { "vi": "Quân nào đang giữ mã g4?", "en": "Which piece protects the g4-knight?" },
+      "fen": "rnbqkb1r/pp2pp1p/3p2p1/8/3NP1n1/2N1B3/PPP2PPP/R2QKB1R w KQkq - 2 7",
+      "accept": [
+        "Bb5+"
+      ],
+      "explanation": { "vi": "Chiếu, và tượng c8 phải ra chặn nên mã g4 mất người giữ.", "en": "The check forces the c8-bishop to block or leaves Black tangled, and the g4-knight loses its protection." }
+    },
+    {
+      "id": "kalashnikov",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi 4...e5 và d6.", "en": "You play White. Black plays 4...e5 and ...d6." },
+      "color": "white",
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5 Nb5 d6 c4 Be7 N1c3 a6 Na3",
+      "name": "Sicilian Defense: Kalashnikov Variation",
+      "explanation": { "vi": "Khóa được d5, mã sẽ vòng về e3.", "en": "d5 is clamped and the knight will come round to e3." }
+    },
+    {
+      "id": "maroczy",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đi 4...g6.", "en": "You play White. Black plays 4...g6." },
+      "color": "white",
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3 O-O Be2 d6 O-O",
+      "name": "Sicilian Defense: Accelerated Dragon, Maróczy Bind",
+      "explanation": { "vi": "Trắng có nhiều đất và giữ chắc d5.", "en": "White has space and a firm grip on d5." }
+    },
+    {
+      "id": "kan",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Kan.", "en": "You play White. Black plays the Kan." },
+      "color": "white",
+      "moves": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bd3 Nf6 O-O d6 c4",
+      "name": "Sicilian Defense: Kan Variation, Modern Variation",
+      "explanation": { "vi": "Bố trí đơn giản, nhiều đất.", "en": "A simple setup with plenty of space." }
+    }
+  ]
+}

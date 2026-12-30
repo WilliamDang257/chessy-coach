@@ -1,0 +1,262 @@
+{
+  "id": "opening-london-black",
+  "topic": "openings",
+  "order": 115,
+  "level": 1,
+  "title": { "vi": "Chống London System (cầm Đen)", "en": "Meeting the London System (as Black)" },
+  "intro": { "vi": "1.d4 d5 2.Bf4. Trắng ra tượng sớm nên b2 mất người giữ. Đen đánh vào đó bằng c5 và Qb6.", "en": "1.d4 d5 2.Bf4. The early bishop leaves b2 unguarded. Black goes for it with ...c5 and ...Qb6." },
+  "overview": {
+    "about": { "vi": "London rất phổ biến vì Trắng gần như đi cùng một bố trí trước mọi khai cuộc. Đen không cần sợ, nhưng nếu ngồi yên thì Trắng sẽ có mã e5 và tấn công cánh vua. Cách khó chịu nhất cho Trắng là c5 và Qb6.", "en": "The London is popular because White plays nearly the same setup against everything. It is not dangerous, but if Black sits still White gets a knight to e5 and a kingside attack. The most annoying reply is ...c5 with ...Qb6." },
+    "white": { "vi": "Bố trí e3, c3, Bd3, Nbd2, rồi đưa mã vào e5.", "en": "Set up e3, c3, Bd3 and Nbd2, then put a knight on e5." },
+    "black": { "vi": "Ép vào d4 và b2, đổi hoặc vô hiệu tượng f4.", "en": "Press d4 and b2, and trade or neutralise the f4-bishop." },
+    "strengths": [
+      { "vi": "Đen cân bằng ngay từ đầu.", "en": "Black is equal from the start." },
+      { "vi": "Kế hoạch rõ ràng, ít biến phải nhớ.", "en": "A clear plan with little to memorise." }
+    ],
+    "weaknesses": [
+      { "vi": "Chơi thụ động là bị tấn công vua.", "en": "Passive play invites a kingside attack." },
+      { "vi": "Có một chi tiết nhỏ với Bf5 rất dễ nhầm.", "en": "One detail about ...Bf5 is easy to get wrong." }
+    ],
+    "principles": [
+      { "vi": "Đẩy c5 sớm.", "en": "Play ...c5 early." },
+      { "vi": "Qb6 khi b2 chưa có người giữ.", "en": "Play ...Qb6 while b2 is loose." },
+      { "vi": "Đổi tượng f4 bằng Bd6 nếu muốn chơi chắc.", "en": "Trade off the f4-bishop with ...Bd6 if you want a quiet game." }
+    ],
+    "moves": "d4 d5 Bf4 c5"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Queen's Pawn Game",
+          "London System"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "c5 và Qb6: đánh vào b2", "en": "...c5 and ...Qb6: hitting b2" },
+      "body": { "vi": "Trắng phải đưa hậu ra b3 giữ. Đen đẩy c4 đuổi, rồi Bf5 đuổi tiếp. Hậu Trắng liên tục phải tìm chỗ.", "en": "White's queen has to guard b2 from b3. Black kicks it with ...c4 and again with ...Bf5. The white queen keeps looking for a home." },
+      "moves": "d4 d5 Bf4 c5 e3 Nc6 Nf3 Nf6 c3 Qb6 Qb3 c4 Qc2 Bf5",
+      "notes": {
+        "4": { "vi": "Đánh vào d4 ngay.", "en": "Hits d4 at once." },
+        "10": { "vi": "Nhắm b2, ô mà tượng c1 đã bỏ lại.", "en": "Eyes b2, the square the c1-bishop left behind." },
+        "12": { "vi": "Đuổi hậu và giành đất.", "en": "Kicks the queen and gains space." },
+        "14": { "vi": "Đuổi tiếp. Vì sao Trắng không ăn tượng được? Xem phần sau.", "en": "Kicks again. Why can't White take the bishop? See the next section." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Trắng ăn tượng f5 được không?", "en": "Can White take on f5?" },
+      "body": { "vi": "Hậu c2 vừa bị tấn công và tượng f5 không ai giữ. Trắng đi nước nào?", "en": "The queen on c2 is attacked and the f5-bishop is undefended. What should White do?" },
+      "fen": "r3kb1r/pp2pppp/1qn2n2/3p1b2/2pP1B2/2P1PN2/PPQ2PPP/RN2KB1R w KQkq - 2 8",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Qxf5 Qxb2",
+          "also": [],
+          "body": { "vi": "Đen ăn b2, xe a1 không có đường chạy. Đen lời xe đổi tượng.", "en": "Black takes on b2 and the a1-rook has nowhere to go. Black wins a rook for a bishop." }
+        },
+        {
+          "moves": "Qc1 e6",
+          "also": [],
+          "body": { "vi": "Hậu lui về c1, Đen có thế thoải mái.", "en": "The queen retreats to c1 and Black is comfortable." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cùng nước Bf5 mà lại hỏng", "en": "The same ...Bf5, now a blunder" },
+      "body": { "vi": "Lần này mã b1 đã ra d2. Chỉ khác một nước, nhưng kết quả đảo ngược.", "en": "This time the b1-knight is already on d2. One small difference, and everything flips." },
+      "fen": "r1b1kb1r/pp2pppp/1qn2n2/3p4/2pP1B2/2P1P3/PPQN1PPP/R3KBNR b KQkq - 1 7",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Bf5 Qxf5 Qxb2 Qb1",
+          "also": [],
+          "body": { "vi": "Hậu lui về b1 giữ xe a1 và đuổi luôn hậu Đen. Đen chỉ được hai tốt cho một quân.", "en": "The queen drops back to b1, guarding the a1-rook and hitting the black queen. Black gets only two pawns for a piece." }
+        },
+        {
+          "moves": "e6 Ngf3",
+          "also": [],
+          "body": { "vi": "Ra quân bình thường. Đen vẫn cân bằng.", "en": "Normal development. Black is still equal." }
+        },
+        {
+          "moves": "Bg4",
+          "also": [],
+          "body": { "vi": "Tượng ra ngoài an toàn mà không để ai ăn được.", "en": "The bishop gets out safely, where nothing can take it." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Mã còn ở b1 không?", "en": "Is the knight still on b1?" },
+          "body": { "vi": "Trước khi đi Bf5 trong thế này, nhìn hàng 1 của Trắng. Mã còn ở b1 thì xe a1 bị nhốt và Bf5 đúng. Mã đã ra d2 thì không được.", "en": "Before ...Bf5 in these positions, look at White's back rank. With the knight on b1 the a1-rook is trapped and ...Bf5 works. With the knight on d2 it does not." },
+          "sources": [
+            {
+              "title": "Lichess Analysis (Stockfish)",
+              "url": "https://lichess.org/analysis/standard/r1b1kb1r/pp2pppp/1qn2n2/3p4/2pP1B2/2P1P3/PPQN1PPP/R3KBNR_b_KQkq_-_1_7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cách chơi chắc: Bd6", "en": "The quiet way: ...Bd6" },
+      "body": { "vi": "Không thích đánh nhau sớm thì mời đổi tượng. Trắng thường lui về g3. Đen nhập thành, ra b6 và Ba6 hoặc Bb7.", "en": "If you do not want early fighting, offer the bishop trade. White usually drops back to g3. Black castles and plays ...b6 with ...Ba6 or ...Bb7." },
+      "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 b6",
+      "notes": {
+        "8": { "vi": "Đối đầu con tượng tốt nhất của Trắng.", "en": "Faces White's best bishop." },
+        "12": { "vi": "Chuẩn bị Ba6 đổi nốt tượng d3.", "en": "Prepares ...Ba6 to trade the d3-bishop as well." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Jobava London: có mã ở c3", "en": "The Jobava London: knight on c3" },
+      "body": { "vi": "Trắng đi Nc3 thay cho c3, dọa Nb5 đánh vào c7. Đen cần để ý.", "en": "White plays Nc3 instead of c3 and aims for Nb5, hitting c7. Black has to take note." },
+      "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq - 3 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "a6 e3 e6",
+          "also": [],
+          "body": { "vi": "Chặn Nb5 ngay. Đơn giản và chắc chắn.", "en": "Stops Nb5 at once. Simple and solid." }
+        },
+        {
+          "moves": "c5 e3 cxd4 exd4 a6",
+          "also": [],
+          "body": { "vi": "Đánh vào d4 trước, rồi chặn Nb5 sau.", "en": "Hits d4 first and stops Nb5 afterwards." }
+        },
+        {
+          "moves": "e6 Nb5 Na6",
+          "also": [],
+          "body": { "vi": "Vẫn chơi được: mã ra a6 giữ c7, và sau đó c6 sẽ đuổi mã Trắng.", "en": "Still playable: the knight covers c7 from a6, and ...c6 will chase White's knight." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vì sao gọi là London?", "en": "Why “London”?" },
+          "body": { "vi": "Khai cuộc này có tên từ giải London 1922, nơi nó xuất hiện bảy lần, trong đó có ván của Capablanca, Alekhine và Rubinstein.", "en": "The name comes from the London tournament of 1922, where it appeared seven times, including in games by Capablanca, Alekhine and Rubinstein." },
+          "sources": [
+            {
+              "title": "Wikipedia, “London System”",
+              "url": "https://en.wikipedia.org/wiki/London_System",
+              "quote": "the reappearance of the opening on seven occasions in the very strong London tournament of 1922"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. d4 d5 2. Bf4, đây là hệ thống nào?", "en": "After 1. d4 d5 2. Bf4, which system is this?" },
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Colle System", "en": "Colle System" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Trompowsky Attack", "en": "Trompowsky Attack" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "London System", "en": "London System" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Torre Attack", "en": "Torre Attack" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "d4 d5 Bf4",
+        "name": "Queen's Pawn Game: Accelerated London System"
+      },
+      "explanation": { "vi": "Tượng ra f4 sớm là dấu hiệu của London System.", "en": "An early bishop to f4 is the mark of the London System." }
+    },
+    {
+      "id": "qb6",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đánh vào b2.", "en": "You play Black. Go for b2." },
+      "color": "black",
+      "moves": "d4 d5 Bf4 c5 e3 Nc6 Nf3 Nf6 c3 Qb6 Qb3 c4 Qc2 Bf5",
+      "name": "Queen's Pawn Game: Accelerated London System, Steinitz Countergambit",
+      "explanation": { "vi": "Hậu Trắng bị đuổi hai lần, Đen thoải mái.", "en": "White's queen has been kicked twice and Black is comfortable." }
+    },
+    {
+      "id": "bf5-trap",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Mã Trắng đã ở d2. Nước nào an toàn cho Đen?", "en": "White's knight is already on d2. Which move is safe?" },
+      "fen": "r1b1kb1r/pp2pppp/1qn2n2/3p4/2pP1B2/2P1P3/PPQN1PPP/R3KBNR b KQkq - 1 7",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Bf5",
+          "text": { "vi": "Bf5", "en": "Bf5" }
+        },
+        {
+          "id": "b",
+          "move": "e6",
+          "text": { "vi": "e6", "en": "e6" }
+        },
+        {
+          "id": "c",
+          "move": "Qxb2",
+          "text": { "vi": "Qxb2", "en": "Qxb2" }
+        },
+        {
+          "id": "d",
+          "move": "e5",
+          "text": { "vi": "e5", "en": "e5" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Bf5 mất tượng vì xe a1 chạy được qua d1.", "en": "...Bf5 loses the bishop because the a1-rook can escape to d1." }
+    },
+    {
+      "id": "solid",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Chơi chắc với Bd6.", "en": "You play Black. Play it safe with ...Bd6." },
+      "color": "black",
+      "moves": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 b6",
+      "name": "Queen's Pawn Game: Accelerated London System",
+      "explanation": { "vi": "Đen nhập thành và sắp đổi thêm tượng ở a6.", "en": "Black has castled and is about to trade another bishop on a6." }
+    },
+    {
+      "id": "trade-d4",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đổi ở d4 rồi ra tượng.", "en": "You play Black. Trade on d4, then bring out the bishop." },
+      "color": "black",
+      "moves": "d4 d5 Bf4 Nf6 Nf3 c5 e3 Nc6 Nbd2 cxd4 exd4 Bf5",
+      "name": "Queen's Pawn Game: Accelerated London System",
+      "explanation": { "vi": "Đây là biến trong trận tranh ngôi vô địch thế giới 2023.", "en": "This line was seen in the 2023 World Championship match." }
+    },
+    {
+      "id": "win-rook",
+      "type": "move",
+      "prompt": { "vi": "Trắng vừa ăn tượng ở f5. Đen đi nước nào?", "en": "White has just taken the bishop on f5. What does Black play?" },
+      "fen": "r3kb1r/pp2pppp/1qn2n2/3p1Q2/2pP1B2/2P1PN2/PP3PPP/RN2KB1R b KQkq - 0 8",
+      "accept": [
+        "Qxb2"
+      ],
+      "explanation": { "vi": "Xe a1 bị nhốt sau mã b1, nên Đen lời xe.", "en": "The a1-rook is shut in behind the b1-knight, so Black wins it." }
+    }
+  ]
+}

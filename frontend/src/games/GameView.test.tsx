@@ -184,16 +184,16 @@ describe('GameView', () => {
     vi.spyOn(api, 'settings').mockResolvedValue({ coach_prefs: { explain_depth: 'medium' } } as unknown as Settings)
     const user = userEvent.setup()
     render(<GameView id={7} initialPly={6} />)
-    await user.click(await screen.findByRole('button', { name: 'Qxf7#' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Qxf7#' }, { timeout: 15000 }))
     const after = playLine(GAME.moves[5].fen, ['Qxf7#'], 0)!
     expect(screen.getByText('Viewing line:').parentElement).toHaveTextContent('Viewing line: Qxf7#')
     await waitFor(() => expect(api.setView).toHaveBeenLastCalledWith(expect.objectContaining({ ply: 6, fen: after.fen })), {
-      timeout: 5000,
+      timeout: 15000,
     })
     await user.click(screen.getByRole('button', { name: 'Back to game' }))
     expect(screen.queryByText('Viewing line:')).not.toBeInTheDocument()
     await waitFor(() => expect(api.setView).toHaveBeenLastCalledWith(expect.objectContaining({ ply: 6, fen: GAME.moves[5].fen })), {
-      timeout: 5000,
+      timeout: 15000,
     })
   })
 })

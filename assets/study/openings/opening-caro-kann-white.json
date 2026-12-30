@@ -1,0 +1,210 @@
+{
+  "id": "opening-caro-kann-white",
+  "topic": "openings",
+  "order": 82,
+  "level": 2,
+  "title": { "vi": "Chống Caro-Kann (cầm Trắng)", "en": "Meeting the Caro-Kann (as White)" },
+  "intro": { "vi": "1.e4 c6 2.d4 d5. Hai vũ khí chính ở đây: 3.e5 giành đất và Panov Attack mở trung tâm.", "en": "1.e4 c6 2.d4 d5. Two main weapons here: 3.e5 for space and the Panov Attack to open the centre." },
+  "overview": {
+    "about": { "vi": "Caro-Kann rất chắc nên Trắng đừng mong thắng nhanh. Với 3.e5, Trắng có đất và đuổi tượng f5. Với Panov (3.exd5 rồi c4), Trắng chấp nhận tốt d4 cô lập để quân hoạt động mạnh. Chọn một cách hợp với mình.", "en": "The Caro-Kann is solid, so do not expect a quick win. With 3.e5 White gains space and can harass the f5-bishop. In the Panov (3.exd5 and c4) White accepts an isolated d-pawn for active pieces. Pick the one that suits you." },
+    "white": { "vi": "Dùng đất hoặc quân hoạt động để gây sức ép sớm.", "en": "Use space or active pieces to press early." },
+    "black": { "vi": "Ra tượng f5, đi e6 rồi phản công bằng c5.", "en": "Get the bishop to f5, play ...e6 and counter with ...c5." },
+    "strengths": [
+      { "vi": "Có thêm đất trong Advance.", "en": "Extra space in the Advance." },
+      { "vi": "Đen dễ sập bẫy h4–g4.", "en": "Black can fall for the h4–g4 trap." },
+      { "vi": "Panov cho quân hoạt động rất tự nhiên.", "en": "The Panov gives very natural piece play." }
+    ],
+    "weaknesses": [
+      { "vi": "Đen ít điểm yếu để tấn công.", "en": "Black has few weaknesses to attack." },
+      { "vi": "Tốt d4 cô lập trong Panov yếu ở tàn cuộc.", "en": "The isolated d-pawn in the Panov is weak in endgames." }
+    ],
+    "principles": [
+      { "vi": "Tượng f5 của Đen là mục tiêu.", "en": "Black's f5-bishop is a target." },
+      { "vi": "Đen đẩy c5 thì giữ hoặc đổi, đừng bỏ mặc d4.", "en": "When Black plays ...c5, support or trade; do not ignore d4." },
+      { "vi": "Có tốt cô lập thì tấn công, đừng đổi quân.", "en": "With an isolated pawn, attack; avoid trades." }
+    ],
+    "moves": "e4 c6 d4 d5 e5"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Caro-Kann Defense"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Advance, kiểu Short", "en": "The Advance, Short style" },
+      "body": { "vi": "Nigel Short phổ biến lối chơi này: chỉ ra quân và nhập thành, giữ lợi thế đất. Khi Đen đẩy c5, Trắng đáp Be3.", "en": "Nigel Short popularised this approach: develop, castle and keep the space. When Black plays ...c5, reply Be3." },
+      "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7",
+      "notes": {
+        "5": { "vi": "Giành đất, khóa trung tâm.", "en": "Gains space and closes the centre." },
+        "9": { "vi": "Chơi chắc, chuẩn bị nhập thành.", "en": "Solid; prepares to castle." },
+        "11": { "vi": "Giữ d4, sẵn sàng dxc5.", "en": "Supports d4, ready for dxc5." },
+        "13": { "vi": "Mã tấn công tượng f5.", "en": "The knight attacks the f5-bishop." }
+      }
+    },
+    {
+      "title": { "vi": "Bẫy h4: Đen quên và đi e6", "en": "The h4 trap: Black forgets and plays ...e6" },
+      "body": { "vi": "Trắng đi 4.h4, một nước nhìn rất lạ. Đen đi e6 như mọi khi và đã sai.", "en": "White plays the odd-looking 4.h4. Black replies ...e6 as usual, and that is a mistake." },
+      "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR w KQkq - 0 5",
+      "branches": [
+        {
+          "moves": "g4 Be4 f3 Bg6 h5",
+          "also": [],
+          "body": { "vi": "Tượng bị đuổi tới cùng rồi hết ô. Trắng thắng quân.", "en": "The bishop is chased until it runs out of squares. White wins a piece." }
+        },
+        {
+          "moves": "Nf3",
+          "also": [],
+          "body": { "vi": "Bỏ lỡ cơ hội. Đen kịp đi h6 hoặc h5.", "en": "Misses the moment. Black gets ...h6 or ...h5 in." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Nhận ra bẫy", "en": "Spotting the trap" },
+          "body": { "vi": "Khi tượng ở f5 đã bị chặn đường về bởi e6, hãy tính ngay chuỗi g4, f3, h5.", "en": "When the f5-bishop's way home is blocked by ...e6, calculate g4, f3 and h5 at once." },
+          "sources": [
+            {
+              "title": "Lichess Analysis (Stockfish)",
+              "url": "https://lichess.org/analysis/standard/rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR_w_KQkq_-_0_5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đen đẩy 3...c5 ngay", "en": "The immediate 3...c5" },
+      "body": { "vi": "Đen không ra tượng mà đánh vào d4 luôn. Trắng cứ ăn c5: Đen mất vài nước mới lấy lại được tốt.", "en": "Black skips the bishop and hits d4 at once. White takes on c5: Black needs several moves to win the pawn back." },
+      "moves": "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 Bb5",
+      "notes": {
+        "7": { "vi": "Ăn tốt, buộc Đen tốn thời gian.", "en": "Takes the pawn and costs Black time." },
+        "11": { "vi": "Ghim mã c6 để tốt e5 không bị ép.", "en": "Pins the c6-knight and relieves the pressure on e5." }
+      }
+    },
+    {
+      "title": { "vi": "Panov Attack: mở trung tâm", "en": "The Panov Attack: opening the centre" },
+      "body": { "vi": "Trắng đổi ở d5 rồi đẩy c4. Kết quả thường là tốt d4 cô lập, đổi lại quân Trắng ra rất thoáng.", "en": "White trades on d5 and plays c4. The usual result is an isolated d4-pawn in return for free piece play." },
+      "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Bb4 cxd5 Nxd5 Bd2 Nc6 Bd3",
+      "notes": {
+        "7": { "vi": "Đánh vào d5, mở thế cờ.", "en": "Hits d5 and opens the game." },
+        "15": { "vi": "Gỡ ghim cho mã c3.", "en": "Unpins the c3-knight." },
+        "17": { "vi": "Tượng nhìn thẳng vào h7.", "en": "The bishop looks straight at h7." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Panov và Botvinnik", "en": "Panov and Botvinnik" },
+          "body": { "vi": "Biến này mang tên Vasily Panov và nhà vô địch thế giới Mikhail Botvinnik.", "en": "The line is named after Vasily Panov and world champion Mikhail Botvinnik." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Caro–Kann Defence”",
+              "url": "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence",
+              "quote": "It is named after Vasily Panov and the world champion Mikhail Botvinnik."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Exchange với Bd3", "en": "The Exchange with Bd3" },
+      "body": { "vi": "Cách đơn giản và chắc nhất. Trắng ngăn tượng Đen ra f5, giữ d4 bằng c3 và chuẩn bị Bf4.", "en": "The simplest and most solid option. White keeps the black bishop off f5, supports d4 with c3 and prepares Bf4." },
+      "moves": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3",
+      "notes": {
+        "7": { "vi": "Giữ ô f5.", "en": "Controls f5." },
+        "11": { "vi": "Ra tượng trước khi đi e3 hay Nbd2.", "en": "The bishop comes out before the knight goes to d2." },
+        "13": { "vi": "Tượng c8 đã rời đi nên b7 yếu.", "en": "The c8-bishop has left, so b7 is weak." }
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4, đây là biến nào?", "en": "After 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4, which variation is this?" },
+      "fen": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Advance Variation", "en": "Advance Variation" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Classical Variation", "en": "Classical Variation" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Fantasy Variation", "en": "Fantasy Variation" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Panov Attack", "en": "Panov Attack" }
+        }
+      ],
+      "answer": "d",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 c6 d4 d5 exd5 cxd5 c4",
+        "name": "Caro-Kann Defense: Panov Attack"
+      },
+      "explanation": { "vi": "Đổi ở d5 rồi c4 là Panov Attack.", "en": "Trading on d5 and playing c4 is the Panov Attack." }
+    },
+    {
+      "id": "short",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi Advance kiểu Short.", "en": "You play White. Play the Advance, Short style." },
+      "color": "white",
+      "moves": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7",
+      "name": "Caro-Kann Defense: Advance Variation, Short Variation",
+      "explanation": { "vi": "Trắng giữ được đất và quân ra tự nhiên.", "en": "White keeps the space and develops naturally." }
+    },
+    {
+      "id": "g4",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Trắng đã đi 4.h4, Đen vừa đáp 4...e6. Trừng phạt ngay.", "en": "White has played 4.h4 and Black replied 4...e6. Punish it." },
+      "hint": { "vi": "Tượng f5 còn đường nào để về?", "en": "How can the f5-bishop get home?" },
+      "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR w KQkq - 0 5",
+      "accept": [
+        "g4"
+      ],
+      "explanation": { "vi": "Tượng bị đuổi hết đường: g4, f3 rồi h5.", "en": "The bishop runs out of squares: g4, f3 and h5." }
+    },
+    {
+      "id": "panov",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đi Panov Attack.", "en": "You play White. Play the Panov Attack." },
+      "color": "white",
+      "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Bb4 cxd5 Nxd5 Bd2 Nc6 Bd3",
+      "name": "Caro-Kann Defense: Panov Attack, Main Line",
+      "explanation": { "vi": "Quân Trắng thoáng, tượng nhìn vào h7.", "en": "White's pieces are free and the bishop eyes h7." }
+    },
+    {
+      "id": "carls",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đẩy 3...c5.", "en": "You play White. Black pushes 3...c5." },
+      "color": "white",
+      "moves": "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 Bb5",
+      "name": "Caro-Kann Defense: Advance Variation, Botvinnik-Carls Defense",
+      "explanation": { "vi": "Đen còn phải tốn công lấy lại tốt.", "en": "Black still has to work to regain the pawn." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Chơi Exchange với Bd3.", "en": "You play White. Play the Exchange with Bd3." },
+      "color": "white",
+      "moves": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3",
+      "name": "Caro-Kann Defense: Exchange Variation, Rubinstein Variation",
+      "explanation": { "vi": "Thế cờ đơn giản, áp lực nhẹ lên b7.", "en": "A simple position with light pressure on b7." }
+    }
+  ]
+}

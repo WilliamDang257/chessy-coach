@@ -1,0 +1,245 @@
+{
+  "id": "mid-structure",
+  "topic": "middlegame",
+  "order": 20,
+  "level": 2,
+  "title": { "vi": "Đọc cấu trúc tốt để đặt mục tiêu", "en": "Reading the pawn structure to set goals" },
+  "intro": { "vi": "Tốt không lùi được, nên cấu trúc tốt cho biết kế hoạch của cả hai bên trong nhiều nước tới.", "en": "Pawns cannot move back, so the structure tells you both sides' plans for many moves to come." },
+  "overview": {
+    "about": { "vi": "Mỗi cấu trúc tốt có kế hoạch quen thuộc. Bài này xem ba loại hay gặp: trung tâm khóa, Carlsbad và tốt d cô lập. Nhận ra cấu trúc là bạn đã có sẵn mục tiêu.", "en": "Every pawn structure comes with familiar plans. This lesson covers three common ones: the closed centre, the Carlsbad and the isolated d-pawn. Recognise the structure and you already have a goal." },
+    "white": { "vi": "Carlsbad: đẩy b4–b5. Có tốt d cô lập: chơi năng động và tìm d5.", "en": "Carlsbad: push b4–b5. With an isolated d-pawn: play actively and look for d5." },
+    "black": { "vi": "Trung tâm khóa kiểu King's Indian: đẩy f5. Chống tốt cô lập: chặn ở d5 rồi đổi quân.", "en": "King's Indian centre: push ...f5. Against an isolated pawn: blockade d5 and trade pieces." },
+    "principles": [
+      { "vi": "Trung tâm khóa thì chơi ở cánh, về phía chuỗi tốt của mình chỉ tới.", "en": "Closed centre: play on the wing your pawn chain points to." },
+      { "vi": "Tìm nước đẩy tốt mở thế cờ trước khi đi quân.", "en": "Find your pawn break before moving pieces around." },
+      { "vi": "Có tốt cô lập thì giữ quân lại, chống tốt cô lập thì đổi quân.", "en": "Keep pieces on with an isolated pawn; trade them against one." }
+    ]
+  },
+  "sources": [
+    "Stockfish"
+  ],
+  "sections": [
+    {
+      "title": { "vi": "Trung tâm khóa: đi theo chuỗi tốt", "en": "Closed centre: follow the chain" },
+      "body": { "vi": "Tốt Đen ở d6 và e5 chỉ về cánh vua, nên Đen đẩy f5. Tốt Trắng ở e4 và d5 chỉ về cánh hậu, nên Trắng sẽ đẩy c5. Ai nhanh hơn thì thắng.", "en": "Black's pawns on d6 and e5 point to the kingside, so Black pushes ...f5. White's on e4 and d5 point to the queenside, so White aims for c5. The faster side wins." },
+      "fen": "r1bq1rk1/pppnnpbp/3p2p1/3Pp3/2P1P3/2N1B3/PP2BPPP/R2QNRK1 b - - 4 10",
+      "moves": "f5 f3 f4 Bf2 g5",
+      "notes": {
+        "1": { "vi": "Nước mở thế cờ của cấu trúc này.", "en": "The break that belongs to this structure." },
+        "3": { "vi": "Giành thêm đất và đuổi tượng.", "en": "Gains space and hits the bishop." },
+        "5": { "vi": "Tiếp tục dồn tốt về phía vua Trắng.", "en": "The pawn storm rolls on." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Carlsbad: thiểu số tấn công đa số", "en": "Carlsbad: the minority attack" },
+      "body": { "vi": "Trắng có hai tốt ở cánh hậu, Đen có ba. Vậy mà Trắng tấn công ở đó: đẩy b5 để đổi tốt c6, để lại cho Đen một tốt yếu.", "en": "White has two queenside pawns against three, and still attacks there: b5 trades off part of the chain and leaves Black with a weak pawn." },
+      "fen": "r1bqrnk1/1p2bp1p/2p2np1/p2p2B1/3P4/P1NBPN2/1PQ2PPP/1R3RK1 w - - 0 13",
+      "moves": "b4 axb4 axb4 Ne6 Bh4 Ng7 b5",
+      "notes": {
+        "1": { "vi": "Bắt đầu.", "en": "It begins." },
+        "7": { "vi": "Dù Đen đổi hay để Trắng đổi, cũng sẽ còn một điểm yếu ở c6, d5 hoặc b7.", "en": "Whether Black trades or lets White trade, a weakness remains on c6, d5 or b7." }
+      },
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Dùng ít để làm yếu nhiều", "en": "Few pawns against many" },
+          "body": { "vi": "Minority attack là đẩy tốt ở cánh mình có ít tốt hơn, để tạo tốt cô lập hoặc tốt lạc hậu cho đối phương.", "en": "A minority attack advances pawns where you have fewer of them, to leave the opponent with an isolated or backward pawn." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Minority attack”",
+              "url": "https://en.wikipedia.org/wiki/Minority_attack",
+              "quote": "the advancement of one's pawns on the side of the board where one has fewer pawns than their opponent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Tốt d cô lập: chơi năng động", "en": "Isolated d-pawn: play actively" },
+      "body": { "vi": "Tốt d4 không có tốt nào giữ, nhưng quân Trắng rất thoáng. Khi quân đã sẵn sàng, nước d5 mở tung thế cờ.", "en": "No pawn protects d4, but White's pieces are free. When they are ready, d5 blows the position open." },
+      "fen": "r1bq1rk1/pp2bppp/2n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 0 1",
+      "branches": [
+        {
+          "moves": "d5 exd5 Nxd5 Nxd5 Bxd5",
+          "also": [],
+          "body": { "vi": "Tốt yếu biến mất, còn quân Trắng chiếm trung tâm trước khi Đen ra xong.", "en": "The weak pawn is gone and White's pieces rule the centre before Black has finished developing." }
+        },
+        {
+          "moves": "Na4 Bd7",
+          "also": [],
+          "body": { "vi": "Đưa mã ra rìa, bỏ mất thời điểm. Đen ra quân kịp.", "en": "The knight goes to the rim, the moment passes and Black catches up." }
+        },
+        {
+          "moves": "Rd2",
+          "also": [],
+          "body": { "vi": "Giữ tốt một cách thụ động. Tốt cô lập càng về sau càng yếu.", "en": "Passive defence. An isolated pawn only gets weaker with time." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Chống tốt cô lập: chặn rồi đổi", "en": "Against an isolated pawn: blockade and trade" },
+      "body": { "vi": "Giờ đứng về phía Đen. Mục tiêu: không cho d5, đặt quân ở ô đó, và đổi bớt quân nhẹ để d4 chỉ còn là điểm yếu.", "en": "Now take Black's side. The goal: stop d5, plant a piece on that square and trade minor pieces until d4 is just a weakness." },
+      "fen": "r2q1rk1/pp2bppp/2n1bn2/8/3P4/2N2N2/PP2BPPP/R1BQR1K1 b - - 0 1",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Nd5",
+          "also": [],
+          "body": { "vi": "Chặn ngay trước tốt và mời đổi quân.", "en": "Blockades the pawn and offers a trade." }
+        },
+        {
+          "moves": "Rc8",
+          "also": [],
+          "body": { "vi": "Ra xe vào cột mở, vẫn giữ d5.", "en": "Takes the open file while keeping an eye on d5." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "chain",
+      "type": "choice",
+      "prompt": { "vi": "Trung tâm đã khóa. Đen nên chơi ở đâu?", "en": "The centre is closed. Where should Black play?" },
+      "fen": "r1bq1rk1/pppnnpbp/3p2p1/3Pp3/2P1P3/2N1B3/PP2BPPP/R2QNRK1 b - - 4 10",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Cánh vua, vì chuỗi tốt d6–e5 chỉ về đó", "en": "On the kingside, where the d6–e5 chain points" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Cánh hậu, vì Trắng có ít quân ở đó", "en": "On the queenside, where White has fewer pieces" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Ở giữa, bằng cách đổi hết tốt", "en": "In the centre, by trading all the pawns" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Chuỗi tốt chỉ về cánh vua, và nước mở thế cờ là f5.", "en": "The chain points to the kingside, and the break is ...f5." }
+    },
+    {
+      "id": "kid-break",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Chọn nước mở thế cờ đúng cho Đen.", "en": "Choose the right break for Black." },
+      "fen": "r1bq1rk1/pppnnpbp/3p2p1/3Pp3/2P1P3/2N1B3/PP2BPPP/R2QNRK1 b - - 4 10",
+      "choices": [
+        {
+          "id": "a",
+          "move": "g5",
+          "text": { "vi": "Đẩy g5 trước", "en": "Push ...g5 first" }
+        },
+        {
+          "id": "b",
+          "move": "f5",
+          "text": { "vi": "Đẩy f5", "en": "Push ...f5" }
+        },
+        {
+          "id": "c",
+          "move": "b5",
+          "text": { "vi": "Đẩy b5", "en": "Push ...b5" }
+        },
+        {
+          "id": "d",
+          "move": "c6",
+          "text": { "vi": "Đẩy c6", "en": "Push ...c6" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "f5 đánh vào chân chuỗi tốt e4. g5 đi trước thì tốt g kẹt lại và f5 yếu.", "en": "...f5 hits the base of the e4-chain. Playing ...g5 first weakens f5 and gets nowhere." }
+    },
+    {
+      "id": "carlsbad",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Kế hoạch nào hợp với cấu trúc này?", "en": "Which plan fits this structure?" },
+      "fen": "r1bqrnk1/1p2bp1p/2p2np1/p2p2B1/3P4/P1NBPN2/1PQ2PPP/1R3RK1 w - - 0 13",
+      "choices": [
+        {
+          "id": "a",
+          "move": "e4",
+          "text": { "vi": "Mở trung tâm ngay bằng e4", "en": "Open the centre at once with e4" }
+        },
+        {
+          "id": "b",
+          "move": "g4",
+          "text": { "vi": "Tấn công vua bằng g4", "en": "Attack the king with g4" }
+        },
+        {
+          "id": "c",
+          "move": "b4",
+          "text": { "vi": "Đẩy b4–b5 làm yếu c6", "en": "Push b4–b5 to weaken c6" }
+        },
+        {
+          "id": "d",
+          "move": "a4",
+          "text": { "vi": "Khóa cánh hậu bằng a4", "en": "Lock the queenside with a4" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Minority attack: b4–b5 tạo điểm yếu lâu dài. e4 và g4 đều mất tốt.", "en": "The minority attack: b4–b5 creates a lasting weakness. Both e4 and g4 lose a pawn." }
+    },
+    {
+      "id": "iqp",
+      "type": "choice",
+      "prompt": { "vi": "Trắng có tốt d cô lập và quân đã ra gần hết. Nên làm gì?", "en": "White has an isolated d-pawn and nearly full development. What now?" },
+      "fen": "r1bq1rk1/pp2bppp/2n1pn2/8/2BP4/2N2N2/PP2QPPP/R1BR2K1 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Rd2",
+          "text": { "vi": "Lui xe giữ chặt d4", "en": "Defend d4 with Rd2" }
+        },
+        {
+          "id": "b",
+          "move": "Nh4",
+          "text": { "vi": "Đưa mã ra h4", "en": "Send the knight to h4" }
+        },
+        {
+          "id": "c",
+          "move": "Na4",
+          "text": { "vi": "Đưa mã ra a4", "en": "Send the knight to a4" }
+        },
+        {
+          "id": "d",
+          "move": "d5",
+          "text": { "vi": "Đẩy d5 mở thế cờ", "en": "Break with d5" }
+        }
+      ],
+      "answer": "d",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Tốt cô lập mạnh nhất khi nó tiến lên. Đẩy đúng lúc thì điểm yếu biến mất.", "en": "An isolated pawn is at its best when it advances. Timed well, the weakness disappears." }
+    },
+    {
+      "id": "vs-iqp",
+      "type": "choice",
+      "prompt": { "vi": "Bạn đang chống lại tốt d cô lập. Việc nào giúp bạn nhất?", "en": "You are playing against an isolated d-pawn. What helps you most?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Đổi bớt quân nhẹ và chặn ô trước tốt", "en": "Trade minor pieces and blockade the square in front" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Giữ mọi quân trên bàn và tấn công vua", "en": "Keep everything on and attack the king" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đẩy hết tốt cánh vua", "en": "Push all your kingside pawns" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Càng ít quân, tốt cô lập càng khó giữ.", "en": "The fewer the pieces, the harder an isolated pawn is to defend." }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Study: chấm bài, playout, điểm và trạng thái vững, lịch ôn, tín hiệu và gợi ý, API, nội dung phát hành."""
 
 import json
+import random
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -15,9 +16,11 @@ from backend.db.database import open_database
 from backend.endgame.tablebase import Tablebase, TablebaseUnavailable, TbEntry, TbMove, cache_key, parse
 from backend.engine.stockfish import Line
 from backend.goals.metrics import Score
+from backend.openings.book import OpeningBook
 from backend.study import grading, service
 from backend.study.content import DEFAULT_DIR, REVIEWS, VERIFIED, StudyLibrary, content_hash, lesson_files
-from backend.study.models import Lesson, LineExercise, PlayoutExercise
+from backend.study.models import TOPICS, Lesson, LineExercise, PlayoutExercise
+from backend.study.quiz import KINDS, QuizBuilder
 from backend.study.recommend import rank, recommendations
 from backend.study.scoring import Attempt, lesson_progress, lesson_score
 from backend.study.signals import Evidence, Signal, endgame_kind, material, repertoire_times
@@ -591,3 +594,54 @@ def test_overview_needs_principles_and_opening_details() -> None:
     # tàn cuộc không ghi moves: lấy thế cờ của phần giảng đầu tiên có bàn cờ
     endgame = Lesson.model_validate(lesson_raw(sections=[section_raw()]))
     assert service._overview_json(endgame)["fen"] == section_raw()["fen"]
+
+
+# --- trắc nghiệm tổng hợp và luyện nhanh ------------------------------------------------------------
+
+
+def test_quiz_questions_are_sound_and_rebuild_from_their_id() -> None:
+    builder = QuizBuilder(StudyLibrary.load(drafts=True), OpeningBook.from_files())
+    questions = builder.pick(30, set(TOPICS), random.Random(1))
+    assert len(questions) == 30 and {q.lesson.topic for q in questions} == set(TOPICS)
+    assert {q.kind for q in questions} == set(KINDS)
+    for q in questions:
+        texts = [c["text"]["vi"] for c in q.choices]
+        assert 3 <= len(texts) <= 5 and len(set(texts)) == len(texts), q.id
+        assert "answer" not in q.to_json() and "explanation" not in q.to_json()
+        again = builder.rebuild(q.id)
+        assert again.answer == q.answer and again.choices == q.choices
+        if q.kind == "next_move":
+            board = chess.Board(q.fen)
+            right = next(c["text"]["vi"] for c in q.choices if c["id"] == q.answer)
+            for san in texts:
+                after = board.copy()
+                after.push_san(san)
+                assert san == right or builder.book.lookup(after) is None, f"{q.id}: {san} cũng là lý thuyết"
+
+
+def test_quiz_api(client: TestClient) -> None:  # noqa: F811
+    ctx_of(client).study = StudyLibrary.load(drafts=True)
+    body = client.get("/api/study/quiz", params={"topics": ["pawn_endgame"], "count": 4}).json()
+    assert len(body["questions"]) == 4 and {q["topic"] for q in body["questions"]} == {"pawn_endgame"}
+    q = body["questions"][0]
+    shown = client.post("/api/study/quiz/answer", json={"id": q["id"], "choice": None}).json()
+    assert shown["correct"] is False and shown["answer"] in {c["id"] for c in q["choices"]}
+    right = client.post("/api/study/quiz/answer", json={"id": q["id"], "choice": shown["answer"]}).json()
+    assert right["correct"] is True
+    for bad in ("x", "why~pawn-square~s9.9~1", "to_json~pawn-square~s0.1~1"):
+        assert client.post("/api/study/quiz/answer", json={"id": bad, "choice": "0"}).status_code == 404
+
+
+def test_drills_keep_the_best_score(client: TestClient) -> None:  # noqa: F811
+    base = {"kind": "coords", "variant": "30-white", "total": 20, "seconds": 30}
+    results = [client.post("/api/study/drills", json={**base, "correct": n}).json() for n in (10, 15, 12)]
+    assert results == [
+        {"best": 10, "record": False},
+        {"best": 15, "record": True},
+        {"best": 15, "record": False},
+    ]
+    stats = client.get("/api/study/drills").json()["stats"]
+    assert stats == [
+        {"kind": "coords", "variant": "30-white", "plays": 3, "best": 15, "correct": 37, "total": 60}
+    ]
+    assert client.post("/api/study/drills", json={**base, "correct": 21}).status_code == 400

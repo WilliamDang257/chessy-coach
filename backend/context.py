@@ -39,6 +39,7 @@ from backend.profile.cards import sync_mistake_cards
 from backend.puzzles.service import PuzzleImporter
 from backend.study.content import DEFAULT_DIR as STUDY_DIR
 from backend.study.content import StudyLibrary
+from backend.study.quiz import QuizBuilder
 from backend.sync.chesscom import ChessComSource
 from backend.sync.lichess import LichessSource
 from backend.sync.sync_service import SYNC_JOB, SyncService
@@ -77,6 +78,7 @@ class AppContext:
     repertoire: RepertoireService = field(init=False)
     chat: ChatService = field(init=False)
     study: StudyLibrary = field(init=False)
+    quiz: QuizBuilder | None = field(init=False, default=None)  # dựng khi cần, xem ``quiz_builder``
     tablebase: Tablebase = field(init=False)
     engine_error: str | None = None
     update_info: UpdateInfo | None = None  # kết quả kiểm tra bản mới, giữ trong phiên
@@ -96,6 +98,12 @@ class AppContext:
             sync_mistake_cards(self.conn, self.cfg.review, game_id=game_id)
         except Exception:
             log.exception("Không tạo được thẻ ôn cho ván %s", game_id)
+
+    def quiz_builder(self) -> QuizBuilder:
+        """Dựng một lần cho mỗi thư viện bài học (mất khoảng nửa giây)."""
+        if self.quiz is None or self.quiz.library is not self.study:
+            self.quiz = QuizBuilder(self.study, self.book)
+        return self.quiz
 
     async def start(self, *, run_background: bool = True) -> None:
         cfg = self.cfg

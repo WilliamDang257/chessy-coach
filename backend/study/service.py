@@ -81,12 +81,21 @@ def _outcome(fen: str, result: Result | None) -> str | None:
     return "white" if (chess.Board(fen).turn == chess.WHITE) == (result == "win") else "black"
 
 
-def _overview_json(les: Lesson) -> dict[str, Any]:
-    o = les.overview
-    steps = _steps(None, o.moves)
+def _cover(les: Lesson) -> dict[str, Any]:
+    """Thế cờ minh họa của bài: cuối ``overview.moves``, không có thì thế cờ của phần giảng đầu tiên."""
+    if les.overview.moves:
+        board = chess.Board()
+        for san in les.overview.moves.split():
+            board.push_san(san)
+        fen: str | None = board.fen()
+    else:
+        fen = next((s.fen for s in les.sections if s.fen), None)
     orientation = next((s.orientation for s in les.sections if s.fen or s.moves), "white")
-    fen = steps[-1]["fen"] if steps else next((s.fen for s in les.sections if s.fen), None)
-    return o.model_dump(exclude={"moves"}) | {"fen": fen, "orientation": orientation}
+    return {"fen": fen, "orientation": orientation}
+
+
+def _overview_json(les: Lesson) -> dict[str, Any]:
+    return les.overview.model_dump(exclude={"moves"}) | _cover(les)
 
 
 def _section_json(s: Section) -> dict[str, Any]:
@@ -260,6 +269,7 @@ def summary(
                 "repertoire_times": repertoire_times.get(lid, 0),
                 "progress": progress[lid].to_json() | {"needs_review": lid in due_lessons},
                 "impact": impact.get(lid),
+                "cover": _cover(les),
             }
         )
     lessons.sort(
@@ -410,3 +420,34 @@ def dismiss(conn: sqlite3.Connection, cfg: AppConfig, lesson_id: str, now: datet
         (lesson_id, until),
     )
     return until
+
+
+# --- luyện nhanh (trắc nghiệm tổng hợp, tìm tọa độ) --------------------------------------------------------
+
+
+def record_drill(
+    conn: sqlite3.Connection, *, kind: str, variant: str, correct: int, total: int, seconds: float
+) -> dict[str, Any]:
+    """Ghi một lượt; ``record`` cho biết lượt này vượt kỷ lục cũ của cùng kiểu chơi."""
+    best = conn.execute(
+        "SELECT MAX(correct) FROM study_drills WHERE kind = ? AND variant = ?", (kind, variant)
+    ).fetchone()[0]
+    with conn:
+        conn.execute(
+            "INSERT INTO study_drills (kind, variant, correct, total, seconds, played_at)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (kind, variant, correct, total, seconds, iso(datetime.now(UTC))),
+        )
+    return {"best": max(correct, best or 0), "record": best is not None and correct > best}
+
+
+def drill_stats(conn: sqlite3.Connection, cfg: AppConfig) -> dict[str, Any]:
+    rows = conn.execute(
+        "SELECT kind, variant, COUNT(*) AS plays, MAX(correct) AS best, SUM(correct) AS correct,"
+        " SUM(total) AS total FROM study_drills GROUP BY kind, variant ORDER BY kind, variant"
+    ).fetchall()
+    return {
+        "quiz_count": cfg.study.quiz_count,
+        "coords_seconds": cfg.study.coords_seconds,
+        "stats": [dict(r) for r in rows],
+    }

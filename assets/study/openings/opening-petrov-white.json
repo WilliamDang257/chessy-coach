@@ -1,0 +1,272 @@
+{
+  "id": "opening-petrov-white",
+  "topic": "openings",
+  "order": 38,
+  "level": 1,
+  "title": { "vi": "Chống Petrov's Defense (cầm Trắng)", "en": "Meeting Petrov's Defense (as White)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nf6. Đen không giữ e5 mà phản công e4. Trắng ăn e5 rồi lui mã đúng lúc.", "en": "1.e4 e5 2.Nf3 Nf6. Instead of defending e5 Black hits e4. White takes on e5 and retreats the knight in time." },
+  "overview": {
+    "about": { "vi": "Petrov có tiếng là chắc và dễ hòa. Nhưng ở trình độ câu lạc bộ, Đen hay sập bẫy ngay từ nước 3. Biết hai cái bẫy và một biến chính là đủ dùng.", "en": "The Petrov has a solid, drawish reputation. At club level, though, Black often falls into a trap as early as move 3. Two traps and one main line are all you need." },
+    "white": { "vi": "Dẫn trước về phát triển, đuổi mã e4 bằng c4.", "en": "Get ahead in development and challenge the e4-knight with c4." },
+    "black": { "vi": "Đối xứng, đổi quân, giữ mã ở e4 bằng d5.", "en": "Keep symmetry, trade pieces and hold the e4-knight with ...d5." },
+    "strengths": [
+      { "vi": "Trắng ra quân trước một nhịp.", "en": "White is a tempo ahead." },
+      { "vi": "Đen dễ sập bẫy.", "en": "Black can easily fall into a trap." }
+    ],
+    "weaknesses": [
+      { "vi": "Chơi đúng thì khá cân bằng.", "en": "With good play it is fairly balanced." },
+      { "vi": "Thế cờ đơn giản, khó tạo phức tạp.", "en": "Simple positions that are hard to complicate." }
+    ],
+    "principles": [
+      { "vi": "Ăn e5, gặp d6 thì lui mã về f3.", "en": "Take on e5; after ...d6 drop back to f3." },
+      { "vi": "Đen ăn e4 vội thì Qe2.", "en": "If Black grabs on e4 too soon, play Qe2." },
+      { "vi": "Đen bỏ quên tốt thì cứ ra quân, đừng ham ăn thêm.", "en": "If Black gambits a pawn, develop instead of grabbing more." }
+    ],
+    "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Petrov's Defense"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Biến chính", "en": "The main line" },
+      "body": { "vi": "Trắng lui mã, đẩy d4 và nhập thành. Khi Đen giữ mã e4 bằng d5, Trắng đánh vào chân bằng c4.", "en": "White retreats, plays d4 and castles. When Black props up the e4-knight with ...d5, White undermines it with c4." },
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7 c4",
+      "notes": {
+        "5": { "vi": "Ăn tốt, chưa sợ mất e4.", "en": "Takes the pawn; e4 is not a worry yet." },
+        "7": { "vi": "Lui đúng lúc.", "en": "Retreats in time." },
+        "11": { "vi": "Tấn công mã e4.", "en": "Attacks the e4-knight." },
+        "15": { "vi": "Đánh vào d5, chỗ dựa của mã.", "en": "Hits d5, the knight's support." }
+      }
+    },
+    {
+      "title": { "vi": "3...Nxe4?: bẫy Qe2", "en": "3...Nxe4?: the Qe2 trap" },
+      "body": { "vi": "Đen quên d6 và ăn ngay e4. Trắng đi Qe2. Đen có mấy cách, cách nào cũng thiệt.", "en": "Black forgets ...d6 and takes on e4 at once. White plays Qe2. Every answer costs something." },
+      "fen": "rnbqkb1r/pppp1ppp/8/4N3/4n3/8/PPPPQPPP/RNB1KB1R b KQkq - 1 4",
+      "branches": [
+        {
+          "moves": "Nf6 Nc6+",
+          "also": [],
+          "body": { "vi": "Mã chạy thì mã Trắng chiếu mở và ăn hậu.", "en": "If the knight runs, White's knight gives a discovered check and wins the queen." }
+        },
+        {
+          "moves": "Qe7 Qxe4 d6 d4",
+          "also": [],
+          "body": { "vi": "Tốt nhất cho Đen: lấy lại quân nhưng kém một tốt.", "en": "Black's best: the piece comes back, but a pawn is gone." }
+        },
+        {
+          "moves": "d5 d3",
+          "also": [],
+          "body": { "vi": "Giữ mã bằng tốt thì d3 đuổi, và mã e5 lại hở.", "en": "Supporting the knight with a pawn runs into d3, and White keeps the initiative." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Cách chơi nhanh gọn: 5.Nc3", "en": "The quick way: 5.Nc3" },
+      "body": { "vi": "Trắng đổi mã ngay, chấp nhận tốt chồng để có đường mở. Thường nhập thành cánh hậu rồi đẩy h4.", "en": "White trades knights at once and accepts doubled pawns for open lines. The usual plan is queenside castling and h4." },
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3 Nxc3 dxc3 Be7 Be3 O-O Qd2",
+      "notes": {
+        "9": { "vi": "Mời đổi mã.", "en": "Offers the trade." },
+        "11": { "vi": "Ăn bằng tốt d để mở đường cho hậu và tượng.", "en": "Take with the d-pawn to free the queen and bishop." },
+        "15": { "vi": "Chuẩn bị nhập thành cánh hậu.", "en": "Prepares queenside castling." }
+      }
+    },
+    {
+      "title": { "vi": "Stafford Gambit: 3...Nc6", "en": "The Stafford Gambit: 3...Nc6" },
+      "body": { "vi": "Rất phổ biến trên mạng. Đen thí tốt để đặt bẫy. Trắng ăn mã, đi d3 và Be2 là an toàn, hơn hẳn một tốt.", "en": "Hugely popular online. Black gives a pawn to set traps. Take the knight, play d3 and Be2, and White is safe with a clear extra pawn." },
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2",
+      "notes": {
+        "7": { "vi": "Nhận tốt.", "en": "Accept the pawn." },
+        "9": { "vi": "Giữ e4 và mở đường cho tượng c1.", "en": "Protects e4 and opens the c1-bishop." },
+        "11": { "vi": "Che chắn trước vua, ngăn Ng4 có tác dụng.", "en": "Shields the king and takes the sting out of ...Ng4." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Nhiều bẫy nhưng không đúng", "en": "Trappy but unsound" },
+          "body": { "vi": "Wikipedia mô tả ngắn gọn Stafford Gambit là nhiều bẫy nhưng không đúng về lý thuyết. Stockfish cũng đồng ý: Trắng hơn rõ nếu ra quân cẩn thận.", "en": "Wikipedia sums up the Stafford Gambit as trappy but unsound. Stockfish agrees: White is clearly better with careful development." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Petroff Defence”",
+              "url": "https://en.wikipedia.org/wiki/Petrov%27s_Defence",
+              "quote": "the Stafford Gambit, is trappy but unsound"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Sau 3...d6: lui về đâu?", "en": "After 3...d6: where to retreat?" },
+      "body": { "vi": "Mã e5 bị đuổi. Có ba nước đáng xem.", "en": "The e5-knight is attacked. Three moves are worth a look." },
+      "fen": "rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
+      "branches": [
+        {
+          "moves": "Nf3 Nxe4 d4 d5",
+          "also": [],
+          "body": { "vi": "Nước chính, đơn giản và tốt nhất.", "en": "The main move: simple and best." }
+        },
+        {
+          "moves": "Nxf7 Kxf7 d4",
+          "also": [],
+          "body": { "vi": "Cochrane Gambit. Thí mã lấy hai tốt và vua Đen hở. Vui trong blitz nhưng theo Stockfish là không đủ.", "en": "The Cochrane Gambit. A knight for two pawns and an exposed king. Fun in blitz, but not enough according to Stockfish." }
+        },
+        {
+          "moves": "Nc4 Nxe4 d4",
+          "also": [],
+          "body": { "vi": "Cũng chơi được, ít gặp nên Đen dễ lạ.", "en": "Also playable, and rare enough to surprise." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 Nf6, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. Nf3 Nf6, which opening is this?" },
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Philidor Defense", "en": "Philidor Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Two Knights Defense", "en": "Two Knights Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Petrov's Defense", "en": "Petrov's Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Vienna Game", "en": "Vienna Game" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 Nf6",
+        "name": "Petrov's Defense"
+      },
+      "explanation": { "vi": "Đen phản công vào e4 thay vì giữ e5: Petrov's Defense.", "en": "Black hits e4 instead of defending e5: Petrov's Defense." }
+    },
+    {
+      "id": "main",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi biến chính.", "en": "You play White. Play the main line." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Nc6 O-O Be7 c4",
+      "name": "Petrov's Defense: Classical Attack, Jaenisch Variation",
+      "explanation": { "vi": "Trắng nhập thành trước và đang ép d5.", "en": "White has castled first and is pressing d5." }
+    },
+    {
+      "id": "damiano",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Đen vừa ăn vội 3...Nxe4. Nước nào mạnh nhất?", "en": "Black has rushed with 3...Nxe4. What is strongest?" },
+      "fen": "rnbqkb1r/pppp1ppp/8/4N3/4n3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nxf7",
+          "text": { "vi": "Nxf7", "en": "Nxf7" }
+        },
+        {
+          "id": "b",
+          "move": "Nf3",
+          "text": { "vi": "Nf3", "en": "Nf3" }
+        },
+        {
+          "id": "c",
+          "move": "Qe2",
+          "text": { "vi": "Qe2", "en": "Qe2" }
+        },
+        {
+          "id": "d",
+          "move": "Bc4",
+          "text": { "vi": "Bc4", "en": "Bc4" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Mã e4 không có đường lui an toàn vì có chiếu mở trên cột e.", "en": "The e4-knight has no safe retreat because of the discovered check on the e-file." }
+    },
+    {
+      "id": "nc6",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen vừa lui mã về f6. Thắng hậu.", "en": "Black has just retreated to f6. Win the queen." },
+      "hint": { "vi": "Mã e5 đang chắn cột e.", "en": "The e5-knight is blocking the e-file." },
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4N3/8/8/PPPPQPPP/RNB1KB1R w KQkq - 2 5",
+      "accept": [
+        "Nc6+"
+      ],
+      "explanation": { "vi": "Chiếu mở từ hậu e2, và mã tấn công hậu d8.", "en": "A discovered check from the e2-queen, and the knight attacks the queen on d8." }
+    },
+    {
+      "id": "retreat",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa đi 3...d6. Trắng đi nước nào?", "en": "Black has just played 3...d6. What does White play?" },
+      "fen": "rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nxf7",
+          "text": { "vi": "Nxf7", "en": "Nxf7" }
+        },
+        {
+          "id": "b",
+          "move": "Nf3",
+          "text": { "vi": "Nf3", "en": "Nf3" }
+        },
+        {
+          "id": "c",
+          "move": "Bb5+",
+          "text": { "vi": "Bb5+", "en": "Bb5+" }
+        },
+        {
+          "id": "d",
+          "move": "Ng4",
+          "text": { "vi": "Ng4", "en": "Ng4" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Lui về f3, sau đó d4. Các nước kia đều để mất lợi thế.", "en": "Back to f3, then d4. The others throw away the edge." }
+    },
+    {
+      "id": "nc3",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đi biến 5.Nc3.", "en": "You play White. Play the 5.Nc3 line." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3 Nxc3 dxc3 Be7 Be3 O-O Qd2",
+      "name": "Petrov's Defense: Nimzowitsch Attack",
+      "explanation": { "vi": "Sẵn sàng nhập thành cánh hậu và tấn công.", "en": "Ready to castle queenside and attack." }
+    },
+    {
+      "id": "stafford",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Stafford Gambit.", "en": "You play White. Black plays the Stafford Gambit." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2",
+      "name": "Petrov's Defense: Stafford Gambit Accepted",
+      "explanation": { "vi": "Hơn một tốt, vua an toàn, bẫy hết tác dụng.", "en": "A pawn up, a safe king and no traps left." }
+    }
+  ]
+}

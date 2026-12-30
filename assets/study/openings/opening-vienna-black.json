@@ -1,0 +1,274 @@
+{
+  "id": "opening-vienna-black",
+  "topic": "openings",
+  "order": 45,
+  "level": 1,
+  "title": { "vi": "Vienna và Bishop's Opening (cầm Đen)", "en": "Vienna and Bishop's Opening (as Black)" },
+  "intro": { "vi": "Trắng không đi 2.Nf3 mà chọn 2.Nc3 hoặc 2.Bc4. Đen đáp cả hai bằng 2...Nf6.", "en": "White skips 2.Nf3 and plays 2.Nc3 or 2.Bc4. Black meets both with 2...Nf6." },
+  "overview": {
+    "about": { "vi": "Hai khai cuộc này rất phổ biến ở cờ online vì có nhiều bẫy. Trắng để tốt f tự do để đẩy f4. Vì chưa có gì tấn công e5, Đen được rảnh tay đánh vào trung tâm bằng d5.", "en": "These two openings are popular online because they are full of traps. White keeps the f-pawn free for f4. Since nothing attacks e5 yet, Black has time to strike with ...d5." },
+    "white": { "vi": "Đẩy f4 mở cột f, hoặc dồn quân vào f7.", "en": "Play f4 to open the f-file, or pile up on f7." },
+    "black": { "vi": "Ra Nf6 rồi đẩy d5 càng sớm càng tốt.", "en": "Play ...Nf6 and get in ...d5 as soon as possible." },
+    "strengths": [
+      { "vi": "Đẩy được d5 là Đen hết vấn đề.", "en": "Once ...d5 is in, Black's problems are over." },
+      { "vi": "Một công thức cho cả hai khai cuộc.", "en": "One recipe for both openings." }
+    ],
+    "weaknesses": [
+      { "vi": "Có vài bẫy phải biết trước.", "en": "A few traps you must know in advance." },
+      { "vi": "Đi sai trong Vienna Gambit là bị ép ngay.", "en": "One mistake in the Vienna Gambit and you are under pressure." }
+    ],
+    "principles": [
+      { "vi": "Trắng đẩy f4 thì đáp d5.", "en": "Meet f4 with ...d5." },
+      { "vi": "Hậu Trắng ra sớm thì vừa phát triển vừa đuổi.", "en": "When White's queen comes out early, develop with tempo." },
+      { "vi": "Luôn nhìn f7 trước khi ra mã f6.", "en": "Always check f7 before playing ...Nf6." }
+    ],
+    "moves": "e4 e5 Nc3 Nf6"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Vienna Game",
+          "Bishop's Opening",
+          "King's Pawn Game"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Vienna Gambit: 3.f4", "en": "The Vienna Gambit: 3.f4" },
+      "body": { "vi": "Trông giống King's Gambit, nhưng ở đây ăn f4 là sai vì Trắng đẩy e5 đuổi mã về nhà.", "en": "It looks like a King's Gambit, but here taking on f4 is wrong: White pushes e5 and the knight has to go home." },
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "d5 fxe5 Nxe4",
+          "also": [],
+          "body": { "vi": "Phản công trung tâm. Mã Đen nhảy vào e4.", "en": "Counterattacks in the centre. The knight jumps into e4." }
+        },
+        {
+          "moves": "exf4 e5 Ng8",
+          "also": [],
+          "body": { "vi": "Mã phải về ô xuất phát. Trắng có trung tâm và ra quân nhanh.", "en": "The knight goes back where it started. White has the centre and fast development." }
+        },
+        {
+          "moves": "d6 Nf3",
+          "also": [],
+          "body": { "vi": "Chắc nhưng thụ động, Trắng thoải mái hơn.", "en": "Solid but passive; White is more comfortable." }
+        },
+        {
+          "moves": "Nc6 fxe5 Nxe5 d4",
+          "also": [],
+          "body": { "vi": "Trắng được trọn trung tâm và đuổi quân Đen liên tục.", "en": "White gets the whole centre and keeps chasing pieces." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Biến chính sau 3...d5", "en": "The main line after 3...d5" },
+      "body": { "vi": "Đen có mã ở e4 và nhập thành an toàn. Đen thường đẩy c5 hoặc f6 tiếp để phá tốt e5.", "en": "Black has a knight on e4 and a safe king. Next, ...c5 or ...f6 undermines the e5-pawn." },
+      "moves": "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O",
+      "notes": {
+        "6": { "vi": "Đánh thẳng vào e4.", "en": "Goes straight for e4." },
+        "8": { "vi": "Mã đứng vững giữa bàn.", "en": "The knight is firmly placed." },
+        "12": { "vi": "Vua an toàn trước khi mở thế cờ.", "en": "King first, before opening the game." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Đòn 3...Nxe4 khi Trắng đi 3.Bc4", "en": "The 3...Nxe4 trick after 3.Bc4" },
+      "body": { "vi": "Đen ăn e4 như thể mất mã. Nhưng nếu Trắng ăn lại, d5 đánh đôi mã và tượng. Vì thế nước hay nhất của Trắng là 4.Qh5 dọa chiếu bí.", "en": "Black takes on e4 as if giving up a knight. But if White recaptures, ...d5 forks knight and bishop. So White's best is 4.Qh5, threatening mate." },
+      "moves": "e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Be7",
+      "notes": {
+        "6": { "vi": "Trắng ăn lại 4.Nxe4 thì d5 lấy lại quân.", "en": "If 4.Nxe4, then ...d5 wins the piece back." },
+        "8": { "vi": "Giữ f7 và tấn công tượng c4.", "en": "Covers f7 and hits the c4-bishop." },
+        "10": { "vi": "Trả lại tốt e5 để nhập thành an toàn, tránh biến phức tạp 5...Nc6.", "en": "Gives back the e5-pawn for safe castling and avoids the wild 5...Nc6." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Dracula đấu Frankenstein", "en": "Dracula versus Frankenstein" },
+          "body": { "vi": "Biến này tên là Frankenstein–Dracula. Tim Harding đặt tên năm 1976, vì theo ông thế cờ khát máu tới mức một ván giữa Dracula và quái vật Frankenstein cũng không có gì lạ.", "en": "This is the Frankenstein–Dracula Variation. Tim Harding named it in 1976, saying the play is so bloodthirsty that a game between Dracula and the Frankenstein Monster would not seem out of place." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Vienna Game, Frankenstein–Dracula Variation”",
+              "url": "https://en.wikipedia.org/wiki/Frankenstein%E2%80%93Dracula_Variation",
+              "quote": "a game between Dracula and the Frankenstein Monster would not seem out of place."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Bishop's Opening: 2.Bc4", "en": "The Bishop's Opening: 2.Bc4" },
+      "body": { "vi": "Trắng chơi chậm với d3. Đen không cần mã ở c6, nên dùng tốt c để đẩy d5 và chiếm trung tâm.", "en": "White plays slowly with d3. Black does not need a knight on c6, so the c-pawn supports ...d5 and Black takes the centre." },
+      "moves": "e4 e5 Bc4 Nf6 d3 c6 Nf3 d5 Bb3 Bd6",
+      "notes": {
+        "4": { "vi": "Đánh vào e4, buộc Trắng đi d3.", "en": "Hits e4 and makes White play d3." },
+        "6": { "vi": "Chuẩn bị d5.", "en": "Prepares ...d5." },
+        "8": { "vi": "Chiếm trung tâm và đuổi tượng cùng lúc.", "en": "Takes the centre and gains time on the bishop." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Hậu ra h5: bình tĩnh", "en": "Queen to h5: stay calm" },
+      "body": { "vi": "1.e4 e5 2.Qh5 Nc6 3.Bc4 dọa Qxf7#. Nước nào vừa đỡ vừa phát triển?", "en": "1.e4 e5 2.Qh5 Nc6 3.Bc4 threatens Qxf7#. Which move defends and helps development?" },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "g6 Qf3 Nf6 Ne2 Bg7",
+          "also": [],
+          "body": { "vi": "Đuổi hậu, sau đó mã và tượng ra rất tự nhiên.", "en": "Kicks the queen, and then the knight and bishop come out naturally." }
+        },
+        {
+          "moves": "Nf6 Qxf7#",
+          "also": [],
+          "body": { "vi": "Ra mã tấn công hậu nhưng quên mất f7.", "en": "Attacks the queen but forgets f7." }
+        },
+        {
+          "moves": "Qe7",
+          "also": [],
+          "body": { "vi": "Đỡ được, nhưng hậu chặn đường tượng f8.", "en": "It holds, but the queen blocks the f8-bishop." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nc3, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. Nc3, which opening is this?" },
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Bishop's Opening", "en": "Bishop's Opening" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Vienna Game", "en": "Vienna Game" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Three Knights Opening", "en": "Three Knights Opening" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Center Game", "en": "Center Game" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nc3",
+        "name": "Vienna Game"
+      },
+      "explanation": { "vi": "Ra mã c3 ở nước 2 là Vienna Game. 2.Bc4 là Bishop's Opening.", "en": "Knight to c3 on move 2 is the Vienna Game. 2.Bc4 is the Bishop's Opening." }
+    },
+    {
+      "id": "vienna-gambit",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Vienna Gambit, Trắng vừa đẩy 3.f4. Đen đi nước nào?", "en": "Vienna Gambit, White has just played 3.f4. What does Black play?" },
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "move": "exf4",
+          "text": { "vi": "exf4", "en": "exf4" }
+        },
+        {
+          "id": "b",
+          "move": "Nc6",
+          "text": { "vi": "Nc6", "en": "Nc6" }
+        },
+        {
+          "id": "c",
+          "move": "d5",
+          "text": { "vi": "d5", "en": "d5" }
+        },
+        {
+          "id": "d",
+          "move": "d6",
+          "text": { "vi": "d6", "en": "d6" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Đánh vào trung tâm ngay. Ăn f4 thì bị e5 đuổi mã về g8.", "en": "Strike in the centre. Taking on f4 lets e5 send the knight back to g8." }
+    },
+    {
+      "id": "vienna-main",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi biến chính của Vienna Gambit.", "en": "You play Black. Play the main line of the Vienna Gambit." },
+      "color": "black",
+      "moves": "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O",
+      "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+      "explanation": { "vi": "Mã đẹp ở e4, vua an toàn.", "en": "A fine knight on e4 and a safe king." }
+    },
+    {
+      "id": "fork",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Bạn vừa thí mã ở e4 và Trắng ăn lại. Lấy lại quân thế nào?", "en": "You sacrificed a knight on e4 and White took it. How do you win the piece back?" },
+      "hint": { "vi": "Tìm một nước tốt đánh đôi.", "en": "Look for a pawn fork." },
+      "fen": "rnbqkb1r/pppp1ppp/8/4p3/2B1N3/8/PPPP1PPP/R1BQK1NR b KQkq - 0 4",
+      "accept": [
+        "d5"
+      ],
+      "explanation": { "vi": "Tốt đánh đôi mã e4 và tượng c4.", "en": "The pawn forks the knight on e4 and the bishop on c4." }
+    },
+    {
+      "id": "bishops",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đáp Bishop's Opening.", "en": "You play Black. Answer the Bishop's Opening." },
+      "color": "black",
+      "moves": "e4 e5 Bc4 Nf6 d3 c6 Nf3 d5 Bb3 Bd6",
+      "name": "Bishop's Opening: Paulsen Defense",
+      "explanation": { "vi": "Đen có trung tâm và quân ra dễ dàng.", "en": "Black has the centre and easy development." }
+    },
+    {
+      "id": "queen-h5",
+      "type": "choice",
+      "prompt": { "vi": "Trắng dọa Qxf7#. Đen đi nước nào?", "en": "White threatens Qxf7#. What does Black play?" },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nf6",
+          "text": { "vi": "Nf6", "en": "Nf6" }
+        },
+        {
+          "id": "b",
+          "move": "g6",
+          "text": { "vi": "g6", "en": "g6" }
+        },
+        {
+          "id": "c",
+          "move": "d5",
+          "text": { "vi": "d5", "en": "d5" }
+        },
+        {
+          "id": "d",
+          "move": "h6",
+          "text": { "vi": "h6", "en": "h6" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "g6 vừa chặn vừa đuổi hậu. Nf6 và h6 đều bị chiếu bí ngay ở f7.", "en": "...g6 blocks and kicks the queen. ...Nf6 and ...h6 both allow mate on f7." }
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "id": "mid-worst-piece",
+  "topic": "middlegame",
+  "order": 30,
+  "level": 1,
+  "title": { "vi": "Cải thiện quân kém nhất", "en": "Improving your worst piece" },
+  "intro": { "vi": "Không thấy đòn nào? Hãy tìm quân đang đứng yên và cho nó một công việc.", "en": "No tactics in sight? Find the piece that is doing nothing and give it a job." },
+  "overview": {
+    "about": { "vi": "Đây là kế hoạch dùng được trong gần như mọi thế cờ yên tĩnh. Chọn quân kém nhất, hỏi nó muốn đứng ở đâu, rồi tìm đường tới đó. Mã cần ô vững, xe cần cột mở, tượng cần đường chéo thoáng.", "en": "This plan works in almost any quiet position. Pick the worst piece, ask where it wants to be, then find the route. Knights need secure squares, rooks open files, bishops clear diagonals." },
+    "white": { "vi": "Tìm ô lý tưởng cho từng quân trước, rồi mới tìm đường đi.", "en": "Find the ideal square first, then the route." },
+    "black": { "vi": "Đổi hoặc giải phóng quân bị tốt mình chặn.", "en": "Trade or free pieces blocked by your own pawns." },
+    "principles": [
+      { "vi": "Mã: tìm ô mà tốt đối phương không đuổi được.", "en": "Knights: find a square enemy pawns cannot attack." },
+      { "vi": "Xe: cột mở trước, hàng 7 sau.", "en": "Rooks: open file first, seventh rank next." },
+      { "vi": "Tượng: đừng để tốt mình đứng cùng màu ô với nó.", "en": "Bishops: keep your pawns off their colour." }
+    ]
+  },
+  "sources": [
+    "Stockfish"
+  ],
+  "sections": [
+    {
+      "title": { "vi": "Mã tốt đấu tượng xấu", "en": "Good knight against bad bishop" },
+      "body": { "vi": "Tượng d7 bị tốt e6 và d5 của chính Đen chặn. Mã Trắng thì có ô d4 rất đẹp, không tốt nào đuổi được.", "en": "Black's d7-bishop is blocked by its own pawns on e6 and d5. White's knight has a lovely square on d4 that no pawn can attack." },
+      "fen": "2r2rk1/pp1bqppp/4p3/3pP3/5P2/P1P2N2/1P1Q2PP/3RR1K1 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Nd4 a5",
+          "also": [],
+          "body": { "vi": "Mã đứng giữa bàn, vừa chặn d5 vừa nhìn e6. Từ đây Trắng có thể chuẩn bị f5.", "en": "The knight dominates from the centre, blocks d5 and eyes e6. White can prepare f5." }
+        },
+        {
+          "moves": "c4",
+          "also": [],
+          "body": { "vi": "Mở cột và đường chéo cho Đen, làm tượng xấu sống lại.", "en": "Opens lines for Black and brings the bad bishop back to life." }
+        },
+        {
+          "moves": "f5 exf5",
+          "also": [],
+          "body": { "vi": "Đẩy quá sớm khi mã chưa tới nơi. Đen được thêm tốt và tượng thoáng ra.", "en": "Too early, before the knight has arrived. Black wins a pawn and the bishop breathes." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Hành trình của mã trong Ruy Lopez", "en": "The knight's journey in the Ruy Lopez" },
+      "body": { "vi": "Mã b1 chưa ra quân. Nó đi d2, f1, rồi tới e3 hoặc g3 để nhắm d5 và f5. Tốn ba nước nhưng đáng, vì thế cờ đang khóa.", "en": "The b1-knight has yet to move. It goes to d2, f1 and then e3 or g3, aiming at d5 and f5. Three moves, but worth it while the position is closed." },
+      "fen": "r1b2rk1/2q1bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPB2PP1/RNBQR1K1 w - - 1 12",
+      "moves": "Nbd2 Bd7 Nf1 Rfe8 Ne3",
+      "notes": {
+        "1": { "vi": "Chặng một.", "en": "First leg." },
+        "3": { "vi": "Trông như lùi, thực ra đang đi vòng.", "en": "It looks like a retreat, but it is a detour." },
+        "5": { "vi": "Tới nơi: nhìn cả d5 lẫn f5.", "en": "Arrived: eyeing both d5 and f5." }
+      }
+    },
+    {
+      "title": { "vi": "Xe lên hàng 7", "en": "The rook on the seventh" },
+      "body": { "vi": "Xe Trắng đang giữ cột mở duy nhất. Bước tiếp theo là vào hàng 7, nơi có nhiều tốt chưa đi.", "en": "White's rook owns the only open file. The next step is the seventh rank, home of the unmoved pawns." },
+      "fen": "2r3k1/pp3ppp/2p5/8/8/2P2P2/PP3KPP/3R4 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Rd7 Rb8",
+          "also": [],
+          "body": { "vi": "Tấn công tốt b7 và trói vua Đen ở hàng 8.", "en": "Attacks b7 and ties the black king to the back rank." }
+        },
+        {
+          "moves": "Ke3 Re8+",
+          "also": [],
+          "body": { "vi": "Vua tiến lên nhưng bị chiếu và mất cột mở.", "en": "The king steps up, gets checked, and White loses control of the open file." }
+        },
+        {
+          "moves": "Rc1",
+          "also": [],
+          "body": { "vi": "Bỏ cột mở để giữ một tốt chưa ai tấn công.", "en": "Leaves the open file to guard a pawn nobody is attacking." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "which",
+      "type": "choice",
+      "prompt": { "vi": "Quân nào của Đen kém nhất trong thế này?", "en": "Which black piece is worst here?" },
+      "fen": "2r2rk1/pp1bqppp/4p3/3pP3/5P2/P1P2N2/1P1Q2PP/3RR1K1 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Xe c8", "en": "The rook on c8" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Hậu e7", "en": "The queen on e7" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Tượng d7", "en": "The bishop on d7" }
+        }
+      ],
+      "answer": "c",
+      "explanation": { "vi": "Tốt e6 và d5 nằm cùng màu ô với tượng nên nó gần như không có việc gì.", "en": "The pawns on e6 and d5 stand on the bishop's colour, so it has almost nothing to do." }
+    },
+    {
+      "id": "knight",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng nên làm gì với mã f3?", "en": "What should White do with the f3-knight?" },
+      "fen": "2r2rk1/pp1bqppp/4p3/3pP3/5P2/P1P2N2/1P1Q2PP/3RR1K1 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "c4",
+          "text": { "vi": "Chưa cần, mở cột c bằng c4", "en": "Leave it and open the c-file with c4" }
+        },
+        {
+          "id": "b",
+          "move": "Nd4",
+          "text": { "vi": "Đưa tới d4, ô không tốt nào đuổi được", "en": "Put it on d4, where no pawn can attack it" }
+        },
+        {
+          "id": "c",
+          "move": "f5",
+          "text": { "vi": "Chưa cần, đẩy f5 ngay", "en": "Leave it and push f5 at once" }
+        },
+        {
+          "id": "d",
+          "move": "a4",
+          "text": { "vi": "Chưa cần, đẩy a4", "en": "Leave it and push a4" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "d4 là ô lý tưởng. Mở thế cờ lúc này chỉ giúp tượng xấu của Đen.", "en": "d4 is the ideal square. Opening the position now only helps Black's bad bishop." }
+    },
+    {
+      "id": "rook",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng đang giữ cột mở. Bước tiếp theo?", "en": "White owns the open file. What next?" },
+      "fen": "2r3k1/pp3ppp/2p5/8/8/2P2P2/PP3KPP/3R4 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Rc1",
+          "text": { "vi": "Lui xe giữ c3", "en": "Defend c3 with the rook" }
+        },
+        {
+          "id": "b",
+          "move": "Ke3",
+          "text": { "vi": "Đưa vua lên e3", "en": "Bring the king to e3" }
+        },
+        {
+          "id": "c",
+          "move": "Rd7",
+          "text": { "vi": "Đưa xe vào hàng 7", "en": "Invade the seventh rank" }
+        },
+        {
+          "id": "d",
+          "move": "b4",
+          "text": { "vi": "Đẩy tốt b4", "en": "Push the b-pawn" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Cột mở là con đường, hàng 7 mới là đích đến.", "en": "The open file is the road; the seventh rank is the destination." }
+    },
+    {
+      "id": "rule",
+      "type": "choice",
+      "prompt": { "vi": "Thế cờ yên tĩnh, bạn không thấy đòn nào. Nên làm gì?", "en": "The position is quiet and you see no tactics. What should you do?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Đẩy tốt trước vua để tấn công", "en": "Push the pawns in front of your king" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Đi qua đi lại chờ đối thủ sai", "en": "Shuffle and wait for a mistake" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đổi hết quân có thể đổi", "en": "Trade everything you can" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Tìm quân kém nhất và đưa nó tới ô tốt hơn", "en": "Find your worst piece and improve it" }
+        }
+      ],
+      "answer": "d",
+      "explanation": { "vi": "Quy tắc Makogonov: không có kế hoạch hay thì cải thiện quân kém nhất.", "en": "The Makogonov rule: without a better plan, improve the worst piece." }
+    },
+    {
+      "id": "ruy-knight",
+      "type": "choice",
+      "prompt": { "vi": "Mã b1 nên đi đường nào tới ô tốt nhất?", "en": "What is the best route for the b1-knight?" },
+      "fen": "r1b2rk1/2q1bppp/p2p1n2/npp1p3/3PP3/2P2N1P/PPB2PP1/RNBQR1K1 w - - 1 12",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Ra a3 rồi ở lại đó", "en": "To a3, and stay there" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Qua d2, f1 rồi e3 hoặc g3", "en": "Via d2 and f1 to e3 or g3" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đứng yên ở b1", "en": "Stay on b1" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Từ e3 hoặc g3, mã nhìn vào d5 và f5.", "en": "From e3 or g3 the knight eyes d5 and f5." }
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "id": "opening-scandinavian-white",
+  "topic": "openings",
+  "order": 85,
+  "level": 1,
+  "title": { "vi": "Chống Scandinavian Defense (cầm Trắng)", "en": "Meeting the Scandinavian Defense (as White)" },
+  "intro": { "vi": "1.e4 d5. Trắng ăn d5 rồi ra quân bằng cách đuổi hậu hoặc mã Đen.", "en": "1.e4 d5. White takes on d5 and develops by chasing Black's queen or knight." },
+  "overview": {
+    "about": { "vi": "Đen đánh vào e4 ngay từ nước đầu. Trắng cứ ăn, rồi mỗi lần hậu hoặc mã Đen đứng ở d5, Trắng đuổi nó bằng một nước ra quân. Tính ra Trắng được lợi một nhịp hoặc nhiều đất hơn.", "en": "Black hits e4 on move one. White takes, and whenever the queen or knight lands on d5 White chases it with a developing move. The profit is a tempo or extra space." },
+    "white": { "vi": "Ra quân nhanh, lập trung tâm với d4, có thể thêm c4.", "en": "Develop quickly and build a centre with d4, perhaps c4." },
+    "black": { "vi": "Ra tượng c8 trước khi đi e6, giữ thế chắc.", "en": "Get the c8-bishop out before ...e6 and stay solid." },
+    "strengths": [
+      { "vi": "Dẫn trước về phát triển.", "en": "A lead in development." },
+      { "vi": "Nhiều đất hơn ở trung tâm.", "en": "More central space." },
+      { "vi": "Ít biến phải nhớ.", "en": "Little to memorise." }
+    ],
+    "weaknesses": [
+      { "vi": "Đen có cấu trúc chắc, khó phá.", "en": "Black's structure is solid." },
+      { "vi": "Dễ sa đà đuổi quân mà quên nhập thành.", "en": "It is easy to chase pieces and forget to castle." }
+    ],
+    "principles": [
+      { "vi": "Hậu Đen ở d5 thì Nc3 ngay.", "en": "Queen on d5? Play Nc3 at once." },
+      { "vi": "Mã Đen ở d5 thì d4 trước, c4 sau.", "en": "Knight on d5? First d4, then c4." },
+      { "vi": "Mỗi lần đuổi quân phải kèm theo ra quân của mình.", "en": "Every chasing move should also develop." }
+    ],
+    "moves": "e4 d5 exd5 Qxd5 Nc3"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Scandinavian Defense"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Hậu về a5: biến chính", "en": "Queen to a5: the main line" },
+      "body": { "vi": "Trắng ra hết quân nhẹ, đặt tượng d2 sau mã c3 để dọa mở đường đánh hậu.", "en": "White brings out all the minor pieces and puts the bishop on d2 behind the c3-knight, with ideas of a discovered attack on the queen." },
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2 e6",
+      "notes": {
+        "5": { "vi": "Ra quân và đuổi hậu cùng lúc.", "en": "Develops and chases the queen." },
+        "7": { "vi": "Chiếm trung tâm.", "en": "Takes the centre." },
+        "13": { "vi": "Mã c3 có thể nhảy đi, mở đường cho tượng đánh hậu a5.", "en": "The c3-knight can jump away and uncover an attack on a5." }
+      }
+    },
+    {
+      "title": { "vi": "Hậu Đen lui về đâu?", "en": "Where does the queen go?" },
+      "body": { "vi": "So ba cách lui, và một nước chiếu nhìn có vẻ hay.", "en": "Compare the three retreats, and a check that looks clever." },
+      "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 3",
+      "branches": [
+        {
+          "moves": "Qa5 d4 Nf6 Nf3",
+          "also": [],
+          "body": { "vi": "Nước chính. Hậu vẫn hoạt động nhưng có thể bị quấy.", "en": "The main move. The queen stays active but can be harassed." }
+        },
+        {
+          "moves": "Qd6 d4 Nf6 Nf3",
+          "also": [],
+          "body": { "vi": "Rất phổ biến hiện nay. Trắng vẫn ra quân bình thường.", "en": "Very popular today. White develops as usual." }
+        },
+        {
+          "moves": "Qd8 d4 Nf6 Nf3",
+          "also": [],
+          "body": { "vi": "Chắc nhưng Đen đã mất hai nước hậu để về nhà.", "en": "Solid, but Black has spent two queen moves to go home." }
+        },
+        {
+          "moves": "Qe5+ Be2",
+          "also": [],
+          "body": { "vi": "Chiếu xong hậu lại bị đuổi tiếp bằng Nf3. Trắng hơn rõ.", "en": "After the check the queen gets kicked again by Nf3. White is clearly better." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "2...Nf6: đừng cố giữ tốt", "en": "2...Nf6: don't cling to the pawn" },
+      "body": { "vi": "Đen định lấy lại d5 bằng mã. Trắng đi d4, chờ mã lên d5 rồi mới c4 đuổi. Kết quả là trung tâm rất rộng.", "en": "Black plans to retake with the knight. White plays d4, waits for the knight on d5 and then kicks it with c4. The result is a broad centre." },
+      "moves": "e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 c4 Nb6 Nc3 Bg7",
+      "notes": {
+        "5": { "vi": "Không giữ d5 mà lấy trung tâm.", "en": "Builds the centre instead of holding d5." },
+        "9": { "vi": "Đuổi mã khi nó đã ở d5.", "en": "Kicks the knight now that it is on d5." },
+        "11": { "vi": "Trắng có nhiều đất và quân ra dễ.", "en": "White has space and easy development." }
+      }
+    },
+    {
+      "title": { "vi": "Nếu cố giữ d5 bằng 3.c4", "en": "If you hold d5 with 3.c4" },
+      "body": { "vi": "Trắng giữ được tốt trong một nước, nhưng Đen có thể thí luôn để phát triển. Đen vừa đi 3...e6.", "en": "White keeps the pawn for a move, but Black can turn it into a gambit. Black has just played 3...e6." },
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3P4/2P5/8/PP1P1PPP/RNBQKBNR w KQkq - 0 4",
+      "branches": [
+        {
+          "moves": "dxe6 Bxe6 d4",
+          "also": [],
+          "body": { "vi": "Icelandic Gambit. Trắng hơn tốt nhưng Đen ra quân rất nhanh, khó chơi nếu không quen.", "en": "The Icelandic Gambit. White is a pawn up, but Black develops fast and it is tricky if you do not know it." }
+        },
+        {
+          "moves": "d4 exd5",
+          "also": [],
+          "body": { "vi": "Trả lại tốt cho thế cờ yên ổn.", "en": "Gives the pawn back for a quiet game." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Khai cuộc được ghi lại sớm nhất?", "en": "The oldest recorded opening?" },
+          "body": { "vi": "1.e4 d5 xuất hiện trong bài thơ Scachs d'amor viết khoảng năm 1475 ở Valencia, có thể là khai cuộc được ghi lại sớm nhất của cờ vua hiện đại.", "en": "1.e4 d5 appears in the Catalan poem Scachs d'amor, written around 1475 in Valencia. It is arguably the oldest recorded opening of modern chess." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Scandinavian Defense”",
+              "url": "https://en.wikipedia.org/wiki/Scandinavian_Defense",
+              "quote": "The Scandinavian Defense is arguably the oldest recorded opening"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Tượng ra g4 sớm: đuổi tới cùng", "en": "The early ...Bg4: chase it down" },
+      "body": { "vi": "Trắng hỏi tượng bằng h3 và nó lui về h5. Hậu a5 đứng xa cánh vua, nên Trắng có thể đẩy tốt.", "en": "White asked the bishop with h3 and it went to h5. With the queen far away on a5, White can push the pawns." },
+      "fen": "rn2kb1r/ppp1pppp/5n2/q6b/3P4/2N2N1P/PPP2PP1/R1BQKB1R w KQkq - 1 7",
+      "branches": [
+        {
+          "moves": "g4 Bg6 Ne5",
+          "also": [],
+          "body": { "vi": "Đuổi tượng rồi mã lên e5, tiếp theo là h4–h5. Trắng hơn hẳn.", "en": "Chase the bishop, jump to e5, then h4–h5 follows. White is much better." }
+        },
+        {
+          "moves": "Bd2 c6",
+          "also": [],
+          "body": { "vi": "Chơi chậm cũng tốt.", "en": "The quiet move is also good." }
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 d5, đây là khai cuộc nào?", "en": "After 1. e4 d5, which opening is this?" },
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Scandinavian Defense", "en": "Scandinavian Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Alekhine Defense", "en": "Alekhine Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "French Defense", "en": "French Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Caro-Kann Defense", "en": "Caro-Kann Defense" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 d5",
+        "name": "Scandinavian Defense"
+      },
+      "explanation": { "vi": "1...d5 ngay ở nước đầu là Scandinavian Defense.", "en": "1...d5 on move one is the Scandinavian Defense." }
+    },
+    {
+      "id": "nc3",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Hậu Đen vừa ăn lại ở d5. Trắng đi nước nào?", "en": "The queen has just retaken on d5. What does White play?" },
+      "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "move": "c4",
+          "text": { "vi": "c4", "en": "c4" }
+        },
+        {
+          "id": "b",
+          "move": "Qf3",
+          "text": { "vi": "Qf3", "en": "Qf3" }
+        },
+        {
+          "id": "c",
+          "move": "Nc3",
+          "text": { "vi": "Nc3", "en": "Nc3" }
+        },
+        {
+          "id": "d",
+          "move": "b3",
+          "text": { "vi": "b3", "en": "b3" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ra quân và đuổi hậu. c4 cũng đuổi nhưng không phát triển và làm yếu d4.", "en": "Develop with tempo. c4 also chases the queen, but it develops nothing and weakens d4." }
+    },
+    {
+      "id": "main",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi biến chính với Qa5.", "en": "You play White. Play the main line with ...Qa5." },
+      "color": "white",
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2 e6",
+      "name": "Scandinavian Defense: Main Line, Mieses Variation",
+      "explanation": { "vi": "Trắng ra quân nhanh và có trung tâm.", "en": "White is ahead in development and has the centre." }
+    },
+    {
+      "id": "modern",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi 2...Nf6.", "en": "You play White. Black plays 2...Nf6." },
+      "color": "white",
+      "moves": "e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 c4 Nb6 Nc3 Bg7",
+      "name": "Scandinavian Defense: Richter Variation",
+      "explanation": { "vi": "Trung tâm rộng, nhiều đất hơn.", "en": "A broad centre and more space." }
+    },
+    {
+      "id": "check",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa chiếu bằng 3...Qe5+. Trắng chặn bằng gì?", "en": "Black has just checked with 3...Qe5+. How should White block?" },
+      "fen": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Be2",
+          "text": { "vi": "Be2", "en": "Be2" }
+        },
+        {
+          "id": "b",
+          "move": "Nce2",
+          "text": { "vi": "Nce2", "en": "Nce2" }
+        },
+        {
+          "id": "c",
+          "move": "Qe2",
+          "text": { "vi": "Qe2", "en": "Qe2" }
+        },
+        {
+          "id": "d",
+          "move": "Ne4",
+          "text": { "vi": "Ne4", "en": "Ne4" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ra tượng, sau đó Nf3 lại đuổi hậu.", "en": "Develop the bishop, then Nf3 chases the queen again." }
+    },
+    {
+      "id": "qd8",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Hậu Đen về d8.", "en": "You play White. The queen goes back to d8." },
+      "color": "white",
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 Bg4 h3",
+      "name": "Scandinavian Defense: Valencian Variation, Main Line",
+      "explanation": { "vi": "Trắng dẫn trước về phát triển.", "en": "White leads in development." }
+    }
+  ]
+}

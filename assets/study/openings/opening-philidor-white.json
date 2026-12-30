@@ -1,0 +1,231 @@
+{
+  "id": "opening-philidor-white",
+  "topic": "openings",
+  "order": 36,
+  "level": 1,
+  "title": { "vi": "Chống Philidor Defense (cầm Trắng)", "en": "Meeting the Philidor Defense (as White)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 d6. Đen giữ e5 chắc nhưng thụ động. Trắng đẩy 3.d4 ngay.", "en": "1.e4 e5 2.Nf3 d6. Black holds e5 solidly but passively. White pushes 3.d4 at once." },
+  "overview": {
+    "about": { "vi": "Philidor rất hay gặp ở trình độ câu lạc bộ. Tốt d6 giữ e5 nhưng chặn tượng f8, nên Đen hơi chật. Trắng chỉ cần đẩy d4, ra quân nhanh và biết vài đòn quen vào f7.", "en": "The Philidor is very common at club level. The d6-pawn holds e5 but blocks the f8-bishop, leaving Black a little cramped. White needs only d4, quick development and a few standard blows against f7." },
+    "white": { "vi": "Chiếm trung tâm bằng d4, phát triển nhanh, để ý f7.", "en": "Take the centre with d4, develop fast and watch f7." },
+    "black": { "vi": "Giữ e5 hoặc đổi ở d4, chờ Trắng đi quá đà.", "en": "Hold e5 or trade on d4 and wait for White to overreach." },
+    "strengths": [
+      { "vi": "Nhiều đất hơn ngay từ nước 3.", "en": "More space from move 3." },
+      { "vi": "Có nhiều đòn chiến thuật ở f7.", "en": "Plenty of tactics on f7." }
+    ],
+    "weaknesses": [
+      { "vi": "Đen ít điểm yếu nếu chơi đúng.", "en": "Black has few weaknesses with correct play." },
+      { "vi": "Dễ chủ quan rồi mất lợi thế.", "en": "It is easy to get careless and lose the edge." }
+    ],
+    "principles": [
+      { "vi": "Đẩy d4 sớm, đừng chờ.", "en": "Play d4 early, don't wait." },
+      { "vi": "Tượng Đen ra g4 sớm thì tìm đòn dxe5 hoặc Nxe5.", "en": "If the bishop comes to g4 early, look for dxe5 or Nxe5." },
+      { "vi": "Bc4 kết hợp Qb3 đánh đôi f7 và b7.", "en": "Bc4 with Qb3 hits both f7 and b7." }
+    ],
+    "moves": "e4 e5 Nf3 d6 d4"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Philidor Defense"
+        ],
+        "color": "white"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "Đen đổi ở d4", "en": "Black trades on d4" },
+      "body": { "vi": "Trắng có mã đẹp ở d4 và phát triển thoải mái. Bố trí gọn: Nc3, Bf4, Qd2 rồi nhập thành cánh hậu.", "en": "White gets a fine knight on d4 and easy development. A neat setup: Nc3, Bf4, Qd2 and queenside castling." },
+      "moves": "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Bf4 O-O Qd2",
+      "notes": {
+        "5": { "vi": "Tận dụng việc Đen chơi thụ động.", "en": "Makes use of Black's passive play." },
+        "7": { "vi": "Mã mạnh ở trung tâm.", "en": "A strong central knight." },
+        "13": { "vi": "Chuẩn bị nhập thành cánh hậu.", "en": "Prepares queenside castling." }
+      }
+    },
+    {
+      "title": { "vi": "Đen ghim sớm: 3...Bg4", "en": "The early pin: 3...Bg4" },
+      "body": { "vi": "Đen ghim mã để giữ e5. Nhưng ghim này không vững.", "en": "Black pins the knight to protect e5. The pin does not hold." },
+      "fen": "rn1qkbnr/ppp2ppp/3p4/4p3/3PP1b1/5N2/PPP2PPP/RNBQKB1R w KQkq - 1 4",
+      "branches": [
+        {
+          "moves": "dxe5",
+          "also": [],
+          "body": { "vi": "Đen khó lấy lại tốt. Nếu dxe5 ngay thì Qxd8+ rồi Nxe5. Nếu đổi Bxf3 trước thì Trắng có hai tượng và ra quân nhanh hơn, xem phần sau.", "en": "Regaining the pawn is awkward. An immediate ...dxe5 runs into Qxd8+ and Nxe5. After ...Bxf3 first, White has the bishop pair and faster development; see the next section." }
+        },
+        {
+          "moves": "Nc3",
+          "also": [],
+          "body": { "vi": "Bình thản ra quân cũng tốt.", "en": "Calm development is also good." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đòn của Morphy: Qb3", "en": "Morphy's blow: Qb3" },
+      "body": { "vi": "Đi tiếp biến trên, Đen vừa ra mã f6 để đỡ Qxf7#. Trắng có gì hay hơn?", "en": "Continuing that line, Black has just played ...Nf6 to stop Qxf7#. What is best for White?" },
+      "fen": "rn1qkb1r/ppp2ppp/5n2/4p3/2B1P3/5Q2/PPP2PPP/RNB1K2R w KQkq - 2 7",
+      "branches": [
+        {
+          "moves": "Qb3 Qe7 Nc3",
+          "also": [],
+          "body": { "vi": "Đánh đôi f7 và b7. Morphy thậm chí không ăn b7 mà ra quân tiếp để tấn công.", "en": "Hits f7 and b7 together. Morphy did not even take on b7; he kept developing for the attack." }
+        },
+        {
+          "moves": "Nc3",
+          "also": [],
+          "body": { "vi": "Tốt, nhưng bỏ lỡ đòn đánh đôi.", "en": "Good, but it misses the double attack." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Ván cờ trong nhà hát", "en": "The game at the opera" },
+          "body": { "vi": "Năm 1858 ở Paris, Paul Morphy chơi ván này trong lô của Công tước Brunswick, khi vở opera đang diễn. Đối thủ là Công tước và Bá tước Isouard cùng bàn từng nước. Ván cờ được gọi là Opera Game.", "en": "In Paris in 1858, Paul Morphy played this game in the Duke of Brunswick's box during an opera. The Duke and Count Isouard consulted on every move. It became known as the Opera Game." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Opera Game”",
+              "url": "https://en.wikipedia.org/wiki/Opera_Game",
+              "quote": "The game was played in a box while an opera was performed on stage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Légal's Mate: bỏ hậu để chiếu bí", "en": "Légal's Mate: give the queen, give mate" },
+      "body": { "vi": "Trắng đi 3.Bc4 Bg4 4.Nc3 và Đen đi h6 cho chắc. Trắng ăn luôn e5, bỏ mặc hậu! Đen đáp thế nào?", "en": "White plays 3.Bc4 Bg4 4.Nc3 and Black adds a cautious ...h6. White simply takes on e5, leaving the queen! How does Black reply?" },
+      "fen": "rn1qkbnr/ppp2pp1/3p3p/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+      "branches": [
+        {
+          "moves": "Bxd1 Bxf7+ Ke7 Nd5#",
+          "also": [],
+          "body": { "vi": "Ăn hậu thì bị chiếu bí bằng ba quân nhẹ.", "en": "Taking the queen allows mate by three minor pieces." }
+        },
+        {
+          "moves": "dxe5 Qxg4",
+          "also": [],
+          "body": { "vi": "Không ăn hậu thì cũng mất một tốt và thế cờ xấu.", "en": "Declining the queen still costs a pawn and leaves a bad position." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Khi nào đòn này không chạy?", "en": "When does it fail?" },
+      "body": { "vi": "Cùng thế cờ nhưng Đen đi Nc6 thay cho h6. Giờ e5 có thêm mã giữ.", "en": "The same position, but Black has played ...Nc6 instead of ...h6. Now a knight guards e5." },
+      "fen": "r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5",
+      "branches": [
+        {
+          "moves": "Nxe5 Nxe5",
+          "also": [],
+          "body": { "vi": "Mã Đen ăn lại và giữ luôn tượng g4. Trắng mất một quân.", "en": "The knight recaptures and also protects the g4-bishop. White has lost a piece." }
+        },
+        {
+          "moves": "h3",
+          "also": [],
+          "body": { "vi": "Hỏi tượng trước. Đây mới là nước đúng.", "en": "Question the bishop first. This is the right move." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đen chơi chắc: Lion Variation", "en": "The solid Lion Variation" },
+      "body": { "vi": "Đen giữ e5 bằng Nbd7 và Be7. Trắng nhập thành, đi a4 ngăn b5 và giữ sức ép lâu dài.", "en": "Black holds e5 with ...Nbd7 and ...Be7. White castles, plays a4 to restrain ...b5 and keeps lasting pressure." },
+      "moves": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O a4 c6 Re1",
+      "notes": {
+        "9": { "vi": "Nhắm f7.", "en": "Aims at f7." },
+        "13": { "vi": "Ngăn b5 đuổi tượng.", "en": "Stops ...b5 from chasing the bishop." },
+        "15": { "vi": "Giữ e4 thêm.", "en": "Extra support for e4." }
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 d6, đây là khai cuộc nào?", "en": "After 1. e4 e5 2. Nf3 d6, which opening is this?" },
+      "fen": "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Petrov's Defense", "en": "Petrov's Defense" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Philidor Defense", "en": "Philidor Defense" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Pirc Defense", "en": "Pirc Defense" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Latvian Gambit", "en": "Latvian Gambit" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 d6",
+        "name": "Philidor Defense"
+      },
+      "explanation": { "vi": "2...d6 giữ e5 bằng tốt là Philidor Defense.", "en": "2...d6, holding e5 with a pawn, is the Philidor Defense." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đổi ở d4.", "en": "You play White. Black trades on d4." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Bf4 O-O Qd2",
+      "name": "Philidor Defense: Exchange Variation",
+      "explanation": { "vi": "Quân Trắng ra gọn, sẵn sàng nhập thành cánh hậu.", "en": "Neat development, ready to castle queenside." }
+    },
+    {
+      "id": "qb3",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen vừa đỡ f7 bằng 6...Nf6. Nước nào mạnh nhất?", "en": "Black has just covered f7 with 6...Nf6. What is strongest?" },
+      "hint": { "vi": "Tìm ô cho hậu đánh vào hai điểm yếu.", "en": "Find a square where the queen attacks two weak points." },
+      "fen": "rn1qkb1r/ppp2ppp/5n2/4p3/2B1P3/5Q2/PPP2PPP/RNB1K2R w KQkq - 2 7",
+      "accept": [
+        "Qb3"
+      ],
+      "explanation": { "vi": "Đánh đôi f7 và b7. Đen không giữ được cả hai.", "en": "It hits f7 and b7 at once. Black cannot hold both." }
+    },
+    {
+      "id": "legal",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen vừa đi 4...h6. Trắng có đòn gì?", "en": "Black has just played 4...h6. What does White have?" },
+      "hint": { "vi": "Ghim này có thật sự giữ được mã không?", "en": "Does the pin really hold the knight?" },
+      "fen": "rn1qkbnr/ppp2pp1/3p3p/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+      "accept": [
+        "Nxe5"
+      ],
+      "explanation": { "vi": "Nếu 5...Bxd1 thì 6.Bxf7+ Ke7 7.Nd5#.", "en": "If 5...Bxd1, then 6.Bxf7+ Ke7 7.Nd5#." }
+    },
+    {
+      "id": "hanham",
+      "type": "move",
+      "prompt": { "vi": "Đen đi 3...Nd7 rồi 4...Be7. Trừng phạt ngay.", "en": "Black has played 3...Nd7 and 4...Be7. Punish it." },
+      "fen": "r1bqk1nr/pppnbppp/3p4/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R w KQkq - 3 5",
+      "accept": [
+        "dxe5"
+      ],
+      "explanation": { "vi": "Nếu Nxe5 thì Trắng đổi rồi Qh5 dọa cả f7 lẫn e5. Nếu dxe5 thì Qd5 dọa chiếu bí.", "en": "If ...Nxe5, White trades and plays Qh5, hitting f7 and e5. If ...dxe5, then Qd5 threatens mate." }
+    },
+    {
+      "id": "lion",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Lion Variation.", "en": "You play White. Black plays the Lion Variation." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O a4 c6 Re1",
+      "name": "Philidor Defense: Lion Variation",
+      "explanation": { "vi": "Trắng có nhiều đất và ép lâu dài.", "en": "White has space and lasting pressure." }
+    }
+  ]
+}

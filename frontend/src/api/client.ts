@@ -1,4 +1,7 @@
 import type {
+  DrillResultInput,
+  QuizAnswer,
+  QuizQuestion,
   ApiKeyCheck,
   AttemptResult,
   CardAnswer,
@@ -35,6 +38,7 @@ import type {
   SessionNote,
   StudyAnswer,
   StudyAttemptInput,
+  StudyDrills,
   StudyExercise,
   StudyLesson,
   StudyMove,
@@ -174,6 +178,14 @@ export const api = {
   drill: (cardId: number, body: DrillInput) => request<DrillResult>('POST', `/api/training/${cardId}/drill`, body),
   study: () => request<StudySummary>('GET', '/api/study'),
   studyRecommendations: () => request<StudyRecommendations>('GET', '/api/study/recommendations'),
+  studyQuiz: (topics: string[]) => {
+    const qs = topics.map((x) => `topics=${x}`).join('&')
+    return request<{ questions: QuizQuestion[] }>('GET', `/api/study/quiz${qs && `?${qs}`}`)
+  },
+  studyQuizAnswer: (id: string, choice: string | null) =>
+    request<QuizAnswer>('POST', '/api/study/quiz/answer', { id, choice }),
+  studyDrills: () => request<StudyDrills>('GET', '/api/study/drills'),
+  saveDrill: (body: DrillResultInput) => request<{ best: number; record: boolean }>('POST', '/api/study/drills', body),
   studyDue: () => request<{ due_count: number; exercises: StudyExercise[] }>('GET', '/api/study/due'),
   studyLesson: (id: string) => request<StudyLesson>('GET', `/api/study/lessons/${id}`),
   dismissLesson: (id: string) => request<{ dismissed_until: string }>('POST', `/api/study/lessons/${id}/dismiss`),

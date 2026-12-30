@@ -1222,6 +1222,7 @@
     "intro": "Learn the theory, practise it on the board, then review it just before you forget.",
     "topic": {
       "openings": "Chess openings",
+      "middlegame": "Middlegame",
       "pawn_endgame": "Pawn endgame",
       "rook_endgame": "Rook endgame"
     },
@@ -1264,8 +1265,6 @@
     "due_other": "{{count}} exercises due for review",
     "review": "Review due exercises",
     "reviewDone": "All due exercises are reviewed.",
-    "activity": "Last 7 days: {{exercises}} exercises, {{minutes}} minutes.",
-    "reviewRate": "{{pct}}% of reviews correct in 30 days.",
     "topicStats": "{{mastered}}/{{lessons}} lessons mastered, {{completed}} completed",
     "score": "Score {{score}}/100",
     "done": "{{done}}/{{total}} exercises",
@@ -1365,6 +1364,82 @@
     "profileTitle": "Study",
     "open": "Open Study",
     "learnOpening": "Learn this opening",
-    "improveLesson": "Learn: {{title}}"
+    "improveLesson": "Learn: {{title}}",
+    "stats": {
+      "mastered": "Lessons mastered",
+      "week": "Exercises in the last 7 days",
+      "minutes": "Minutes studied in the last 7 days",
+      "review": "Correct reviews in 30 days"
+    },
+    "practice": "Quick practice",
+    "lessons": "Lessons",
+    "side": {
+      "all": "Both sides",
+      "white": "As White",
+      "black": "As Black"
+    },
+    "allTopics": "All",
+    "reviewNone": "Nothing is due yet.",
+    "quiz": {
+      "title": "Mixed quiz",
+      "about": "Random questions from every topic: position names, next moves, sequences and what a move is for.",
+      "open": "Take the quiz",
+      "topics": "Topics",
+      "start": "Start {{n}} questions",
+      "empty": "There are not enough lessons to build questions.",
+      "history": "{{plays}} rounds played, {{pct}}% correct.",
+      "progress": "Question {{n}}/{{total}}",
+      "kind": {
+        "name": "Name the position",
+        "next_move": "Next move",
+        "sequence": "Move sequence",
+        "why": "Why this move?",
+        "idea": "What happens?",
+        "result": "Win, draw or loss?",
+        "lesson": "From the lesson"
+      },
+      "ask": {
+        "name": "Which opening and variation is this?",
+        "next_move": "What does {{side}} play next in the lesson's main line?",
+        "sequence": "Which sequence follows the lesson's main line?",
+        "why": "{{side}} has just played {{move}}. Which explanation is right?",
+        "idea": "{{side}} has just played {{move}}. Which comment is right?",
+        "result": "{{side}} to move. With best play, what is the result for {{side}}?"
+      },
+      "skip": "Show the answer",
+      "next": "Next question",
+      "finish": "See the result",
+      "lesson": "Study: {{title}}",
+      "done": "{{correct}}/{{total}} correct",
+      "missed": "Worth another look",
+      "perfect": "All correct, nothing to revisit.",
+      "again": "New round",
+      "keys": "Press 1–4 to choose, Enter for the next question."
+    },
+    "coords": {
+      "title": "Find the square",
+      "about": "A coordinate appears; click that square on the board before time runs out.",
+      "open": "Practise coordinates",
+      "time": "Time",
+      "seconds": "{{n}} seconds",
+      "side": "Seen from",
+      "white": "White",
+      "black": "Black",
+      "random": "Random",
+      "start": "Start",
+      "stop": "Stop",
+      "again": "Play again",
+      "find": "Find",
+      "left": "{{n}} seconds left",
+      "score": "{{n}} right",
+      "wrong": "{{n}} wrong",
+      "best": "Best: {{n}} squares",
+      "noBest": "No best score for this mode yet.",
+      "done": "{{correct}} squares in {{seconds}} seconds",
+      "accuracy": "{{pct}}% accurate, {{avg}} seconds per square on average.",
+      "record": "New best!",
+      "missed": "Squares you missed: {{list}}"
+    },
+    "part": "Part {{n}}: {{title}}"
   }
 }

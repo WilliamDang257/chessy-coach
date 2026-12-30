@@ -1,4 +1,82 @@
 {
+  "mid-king-attack": {
+    "hash": "5e25d76ee2ad2992d81071714271c67ddfe8f0eb1f1d442594e1682c995e663d",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "conditions": "review",
+      "storm": "stockfish",
+      "counter": "stockfish",
+      "morphy": "stockfish",
+      "speed": "review"
+    }
+  },
+  "mid-structure": {
+    "hash": "ff57c2eb3e05e9f665e1b8fc15ebd9a5babd0e2858982ed06bfccc32fd56e087",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "chain": "review",
+      "kid-break": "stockfish",
+      "carlsbad": "stockfish",
+      "iqp": "stockfish",
+      "vs-iqp": "review"
+    }
+  },
+  "mid-three-questions": {
+    "hash": "2fb7d1c736a5a8d700e784eec7f4fe1a5e0479c9c29c93f45df38113648ae369",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "order": "review",
+      "threat": "review",
+      "safe": "stockfish",
+      "worst": "review",
+      "goal": "stockfish"
+    }
+  },
+  "mid-trades": {
+    "hash": "d0b2e507056c5bec4fa2013a423fbcf81b804ac00109ea7064741369fb750ef9",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "ahead": "review",
+      "must-trade": "tablebase",
+      "no-trade": "tablebase",
+      "after-trade": "tablebase",
+      "cramped": "review"
+    }
+  },
+  "mid-weakness": {
+    "hash": "653be795cf0d04e8972bb021d921b8ce085f3ca02226a7cacd5fb0cb2717bfdb",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "spot": "review",
+      "plan": "stockfish",
+      "land": "stockfish",
+      "why-b5": "review",
+      "order": "review"
+    }
+  },
+  "mid-worst-piece": {
+    "hash": "37b04e100e4c3332e55f259ed662bcc7ddb1ecc2b250e89e2b8514e0b49cf215",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "which": "review",
+      "knight": "stockfish",
+      "rook": "stockfish",
+      "rule": "review",
+      "ruy-knight": "review"
+    }
+  },
   "opening-caro-kann": {
     "hash": "85026ed56f1c587aa951944ae23c0cf61c7fa6c67fcad314595acc1cff17a2f0",
     "checked_at": "2026-12-29T06:52:17Z",
@@ -10,6 +88,20 @@
       "advance": "stockfish",
       "h4": "stockfish",
       "smothered": "review",
+      "exchange": "stockfish"
+    }
+  },
+  "opening-caro-kann-white": {
+    "hash": "94c59d67b7f9f3e3dcb0cd2849e15b909e0f88a9d58319125a141c4f347521d3",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "short": "stockfish",
+      "g4": "stockfish",
+      "panov": "stockfish",
+      "carls": "stockfish",
       "exchange": "stockfish"
     }
   },
@@ -27,6 +119,20 @@
       "bad-bishop": "review"
     }
   },
+  "opening-french-white": {
+    "hash": "2d3cf86ac42347889535f23fc9bd128e9153617994b6a95987e0c3d62103640e",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "advance": "stockfish",
+      "bb5": "stockfish",
+      "c3": "stockfish",
+      "euwe": "stockfish",
+      "exchange": "stockfish"
+    }
+  },
   "opening-italian": {
     "hash": "52fc9689488d4e86dd60cdc5f7f9fb6e86f0dca27ad8fa71aff00e4eefe61a87",
     "checked_at": "2026-12-29T06:52:17Z",
@@ -39,6 +145,34 @@
       "two-knights": "stockfish",
       "punish-h6": "stockfish",
       "blackburne": "stockfish"
+    }
+  },
+  "opening-italian-black": {
+    "hash": "803e1142a82e7f8204fc3d06157ac4a172b82a78ae895d85158fd4d9fd25ec43",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "giuoco": "stockfish",
+      "ng5": "stockfish",
+      "na5": "stockfish",
+      "two-knights": "stockfish",
+      "bb4": "stockfish"
+    }
+  },
+  "opening-kings-gambit-black": {
+    "hash": "c8f63645f07cf07f6e7157c8aa31b8ec994b932e0baba9183ba1c70edeca4f5e",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "accept": "stockfish",
+      "modern": "stockfish",
+      "qh4": "stockfish",
+      "fischer": "stockfish",
+      "bishops-gambit": "stockfish"
     }
   },
   "opening-kings-indian": {
@@ -66,6 +200,78 @@
       "greedy-queen": "stockfish",
       "fork": "stockfish",
       "meet-qb6": "stockfish"
+    }
+  },
+  "opening-london-black": {
+    "hash": "e6b6a6300ffd76bc7e902d917e347d65cc96c65400a73baa3f2b1694ceff3c63",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "qb6": "stockfish",
+      "bf5-trap": "stockfish",
+      "solid": "stockfish",
+      "trade-d4": "stockfish",
+      "win-rook": "stockfish"
+    }
+  },
+  "opening-open-sicilian": {
+    "hash": "ff147312e0d13291d8b44bc8d8a82a5d16287f4e72dd3911d03a5ebe2b5628c7",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "yugoslav": "stockfish",
+      "nd6": "stockfish",
+      "bb5": "stockfish",
+      "kalashnikov": "stockfish",
+      "maroczy": "stockfish",
+      "kan": "stockfish"
+    }
+  },
+  "opening-petrov-white": {
+    "hash": "f8c598ac222e309d06e8a108dc02f400e0310f2bc200286a63c0b55cb5769528",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "main": "stockfish",
+      "damiano": "stockfish",
+      "nc6": "stockfish",
+      "retreat": "stockfish",
+      "nc3": "stockfish",
+      "stafford": "stockfish"
+    }
+  },
+  "opening-philidor-white": {
+    "hash": "f77afc2b8f3cc0f91dc483e88ffa2df453f851f538140d14e317a88db4548342",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "exchange": "stockfish",
+      "qb3": "stockfish",
+      "legal": "stockfish",
+      "hanham": "stockfish",
+      "lion": "stockfish"
+    }
+  },
+  "opening-qgd-black": {
+    "hash": "4e0a21912b02491ba517cf94b49eb5f2ee831947329d7653a67fe9c12122c350",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "tartakower": "stockfish",
+      "exchange": "stockfish",
+      "elephant": "stockfish",
+      "knight-kicked": "stockfish",
+      "qga": "stockfish"
     }
   },
   "opening-queens-gambit": {
@@ -96,6 +302,34 @@
       "riga": "stockfish"
     }
   },
+  "opening-ruy-lopez-black": {
+    "hash": "4962dd788ad089040c698bab5930c7a771fdcf6bdd2ae86b3ad005c62c811bf8",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "closed": "stockfish",
+      "recapture": "stockfish",
+      "regain": "stockfish",
+      "exchange": "stockfish",
+      "tarrasch": "stockfish"
+    }
+  },
+  "opening-scandinavian-white": {
+    "hash": "e9f9027b3998af5396f3645ac5ee562f082713425b0aa0c4a064182362fbb6d1",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "nc3": "stockfish",
+      "main": "stockfish",
+      "modern": "stockfish",
+      "check": "stockfish",
+      "qd8": "stockfish"
+    }
+  },
   "opening-scotch": {
     "hash": "691e620f180808264c334c463ec18ad764af789756f9b3aa27c6b8ca4bc64d9d",
     "checked_at": "2026-12-29T06:52:17Z",
@@ -108,6 +342,34 @@
       "hold-d4": "stockfish",
       "steinitz": "stockfish",
       "why-not-nxd4": "review"
+    }
+  },
+  "opening-scotch-black": {
+    "hash": "9edbded69b93b11316259087573d6438e4470518abe0dedd40239120b74a18ce",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "take": "stockfish",
+      "mieses": "stockfish",
+      "four-knights": "stockfish",
+      "e5": "stockfish",
+      "gambit": "stockfish"
+    }
+  },
+  "opening-scotch-gambit": {
+    "hash": "bf8213ca5110ca47a269ec1c9e2c84c4aaa35092b4eca2fcf24c6301cd25eeda",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "main": "stockfish",
+      "bb5": "stockfish",
+      "bxf7": "stockfish",
+      "bc5": "stockfish",
+      "ng4": "stockfish"
     }
   },
   "opening-sicilian": {
@@ -136,6 +398,20 @@
       "after-a4": "review",
       "too-early": "stockfish",
       "idea": "review"
+    }
+  },
+  "opening-vienna-black": {
+    "hash": "8bba837e48313d526f95880dc057df7344b086529d1bdc36f54a0f2f41455b12",
+    "checked_at": "2026-12-30T04:15:09Z",
+    "engine": "Stockfish 19",
+    "depth": 22,
+    "checks": {
+      "name": "theory",
+      "vienna-gambit": "stockfish",
+      "vienna-main": "stockfish",
+      "fork": "stockfish",
+      "bishops": "stockfish",
+      "queen-h5": "stockfish"
     }
   },
   "pawn-breakthrough": {

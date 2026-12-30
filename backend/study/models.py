@@ -8,8 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.endgame.tablebase import Result
 
-Topic = Literal["openings", "pawn_endgame", "rook_endgame"]
-TOPICS: tuple[Topic, ...] = ("openings", "pawn_endgame", "rook_endgame")
+Topic = Literal["openings", "middlegame", "pawn_endgame", "rook_endgame"]
+TOPICS: tuple[Topic, ...] = ("openings", "middlegame", "pawn_endgame", "rook_endgame")
 Color = Literal["white", "black"]
 
 

@@ -1,0 +1,239 @@
+{
+  "id": "opening-scotch-black",
+  "topic": "openings",
+  "order": 35,
+  "level": 1,
+  "title": { "vi": "Scotch và Scotch Gambit (cầm Đen)", "en": "Scotch and Scotch Gambit (as Black)" },
+  "intro": { "vi": "1.e4 e5 2.Nf3 Nc6 3.d4. Trắng mở trung tâm ngay. Đen ăn d4 rồi phản công vào e4.", "en": "1.e4 e5 2.Nf3 Nc6 3.d4. White opens the centre at once. Black takes on d4 and counterattacks e4." },
+  "overview": {
+    "about": { "vi": "Trong Scotch, trung tâm mở từ nước 3 nên quân hai bên va chạm sớm. Một công thức dùng được cho hầu hết các biến: ăn d4, đi Nf6 đánh vào e4, rồi đẩy d5 khi Trắng đẩy e5.", "en": "In the Scotch the centre opens on move 3 and the pieces clash early. One recipe covers nearly every line: take on d4, play ...Nf6 to hit e4, then meet e5 with ...d5." },
+    "white": { "vi": "Mở đường cho quân, dùng ưu thế phát triển để ép.", "en": "Open lines for the pieces and use the lead in development." },
+    "black": { "vi": "Đánh vào e4 ngay để Trắng không rảnh tay.", "en": "Hit e4 at once so White never gets a free hand." },
+    "strengths": [
+      { "vi": "Ít biến phải nhớ, công thức rõ ràng.", "en": "Few lines to learn, with a clear recipe." },
+      { "vi": "Đen thường cân bằng sớm.", "en": "Black usually equalises early." }
+    ],
+    "weaknesses": [
+      { "vi": "Thế cờ mở nên đi sai một nước là trả giá ngay.", "en": "Open positions punish a single slip at once." },
+      { "vi": "Trong Mieses Variation, tốt Đen bị chồng và quân đứng hơi lạ.", "en": "In the Mieses Variation Black gets doubled pawns and oddly placed pieces." }
+    ],
+    "principles": [
+      { "vi": "Trước 3.d4, hãy ăn tốt.", "en": "Against 3.d4, take the pawn." },
+      { "vi": "Trắng đẩy e5 đuổi mã thì nghĩ tới d5 đầu tiên.", "en": "When White kicks the knight with e5, think of ...d5 first." },
+      { "vi": "Trắng thí tốt thì phát triển trước, đừng ham giữ của.", "en": "When White offers pawns, develop first instead of clinging to material." }
+    ],
+    "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6"
+  },
+  "sources": [
+    "lichess-org/chess-openings (CC0)",
+    "Stockfish"
+  ],
+  "signals": {
+    "openings": [
+      {
+        "families": [
+          "Scotch Game"
+        ],
+        "color": "black"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "title": { "vi": "3...exd4, đừng giữ bằng 3...d6", "en": "3...exd4, not 3...d6" },
+      "body": { "vi": "Trắng dọa dxe5. Nhiều người giữ e5 bằng d6 cho chắc. Thử xem điều gì xảy ra.", "en": "White threatens dxe5. Many players hold e5 with ...d6 to be safe. See what happens." },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "exd4 Nxd4 Nf6",
+          "also": [],
+          "body": { "vi": "Nhường trung tâm trong chốc lát rồi đánh vào e4 ngay.", "en": "Gives up the centre for a moment, then hits e4 at once." }
+        },
+        {
+          "moves": "d6 dxe5 dxe5 Qxd8+ Kxd8 Bc4",
+          "also": [],
+          "body": { "vi": "Đổi hậu xong Đen mất quyền nhập thành, và f7 lại thành điểm yếu.", "en": "After the queen trade Black cannot castle, and f7 becomes a weakness." }
+        },
+        {
+          "moves": "Nxd4 Nxd4 exd4 Qxd4",
+          "also": [],
+          "body": { "vi": "Hậu Trắng đứng giữa bàn mà không còn mã c6 để đuổi.", "en": "White's queen sits in the middle with no c6-knight to chase it." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "4...Nf6: Mieses Variation", "en": "4...Nf6: the Mieses Variation" },
+      "body": { "vi": "Trắng đẩy e5 đuổi mã. Đen ghim tốt e5 bằng Qe7, buộc hậu Trắng ra e2 chặn chính tượng f1 của mình. Sau đó Ba6 đánh vào c4.", "en": "White kicks the knight with e5. Black pins the pawn with ...Qe7, so White's queen must block its own f1-bishop. Then ...Ba6 hits c4." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4 Ba6",
+      "notes": {
+        "8": { "vi": "Đánh vào e4.", "en": "Hits e4." },
+        "12": { "vi": "Tốt e5 bị ghim nên chưa ăn được mã.", "en": "The e5-pawn is pinned, so it cannot take the knight." },
+        "16": { "vi": "Ghim tốt c4 vào hậu e2. Mã d5 tạm an toàn.", "en": "Pins the c4-pawn to the queen on e2, so the d5-knight is safe for now." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Trắng chơi hiền: 5.Nc3", "en": "The calm 5.Nc3" },
+      "body": { "vi": "Ghim mã c3 bằng Bb4 là e4 lại bị đe dọa. Trắng phải đổi ở c6, sau đó Đen có d5 và trung tâm chắc chắn.", "en": "Pinning the c3-knight with ...Bb4 renews the threat to e4. White has to trade on c6, and Black gets ...d5 with a healthy centre." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5 O-O O-O",
+      "notes": {
+        "10": { "vi": "Ghim mã, dọa ăn e4.", "en": "Pins the knight and threatens e4." },
+        "14": { "vi": "Nước giải phóng quen thuộc.", "en": "The familiar freeing break." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Scotch Gambit: 4.Bc4", "en": "The Scotch Gambit: 4.Bc4" },
+      "body": { "vi": "Trắng chưa vội lấy lại tốt. Đừng cố giữ nó. Cứ Nf6, và khi Trắng đẩy e5 thì đáp ngay bằng d5.", "en": "White does not rush to regain the pawn. Do not try to keep it. Play ...Nf6, and when White pushes e5 reply ...d5 at once." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 e5 d5 Bb5 Ne4 Nxd4 Bd7",
+      "notes": {
+        "8": { "vi": "Ra quân, đánh vào e4.", "en": "Develops and hits e4." },
+        "10": { "vi": "Tấn công tượng thay vì chạy mã.", "en": "Attacks the bishop instead of moving the knight." },
+        "12": { "vi": "Mã vào giữa bàn, rất khó đuổi.", "en": "The knight lands in the middle and is hard to dislodge." },
+        "14": { "vi": "Gỡ ghim cho mã c6.", "en": "Breaks the pin on the c6-knight." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Göring Gambit: 4.c3", "en": "The Göring Gambit: 4.c3" },
+      "body": { "vi": "Trắng mời ăn thêm tốt. Cách đơn giản nhất là không ăn, đẩy d5 trả lại và lấy thế cân bằng.", "en": "White offers another pawn. The simplest answer is to decline, give it back with ...d5 and equalise." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 c3 d5 exd5 Qxd5 cxd4 Bg4",
+      "notes": {
+        "8": { "vi": "Phá trung tâm trước khi Trắng kịp ra quân.", "en": "Breaks the centre before White gets going." },
+        "10": { "vi": "Hậu đứng giữa bàn khá yên vì mã b1 chưa ra c3 ngay được mà không bị ghim bởi Bb4.", "en": "The queen is comfortable here: Nc3 can be met by ...Bb4 with a pin." },
+        "12": { "vi": "Ghim mã f3, tăng áp lực lên tốt d4 cô lập.", "en": "Pins the f3-knight and leans on the isolated d4-pawn." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "name",
+      "type": "choice",
+      "prompt": { "vi": "Sau 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4, đây là biến nào?", "en": "After 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4, which line is this?" },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/8/2BpP3/5N2/PPP2PPP/RNBQK2R b KQkq - 1 4",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Göring Gambit", "en": "Göring Gambit" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Scotch Gambit", "en": "Scotch Gambit" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Evans Gambit", "en": "Evans Gambit" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Danish Gambit", "en": "Danish Gambit" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "opening_name",
+        "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4",
+        "name": "Scotch Game: Scotch Gambit"
+      },
+      "explanation": { "vi": "Ra tượng thay vì ăn lại ở d4 là Scotch Gambit. 4.c3 mới là Göring Gambit.", "en": "Developing the bishop instead of retaking is the Scotch Gambit. 4.c3 would be the Göring Gambit." }
+    },
+    {
+      "id": "take",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa đi 3.d4. Đen đi nước nào?", "en": "White has just played 3.d4. What does Black play?" },
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "move": "d6",
+          "text": { "vi": "d6", "en": "d6" }
+        },
+        {
+          "id": "b",
+          "move": "exd4",
+          "text": { "vi": "exd4", "en": "exd4" }
+        },
+        {
+          "id": "c",
+          "move": "Bd6",
+          "text": { "vi": "Bd6", "en": "Bd6" }
+        },
+        {
+          "id": "d",
+          "move": "f6",
+          "text": { "vi": "f6", "en": "f6" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ăn d4 rồi đánh vào e4. Các nước giữ e5 đều để Trắng hơn rõ.", "en": "Take on d4, then hit e4. Every attempt to hold e5 leaves White clearly better." }
+    },
+    {
+      "id": "mieses",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đi Mieses Variation.", "en": "You play Black. Play the Mieses Variation." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4 Ba6",
+      "name": "Scotch Game: Mieses Variation",
+      "explanation": { "vi": "Hai bên đều có quân đứng lạ, nhưng thế cờ cân bằng.", "en": "Both sides have oddly placed pieces, but the game is balanced." }
+    },
+    {
+      "id": "four-knights",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi 5.Nc3.", "en": "You play Black. White plays 5.Nc3." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5 O-O O-O",
+      "name": "Scotch Game: Schmidt Variation",
+      "explanation": { "vi": "Trung tâm chắc, quân ra hết.", "en": "A healthy centre and easy development." }
+    },
+    {
+      "id": "e5",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Scotch Gambit, Trắng vừa đẩy 5.e5. Đen đi nước nào?", "en": "Scotch Gambit, White has just pushed 5.e5. What does Black play?" },
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4P3/2Bp4/5N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nxe5",
+          "text": { "vi": "Nxe5", "en": "Nxe5" }
+        },
+        {
+          "id": "b",
+          "move": "Qe7",
+          "text": { "vi": "Qe7", "en": "Qe7" }
+        },
+        {
+          "id": "c",
+          "move": "d5",
+          "text": { "vi": "d5", "en": "d5" }
+        },
+        {
+          "id": "d",
+          "move": "Nh5",
+          "text": { "vi": "Nh5", "en": "Nh5" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Tấn công lại tượng c4. Khi Trắng đẩy e5 đuổi mã, d5 là nước đầu tiên cần xét.", "en": "Counterattack the c4-bishop. Whenever e5 kicks the knight, look at ...d5 first." }
+    },
+    {
+      "id": "gambit",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đi biến chính của Scotch Gambit.", "en": "You play Black. Play the main line of the Scotch Gambit." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 e5 d5 Bb5 Ne4 Nxd4 Bd7",
+      "name": "Italian Game: Scotch Gambit, Max Lange Attack",
+      "explanation": { "vi": "Đen có mã mạnh ở e4 và không còn vấn đề gì.", "en": "Black has a strong knight on e4 and no problems." }
+    }
+  ]
+}

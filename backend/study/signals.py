@@ -35,6 +35,8 @@ _GENERAL: dict[tuple[str, str], tuple[Topic, ...]] = {
     ("avg_wp_drop", "opening"): ("openings",),
     ("theory_depth", "all"): ("openings",),
     ("wp_end_of_opening", "all"): ("openings",),
+    ("avg_wp_drop", "middlegame"): ("middlegame",),
+    ("blunders_per_game", "middlegame"): ("middlegame",),
     ("avg_wp_drop", "endgame"): ("pawn_endgame", "rook_endgame"),
     ("blunders_per_game", "endgame"): ("pawn_endgame", "rook_endgame"),
     ("conversion_rate", "all"): ("pawn_endgame", "rook_endgame"),

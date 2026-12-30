@@ -1,0 +1,240 @@
+{
+  "id": "mid-king-attack",
+  "topic": "middlegame",
+  "order": 50,
+  "level": 2,
+  "title": { "vi": "Khi nào nên tấn công vua?", "en": "When should you attack the king?" },
+  "intro": { "vi": "Tấn công chỉ hay khi đủ điều kiện. Bài này giúp bạn biết lúc nào nên lao lên và lúc nào nên dừng.", "en": "An attack only works under the right conditions. Learn when to charge and when to hold back." },
+  "overview": {
+    "about": { "vi": "Trước khi đẩy tốt về phía vua đối phương, hãy kiểm tra ba điều: trung tâm có yên không, vua mình có an toàn không, và mình có nhiều quân ở đó hơn không. Thiếu một điều là dễ bị phản đòn.", "en": "Before pushing pawns at the enemy king, check three things: is the centre stable, is your own king safe, and do you have more pieces there? Miss one and the counterblow hurts." },
+    "white": { "vi": "Nhập thành khác cánh thì đẩy tốt nhanh.", "en": "With opposite-side castling, push the pawns fast." },
+    "black": { "vi": "Bị tấn công ở cánh thì tìm đòn ở trung tâm.", "en": "When attacked on the wing, look for a blow in the centre." },
+    "principles": [
+      { "vi": "Trung tâm mở thì đừng đẩy tốt cánh.", "en": "Don't push wing pawns while the centre can open." },
+      { "vi": "Nhập thành khác cánh: tốc độ là tất cả.", "en": "Castled on opposite sides: speed is everything." },
+      { "vi": "Vua đối phương còn ở giữa: mở cột, đừng ngại thí.", "en": "Enemy king in the centre: open lines, even at a cost." }
+    ]
+  },
+  "sources": [
+    "Stockfish"
+  ],
+  "sections": [
+    {
+      "title": { "vi": "Nhập thành khác cánh: đẩy tốt", "en": "Opposite-side castling: storm" },
+      "body": { "vi": "Vua Trắng ở cánh hậu, nên tốt g và h được tự do. Mục tiêu: mở cột h.", "en": "White's king is on the queenside, so the g- and h-pawns are free. The goal: open the h-file." },
+      "fen": "2rq1rk1/pp1bppbp/3p1np1/4n3/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 9 12",
+      "branches": [
+        {
+          "moves": "h4 h5",
+          "also": [],
+          "body": { "vi": "Bắt đầu mở cột h. Đen thường phải chặn bằng h5.", "en": "Starts opening the h-file. Black usually has to stop it with ...h5." }
+        },
+        {
+          "moves": "Kb1",
+          "also": [],
+          "body": { "vi": "Một nhịp đề phòng trước khi tấn công. Engine thích nước này nhất.", "en": "One prophylactic move before attacking. The engine likes this one best." }
+        },
+        {
+          "moves": "g3 b5",
+          "also": [],
+          "body": { "vi": "Nước đẩy rụt rè, không mở được gì. Đen tới trước.", "en": "A timid push that opens nothing. Black arrives first." }
+        },
+        {
+          "moves": "a4",
+          "also": [],
+          "body": { "vi": "Đẩy tốt ngay trước vua mình.", "en": "Pushes a pawn in front of White's own king." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đáp trả tấn công cánh: đánh trung tâm", "en": "Answering a flank attack: hit the centre" },
+      "body": { "vi": "Trắng đẩy g4 khi vua còn ở e1. Thiếu cả ba điều kiện: trung tâm chưa yên, vua chưa an toàn, quân chưa đủ.", "en": "White pushed g4 with the king on e1. All three conditions are missing: the centre is loose, the king unsafe and the pieces not ready." },
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P1P1/2PP1N1P/PP3P2/RNBQK2R b KQ - 0 7",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "d5 exd5 Nxd5",
+          "also": [],
+          "body": { "vi": "Mở cột e và d ngay trước vua Trắng.", "en": "Opens the e- and d-files right in front of White's king." }
+        },
+        {
+          "moves": "Nd7",
+          "also": [],
+          "body": { "vi": "Lùi lại và cho Trắng thời gian đi tiếp g5.", "en": "Retreats and gives White time for g5." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Vua còn ở giữa: Morphy mở mọi đường", "en": "King in the centre: Morphy opens everything" },
+      "body": { "vi": "Đen đến lượt đi nhưng còn vài nước nữa mới nhập thành được. Xem Trắng không cho Đen thời gian đó.", "en": "It is Black's move, but castling is still several moves away. Watch how White never grants that time." },
+      "fen": "rn2kb1r/ppp1qppp/5n2/4p3/2B1P3/1QN5/PPP2PPP/R1B1K2R b KQkq - 5 8",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#",
+          "also": [],
+          "body": { "vi": "Morphy thí mã, xe rồi hậu. Mỗi nước đều mở thêm đường hoặc đưa thêm quân vào tấn công.", "en": "Morphy gives a knight, a rook and the queen. Every move opens a line or brings in another piece." }
+        },
+        {
+          "moves": "Qb4+",
+          "also": [],
+          "body": { "vi": "Đổi hậu là cách thoát thực tế hơn: kém tốt nhưng hết bị tấn công.", "en": "Trading queens is the more practical way out: a pawn down, but no more attack." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Opera Game, 1858", "en": "The Opera Game, 1858" },
+          "body": { "vi": "Ván này Paul Morphy chơi với Công tước Brunswick và Bá tước Isouard tại một nhà hát ở Paris. Đến nay nó vẫn được dùng để dạy vì sao phải nhập thành sớm.", "en": "Paul Morphy played it against the Duke of Brunswick and Count Isouard at a Paris opera house. It is still used to teach why you should castle early." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Opera Game”",
+              "url": "https://en.wikipedia.org/wiki/Opera_Game",
+              "quote": "The American master Paul Morphy played against two amateurs"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "conditions",
+      "type": "choice",
+      "prompt": { "vi": "Điều kiện nào quan trọng nhất trước khi đẩy tốt tấn công cánh vua?", "en": "What matters most before launching a kingside pawn storm?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Đã đổi hậu", "en": "Queens are off" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Trung tâm ổn định hoặc đã khóa", "en": "The centre is stable or closed" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Mình có nhiều tốt hơn", "en": "You have more pawns" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Trung tâm mở được thì đối thủ sẽ phản công ở đó.", "en": "If the centre can open, the opponent will hit back there." }
+    },
+    {
+      "id": "storm",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Hai bên nhập thành khác cánh. Kế hoạch nào đúng cho Trắng?", "en": "Kings are on opposite sides. Which plan suits White?" },
+      "fen": "3q1rk1/pp1bppbp/3p1np1/8/2rNP3/2N1BP2/PPPQ2PP/1K1R3R w - - 0 14",
+      "choices": [
+        {
+          "id": "a",
+          "move": "g3",
+          "text": { "vi": "g3 giữ chắc cánh vua", "en": "g3, keeping the kingside solid" }
+        },
+        {
+          "id": "b",
+          "move": "a4",
+          "text": { "vi": "a4 chặn cánh hậu", "en": "a4, holding the queenside" }
+        },
+        {
+          "id": "c",
+          "move": "Qe2",
+          "text": { "vi": "Lui hậu về e2", "en": "Bring the queen back to e2" }
+        },
+        {
+          "id": "d",
+          "move": "g4",
+          "text": { "vi": "g4–g5 đuổi mã f6, rồi đẩy tốt h", "en": "g4–g5 to chase the f6-knight, then push the h-pawn" }
+        }
+      ],
+      "answer": "d",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ai mở được cột tới vua đối phương trước sẽ thắng thế.", "en": "Whoever opens a file to the enemy king first takes over." }
+    },
+    {
+      "id": "counter",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng tấn công ở cánh vua khi chưa nhập thành. Đen nên làm gì?", "en": "White attacks on the kingside without castling. What should Black do?" },
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P1P1/2PP1N1P/PP3P2/RNBQK2R b KQ - 0 7",
+      "choices": [
+        {
+          "id": "a",
+          "move": "g6",
+          "text": { "vi": "Dựng tường bằng g6", "en": "Build a wall with ...g6" }
+        },
+        {
+          "id": "b",
+          "move": "d5",
+          "text": { "vi": "Phản công bằng d5", "en": "Counterattack with ...d5" }
+        },
+        {
+          "id": "c",
+          "move": "Kh8",
+          "text": { "vi": "Đưa vua vào góc", "en": "Tuck the king into the corner" }
+        },
+        {
+          "id": "d",
+          "move": "Ne8",
+          "text": { "vi": "Lui mã giữ g7", "en": "Retreat the knight to guard g7" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Mở trung tâm làm cuộc tấn công cánh mất nền.", "en": "Opening the centre pulls the rug from under the wing attack." }
+    },
+    {
+      "id": "morphy",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa đuổi tượng bằng 9...b5, vua còn ở e8. Trắng đi nước nào?", "en": "Black has just hit the bishop with 9...b5, king still on e8. What does White play?" },
+      "fen": "rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq - 0 10",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Be2",
+          "text": { "vi": "Lui tượng về e2", "en": "Retreat to e2" }
+        },
+        {
+          "id": "b",
+          "move": "Nxb5",
+          "text": { "vi": "Thí mã ở b5 mở đường", "en": "Sacrifice on b5 to open lines" }
+        },
+        {
+          "id": "c",
+          "move": "Bd3",
+          "text": { "vi": "Lui tượng về d3", "en": "Retreat to d3" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Vua Đen còn ở giữa và quân chưa ra. Mở đường ngay đáng hơn một quân.", "en": "Black's king is stuck and undeveloped. Open lines are worth more than a piece." }
+    },
+    {
+      "id": "speed",
+      "type": "choice",
+      "prompt": { "vi": "Khi hai vua nhập thành khác cánh, yếu tố nào quyết định?", "en": "With kings on opposite sides, what decides the game?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Tốc độ tấn công", "en": "The speed of the attack" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Số tốt trên bàn", "en": "The number of pawns" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đổi hết quân nhẹ", "en": "Trading all minor pieces" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Cả hai đều tấn công, nên mỗi nhịp đều quý.", "en": "Both sides are attacking, so every tempo counts." }
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -11,7 +12,7 @@ from backend.api.common import AppError, get_ctx, require_token
 from backend.context import AppContext
 from backend.goals import service as goals_service
 from backend.study import grading, service, signals
-from backend.study.models import Exercise, Lesson, LineExercise, PlayoutExercise
+from backend.study.models import TOPICS, Exercise, Lesson, LineExercise, PlayoutExercise, Topic
 from backend.study.recommend import recommendations
 
 router = APIRouter(prefix="/api/study", dependencies=[Depends(require_token)])
@@ -33,6 +34,19 @@ class AnswerIn(_AttemptIn):
 class MoveIn(_AttemptIn):
     moves: list[Annotated[str, Field(pattern=UCI)]] = Field(default_factory=list, max_length=200)
     move: str = Field(pattern=UCI)
+
+
+class QuizAnswerIn(BaseModel):
+    id: str = Field(max_length=200)
+    choice: str | None = Field(default=None, max_length=10)  # None = xem đáp án
+
+
+class DrillIn(BaseModel):
+    kind: Literal["quiz", "coords"]
+    variant: str = Field(min_length=1, max_length=80, pattern=r"^[a-z0-9_,-]+$")
+    correct: int = Field(ge=0)
+    total: int = Field(ge=0)
+    seconds: float = Field(ge=0)
 
 
 def _record(
@@ -134,3 +148,37 @@ async def study_move(ctx: Ctx, exercise_id: str, body: MoveIn) -> dict[str, Any]
     if step.status == "done":
         out["explanation"] = e.explanation.model_dump()
     return out
+
+
+@router.get("/quiz")
+async def study_quiz(
+    ctx: Ctx,
+    topics: Annotated[list[Topic] | None, Query()] = None,
+    count: Annotated[int | None, Query(ge=1, le=50)] = None,
+) -> dict[str, Any]:
+    """Câu hỏi ngẫu nhiên từ mọi bài học của các chủ đề đã chọn; không kèm đáp án."""
+    chosen = set(topics or TOPICS)
+    questions = ctx.quiz_builder().pick(count or ctx.cfg.study.quiz_count, chosen, random.Random())
+    return {"questions": [q.to_json() for q in questions]}
+
+
+@router.post("/quiz/answer")
+async def study_quiz_answer(ctx: Ctx, body: QuizAnswerIn) -> dict[str, Any]:
+    q = ctx.quiz_builder().rebuild(body.id)
+    return {
+        "correct": body.choice == q.answer,
+        "answer": q.answer,
+        "explanation": q.explanation.model_dump() if q.explanation else None,
+    }
+
+
+@router.get("/drills")
+async def study_drills(ctx: Ctx) -> dict[str, Any]:
+    return await ctx.db.read(lambda conn: service.drill_stats(conn, ctx.cfg))
+
+
+@router.post("/drills")
+async def study_drill_result(ctx: Ctx, body: DrillIn) -> dict[str, Any]:
+    if body.correct > body.total:
+        raise AppError("invalid_params", "correct lớn hơn total")
+    return service.record_drill(ctx.conn, **body.model_dump())

@@ -1,0 +1,183 @@
+{
+  "id": "mid-trades",
+  "topic": "middlegame",
+  "order": 60,
+  "level": 2,
+  "title": { "vi": "Đổi quân có mục đích", "en": "Trading with a purpose" },
+  "intro": { "vi": "Trước khi đổi, hãy hỏi: sau khi đổi, ai được lợi? Nhiều ván thắng bị bỏ lỡ chỉ vì đổi nhầm.", "en": "Before trading, ask who benefits afterwards. Many wins are thrown away by the wrong exchange." },
+  "overview": {
+    "about": { "vi": "Đổi quân là một quyết định chiến lược. Hơn quân thì đổi quân để tới tàn cuộc thắng. Chật chội thì đổi để dễ thở. Nhưng trước khi đổi về tàn cuộc tốt, phải tính chính xác vì không quay lại được.", "en": "A trade is a strategic decision. Ahead in material? Trade pieces towards a won endgame. Cramped? Trade for air. But before entering a pawn endgame, calculate exactly: there is no way back." },
+    "white": { "vi": "Hơn quân: đổi quân, giữ tốt.", "en": "Ahead: trade pieces, keep pawns." },
+    "black": { "vi": "Chật chội: đổi một hai cặp quân nhẹ.", "en": "Cramped: trade a pair or two of minor pieces." },
+    "principles": [
+      { "vi": "Hơn quân thì đổi quân, kém quân thì đổi tốt.", "en": "Ahead, trade pieces; behind, trade pawns." },
+      { "vi": "Đổi quân tốt của đối thủ lấy quân kém của mình.", "en": "Swap your bad piece for their good one." },
+      { "vi": "Trước khi đổi về tàn cuộc tốt, tính tới cùng.", "en": "Before entering a pawn endgame, calculate to the end." }
+    ]
+  },
+  "sources": [
+    "Stockfish"
+  ],
+  "sections": [
+    {
+      "title": { "vi": "Hơn quân: đổi hậu là gọn nhất", "en": "Ahead: the queen trade is cleanest" },
+      "body": { "vi": "Trắng hơn một mã. Đổi hậu thì Đen hết cơ hội tấn công và mã thừa sẽ quyết định.", "en": "White is a knight up. With queens off Black has no attacking chances and the extra knight decides." },
+      "fen": "r4rk1/pp3ppp/2p1q3/8/8/2N1Q3/PPP2PPP/R4RK1 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Qxe6 fxe6 Rad1",
+          "also": [],
+          "body": { "vi": "Đơn giản. Giờ chỉ cần chiếm cột mở và đưa vua lên.", "en": "Simple. Now take the open file and bring up the king." }
+        },
+        {
+          "moves": "Qc5",
+          "also": [],
+          "body": { "vi": "Vẫn thắng, nhưng giữ hậu lại là giữ cơ hội cho đối thủ gỡ.", "en": "Still winning, but keeping queens on gives the opponent chances." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đổi xe để thắng", "en": "Trade rooks to win" },
+      "body": { "vi": "Vua Đen ở xa tốt c. Trong tàn cuộc xe, Đen còn cầm cự được. Trong tàn cuộc tốt thì sao?", "en": "Black's king is far from the c-pawn. With rooks on, Black can hold. What about the pawn endgame?" },
+      "fen": "8/5k2/6r1/6R1/2P5/8/2K5/8 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Rxg6 Kxg6",
+          "also": [],
+          "result": "win",
+          "body": { "vi": "Vua Đen không vào kịp hình vuông của tốt. Trắng phong cấp.", "en": "The black king cannot reach the square of the pawn. White promotes." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đổi xe là mất thắng", "en": "Trade rooks and lose the win" },
+      "body": { "vi": "Lại một lần đổi xe, nhưng lần này vua Đen ngay gần. So hai nước.", "en": "Another rook trade, but this time Black's king is close. Compare two moves." },
+      "fen": "2k5/2r5/2R5/2K5/5P2/8/8/8 w - - 0 1",
+      "branches": [
+        {
+          "moves": "Rxc7+ Kxc7",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Vua Đen kịp về trước tốt f. Hòa.", "en": "The black king gets back in front of the f-pawn. Draw." }
+        },
+        {
+          "moves": "Kd6",
+          "also": [],
+          "result": "win",
+          "body": { "vi": "Để Đen tự đổi. Khi đó vua Trắng đứng tốt hơn hẳn và tốt f chạy tới cùng.", "en": "Let Black do the trading. White's king then stands much better and the f-pawn runs home." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Chật chội: đổi quân để thở", "en": "Cramped: trade to breathe" },
+      "body": { "vi": "Trong Queen's Gambit Declined, Đen ít đất hơn. Đen đổi hai cặp quân nhẹ ở d5 và e7, và con tượng c8 có đường ra.", "en": "In the Queen's Gambit Declined Black has less space. Black trades two pairs of minor pieces on d5 and e7, and the c8-bishop finds a way out." },
+      "fen": "rnbq1rk1/p1p1bpp1/1p2pn1p/3p4/2PP3B/2N1PN2/PP3PPP/R2QKB1R w KQ - 0 8",
+      "moves": "cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5",
+      "notes": {
+        "2": { "vi": "Mời đổi thay vì ăn lại bằng tốt.", "en": "Invites trades instead of retaking with the pawn." },
+        "4": { "vi": "Cặp thứ nhất đã đổi.", "en": "The first pair is gone." },
+        "6": { "vi": "Cặp thứ hai. Đường chéo c8–h3 đã mở.", "en": "The second pair. The c8–h3 diagonal is open." }
+      },
+      "orientation": "black"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ahead",
+      "type": "choice",
+      "prompt": { "vi": "Bạn đang hơn một mã. Nên đổi gì?", "en": "You are a knight up. What should you trade?" },
+      "fen": "r4rk1/pp3ppp/2p1q3/8/8/2N1Q3/PPP2PPP/R4RK1 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Đổi tốt, giữ quân", "en": "Pawns, keeping pieces" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Không đổi gì cả", "en": "Nothing at all" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đổi quân, giữ tốt", "en": "Pieces, keeping pawns" }
+        }
+      ],
+      "answer": "c",
+      "explanation": { "vi": "Ít quân thì ưu thế càng rõ, còn tốt thì để phong cấp.", "en": "Fewer pieces magnify the advantage, and pawns are needed to promote." }
+    },
+    {
+      "id": "must-trade",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Tìm nước duy nhất thắng.", "en": "Find the only winning move." },
+      "hint": { "vi": "Vua Đen có đuổi kịp tốt c không?", "en": "Can the black king catch the c-pawn?" },
+      "fen": "8/5k2/6r1/6R1/2P5/8/2K5/8 w - - 0 1",
+      "accept": [
+        "Rxg6"
+      ],
+      "explanation": { "vi": "Sau 1...Kxg6, vua Đen đứng ngoài hình vuông của tốt c.", "en": "After 1...Kxg6 the black king is outside the square of the c-pawn." }
+    },
+    {
+      "id": "no-trade",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Ở đây đổi xe chỉ hòa. Nước nào giữ được thắng?", "en": "Here the rook trade only draws. Which move keeps the win?" },
+      "fen": "2k5/2r5/2R5/2K5/5P2/8/8/8 w - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Rxc7+",
+          "text": { "vi": "Rxc7+", "en": "Rxc7+" }
+        },
+        {
+          "id": "b",
+          "move": "Kd6",
+          "text": { "vi": "Kd6", "en": "Kd6" }
+        },
+        {
+          "id": "c",
+          "move": "Kb4",
+          "text": { "vi": "Kb4", "en": "Kb4" }
+        },
+        {
+          "id": "d",
+          "move": "Kd4",
+          "text": { "vi": "Kd4", "en": "Kd4" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Giữ xe ở c6 và để Đen đổi. Vua Trắng sẽ ở phía trước.", "en": "Keep the rook on c6 and let Black trade. White's king ends up in front." }
+    },
+    {
+      "id": "after-trade",
+      "type": "wdl",
+      "prompt": { "vi": "Hai xe vừa đổi ở c7. Trắng đi. Kết quả là gì?", "en": "Rooks have just come off on c7. White to move. What is the result?" },
+      "fen": "8/2k5/8/2K5/5P2/8/8/8 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Vua Đen kịp chặn trước tốt f.", "en": "The black king gets in front of the f-pawn in time." }
+    },
+    {
+      "id": "cramped",
+      "type": "choice",
+      "prompt": { "vi": "Bạn có ít đất hơn và các quân vướng nhau. Nên làm gì?", "en": "You have less space and your pieces trip over each other. What helps?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Đổi một hai cặp quân nhẹ", "en": "Trade a pair or two of minor pieces" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Tránh mọi cuộc đổi quân", "en": "Avoid all trades" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Đẩy tốt trước vua", "en": "Push the pawns in front of your king" }
+        }
+      ],
+      "answer": "a",
+      "explanation": { "vi": "Ít quân hơn thì ít vướng hơn.", "en": "Fewer pieces need less room." }
+    }
+  ]
+}

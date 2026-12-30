@@ -1,0 +1,248 @@
+{
+  "id": "mid-three-questions",
+  "topic": "middlegame",
+  "order": 10,
+  "level": 1,
+  "title": { "vi": "Ba câu hỏi trước khi lập kế hoạch", "en": "Three questions before you plan" },
+  "intro": { "vi": "Hết khai cuộc rồi, đi gì tiếp? Ba câu hỏi ngắn giúp bạn luôn có mục tiêu thay vì đi cho có.", "en": "The opening is over. Now what? Three short questions give every move a purpose." },
+  "overview": {
+    "about": { "vi": "Nhiều ván thua không phải vì tính sai mà vì đi không có mục đích. Trước mỗi kế hoạch, hãy hỏi theo thứ tự: đối thủ muốn gì, quân nào của mình kém nhất, và mục tiêu trong vài nước tới là gì. Trả lời xong mới chọn nước.", "en": "Many games are lost through aimless moves rather than miscalculation. Before planning, ask in this order: what does my opponent want, which of my pieces is worst, and what is my goal for the next few moves? Only then pick a move." },
+    "white": { "vi": "Trả lời đủ ba câu hỏi trước khi chọn nước.", "en": "Answer all three questions before choosing a move." },
+    "black": { "vi": "Cũng vậy, và khi đang bị ép thì câu hỏi đầu tiên quan trọng nhất.", "en": "The same; under pressure the first question matters most." },
+    "principles": [
+      { "vi": "Đối thủ dọa gì? Luôn hỏi câu này trước.", "en": "What is the threat? Always ask this first." },
+      { "vi": "Không thấy kế hoạch thì cải thiện quân kém nhất.", "en": "No plan in sight? Improve your worst piece." },
+      { "vi": "Mục tiêu phải cụ thể: một ô, một tốt hoặc một cột.", "en": "Make the goal concrete: a square, a pawn or a file." },
+      { "vi": "Trước khi đi, kiểm tra lại xem có mất gì không.", "en": "Before you move, check once more that nothing hangs." }
+    ]
+  },
+  "sources": [
+    "Stockfish"
+  ],
+  "sections": [
+    {
+      "title": { "vi": "Câu 1: đối thủ muốn gì?", "en": "Question 1: what does my opponent want?" },
+      "body": { "vi": "Đen rất muốn nhập thành. Nhưng Trắng vừa đi Re1, và nước đó có mục đích. e4 đã được giữ, nên Trắng dọa đổi ở c6 rồi ăn e5.", "en": "Black would love to castle. But White has just played Re1 for a reason: e4 is covered, so White threatens to trade on c6 and take on e5." },
+      "fen": "r2qk2r/pppbbppp/2np1n2/1B2p3/3PP3/2N2N2/PPP2PPP/R1BQR1K1 b kq - 6 7",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "O-O Bxc6 Bxc6 dxe5 dxe5 Qxd8 Raxd8 Nxe5",
+          "also": [],
+          "body": { "vi": "Đi theo ý mình mà không hỏi câu 1. Mất tốt e5.", "en": "Following your own wishes without asking question 1. The e5-pawn drops." }
+        },
+        {
+          "moves": "exd4 Nxd4 O-O",
+          "also": [],
+          "body": { "vi": "Hóa giải lời dọa trước rồi mới nhập thành.", "en": "Deal with the threat first, then castle." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Câu 2: quân nào của mình kém nhất?", "en": "Question 2: which piece is my worst?" },
+      "body": { "vi": "Mã Trắng phải lui về a3, sát rìa bàn cờ. Nó là quân kém nhất, nên Trắng dành vài nước đưa nó về c2 rồi e3, từ đó nhìn thẳng vào d5.", "en": "White's knight has to go to a3 on the rim. It is the worst piece, so White spends a few moves bringing it to c2 and e3, where it eyes d5." },
+      "fen": "r1bqk1nr/1p2bppp/p1np4/1N2p3/2P1P3/2N5/PP3PPP/R1BQKB1R w KQkq - 0 8",
+      "moves": "Na3 Nf6 Bd3 O-O Nc2 Be6 O-O Rc8",
+      "notes": {
+        "1": { "vi": "Tạm thời kém. Nhớ để ý nó.", "en": "Badly placed for now. Keep it in mind." },
+        "5": { "vi": "Bắt đầu cứu quân kém nhất. Ô tiếp theo là e3.", "en": "The rescue begins. Next stop: e3." },
+        "7": { "vi": "Vua an toàn, giờ có thể theo đuổi ô d5.", "en": "King safe; now White can fight for d5." }
+      },
+      "asides": [
+        {
+          "kind": "tip",
+          "title": { "vi": "Quy tắc Makogonov", "en": "The Makogonov rule" },
+          "body": { "vi": "Nếu không có kế hoạch tấn công nào hay, hãy tìm quân đứng kém nhất và đưa nó tới ô tốt hơn. Quy tắc này gắn với tên Vladimir Makogonov, một trong những thầy đầu tiên của Kasparov.", "en": "With no good plan of attack, find your worst-placed piece and move it to a better square. The rule is linked with Vladimir Makogonov, one of Kasparov's first teachers." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Vladimir Makogonov”",
+              "url": "https://en.wikipedia.org/wiki/Vladimir_Makogonov",
+              "quote": "in the absence of an advantageous plan of attack one should identify one's worst-placed piece and move it to a better square"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Câu 3: mục tiêu là gì?", "en": "Question 3: what is my goal?" },
+      "body": { "vi": "Trắng vừa đẩy g4 định tấn công vua. Nhưng vua Trắng còn ở giữa và trung tâm chưa khóa. Mục tiêu của Đen rõ ràng: mở trung tâm.", "en": "White has just played g4, planning an attack. But White's king is still in the middle and the centre is not closed. Black's goal is clear: open the centre." },
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P1P1/2PP1N1P/PP3P2/RNBQK2R b KQ - 0 7",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "d5 exd5 Nxd5",
+          "also": [],
+          "body": { "vi": "Đánh vào trung tâm đúng lúc. Vua Trắng chưa có chỗ trốn.", "en": "Strikes in the centre at the right time. White's king has no shelter." }
+        },
+        {
+          "moves": "h6",
+          "also": [],
+          "body": { "vi": "Chỉ lo đỡ. Tốt h6 còn giúp Trắng mở cột bằng g5.", "en": "Pure defence, and the h6-pawn even helps White open lines with g5." }
+        },
+        {
+          "moves": "a6",
+          "also": [],
+          "body": { "vi": "Không sai luật nào, nhưng không trả lời câu hỏi nào.", "en": "Breaks no rule, but answers none of the questions." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Từ mục tiêu tới nước đi", "en": "From goal to move" },
+      "body": { "vi": "Trắng có mục tiêu: làm yếu tốt c6. Cách làm: đẩy b4–b5. Mỗi nước đều phục vụ mục tiêu đó.", "en": "White has a goal: weaken the c6-pawn. The method: b4–b5. Every move serves that goal." },
+      "fen": "r1bqrnk1/1p2bp1p/2p2np1/p2p2B1/3P4/P1NBPN2/1PQ2PPP/1R3RK1 w - - 0 13",
+      "moves": "b4 axb4 axb4 Ne6 Bh4 Ng7 b5",
+      "notes": {
+        "1": { "vi": "Bước 1 của kế hoạch.", "en": "Step one of the plan." },
+        "5": { "vi": "Giữ tượng, không để đối thủ được đổi quân có lợi.", "en": "Keeps the bishop instead of allowing a favourable trade." },
+        "7": { "vi": "Tới nơi: c6 sắp thành điểm yếu.", "en": "There it is: c6 is about to become weak." }
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "order",
+      "type": "choice",
+      "prompt": { "vi": "Bạn vừa ra hết quân và chưa biết đi gì. Nên tự hỏi điều gì trước tiên?", "en": "You have finished developing and are unsure what to do. What should you ask first?" },
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Mình có nước chiếu nào không?", "en": "Do I have a check?" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Đối thủ đang muốn làm gì?", "en": "What does my opponent want?" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Có tốt nào đẩy lên được không?", "en": "Which pawn can I push?" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Đổi hậu được chưa?", "en": "Can I trade queens?" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Biết ý đối thủ trước thì kế hoạch của bạn mới an toàn.", "en": "Knowing the opponent's idea first makes your own plan safe." }
+    },
+    {
+      "id": "threat",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi 7.Re1. Trắng đang dọa điều gì?", "en": "White has just played 7.Re1. What is the threat?" },
+      "fen": "r2qk2r/pppbbppp/2np1n2/1B2p3/3PP3/2N2N2/PPP2PPP/R1BQR1K1 b kq - 6 7",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Ng5 tấn công f7", "en": "Ng5 hitting f7" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Đổi ở c6 rồi ăn tốt e5", "en": "Trading on c6 and taking on e5" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Nhốt hậu Đen", "en": "Trapping the black queen" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Đẩy h4–h5", "en": "Pushing h4–h5" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Xe e1 đã giữ e4, nên sau Bxc6 và dxe5 Trắng thật sự được một tốt.", "en": "With the rook covering e4, Bxc6 and dxe5 really win a pawn." }
+    },
+    {
+      "id": "safe",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Cùng thế cờ đó, nước nào trả lời đúng lời dọa?", "en": "Same position. Which move meets the threat?" },
+      "fen": "r2qk2r/pppbbppp/2np1n2/1B2p3/3PP3/2N2N2/PPP2PPP/R1BQR1K1 b kq - 6 7",
+      "choices": [
+        {
+          "id": "a",
+          "move": "O-O",
+          "text": { "vi": "O-O", "en": "O-O" }
+        },
+        {
+          "id": "b",
+          "move": "exd4",
+          "text": { "vi": "exd4", "en": "exd4" }
+        },
+        {
+          "id": "c",
+          "move": "Nxe4",
+          "text": { "vi": "Nxe4", "en": "Nxe4" }
+        },
+        {
+          "id": "d",
+          "move": "Rb8",
+          "text": { "vi": "Rb8", "en": "Rb8" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Đổi ở d4 thì không còn tốt e5 để mất.", "en": "After the trade on d4 there is no e5-pawn left to lose." }
+    },
+    {
+      "id": "worst",
+      "type": "choice",
+      "prompt": { "vi": "Quân nào của Trắng đang đứng kém nhất?", "en": "Which white piece is worst placed?" },
+      "fen": "r1bq1rk1/1p2bppp/p1np1n2/4p3/2P1P3/N1NB4/PP3PPP/R1BQK2R w KQ - 4 10",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Hậu d1", "en": "The queen on d1" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Mã c3", "en": "The knight on c3" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Mã a3", "en": "The knight on a3" }
+        },
+        {
+          "id": "d",
+          "text": { "vi": "Tượng d3", "en": "The bishop on d3" }
+        }
+      ],
+      "answer": "c",
+      "explanation": { "vi": "Mã a3 ở rìa bàn, kiểm soát ít ô. Đưa nó qua c2 tới e3.", "en": "The a3-knight sits on the rim and controls little. Bring it via c2 to e3." }
+    },
+    {
+      "id": "goal",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Trắng vừa đẩy 7.g4 khi vua còn ở giữa. Kế hoạch nào của Đen đúng nhất?", "en": "White has played 7.g4 with the king still in the middle. Which plan is best for Black?" },
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P1P1/2PP1N1P/PP3P2/RNBQK2R b KQ - 0 7",
+      "choices": [
+        {
+          "id": "a",
+          "move": "h6",
+          "text": { "vi": "Đi h6 chặn g5", "en": "Play ...h6 to stop g5" }
+        },
+        {
+          "id": "b",
+          "move": "Nxg4",
+          "text": { "vi": "Thí mã ăn g4 để tấn công ngay", "en": "Sacrifice the knight on g4 to attack at once" }
+        },
+        {
+          "id": "c",
+          "move": "d5",
+          "text": { "vi": "Đi d5 mở trung tâm", "en": "Play ...d5 to open the centre" }
+        },
+        {
+          "id": "d",
+          "move": "Nd7",
+          "text": { "vi": "Lui mã về d7 cho an toàn", "en": "Retreat the knight to d7" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Đối thủ tấn công ở cánh khi trung tâm chưa khóa thì đáp bằng đòn ở trung tâm.", "en": "Meet a flank attack with a blow in the centre when the centre is not closed." }
+    }
+  ]
+}

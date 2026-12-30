@@ -10,7 +10,9 @@ import { ImprovePage } from './goals/ImprovePage'
 import { ProfilePage } from './profile/ProfilePage'
 import { PuzzlePage } from './puzzles/PuzzlePage'
 import { ReviewPage } from './review/ReviewPage'
+import { CoordinatesPage } from './study/CoordinatesPage'
 import { LessonPage, StudyReviewPage } from './study/LessonPage'
+import { QuizPage } from './study/QuizPage'
 import { StudyPage } from './study/StudyPage'
 import { SettingsPage } from './settings/SettingsPage'
 import { UpdateBanner } from './settings/Updates'
@@ -48,6 +50,9 @@ export function parseRoute(hash: string): Route {
   if (puzzles) return { page: 'puzzles', themes: (puzzles[1] ?? '').split(',').filter(Boolean) }
   return { page: 'games' }
 }
+
+/** Trang con của Study không phải bài học. */
+const STUDY_PAGES = ['review', 'quiz', 'coordinates']
 
 const NAV = [
   { page: 'games', icon: 'games' },
@@ -142,7 +147,9 @@ export default function App() {
         {route.page === 'benchmarks' && <BenchmarksPage />}
         {route.page === 'study' && !route.lesson && <StudyPage />}
         {route.page === 'study' && route.lesson === 'review' && <StudyReviewPage />}
-        {route.page === 'study' && route.lesson && route.lesson !== 'review' && <LessonPage key={route.lesson} id={route.lesson} />}
+        {route.page === 'study' && route.lesson === 'quiz' && <QuizPage />}
+        {route.page === 'study' && route.lesson === 'coordinates' && <CoordinatesPage />}
+        {route.page === 'study' && route.lesson && !STUDY_PAGES.includes(route.lesson) && <LessonPage key={route.lesson} id={route.lesson} />}
         {route.page === 'puzzles' && <PuzzlePage key={route.themes.join(',')} themes={route.themes} />}
         </main>
       </div>

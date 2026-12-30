@@ -7,6 +7,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 ## Nhật ký thay đổi
 
 - 2026-12-29: thẻ ôn mới ra theo hạn mức ngày (`review.new_per_day`), `GET /training/due` và `/improve` thêm `new_waiting`; quỹ tuần luôn chừa `plan.min_puzzle_share` cho puzzle, kế hoạch 0 bài của bộ quy tắc được đề xuất lại. Gap analysis: `goals.min_samples` theo từng chỉ số, chỉ số thiếu mẫu có `insufficient_samples` thay cho `gap`/`priority`. Cửa sổ chỉ số 30 → 100 ván (`metrics.window_games`), bảng đóng gói dựng lại, bảng trong thư mục dữ liệu có cửa sổ khác bị bỏ qua; ảnh chụp chỉ số trước ngày này tính trên 30 ván nên xu hướng quanh mốc này không so thẳng được. Công cụ `verify_line` (`backend/tools/verify_line.py`). Không đổi schema.
+- 2026-12-30: Study có chủ đề Middlegame, trắc nghiệm tổng hợp và tìm tọa độ (migration 019 `study_drills`, `backend/study/quiz.py`, API `/study/quiz`, `/study/drills`, cấu hình `quiz_count`, `coords_seconds`); trang Study trình bày lại.
 - 2026-12-29: bài Study có ghi chú từng nước, nhánh “nếu đi khác thì sao” và chuyện bên lề kèm nguồn (`notes`, `branches`, `asides`); `verify` kiểm cả các nhánh. `benchmark_builder`: `sample --elo/--per-band`, `analyse --elo-first`.
 - 2026-12-27: trang Study (migration 018): bài học `assets/study`, `backend/study/`, client Lichess Tablebase `backend/endgame/tablebase.py`, API `/study/*`, công cụ `tools/study_builder`, cấu hình `[study]`, `[tablebase]`. Xem mục Study.
 - 2026-12-25: truy vấn đọc nặng chạy ngoài vòng lặp sự kiện (`backend/db/access.py`, `ctx.db.read/write`): danh sách và chi tiết ván, Cải thiện, Mục tiêu, Repertoire, Hồ sơ, hồ sơ tư duy, thẻ đến hạn, chọn puzzle, các công cụ `get_gap_analysis`, `get_progress`, `get_player_profile`, `compare_with_past`, `get_puzzles`. `plan_focus.done_count` không còn được ghi khi đọc kế hoạch.
@@ -511,6 +512,7 @@ Nội dung bài học không vào DB. DDL đầy đủ ở `backend/db/migration
 
 - `study_attempts`: mỗi lượt trả lời (`exercise_id` = `<lesson_id>.<tên>`, `lesson_id`, `score` 0/0.5/1, `source` lesson/review, `seconds`, `detail`, `attempted_at`).
 - `study_lessons`: `started_at`, `completed_at` (lần đầu làm đủ bài tập), `dismissed_until`. Trạng thái “đã vững” suy ra từ `study_attempts`, không lưu.
+- `study_drills` (migration 019): mỗi lượt luyện nhanh (`kind` quiz/coords, `variant`, `correct`, `total`, `seconds`, `played_at`). Không tính vào điểm bài học.
 - `study_cards`: lịch FSRS theo bài tập, tách khỏi `review_cards` vì bảng đó bắt buộc FEN và CHECK `kind`.
 - `tablebase_cache`: `fen` (đồng hồ 50 nước đặt về 0), `body`, `fetched_at`; không hết hạn.
 
@@ -734,12 +736,14 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 
 ### Study (`backend/study/`)
 
-- **Nội dung:** `assets/study/<openings|pawn_endgame|rook_endgame>/<id>.json`, định dạng ở `models.py`; lời văn có đủ `vi`, `en`. Dạng bài: `choice`, `move`, `wdl`, `playout`, `line`.
+- **Nội dung:** `assets/study/<openings|middlegame|pawn_endgame|rook_endgame>/<id>.json`, định dạng ở `models.py`; lời văn có đủ `vi`, `en`. Dạng bài: `choice`, `move`, `wdl`, `playout`, `line`.
 - **Tổng quan (`overview`, bắt buộc):** đọc trước bài giảng, gồm `about` (bức tranh chung), `white`/`black` (mục tiêu mỗi bên), `principles` (2–4 nguyên tắc). Khai cuộc bắt buộc có thêm `moves` (thế cờ minh họa, `verify` kiểm như biến khai cuộc), `strengths`, `weaknesses` nhìn từ bên người học; tàn cuộc dùng thế cờ của phần giảng đầu tiên. Lời tiếng Việt viết tự nhiên, không dịch từng chữ từ tiếng Anh.
 - **Phần bài giảng (`sections`):** ngoài biến chính, mỗi phần có thể có `notes` (giải thích từng nước), `branches` (“nếu đi khác thì sao”: nước, kết quả, cách tiếp diễn; `verify` kiểm kết quả từng nước bằng tablebase) và `asides` (`story` hoặc `tip`, bắt buộc có `sources` với URL https). Máy không kiểm được chuyện lịch sử: `verify` liệt kê từng `story`, trang duyệt hiện đoạn trích `quote` để người duyệt đối chiếu. Điều nguồn chỉ nêu là phỏng đoán thì bài cũng phải viết là phỏng đoán.
 - **Kiểm và duyệt:** `python -m tools.study_builder verify|preview|approve`. `verify` so mọi đáp án với tablebase (≤ 7 quân) hoặc Stockfish (`study.verify_depth`) và cây khai cuộc, ghi hash nội dung vào `verified.json`. Có file Syzygy WDL 3–5 quân trong `.devdata/syzygy` thì tra tại chỗ, còn lại hỏi Lichess có giãn cách (`syzygy.py`). `verify` không đọc được lời văn: người soạn phải tự đối chiếu câu chữ với tablebase/engine và nguồn. `approve <id>` ghi hash vào `reviews.json`, chỉ chạy sau khi người dùng đã đọc bài. Bản phát hành chỉ nạp bài khớp cả hai hash; `--dev` nạp cả bài nháp.
 - **Tablebase:** chỉ gửi FEN. `cursed-win`/`blessed-loss` là hòa; `maybe-*`, `unknown` coi như không có kết quả. HTTP 429 thì ngừng gọi `tablebase.backoff_s` giây.
 - **Playout:** nước làm kết quả kém mục tiêu là sai. Máy đi theo `plan` của bài nếu vẫn giữ kết quả, không thì nước tablebase xếp đầu mà không lặp thế cờ. Không gọi được tablebase thì dùng `engine_live` (`method = "engine"`, giao diện ghi rõ).
+- **Trắc nghiệm tổng hợp** (`quiz.py`): câu hỏi sinh từ nội dung bài học đã kiểm, không soạn thêm và không dùng LLM. Dạng: `name`, `next_move`, `sequence`, `why`, `idea`, `result`, `lesson`. Nước sai lấy từ nước hợp lệ không dẫn tới thế nào trong cây khai cuộc hay trong các bài. Id câu hỏi chứa seed nên backend dựng lại được câu để chấm, không lưu trạng thái.
+- **Tìm tọa độ:** chạy ở giao diện, backend chỉ lưu kết quả và kỷ lục theo kiểu chơi (`<giây>-<bên>`).
 - **Điểm:** bài tập 1 (đúng ngay) / 0.5 (thử lại hoặc xem gợi ý) / 0, lấy lần gần nhất; bài học 0–100 theo `study.weights`. “Đã vững”: từ `mastery_score` và lần làm gần nhất của mọi bài cốt lõi là đúng ngay, sau khi học xong ít nhất `mastery_days` ngày. Không quy ra Elo, không ảnh hưởng `theme_ratings`.
 - **Lịch ôn:** bài sai ở lượt đầu và bài cốt lõi khi học xong. FSRS không dùng bước “học lại sau vài phút”.
 - **Tín hiệu (`signals.py`):** dùng cùng cửa sổ và số liệu với `profile_overview`: kết quả khai cuộc theo màu, nút repertoire yếu, chỉ số so với mức chuẩn, mức mất xác suất thắng theo loại tàn cuộc (chỉ tốt / xe và tốt), sai lầm ở đúng loại quân của bài (`signals.materials`), Elo puzzle tàn cuộc. Số theo loại tàn cuộc chỉ dùng ở đây, không thuộc danh mục chỉ số.
@@ -1174,6 +1178,10 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 | `GET /study` | `topics[]` (điểm, số bài học xong/đã vững), `lessons[]` (kèm `progress`, `repertoire_times`, `impact` trước/sau khi học), `due_count`, `activity`, `history` |
 | `GET /study/recommendations?limit=` | `personalized`, `games`, `items[]` (`lesson_id`, `reasons[]` có `kind` và số liệu, `prerequisite_for`) |
 | `GET /study/lessons/{id}` | Bài giảng và bài tập, không kèm đáp án |
+| `GET /study/quiz?topics=&count=` | `questions[]` ngẫu nhiên, không kèm đáp án |
+| `POST /study/quiz/answer` | `id`, `choice` (null = xem đáp án) → `correct`, `answer`, `explanation` |
+| `GET /study/drills` | `quiz_count`, `coords_seconds`, `stats[]` theo `kind` và `variant` (số lượt, kỷ lục, tổng đúng) |
+| `POST /study/drills` | `kind`, `variant`, `correct`, `total`, `seconds` → `best`, `record` |
 | `GET /study/due` | `due_count`, `exercises[]` đến hạn ôn |
 | `POST /study/lessons/{id}/dismiss` | Ẩn khỏi gợi ý `study.dismiss_days` ngày |
 | `POST /study/exercises/{id}/answer` | `answer` (null = xem đáp án), `tries`, `hint`, `source`, `seconds` → `correct`, `final`, `solution`, `explanation`, `score`, `progress` |

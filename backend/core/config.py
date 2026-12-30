@@ -241,6 +241,8 @@ class StudyConfig(_Strict):
     level_misfit: float = Field(ge=0, le=1)
     levels: list[tuple[int, int]] = Field(min_length=3, max_length=3)
     impact_min_games: int = Field(gt=0)
+    quiz_count: int = Field(gt=0, le=50)
+    coords_seconds: list[int] = Field(min_length=1)
 
 
 class RepertoireConfig(_Strict):
