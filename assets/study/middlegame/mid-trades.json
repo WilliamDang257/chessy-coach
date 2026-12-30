@@ -79,6 +79,26 @@
         "6": { "vi": "Cặp thứ hai. Đường chéo c8–h3 đã mở.", "en": "The second pair. The c8–h3 diagonal is open." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Trước khi đổi hết quân: nhìn trước tàn cuộc tốt", "en": "Before trading everything: look at the pawn ending" },
+      "body": { "vi": "Đổi cặp quân cuối cùng là quyết định không lấy lại được. Ở đây Đen kém một tốt. Đổi xe thì Trắng còn nước dự phòng e3 và thắng. Giữ xe lại thì hòa.", "en": "Trading the last pair of pieces cannot be undone. Here Black is a pawn down. If the rooks come off, White has the spare move e3 and wins. Keep the rooks and it is a draw." },
+      "fen": "8/8/4k3/4r3/4R3/4K3/4P3/8 b - - 0 1",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Rxe4+ Kxe4",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Tàn cuộc tốt thua: Trắng có opposition nhờ nước e3.", "en": "The pawn ending is lost: White wins the opposition thanks to e3." }
+        },
+        {
+          "moves": "Kd6",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Không đổi. Để Trắng tự quyết.", "en": "Do not trade. Let White decide." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -178,6 +198,17 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Ít quân hơn thì ít vướng hơn.", "en": "Fewer pieces need less room." }
+    },
+    {
+      "id": "right-trade",
+      "type": "move",
+      "prompt": { "vi": "Lần này tốt ở d2 và vua Đen ở d6. Đen đi và giữ hòa, chỉ một nước.", "en": "This time the pawn is on d2 and Black's king on d6. Black to move and draw, only one move." },
+      "hint": { "vi": "Sau khi đổi, vua nào tới lượt nhường đường?", "en": "After the trade, which king has to give way?" },
+      "fen": "8/8/3k4/3r4/8/3RK3/3P4/8 b - - 0 1",
+      "accept": [
+        "Rxd3+"
+      ],
+      "explanation": { "vi": "Đổi ngay: sau 1...Rxd3+ 2.Kxd3 Kd5 Đen giành opposition và hòa. Cùng là đổi xe, nhưng phải nhìn vị trí hai vua mới biết nên hay không.", "en": "Trade at once: after 1...Rxd3+ 2.Kxd3 Kd5 Black takes the opposition and draws. It is the same rook trade, yet only the kings' positions tell you whether it is right." }
     }
   ]
 }

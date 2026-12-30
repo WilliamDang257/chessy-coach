@@ -8,6 +8,7 @@ import type { CardAnswer, DueCards, ReviewCard } from '../api/types'
 import { errorText } from '../lib/errors'
 import { moveNumberLabel, uciSquares } from '../lib/game'
 import { applyReply, playMove, type PuzzleProgress } from '../lib/puzzle'
+import { Stat } from '../lib/Stat'
 import { DrillBoard } from './DrillBoard'
 
 const REPLY_DELAY_MS = 350
@@ -104,40 +105,41 @@ function CardBoard({ card, onDone }: { card: ReviewCard; onDone: (answer: CardAn
         </div>
       </div>
       <div className="side-col">
-        <CardPrompt card={card} />
-        <p>
-          <strong>{t(`puzzles.toMove.${card.to_move}`)}</strong> · {t(`review.kind.${card.kind}`)}
-        </p>
-        {progress.status === 'playing' && !revealed && (
-          <>
-            <p className="muted">{t('review.find')}</p>
-            <button onClick={() => setRevealed(true)}>{t('puzzles.reveal')}</button>
-          </>
-        )}
-        {progress.status === 'solved' && (
-          <>
-            <p className="ok">{t('puzzles.solved')}</p>
-            <p>
-              <button onClick={() => send(true, 'hard')}>{t('review.grade.hard')}</button>{' '}
-              <button className="primary" onClick={() => send(true, 'good')}>
-                {t('review.grade.good')}
-              </button>{' '}
-              <button onClick={() => send(true, 'easy')}>{t('review.grade.easy')}</button>
-            </p>
-          </>
-        )}
-        {failed && (
-          <>
-            {progress.status === 'failed' && <p className="bad">{t('puzzles.failed')}</p>}
-            <p>
-              {t('puzzles.solution')} {card.answer_san.join(' ')}
-            </p>
-            <button className="primary" onClick={() => send(false)}>
-              {t('review.next')}
-            </button>
-          </>
-        )}
-        {error && <p className="error">{error}</p>}
+        <section className="card">
+          <p className="study-card-tags">
+            <span className="pill"><span className={`piece-${card.to_move}`} />{t(`puzzles.toMove.${card.to_move}`)}</span>
+            <span className="pill">{t(`review.kind.${card.kind}`)}</span>
+            {card.lapses > 0 && <span className="pill">{t('review.lapses', { count: card.lapses })}</span>}
+          </p>
+          <CardPrompt card={card} />
+          {progress.status === 'playing' && !revealed && (
+            <>
+              <p className="study-prompt">{t('review.find')}</p>
+              <button onClick={() => setRevealed(true)}>{t('puzzles.reveal')}</button>
+            </>
+          )}
+          {progress.status === 'solved' && (
+            <>
+              <p className="study-prompt ok" role="status">{t('puzzles.solved')}</p>
+              <p className="muted small">{t('review.gradeHint')}</p>
+              <div className="study-actions">
+                <button onClick={() => send(true, 'hard')}>{t('review.grade.hard')}</button>
+                <button className="primary" onClick={() => send(true, 'good')}>{t('review.grade.good')}</button>
+                <button onClick={() => send(true, 'easy')}>{t('review.grade.easy')}</button>
+              </div>
+            </>
+          )}
+          {failed && (
+            <>
+              {progress.status === 'failed' && <p className="study-prompt bad" role="status">{t('puzzles.failed')}</p>}
+              <p>
+                {t('puzzles.solution')} <strong>{card.answer_san.join(' ')}</strong>
+              </p>
+              <button className="primary" onClick={() => send(false)}>{t('review.next')}</button>
+            </>
+          )}
+          {error && <p className="error">{error}</p>}
+        </section>
       </div>
     </div>
   )
@@ -147,6 +149,7 @@ export function ReviewPage() {
   const { t } = useTranslation()
   const [due, setDue] = useState<DueCards | null>(null)
   const [last, setLast] = useState<CardAnswer | null>(null)
+  const [reviewed, setReviewed] = useState<boolean[]>([])
   const [error, setError] = useState<string | null>(null)
   // Chế độ luyện tư duy cho thẻ sai lầm: mặc định bật với phong cách "ít mà sâu".
   const [drill, setDrill] = useState(false)
@@ -169,21 +172,41 @@ export function ReviewPage() {
   const card = due.cards[0]
   const done = (answer: CardAnswer) => {
     setLast(answer)
+    setReviewed((r) => [...r, answer.rating !== 'again'])
     if (due.cards.length > 1) setDue({ ...due, due_count: due.due_count - 1, cards: due.cards.slice(1) })
     else load()
   }
 
   return (
     <div className="review-page">
-      <h2>{t('review.title')}</h2>
-      <p className="muted">
-        {t('review.counts', { due: due.due_count, total: due.total })}
-        {due.new_waiting > 0 && <> · {t('review.waiting', { n: due.new_waiting })}</>}
-      </p>
-      {last && <p className="muted">{t('review.nextDue', { date: localTime(last.due) })}</p>}
-      <label className="small">
-        <input type="checkbox" checked={drill} onChange={(e) => setDrill(e.target.checked)} /> {t('drill.toggle')}
-      </label>
+      <header className="page-head">
+        <h2>{t('review.title')}</h2>
+        <p className="muted">{t('review.intro')}</p>
+      </header>
+      <div className="stats">
+        <Stat value={due.due_count} label={t('review.stats.due')} tone={due.due_count > 0 ? 'accent' : undefined} />
+        <Stat value={`${reviewed.filter(Boolean).length}/${reviewed.length}`} label={t('review.stats.session')} />
+        <Stat value={due.new_waiting} label={t('review.stats.waiting')} />
+        <Stat value={due.total} label={t('review.stats.total')} />
+      </div>
+      {card && (
+        <div className="review-bar">
+          <div className="segmented" role="group" aria-label={t('review.mode')}>
+            <button aria-pressed={!drill} onClick={() => setDrill(false)}>{t('review.modeMove')}</button>
+            <button aria-pressed={drill} onClick={() => setDrill(true)}>{t('review.modeDrill')}</button>
+          </div>
+          <span className="muted small">{t(drill ? 'review.modeDrillHint' : 'review.modeMoveHint')}</span>
+        </div>
+      )}
+      {(due.due_count > 0 || reviewed.length > 0) && (
+        <progress
+          className="review-progress"
+          max={reviewed.length + due.due_count}
+          value={reviewed.length}
+          aria-label={t('review.counts', { due: due.due_count, total: due.total })}
+        />
+      )}
+      {last && <p className="muted small">{t('review.nextDue', { date: localTime(last.due) })}</p>}
       {card ? (
         drill && card.kind === 'mistake' ? (
           <DrillBoard key={`drill-${card.id}`} card={card} onDone={done} />
@@ -191,12 +214,19 @@ export function ReviewPage() {
           <CardBoard key={card.id} card={card} onDone={done} />
         )
       ) : (
-        <p className="notice">
-          {due.total === 0
-            ? t('review.empty')
-            : t('review.allDone', { date: due.next_due ? localTime(due.next_due) : '-' })}
-        </p>
+        <div className="empty">
+          <p>
+            {due.total === 0
+              ? t('review.empty')
+              : t('review.allDone', { date: due.next_due ? localTime(due.next_due) : '-' })}
+          </p>
+          <a className="button primary" href={due.total === 0 ? '#/games' : '#/puzzles'}>
+            {t(due.total === 0 ? 'nav.games' : 'nav.puzzles')}
+          </a>
+          <a className="button" href="#/study">{t('nav.study')}</a>
+        </div>
       )}
+      {due.new_waiting > 0 && <p className="muted small review-note">{t('review.waiting')}</p>}
     </div>
   )
 }

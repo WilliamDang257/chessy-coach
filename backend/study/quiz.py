@@ -10,6 +10,10 @@ lưu trạng thái và đáp án không gửi kèm câu hỏi. Các dạng:
 - ``idea``: điều xảy ra sau một nước (các nhánh "nếu đi khác thì sao" của cùng thế cờ).
 - ``result``: thắng/hòa/thua, từ kết quả đã kiểm bằng tablebase.
 - ``lesson``: câu trắc nghiệm có sẵn trong bài.
+- ``best_move``: tìm nước đúng; mọi nước khác đã được kiểm là kém hơn (bài tập ``move``).
+- ``moves_of``: chuỗi nước nào dẫn tới khai cuộc/biến có tên cho trước.
+- ``plan``: mục tiêu của một bên trong khai cuộc.
+- ``character``: khai cuộc thuộc loại open, semi-open, closed hay semi-closed.
 """
 
 from __future__ import annotations
@@ -26,14 +30,27 @@ from backend.core.errors import AppError
 from backend.openings.book import OpeningBook, family_of
 from backend.study.content import StudyLibrary
 from backend.study.grading import san_line
-from backend.study.models import ChoiceExercise, Lesson, LineExercise, Text, Topic, WdlExercise
+from backend.study.models import (
+    ChoiceExercise,
+    Lesson,
+    LineExercise,
+    MoveExercise,
+    Text,
+    Topic,
+    WdlExercise,
+)
+from backend.study.openings import CHARACTERS, character_of, group_of
 
-Kind = Literal["name", "next_move", "sequence", "why", "idea", "result", "lesson"]
+Kind = Literal[
+    "name", "next_move", "sequence", "why", "idea", "result", "lesson",
+    "best_move", "moves_of", "plan", "character",
+]  # fmt: skip
 KINDS: tuple[Kind, ...] = get_args(Kind)
 RESULTS = ("win", "draw", "loss")
 CHOICES = 4
 MIN_CHOICES = 3
 SEQUENCE_PLIES = 3
+MAX_NAMED_PLY = 14  # biến dài hơn thì bốn phương án khó đọc
 MIN_PLY = 4  # trước đó chưa ra dáng khai cuộc nào
 _SQUARE = re.compile(r"[a-h][1-8]")
 _WORD = re.compile(r"\w+")
@@ -94,6 +111,7 @@ class QuizBuilder:
         self._names = self._all_names()
         self._epds = self._lesson_epds()
         self._notes = list(self._all_notes())
+        self._named_lines = self._all_named_lines()
 
     # --- liệt kê chỗ hỏi được ---
 
@@ -120,10 +138,18 @@ class QuizBuilder:
             if isinstance(e, LineExercise):
                 yield from self._line_spots(f"e{i}", len(e.moves.split()))
                 yield "name", f"e{i}"
+                yield "moves_of", f"e{i}"
             elif isinstance(e, WdlExercise):
                 yield "result", f"e{i}"
             elif isinstance(e, ChoiceExercise):
                 yield "lesson", f"e{i}"
+            elif isinstance(e, MoveExercise):
+                yield "best_move", f"e{i}"
+        if les.topic == "openings":
+            yield "plan", "white"
+            yield "plan", "black"
+            if character_of(les):
+                yield "character", "o"
 
     @staticmethod
     def _line_spots(where: str, plies: int) -> Iterator[tuple[Kind, str]]:
@@ -426,6 +452,106 @@ class QuizBuilder:
             spot, rng, right.model_dump(), wrong, board=chess.Board(e.fen) if e.fen else None,
             prompt=e.prompt, explanation=e.explanation,
         )  # fmt: skip
+
+    def _q_best_move(self, spot: Spot, rng: random.Random) -> Question | None:
+        """``verify`` đã kiểm: nước ngoài ``accept`` làm mất kết quả hoặc mất điểm rõ rệt."""
+        e = cast(MoveExercise, spot.lesson.exercises[int(spot.where[1:])])
+        board = chess.Board(e.fen)
+        accept = {board.parse_san(s) for s in e.accept}
+        # Cùng loại quân với nước đúng trước, để phương án sai không lộ.
+        pieces = {board.piece_type_at(m.from_square) for m in accept}
+        others = [m for m in board.legal_moves if m not in accept]
+        rng.shuffle(others)
+        others.sort(key=lambda m: board.piece_type_at(m.from_square) not in pieces)
+        near, far = others[: CHOICES // 2], others[CHOICES // 2 :]
+        rng.shuffle(far)
+        wrong = [*near, *far][: CHOICES - 1]
+        if len(wrong) < MIN_CHOICES - 1:
+            return None
+        return self._ask(
+            spot, rng, _same(rng.choice(e.accept)), [_same(board.san(m)) for m in wrong], board=board,
+            prompt=e.prompt, explanation=e.explanation,
+        )  # fmt: skip
+
+    def _named_line(self, sans: list[str]) -> tuple[str, list[str], str] | None:
+        """(tên, các nước tới thế cờ mang tên đó, EPD)."""
+        tag = self.book.tag(san_line(" ".join(sans)))
+        if tag.name is None or tag.named_ply is None or not MIN_PLY - 1 <= tag.named_ply <= MAX_NAMED_PLY:
+            return None
+        board = chess.Board()
+        for san in sans[: tag.named_ply]:
+            board.push_san(san)
+        return tag.name, sans[: tag.named_ply], board.epd()
+
+    def _all_named_lines(self) -> list[tuple[str, list[str], str]]:
+        exercises = [e for x in self.library.lessons.values() for e in x.lesson.exercises]
+        found = {
+            n[2]: n
+            for e in exercises
+            if isinstance(e, LineExercise) and (n := self._named_line(e.moves.split())) is not None
+        }
+        return sorted(found.values())
+
+    def _q_moves_of(self, spot: Spot, rng: random.Random) -> Question | None:
+        right = self._named_line(self._line(spot)[0])
+        if right is None:
+            return None
+        name, sans, epd = right
+        # Cùng thế cờ (chuyển biến) hoặc tên bao trùm nhau thì không được làm phương án sai.
+        others = [n for n in self._named_lines if n[2] != epd and n[0] not in name and name not in n[0]]
+        rng.shuffle(others)
+        family = family_of(name)
+        others.sort(key=lambda n: family_of(n[0]) != family)
+        near = others[: CHOICES // 2]
+        wrong = [*near, *rng.sample(others[len(near) :], min(1, len(others) - len(near)))]
+        if len(wrong) < MIN_CHOICES - 1:
+            return None
+        start = chess.Board()
+        return self._ask(
+            spot, rng, _same(_numbered(start, sans)), [_same(_numbered(start, n[1])) for n in wrong],
+            board=None, params={"name": name}, explanation=spot.lesson.intro,
+        )  # fmt: skip
+
+    def _overview_board(self, lesson: Lesson) -> tuple[chess.Board, list[str]]:
+        board, sans = chess.Board(), lesson.overview.moves.split()
+        for san in sans:
+            board.push_san(san)
+        return board, sans
+
+    def _q_plan(self, spot: Spot, rng: random.Random) -> Question | None:
+        side = spot.where
+        right = cast(Text, getattr(spot.lesson.overview, side))
+        group = group_of(spot.lesson)
+        pool = [
+            cast(Text, getattr(x.lesson.overview, side))
+            for x in self.library.lessons.values()
+            if x.lesson.topic == "openings" and group_of(x.lesson) != group
+        ]
+        rng.shuffle(pool)
+        wrong: list[Text] = []
+        for text in pool:
+            fresh = _specific(text) and all(_distinct(text, t) for t in [right, *wrong])
+            if len(wrong) < CHOICES - 1 and fresh:
+                wrong.append(text)
+        if len(wrong) < MIN_CHOICES - 1:
+            return None
+        board, sans = self._overview_board(spot.lesson)
+        q = self._ask(
+            spot, rng, right.model_dump(), [t.model_dump() for t in wrong], board=board, line=sans,
+            params={"name": group}, explanation=spot.lesson.overview.about,
+        )  # fmt: skip
+        q.side = side  # hỏi về kế hoạch của bên này, không phải bên đang tới lượt
+        return q
+
+    def _q_character(self, spot: Spot, rng: random.Random) -> Question | None:
+        board, sans = self._overview_board(spot.lesson)
+        q = self._ask(
+            spot, rng, _same("x"), [], board=board, line=sans, params={"name": group_of(spot.lesson)}
+        )
+        # Luôn cùng thứ tự; nhãn do giao diện dịch.
+        q.choices = [{"id": c, "text": _same(c)} for c in CHARACTERS]
+        q.answer = cast(str, character_of(spot.lesson))
+        return q
 
 
 def _numbered(board: chess.Board, sans: list[str]) -> str:

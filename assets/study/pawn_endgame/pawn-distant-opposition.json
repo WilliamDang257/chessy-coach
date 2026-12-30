@@ -136,6 +136,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Từ hàng 1: đi theo nhịp của vua đối phương", "en": "From the first rank: follow the enemy king" },
+      "body": { "vi": "Hai vua ở e1 và e8. Trắng cần tới hàng 4 trước tốt d2. Mỗi lần vua Đen chọn cột, vua Trắng chọn cột đó, luôn giữ số ô lẻ ở giữa.", "en": "The kings stand on e1 and e8. White needs the fourth rank in front of the d2-pawn. Each time the black king picks a file, White picks the same one, always keeping an odd number of squares between them." },
+      "fen": "4k3/8/8/8/8/8/3P4/4K3 w - - 0 1",
+      "moves": "Ke2 Ke7 Ke3 Kd6 Kd4",
+      "notes": {
+        "3": { "vi": "Cách ba ô: distant opposition.", "en": "Three squares apart: the distant opposition." },
+        "5": { "vi": "Khi khoảng cách rút còn một ô, đó là opposition trực tiếp.", "en": "Once only one square is left, it becomes the direct opposition." }
+      }
     }
   ],
   "exercises": [
@@ -222,6 +232,17 @@
       "finish": "promotion",
       "max_moves": 25,
       "explanation": { "vi": "Giữ distant opposition, chuyển nó thành opposition thường, rồi vào key square.", "en": "Keep the distant opposition, turn it into the direct one, then step onto a key square." }
+    },
+    {
+      "id": "first-rank",
+      "type": "move",
+      "prompt": { "vi": "Trắng đi và thắng.", "en": "White to move and win." },
+      "fen": "4k3/8/8/8/8/8/3P4/4K3 w - - 0 1",
+      "accept": [
+        "Ke2",
+        "Kf2"
+      ],
+      "explanation": { "vi": "Vua đi lên trước, tốt đứng yên. Đẩy tốt ngay, hay lùi sang d1 hoặc f1, là hòa.", "en": "The king goes up first while the pawn stays home. Pushing it now, or stepping to d1 or f1, only draws." }
     }
   ]
 }

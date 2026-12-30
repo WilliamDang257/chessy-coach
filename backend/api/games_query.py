@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sqlite3
 from collections.abc import Sequence
 from typing import Any
@@ -47,11 +48,15 @@ def list_games(
     platform: str | None = None,
     exclude_time_classes: Sequence[str] = (),
     bookmarked: bool = False,
+    result: str | None = None,
+    color: str | None = None,
+    query: str = "",
 ) -> dict[str, Any]:
     """Danh sách ván, mới nhất trước.
 
     ``exclude_time_classes`` ẩn các thể thức đó (ván vẫn ở DB); ``bookmarked`` chỉ lấy ván đã đánh dấu.
-    ``hidden`` là số ván bị ẩn chỉ vì bộ lọc thể thức.
+    ``query`` tìm trong tên hai người chơi, tên khai cuộc và mã ECO. ``hidden`` là số ván bị ẩn chỉ vì bộ lọc
+    thể thức; ``results`` đếm thắng/hòa/thua của mọi ván khớp bộ lọc, không chỉ trang đang xem.
     """
     base: list[str] = []
     params: list[Any] = []
@@ -60,17 +65,31 @@ def list_games(
         params.append(platform)
     if bookmarked:
         base.append("id IN (SELECT game_id FROM game_bookmarks)")
+    if result:
+        base.append("result = ?")
+        params.append(result)
+    if color:
+        base.append("color = ?")
+        params.append(color)
+    if query.strip():
+        like = "%" + re.sub(r"([\\%_])", r"\\\1", query.strip()) + "%"
+        fields = ("white_name", "black_name", "opening_name", "eco")
+        base.append("(" + " OR ".join(f"{f} LIKE ? ESCAPE '\\'" for f in fields) + ")")
+        params.extend([like] * len(fields))
+    base_params = list(params)
     conds = list(base)
     if exclude_time_classes:
         marks = ",".join("?" * len(exclude_time_classes))
         conds.append(f"time_class NOT IN ({marks})")
         params.extend(exclude_time_classes)
     where = f"WHERE {' AND '.join(conds)}" if conds else ""
-    total = conn.execute(f"SELECT COUNT(*) FROM games {where}", params).fetchone()[0]
+    results = {"win": 0, "draw": 0, "loss": 0}
+    for r in conn.execute(f"SELECT result, COUNT(*) AS n FROM games {where} GROUP BY result", params):
+        results[r["result"]] = r["n"]
+    total = sum(results.values())
     hidden = 0
     if exclude_time_classes:
         base_where = f"WHERE {' AND '.join(base)}" if base else ""
-        base_params = [platform] if platform else []
         hidden = conn.execute(f"SELECT COUNT(*) FROM games {base_where}", base_params).fetchone()[0] - total
     rows = conn.execute(
         f"SELECT {GAME_FIELDS} FROM games {where} ORDER BY played_at DESC, id DESC LIMIT ? OFFSET ?",
@@ -98,7 +117,7 @@ def list_games(
         {**_game_summary(r), "mistake_counts": counts[r["id"]], "bookmark": marks_by_game.get(r["id"])}
         for r in rows
     ]
-    return {"total": total, "hidden": hidden, "items": items}
+    return {"total": total, "hidden": hidden, "results": results, "items": items}
 
 
 def _score(cp: int | None, mate: int | None, flip: bool) -> dict[str, int | None]:

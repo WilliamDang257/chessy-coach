@@ -145,6 +145,17 @@
           "body": { "vi": "Check lúc này chỉ giúp vua Trắng bước vào đúng ô e6.", "en": "The check only helps the king to e6, exactly where it wants to go." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Cùng cách đó với tốt cột d", "en": "The same against a d-pawn" },
+      "body": { "vi": "Đổi sang tốt d: vua Đen đứng trước tốt, xe giữ hàng 6. Tốt vừa lên d6 là vua Trắng mất chỗ trốn, và xe xuống tận hàng 1 để check từ phía sau.", "en": "Against a d-pawn: Black's king stands in front of it and the rook holds the sixth rank. The moment the pawn reaches d6, White's king has lost its shelter, and the rook drops to the first rank to check from behind." },
+      "fen": "2k5/7R/r7/2KP4/8/8/8/8 b - - 0 1",
+      "moves": "Rg6 d6 Rg1",
+      "notes": {
+        "1": { "vi": "Chờ trên hàng 6.", "en": "Wait on the sixth rank." },
+        "3": { "vi": "Tốt đã qua hàng 6, xe đổi việc ngay.", "en": "The pawn has reached the sixth, so the rook changes jobs at once." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -245,6 +256,17 @@
       "finish": "hold",
       "max_moves": 15,
       "explanation": { "vi": "Giữ hàng 6 trước; khi tốt lên e6 thì check từ phía sau.", "en": "Sixth rank first, checks from behind once the pawn reaches e6." }
+    },
+    {
+      "id": "hold-d",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Đen trước tốt cột d. Giữ hòa.", "en": "You play Black against a d-pawn. Hold the draw." },
+      "hint": { "vi": "Hàng 6 trước, hàng 1 sau.", "en": "Sixth rank first, first rank later." },
+      "fen": "2k5/7R/r7/2KP4/8/8/8/8 b - - 0 1",
+      "goal": "draw",
+      "finish": "hold",
+      "max_moves": 15,
+      "explanation": { "vi": "Xe giữ hàng 6, tốt lên d6 thì check từ phía sau.", "en": "Hold the sixth rank, then check from behind once the pawn reaches d6." }
     }
   ]
 }

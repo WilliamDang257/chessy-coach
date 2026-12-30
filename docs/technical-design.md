@@ -6,6 +6,7 @@ Tài liệu này là tham chiếu cho lập trình: cấu trúc mã nguồn, mô
 
 ## Nhật ký thay đổi
 
+- 2026-12-31: bỏ nhãn tư duy `no_threat_check` (migration 020 chuyển sai lầm sang nhãn kế tiếp đã khớp); `GET /games` thêm bộ lọc `result`, `color`, `q` và trả `results`; `/improve` thêm `repertoire`, `repertoire_weak` có `line`, `opening`, `examples`; bài khai cuộc có `opening` (nhóm, nước đầu, kiểu thế cờ, `backend/study/openings.py`) và xếp theo nhóm; trắc nghiệm có thêm dạng `best_move`, `moves_of`, `plan`, `character`; `GET /tips/params` thêm ngưỡng ôn tập, Study, repertoire.
 - 2026-12-29: thẻ ôn mới ra theo hạn mức ngày (`review.new_per_day`), `GET /training/due` và `/improve` thêm `new_waiting`; quỹ tuần luôn chừa `plan.min_puzzle_share` cho puzzle, kế hoạch 0 bài của bộ quy tắc được đề xuất lại. Gap analysis: `goals.min_samples` theo từng chỉ số, chỉ số thiếu mẫu có `insufficient_samples` thay cho `gap`/`priority`. Cửa sổ chỉ số 30 → 100 ván (`metrics.window_games`), bảng đóng gói dựng lại, bảng trong thư mục dữ liệu có cửa sổ khác bị bỏ qua; ảnh chụp chỉ số trước ngày này tính trên 30 ván nên xu hướng quanh mốc này không so thẳng được. Công cụ `verify_line` (`backend/tools/verify_line.py`). Không đổi schema.
 - 2026-12-30: Study có chủ đề Middlegame, trắc nghiệm tổng hợp và tìm tọa độ (migration 019 `study_drills`, `backend/study/quiz.py`, API `/study/quiz`, `/study/drills`, cấu hình `quiz_count`, `coords_seconds`); trang Study trình bày lại.
 - 2026-12-29: bài Study có ghi chú từng nước, nhánh “nếu đi khác thì sao” và chuyện bên lề kèm nguồn (`notes`, `branches`, `asides`); `verify` kiểm cả các nhánh. `benchmark_builder`: `sample --elo/--per-band`, `analyse --elo-first`.
@@ -219,7 +220,7 @@ CREATE TABLE mistakes (
   eco      TEXT,
   motif    TEXT,
   kind     TEXT NOT NULL,                -- inaccuracy/mistake/blunder/missed_tactic
-  mindset  TEXT,                         -- nhãn tư duy: no_threat_check/no_blunder_check/no_cct/rushed/greedy/no_plan/let_go/time_panic/miscalculation
+  mindset  TEXT,                         -- nhãn tư duy: no_blunder_check/no_cct/rushed/greedy/no_plan/let_go/time_panic/miscalculation
   mindset_confidence TEXT,               -- high/medium
   mindset_matched    TEXT,               -- JSON {nhãn: high/medium}: mọi quy tắc khớp (migration 003)
   mindset_feedback   TEXT,               -- NULL / confirm / reject / relabel
@@ -742,7 +743,7 @@ Cách tính từng cột (mọi ngưỡng ở `[benchmark]` trong config):
 - **Kiểm và duyệt:** `python -m tools.study_builder verify|preview|approve`. `verify` so mọi đáp án với tablebase (≤ 7 quân) hoặc Stockfish (`study.verify_depth`) và cây khai cuộc, ghi hash nội dung vào `verified.json`. Có file Syzygy WDL 3–5 quân trong `.devdata/syzygy` thì tra tại chỗ, còn lại hỏi Lichess có giãn cách (`syzygy.py`). `verify` không đọc được lời văn: người soạn phải tự đối chiếu câu chữ với tablebase/engine và nguồn. `approve <id>` ghi hash vào `reviews.json`, chỉ chạy sau khi người dùng đã đọc bài. Bản phát hành chỉ nạp bài khớp cả hai hash; `--dev` nạp cả bài nháp.
 - **Tablebase:** chỉ gửi FEN. `cursed-win`/`blessed-loss` là hòa; `maybe-*`, `unknown` coi như không có kết quả. HTTP 429 thì ngừng gọi `tablebase.backoff_s` giây.
 - **Playout:** nước làm kết quả kém mục tiêu là sai. Máy đi theo `plan` của bài nếu vẫn giữ kết quả, không thì nước tablebase xếp đầu mà không lặp thế cờ. Không gọi được tablebase thì dùng `engine_live` (`method = "engine"`, giao diện ghi rõ).
-- **Trắc nghiệm tổng hợp** (`quiz.py`): câu hỏi sinh từ nội dung bài học đã kiểm, không soạn thêm và không dùng LLM. Dạng: `name`, `next_move`, `sequence`, `why`, `idea`, `result`, `lesson`. Nước sai lấy từ nước hợp lệ không dẫn tới thế nào trong cây khai cuộc hay trong các bài. Id câu hỏi chứa seed nên backend dựng lại được câu để chấm, không lưu trạng thái.
+- **Trắc nghiệm tổng hợp** (`quiz.py`): câu hỏi sinh từ nội dung bài học đã kiểm, không soạn thêm và không dùng LLM. Dạng: `name`, `next_move`, `sequence`, `why`, `idea`, `result`, `lesson`, `best_move` (nước sai là nước đã kiểm là kém hơn), `moves_of` (chuỗi nước tới biến có tên), `plan` (mục tiêu của một bên), `character` (open/semi-open/closed/semi-closed theo hai nước đầu). Nước sai lấy từ nước hợp lệ không dẫn tới thế nào trong cây khai cuộc hay trong các bài. Id câu hỏi chứa seed nên backend dựng lại được câu để chấm, không lưu trạng thái.
 - **Tìm tọa độ:** chạy ở giao diện, backend chỉ lưu kết quả và kỷ lục theo kiểu chơi (`<giây>-<bên>`).
 - **Điểm:** bài tập 1 (đúng ngay) / 0.5 (thử lại hoặc xem gợi ý) / 0, lấy lần gần nhất; bài học 0–100 theo `study.weights`. “Đã vững”: từ `mastery_score` và lần làm gần nhất của mọi bài cốt lõi là đúng ngay, sau khi học xong ít nhất `mastery_days` ngày. Không quy ra Elo, không ảnh hưởng `theme_ratings`.
 - **Lịch ôn:** bài sai ở lượt đầu và bài cốt lõi khi học xong. FSRS không dùng bước “học lại sau vài phút”.
@@ -783,7 +784,7 @@ Tổng hợp chỉ để hiển thị, không vào bảng mức chuẩn (không 
 
 - **Phản hồi nhãn** (`POST /mistakes/{id}/mindset-feedback`, cùng cột với `save_session_note.mindset_updates`): `{"verdict": "confirm" | "reject" | "relabel" | null, "label"?, "note"?}`; `relabel` cần nhãn trong danh sách (lỗi `invalid_label`), `null` xóa phản hồi. `GET /games/{id}` trả thêm `mindset_feedback`, `mindset_user_label`, `mindset_user_note` cho mỗi sai lầm; trang ván có nút “Đúng” / “Không đúng, thực ra tôi đã nghĩ…”.
 - **Nhãn hiệu lực**: `relabel` → nhãn người dùng chọn; `reject` → không tính; còn lại → nhãn của quy tắc.
-- **Hồ sơ** (`GET /mindset/profile`, cũng có trong `/improve`): trên mistake/blunder của `mindset.profile_games` ván đã phân tích gần nhất; bằng chứng mỗi nhãn = số sai lầm mang nhãn hiệu lực + `mindset.drill_weight` × số bước sai tương ứng trong chế độ luyện tư duy (đe dọa → `no_threat_check`, ứng viên → `no_cct`, an toàn → `no_blunder_check`); `share` = bằng chứng / tổng; `enough` khi bằng chứng ≥ `mindset.profile_min_count` (chỉ khi đó mới nêu thành thói quen). Kèm chủ đề puzzle gợi ý theo nhãn (`no_threat_check` → `defensiveMove`, `no_blunder_check` → `hangingPiece`, `no_cct` → mọi chủ đề, `rushed`/`miscalculation` → `long`, `greedy` → `sacrifice`, `let_go` → `advantage`, `time_panic` → `short`, `no_plan` → không có, nên xem lại ván), thống kê lượt luyện, và `rule_feedback` (tỷ lệ nhãn bị sửa hoặc bác bỏ theo từng quy tắc, để chỉnh quy tắc).
+- **Hồ sơ** (`GET /mindset/profile`, cũng có trong `/improve`): trên mistake/blunder của `mindset.profile_games` ván đã phân tích gần nhất; bằng chứng mỗi nhãn = số sai lầm mang nhãn hiệu lực + `mindset.drill_weight` × số bước sai tương ứng trong chế độ luyện tư duy (ứng viên → `no_cct`, an toàn → `no_blunder_check`; bước đe dọa chỉ thống kê riêng); `share` = bằng chứng / tổng; `enough` khi bằng chứng ≥ `mindset.profile_min_count` (chỉ khi đó mới nêu thành thói quen). Kèm chủ đề puzzle gợi ý theo nhãn (`no_blunder_check` → `hangingPiece`, `no_cct` → mọi chủ đề, `rushed`/`miscalculation` → `long`, `greedy` → `sacrifice`, `let_go` → `advantage`, `time_panic` → `short`, `no_plan` → không có, nên xem lại ván), thống kê lượt luyện, và `rule_feedback` (tỷ lệ nhãn bị sửa hoặc bác bỏ theo từng quy tắc, để chỉnh quy tắc).
 - **Chế độ luyện tư duy** (`POST /training/{id}/drill`, chỉ cho thẻ `mistake`; trang Ôn tập bật mặc định khi `training_style = deep`): người dùng (1) vẽ mũi tên đe dọa của đối thủ hoặc chọn “không có”, (2) chọn 1–3 nước ứng viên, (3) chọn nước, (4) vẽ nước đáp mạnh nhất của đối thủ sau nước đó hoặc chọn “an toàn”. Chấm bằng phân tích đã lưu, không gọi engine: đe dọa = nước đầu của thế bỏ lượt khi `wp_loss` ≥ `mindset.threat_wp` (so ô đích; phân tích bản cũ không có khóa `threat` thì không chấm); nước tốt = `best_uci` và các biến trong `top_lines` mất dưới ngưỡng inaccuracy; an toàn: nước tốt → phải chọn “an toàn”, nước đã đi trong ván → phải chỉ ra nước đầu của biến phạt, nước khác → không chấm. Ghi `mindset_drills` và một lượt ôn FSRS (đúng = bước 3 đúng).
 - **theme trong Cài đặt**: `GET /settings` trả `theme` (`dark` | `light` | `system`, mặc định `dark`); `PUT /settings` với `{"theme": ...}` ghi `settings.theme`. Chỉ ảnh hưởng giao diện, frontend áp bằng `data-theme` trên `<html>`.
 - **ui_prefs trong Cài đặt**: `GET /settings` trả `ui_prefs` = `{sidebar_collapsed, board_scale}` (mặc định `false`, `1`; `board_scale` 0,5–1 là tỉ lệ so với cỡ bàn lớn nhất vừa màn hình); `PUT /settings` với `{"ui_prefs": {...}}` ghi đè từng khóa. Lưu ở backend vì cổng của bản desktop đổi mỗi lần mở nên localStorage không giữ được.
@@ -1026,7 +1027,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 - `GET /goals/{id}/plan/proposal`: đề xuất của bộ chọn quy tắc (không lưu): `source` (`gap`/`mistakes`), `training_style`, `budget`, `focus[]` kèm `priority`.
 - `PUT /goals/{id}/plan` với `{ "week_start"?, "focus": [{metric, phase, puzzle_themes, suggested_count}], "note"? }` (`author = app`); lỗi ràng buộc trả HTTP 400 cùng mã như `save_plan`.
 - `GET /goals/{id}/progress?period=week|month|all` = kết quả `get_progress`.
-- `GET /improve?goal_id=`: `goal` (mục tiêu đang theo đầu tiên hoặc theo `goal_id`, có thể `null`), `weaknesses` (`source`, `band`, `items[]` có `puzzle_themes`, `examples[]`, `insufficient_data`), `plan`, `review` (`due_count`, `new_waiting`, `total`, `next_due`), `repertoire_weak` (nút repertoire yếu), `puzzles_imported`.
+- `GET /improve?goal_id=`: `goal` (mục tiêu đang theo đầu tiên hoặc theo `goal_id`, có thể `null`), `weaknesses` (`source`, `band`, `items[]` có `puzzle_themes`, `examples[]`, `insufficient_data`), `plan`, `review` (`due_count`, `new_waiting`, `total`, `next_due`), `repertoire_weak` (nút repertoire yếu, tốn điểm nhất trước, kèm `line` các nước tới thế cờ, `opening`, tối đa ba ván `examples`), `repertoire` (số nút theo `white`/`black` và `ok`/`weak`/`unchecked`, kèm `min_times`, `min_share`, `max_move`), `puzzles_imported`.
 
 (Số liệu trong ví dụ chỉ minh họa định dạng.)
 
@@ -1085,7 +1086,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
   "trend": [{"taken_at": "2026-12-18T18:34:33Z", "metric": "blunders_per_game", "value": 0.8}],
   "results": {"white": {"win": 8, "draw": 1, "loss": 5}, "black": {"win": 6, "draw": 0, "loss": 8}},
   "openings": {"best": [{"family": "Italian Game", "color": "white", "games": 5, "score": 0.8}], "worst": []},
-  "mindset": {"top": [{"label": "no_threat_check", "share": 0.45, "enough": true}]},
+  "mindset": {"top": [{"label": "no_blunder_check", "share": 0.45, "enough": true}]},
   "puzzle_ratings": [{"group": "overall", "rating": 1612, "rd": 80, "attempts": 40}]
 }
 ```
@@ -1175,7 +1176,7 @@ Mỗi sự kiện có `type` cố định (danh sách trong `backend/tactics/fea
 
 | API | Nội dung |
 | --- | --- |
-| `GET /study` | `topics[]` (điểm, số bài học xong/đã vững), `lessons[]` (kèm `progress`, `repertoire_times`, `impact` trước/sau khi học), `due_count`, `activity`, `history` |
+| `GET /study` | `topics[]` (điểm, số bài học xong/đã vững), `lessons[]` (bài khai cuộc xếp liền theo nhóm; kèm `progress`, `opening` {`group`, `first_move`, `character`}, `repertoire_times`, `impact` trước/sau khi học), `due_count`, `activity`, `history` |
 | `GET /study/recommendations?limit=` | `personalized`, `games`, `items[]` (`lesson_id`, `reasons[]` có `kind` và số liệu, `prerequisite_for`) |
 | `GET /study/lessons/{id}` | Bài giảng và bài tập, không kèm đáp án |
 | `GET /study/quiz?topics=&count=` | `questions[]` ngẫu nhiên, không kèm đáp án |

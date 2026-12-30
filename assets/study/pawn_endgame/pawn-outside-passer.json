@@ -116,6 +116,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Khi vua đối phương đã đứng gần tốt a", "en": "When the enemy king is already near the a-pawn" },
+      "body": { "vi": "Vua Đen đã sang c6 canh tốt a. Không sao: tốt a đã làm xong việc của nó. Đẩy a6 để vua Đen phải đi thêm một bước, rồi vua Trắng vào d5, e6 ăn tốt f.", "en": "Black's king has already gone to c6 to watch the a-pawn. No matter, the pawn has done its job. Push a6 to pull the king one step further, then walk in via d5 and e6 to win the f-pawn." },
+      "fen": "8/8/2k2p2/P4P2/3K4/8/8/8 w - - 0 1",
+      "moves": "a6 Kb6 Kd5 Kxa6 Ke6",
+      "notes": {
+        "1": { "vi": "Bỏ tốt để kéo vua ra xa hơn.", "en": "Gives the pawn to drag the king further away." },
+        "5": { "vi": "Tốt f6 mất, tốt f5 sẽ phong cấp.", "en": "The f6-pawn falls and the f5-pawn will promote." }
+      }
     }
   ],
   "exercises": [
@@ -180,6 +190,16 @@
       "finish": "promotion",
       "max_moves": 25,
       "explanation": { "vi": "Thả mồi trước, đưa vua sau: đúng thứ tự là thắng.", "en": "Bait first, king second: get the order right and it wins." }
+    },
+    {
+      "id": "lure",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Trắng. Dùng tốt a làm mồi rồi thắng.", "en": "You play White. Use the a-pawn as bait and win." },
+      "fen": "8/8/2k2p2/P4P2/3K4/8/8/8 w - - 0 1",
+      "goal": "win",
+      "finish": "promotion",
+      "max_moves": 25,
+      "explanation": { "vi": "Tốt a kéo vua Đen đi, vua Trắng ăn tốt f và phong cấp.", "en": "The a-pawn lures the king away, White takes the f-pawn and promotes." }
     }
   ]
 }

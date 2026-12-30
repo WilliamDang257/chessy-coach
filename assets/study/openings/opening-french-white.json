@@ -133,6 +133,27 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Đen đưa mã ra e7: đi vòng Na3–c2", "en": "Knight to e7: reroute with Na3–c2" },
+      "body": { "vi": "Đen muốn đặt mã ở f5 để đánh d4. Trắng cần thêm một quân giữ d4 mà không chặn tượng c1. Con mã b1 đi vòng a3 rồi c2 làm đúng việc đó.", "en": "Black wants a knight on f5 to hit d4. White needs one more defender of d4 without blocking the c1-bishop. The b1-knight does exactly that by going a3 to c2." },
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Nge7 Na3 cxd4 cxd4 Nf5 Nc2",
+      "notes": {
+        "11": { "vi": "Không ra d2 vì sẽ chặn tượng và hậu.", "en": "Not to d2, where it would block the bishop and the queen." },
+        "15": { "vi": "Giữ d4 và b4. Trung tâm Trắng đứng vững.", "en": "Guards d4 and b4. White's centre stands firm." }
+      }
+    },
+    {
+      "title": { "vi": "Đen phá bằng f6: ghim mã c6", "en": "Black breaks with ...f6: pin the c6-knight" },
+      "body": { "vi": "Đen đánh e5 từ phía trước. 6.Bb5 ghim mã c6, quân đang đánh e5 và d4. Đừng vội đổi ở f6: để Đen tự quyết, trong khi e6 đã yếu.", "en": "Black attacks e5 head-on. 6.Bb5 pins the c6-knight, which hits e5 and d4. Do not rush to trade on f6: let Black decide, while e6 has already become weak." },
+      "fen": "r1bqkbnr/pp4pp/2n1pp2/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 0 6",
+      "branches": [
+        {
+          "moves": "Bb5 Bd7 O-O",
+          "also": [],
+          "body": { "vi": "Phát triển xong trước rồi mới tính chuyện trung tâm.", "en": "Finish development first and settle the centre later." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -239,6 +260,26 @@
       "moves": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O Bg5",
       "name": "French Defense: Exchange Variation",
       "explanation": { "vi": "Thế đối xứng, Trắng đi trước một nhịp.", "en": "Symmetrical, with White a tempo ahead." }
+    },
+    {
+      "id": "na3",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đi 5...Nge7.", "en": "You are White. Black plays 5...Nge7." },
+      "color": "white",
+      "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Nge7 Na3 cxd4 cxd4 Nf5 Nc2",
+      "name": "French Defense: Advance Variation, Paulsen Attack",
+      "explanation": { "vi": "Na3–c2 giữ d4 mà không chặn ai.", "en": "Na3–c2 guards d4 without getting in anyone's way." }
+    },
+    {
+      "id": "cxd4",
+      "type": "move",
+      "prompt": { "vi": "Đen vừa đổi 4...cxd4. Ăn lại bằng gì?", "en": "Black has just traded with 4...cxd4. How do you recapture?" },
+      "fen": "rnbqkbnr/pp3ppp/4p3/3pP3/3p4/2P5/PP3PPP/RNBQKBNR w KQkq - 0 5",
+      "accept": [
+        "cxd4",
+        "Bb5+"
+      ],
+      "explanation": { "vi": "5.cxd4 giữ nguyên chuỗi tốt e5–d4. Ăn bằng hậu thì Nc6 đuổi hậu và tốt e5 mất chỗ dựa.", "en": "5.cxd4 keeps the e5–d4 chain intact. If the queen recaptures, ...Nc6 chases her and e5 loses its support." }
     }
   ]
 }

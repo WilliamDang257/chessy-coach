@@ -46,10 +46,10 @@ describe('ReviewPage', () => {
     const user = userEvent.setup()
     render(<ReviewPage />)
     expect(await screen.findByText(/you played 3\.\.\. Nf6 in this position/)).toBeInTheDocument()
-    expect(screen.getByText('1 cards due · 1 cards in total')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '1 cards due · 1 cards in total' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Show solution' }))
-    expect(screen.getByText(/Solution: g6/)).toBeInTheDocument()
+    expect(screen.getByText('g6')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next card' }))
     await waitFor(() => expect(answer).toHaveBeenCalledWith(3, expect.objectContaining({ correct: false })))
     expect(await screen.findByText(/All due cards reviewed/)).toBeInTheDocument()
@@ -58,7 +58,8 @@ describe('ReviewPage', () => {
   it('says how many new cards are waiting for the next days', async () => {
     vi.spyOn(api, 'dueCards').mockResolvedValue({ due_count: 1, new_waiting: 458, total: 474, next_due: null, cards: [CARD] })
     render(<ReviewPage />)
-    expect(await screen.findByText(/458 new cards waiting/)).toBeInTheDocument()
+    expect(await screen.findByText(/New cards come out a few per day/)).toBeInTheDocument()
+    expect(screen.getByText('458')).toBeInTheDocument()
   })
 
   it('explains where cards come from when there are none', async () => {

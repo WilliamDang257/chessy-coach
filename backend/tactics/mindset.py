@@ -19,7 +19,6 @@ from backend.tactics.features import direct_facts
 
 Confidence = Literal["high", "medium"]
 LABELS: tuple[str, ...] = (
-    "no_threat_check",
     "no_blunder_check",
     "no_cct",
     "rushed",
@@ -87,17 +86,6 @@ def _is_error(i: MindsetInput) -> bool:
 
 def _serious(i: MindsetInput) -> bool:
     return i.move_class in {"mistake", "blunder"}
-
-
-def _rule_no_threat_check(i: MindsetInput, c: MindsetConfig) -> Confidence | None:
-    t = i.threat
-    if t is None or not _is_error(i) or t.wp_loss < c.threat_wp or i.refutation_first is None:
-        return None
-    if i.refutation_first == t.move:  # đối thủ thực hiện đúng đe dọa đã có
-        return _at_least(t.wp_loss, c.threat_wp, c.marginal)
-    if i.refutation_first.to_square == t.move.to_square:  # cùng đích, cách khác
-        return "medium"
-    return None
 
 
 def _rule_miscalculation(i: MindsetInput, c: MindsetConfig) -> Confidence | None:
@@ -170,7 +158,6 @@ def _rule_time_panic(i: MindsetInput, c: MindsetConfig) -> Confidence | None:
 
 
 RULES: dict[str, Callable[[MindsetInput, MindsetConfig], Confidence | None]] = {
-    "no_threat_check": _rule_no_threat_check,
     "no_blunder_check": _rule_no_blunder_check,
     "no_cct": _rule_no_cct,
     "rushed": _rule_rushed,

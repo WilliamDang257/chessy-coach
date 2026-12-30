@@ -1,8 +1,6 @@
 {
-  "no_threat_check": {
-    "phrasing": "Có thể bạn đã chưa hỏi “đối thủ muốn gì?” sau nước trước của họ",
-    "question": "Nước vừa rồi của đối thủ đe dọa gì?",
-    "habit": "Sau mỗi nước của đối thủ, tìm xem nó tấn công quân nào, mở đường nào, chuẩn bị chiếu gì."
+  "opponent_move": {
+    "question": "Nước vừa rồi của đối thủ đe dọa gì?"
   },
   "no_blunder_check": {
     "phrasing": "Có thể bạn đã chưa kiểm tra nước đáp của đối thủ trước khi đi",

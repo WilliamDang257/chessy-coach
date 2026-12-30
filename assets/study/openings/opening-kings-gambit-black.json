@@ -130,6 +130,43 @@
         "10": { "vi": "Đạt được mục tiêu quen thuộc.", "en": "The usual goal is reached." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Falkbeer: đẩy d5 rồi ăn f4", "en": "Falkbeer: play ...d5, then take on f4" },
+      "body": { "vi": "Không muốn học biến ăn f4? Đi 2...d5. Trắng ăn d5, lúc đó Đen mới ăn f4. Mã ra f6 đánh d5, Đen phát triển nhanh và thường lấy lại tốt.", "en": "Don't want the theory of the accepted lines? Play 2...d5. White takes on d5, and only then does Black take on f4. The knight comes to f6 to hit d5, Black develops fast and usually regains the pawn." },
+      "moves": "e4 e5 f4 d5 exd5 exf4 Nf3 Nf6",
+      "notes": {
+        "4": { "vi": "Phản công ở trung tâm khi vua Trắng vừa hở.", "en": "Counters in the centre just as White's king is exposed." },
+        "6": { "vi": "Giờ mới ăn. Trắng không còn tốt e4 để làm trung tâm.", "en": "Now take. White no longer has an e4-pawn for the centre." },
+        "8": { "vi": "Đánh d5 và chuẩn bị nhập thành.", "en": "Hits d5 and prepares to castle." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Kieseritzky: giữ tốt bằng 3...g5", "en": "Kieseritzky: hold the pawn with 3...g5" },
+      "body": { "vi": "Cách cổ điển: 3...g5 giữ f4. Trắng phá bằng h4 và mã nhảy vào e5. Đừng ôm mọi tốt: ra mã f6, đẩy d5 và đặt tượng ở d6 đánh con mã e5.", "en": "The classical way: 3...g5 keeps f4. White breaks with h4 and the knight lands on e5. Do not cling to every pawn: bring out the f6-knight, push ...d5 and put the bishop on d6 to challenge the e5-knight." },
+      "moves": "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 Bc4 d5 exd5 Bd6",
+      "notes": {
+        "6": { "vi": "Giữ f4, chiếm luôn ô của mã.", "en": "Keeps f4 and takes space." },
+        "10": { "vi": "Phát triển và đánh e4. Tốt g4 không cần giữ bằng mọi giá.", "en": "Develops and hits e4. The g4-pawn need not be saved at all costs." },
+        "12": { "vi": "Cắt đường tượng c4 nhìn f7.", "en": "Cuts the c4-bishop's view of f7." },
+        "14": { "vi": "Đánh mã e5 và giữ f4.", "en": "Hits the e5-knight and protects f4." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Nổi tiếng nhờ Immortal Game", "en": "Famous through the Immortal Game" },
+          "body": { "vi": "King's Gambit chính là khai cuộc của Immortal Game, ván đấu lừng danh năm 1851.", "en": "The King's Gambit was the opening of the Immortal Game, the celebrated brilliancy of 1851." },
+          "sources": [
+            {
+              "title": "Wikipedia, “King's Gambit”",
+              "url": "https://en.wikipedia.org/wiki/King%27s_Gambit",
+              "quote": "It was the opening used in the famous 1851 brilliancy called the Immortal Game."
+            }
+          ]
+        }
+      ]
     }
   ],
   "exercises": [
@@ -236,6 +273,24 @@
       "moves": "e4 e5 f4 exf4 Bc4 Nf6 Nc3 c6 Bb3 d5",
       "name": "King's Gambit Accepted: Bishop's Gambit, Bogoljubow Defense",
       "explanation": { "vi": "Đẩy được d5 là Đen thoải mái.", "en": "Once ...d5 is in, Black is comfortable." }
+    },
+    {
+      "id": "falkbeer",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Phản công bằng 2...d5.", "en": "You are Black. Counter with 2...d5." },
+      "color": "black",
+      "moves": "e4 e5 f4 d5 exd5 exf4 Nf3 Nf6",
+      "name": "King's Gambit Accepted: Abbazia Defense",
+      "explanation": { "vi": "d5 trước, ăn f4 sau, rồi Nf6.", "en": "...d5 first, take on f4 second, then ...Nf6." }
+    },
+    {
+      "id": "kieseritzky",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Giữ tốt bằng 3...g5.", "en": "You are Black. Hold the pawn with 3...g5." },
+      "color": "black",
+      "moves": "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 Bc4 d5 exd5 Bd6",
+      "name": "King's Gambit Accepted: Kieseritzky Gambit, Anderssen Defense",
+      "explanation": { "vi": "Nf6, d5, Bd6: trả bớt tốt để ra quân.", "en": "...Nf6, ...d5, ...Bd6: give a little back to develop." }
     }
   ]
 }

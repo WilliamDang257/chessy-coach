@@ -146,6 +146,14 @@ async def tips_params(ctx: Ctx) -> dict[str, Any]:
         "auto_recent_games": a.auto_recent_games,
         "auto_min_base_min": a.auto_min_base_s / 60,
         "auto_max_age_days": a.auto_max_age_days,
+        "new_per_day": cfg.review.new_per_day,
+        "retention_pct": round(cfg.review.desired_retention * 100),
+        "mastery_score": round(cfg.study.mastery_score),
+        "mastery_days": round(cfg.study.mastery_days),
+        "rep_min_times": cfg.repertoire.min_times,
+        "rep_min_share_pct": round(cfg.repertoire.min_share * 100),
+        "rep_max_move": (cfg.repertoire.max_plies + 1) // 2,
+        "tablebase_pieces": cfg.tablebase.max_pieces,
     }
 
 
@@ -160,8 +168,11 @@ async def games(
     platform: Literal["chesscom", "lichess", "local"] | None = None,
     exclude_time_class: Annotated[list[TimeClass] | None, Query()] = None,
     bookmarked: bool = False,
+    result: Literal["win", "draw", "loss"] | None = None,
+    color: Literal["white", "black"] | None = None,
+    q: Annotated[str, Query(max_length=100)] = "",
 ) -> dict[str, Any]:
-    result = await ctx.db.read(
+    found = await ctx.db.read(
         lambda conn: list_games(
             conn,
             limit=limit,
@@ -169,11 +180,14 @@ async def games(
             platform=platform,
             exclude_time_classes=exclude_time_class or (),
             bookmarked=bookmarked,
+            result=result,
+            color=color,
+            query=q,
         )
     )
-    for g in result["items"]:
+    for g in found["items"]:
         g["analysis_progress"] = _progress(ctx, g)
-    return result
+    return found
 
 
 def _progress(ctx: AppContext, g: dict[str, Any]) -> dict[str, Any] | None:
@@ -607,7 +621,8 @@ async def improve(ctx: Ctx, goal_id: int | None = None) -> dict[str, Any]:
             ),
             "plan": None,
             "review": {k: due[k] for k in ("due_count", "new_waiting", "total", "next_due")},
-            "repertoire_weak": repertoire_mod.list_nodes(conn, weak_only=True),
+            "repertoire_weak": repertoire_mod.weak_nodes(conn, ctx.book),
+            "repertoire": repertoire_mod.summary(conn, ctx.cfg),
             "puzzles_imported": puzzle_store.store_state(conn) is not None,
             "mindset": mindset_profile.profile(conn, ctx.cfg),
         }

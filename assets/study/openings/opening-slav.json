@@ -108,6 +108,41 @@
         "12": { "vi": "Tượng ra trước e6.", "en": "The bishop goes out before ...e6." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Quiet 4.e3: tượng ra f5 ngay", "en": "Quiet 4.e3: bishop to f5 at once" },
+      "body": { "vi": "Trắng tự nhốt tượng c1 thì Đen được đưa tượng ra f5 yên ổn. Trắng thường đi Nh4 đổi nó. Cứ để đổi ở g6: ăn lại bằng tốt h, cột h mở cho xe.", "en": "White shuts in the c1-bishop, so Black can bring the other bishop to f5 in peace. White usually trades it with Nh4. Let it happen on g6: recapture with the h-pawn and the h-file opens for the rook." },
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 e3 Bf5 Nc3 e6 Nh4 Bg6 Nxg6 hxg6",
+      "notes": {
+        "8": { "vi": "Không có Nc3 đánh d5 thì Bf5 an toàn.", "en": "Without a knight on c3 hitting d5, ...Bf5 is safe." },
+        "12": { "vi": "Lui về g6 để cột h mở nếu bị đổi.", "en": "Back to g6, so that a trade opens the h-file." },
+        "14": { "vi": "Ăn bằng tốt h, xe h8 có việc làm.", "en": "Recapture with the h-pawn and give the h8-rook a job." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Chebanenko: nước chờ 4...a6", "en": "Chebanenko: the waiting move 4...a6" },
+      "body": { "vi": "Nước nhỏ mà hữu ích: Đen chuẩn bị b5, đuổi hoặc cố định tốt c4, mà chưa lộ ý định của tượng c8. Khi Trắng đã đi e3 rồi, tượng ra g4 ghim mã.", "en": "A small but useful move: Black prepares ...b5 to challenge the c4-pawn without revealing plans for the c8-bishop. Once White has played e3, the bishop comes to g4 and pins the knight." },
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 a6 e3 b5 b3 Bg4",
+      "notes": {
+        "8": { "vi": "Chuẩn bị b5. Tượng c8 vẫn được tự do.", "en": "Prepares ...b5 and keeps the c8-bishop free." },
+        "10": { "vi": "Hỏi c4: đổi, đẩy hay giữ?", "en": "Asks c4: trade, push or hold?" },
+        "12": { "vi": "Trắng đã khép e3 nên ghim ở f3 khó gỡ.", "en": "With e3 played, the pin on f3 is hard to break." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Geller Gambit: 5.e4 và b5", "en": "Geller Gambit: 5.e4 and ...b5" },
+      "body": { "vi": "Đen ăn c4, Trắng không đi a4 mà đẩy e4 lấy cả trung tâm. Phải đáp ngay 5...b5, nếu không Trắng lấy lại c4 và hơn hẳn. Sau 6.e5 Nd5 mã đứng rất vững ở giữa bàn.", "en": "Black has taken on c4, and instead of a4 White grabs the centre with e4. Answer 5...b5 at once, or White regains c4 with a clear edge. After 6.e5 Nd5 the knight stands rock solid in the middle." },
+      "fen": "rnbqkb1r/pp2pppp/2p2n2/8/2pPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "b5 e5 Nd5 a4 e6",
+          "also": [],
+          "body": { "vi": "Đen hơn một tốt, Trắng có đất ở cánh vua. Thế cờ gay gắt nhưng cân bằng.", "en": "Black is a pawn up, White has kingside space. Sharp but balanced." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -221,6 +256,58 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Đường chéo c8–h3 vẫn mở. Ngược lại, mã b8 mất ô c6.", "en": "The c8–h3 diagonal stays open. The b8-knight, on the other hand, loses c6." }
+    },
+    {
+      "id": "quiet",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đi 4.e3.", "en": "You are Black. White plays 4.e3." },
+      "color": "black",
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 e3 Bf5 Nc3 e6 Nh4 Bg6 Nxg6 hxg6",
+      "name": "Slav Defense: Quiet Variation, Schallopp Defense",
+      "explanation": { "vi": "Bf5 trước, e6 sau, đổi ở g6 thì ăn bằng tốt h.", "en": "...Bf5 first, ...e6 second, and recapture on g6 with the h-pawn." }
+    },
+    {
+      "id": "chebanenko",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đi hệ thống 4...a6.", "en": "You are Black. Play the 4...a6 system." },
+      "color": "black",
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 a6 e3 b5 b3 Bg4",
+      "name": "Slav Defense: Chebanenko Variation",
+      "explanation": { "vi": "a6, b5 rồi Bg4.", "en": "...a6, ...b5 and then ...Bg4." }
+    },
+    {
+      "id": "geller",
+      "type": "choice",
+      "prompt": { "vi": "Bạn đã ăn c4, Trắng đẩy 5.e4. Nước nào đúng?", "en": "You have taken on c4 and White pushes 5.e4. What is right?" },
+      "hint": { "vi": "Bạn vừa ăn một tốt. Giữ nó được không?", "en": "You have just won a pawn. Can you keep it?" },
+      "fen": "rnbqkb1r/pp2pppp/2p2n2/8/2pPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "b5",
+          "text": { "vi": "b5", "en": "b5" }
+        },
+        {
+          "id": "b",
+          "move": "e6",
+          "text": { "vi": "e6", "en": "e6" }
+        },
+        {
+          "id": "c",
+          "move": "e5",
+          "text": { "vi": "e5", "en": "e5" }
+        },
+        {
+          "id": "d",
+          "move": "Nbd7",
+          "text": { "vi": "Nbd7", "en": "Nbd7" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "5...b5 giữ tốt c4. Chậm một nước là Trắng Bxc4 với trung tâm lý tưởng.", "en": "5...b5 holds the c4-pawn. One slow move and White plays Bxc4 with an ideal centre." }
     }
   ]
 }

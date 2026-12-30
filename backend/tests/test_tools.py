@@ -124,7 +124,7 @@ def test_list_mistakes_and_current_view(scholar: tuple[TestClient, int]) -> None
             "phase": "opening",
             "wp_drop": body["mistakes"][0]["wp_drop"],
             "motif": "mate",
-            "mindset": {"label": "no_threat_check", "confidence": "medium"},
+            "mindset": {"label": "no_blunder_check", "confidence": "high"},
         }
     ]
     assert body["mistakes"][0]["wp_drop"] > 40
@@ -254,8 +254,8 @@ def test_explain_move_mistake_follows_template(scholar: tuple[TestClient, int]) 
     assert set(r["layers"]) == {"direct", "tactical", "plan"}  # mục 8 (nguyên tắc) chỉ ở deep
     assert {"idea": "castle"} in r["layers"]["plan"]  # biến giả chỉ có g6: kế hoạch từ đặc trưng thế cờ
     m = r["mindset"]
-    assert m["label"] == "no_threat_check" and m["confidence"] == "medium" and m["ask_first"] is True
-    assert m["phrasing"].startswith("Có thể bạn") and m["evidence"] == {"threat_line": ["Qxf7#"]}
+    assert m["label"] == "no_blunder_check" and m["confidence"] == "high" and m["ask_first"] is True
+    assert m["phrasing"].startswith("Có thể bạn") and m["evidence"] == {"refutation_first": "Qxf7#"}
     assert r["training"]["retry_ply"] == 6
     assert r["source"]["engine"] == "fake"
 

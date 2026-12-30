@@ -150,6 +150,75 @@
           "body": { "vi": "Tham ăn tiếp ở f7 thì bị mate ngay giữa bàn: tượng e2 bị ghim nên không ăn được mã f3.", "en": "Getting greedy again on f7 ends in mate in the centre: the e2-bishop is pinned and cannot take on f3." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Sau khi nhập thành: mã đi một vòng tới g3", "en": "After castling: the knight tours to g3" },
+      "body": { "vi": "Ra quân xong rồi thì chơi gì tiếp? Mã b1 đi Nbd2, Nf1 rồi Ng3 hoặc Ne3. Từ đó nó nhìn vào f5 và d5, hai ô quan trọng nhất trong thế cờ này. Các nước a6, Ba7, h3, h6 chỉ để giữ tượng và chặn những cú ghim.", "en": "Your pieces are out, so what next? The b1-knight goes Nbd2, Nf1 and then Ng3 or Ne3. From there it eyes f5 and d5, the two key squares in this structure. Moves like a6, Ba7, h3 and h6 only save the bishops and stop pins." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7 h3 h6 Nbd2 Re8 Nf1 Be6",
+      "notes": {
+        "13": { "vi": "Giữ e4 và nhường ô f1 cho mã.", "en": "Guards e4 and clears f1 for the knight." },
+        "15": { "vi": "Lùi trước để khỏi bị Na5 hay d5 đuổi.", "en": "Steps back before ...Na5 or ...d5 hits it." },
+        "17": { "vi": "Không cho Bg4 ghim mã f3.", "en": "Stops ...Bg4 pinning the f3-knight." },
+        "21": { "vi": "Trạm dừng. Nước sau mã lên g3 hoặc e3.", "en": "A stopover. Next the knight goes to g3 or e3." },
+        "22": { "vi": "Đen muốn đổi tượng b3, quân mạnh nhất của Trắng.", "en": "Black wants to trade the b3-bishop, White's best piece." }
+      }
+    },
+    {
+      "title": { "vi": "Đen đẩy d5 thật nhanh", "en": "Black goes ...d5 at once" },
+      "body": { "vi": "Đen vừa nhập thành xong là đẩy 6...d5. Trung tâm mở ra, và tốt e5 của Đen mất người giữ quen thuộc là tốt d6. Trắng đổi ở d5 rồi đưa xe ra e1 nhìn thẳng vào e5.", "en": "Black castles and strikes with 6...d5 at once. The centre opens and Black's e5-pawn no longer has a pawn on d6 behind it. White trades on d5 and puts the rook on e1, looking straight at e5." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 O-O O-O d5 exd5 Nxd5 Re1",
+      "notes": {
+        "12": { "vi": "Muốn mở trung tâm khi Trắng chưa ra xong quân cánh hậu.", "en": "Opens the centre while White's queenside is still asleep." },
+        "13": { "vi": "Đổi luôn. Để Đen tự ăn e4 thì Trắng không còn gì.", "en": "Take. Letting Black capture on e4 gives White nothing." },
+        "15": { "vi": "Dọa Nxe5. Đen phải lo giữ tốt trước khi nghĩ tới tấn công.", "en": "Threatens Nxe5. Black must defend before thinking of an attack." }
+      }
+    },
+    {
+      "title": { "vi": "Evans Gambit: cho một tốt để được đi trước", "en": "Evans Gambit: a pawn for time" },
+      "body": { "vi": "4.b4 mời tượng ăn. Tượng ăn xong bị c3 đuổi, rồi Trắng đẩy d4 và nhập thành. Trắng mất một tốt nhưng có trung tâm và nhiều quân đã ra. Máy đánh giá thế cờ xấp xỉ cân bằng, vì vậy đây là lựa chọn cho người thích tấn công, không phải cách giành ưu thế miễn phí.", "en": "4.b4 invites the bishop to take. Then c3 hits it, White plays d4 and castles. White is a pawn down but has the centre and quick development. The engine calls it roughly equal, so this is a choice for players who like to attack, not a free advantage." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O Nge7",
+      "notes": {
+        "7": { "vi": "Dùng tốt b để kéo tượng ra khỏi đường chéo nhìn vào f2.", "en": "Uses the b-pawn to drag the bishop off the diagonal towards f2." },
+        "9": { "vi": "Vừa đuổi tượng vừa dọn đường cho d4. Đó là cái được của nước thí.", "en": "Hits the bishop and prepares d4 in one move. That is what the pawn bought." },
+        "11": { "vi": "Đẩy ngay, đừng chờ.", "en": "Push at once." },
+        "13": { "vi": "Nhập thành quan trọng hơn lấy lại tốt.", "en": "Castling matters more than winning the pawn back." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Evans là ai?", "en": "Who was Evans?" },
+          "body": { "vi": "Nước b4 mang tên William Davies Evans, một thuyền trưởng người xứ Wales, người đầu tiên được ghi nhận là đã chơi nó.", "en": "The gambit is named after William Davies Evans, a Welsh sea captain and the first player known to have used it." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Evans Gambit”",
+              "url": "https://en.wikipedia.org/wiki/Evans_Gambit",
+              "quote": "The gambit is named after the Welsh sea captain William Davies Evans, the first player known to have played it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Traxler: Đen mặc kệ f7", "en": "Traxler: Black ignores f7" },
+      "body": { "vi": "4.Ng5 Bc5!? là cái bẫy nổi tiếng: Đen bỏ f7 để phản công vào f2. Trắng có ba nước đều ổn, nhưng Bxf7+ dễ chơi nhất: ăn tốt, chiếu vua, và giữ được mã khỏi bị mắc kẹt ở h8.", "en": "4.Ng5 Bc5!? is a famous trap: Black gives up f7 to counter-attack f2. White has three sound replies, but Bxf7+ is the easiest to play: it wins a pawn with check and keeps the knight from getting stuck on h8." },
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 6 5",
+      "branches": [
+        {
+          "moves": "Bxf7+ Ke7 Bb3",
+          "also": [],
+          "body": { "vi": "Trắng hơn một tốt, vua Đen mất quyền nhập thành. Lui tượng về b3 là xong việc.", "en": "White is a pawn up and Black can no longer castle. Drop the bishop back to b3 and the job is done." }
+        },
+        {
+          "moves": "Nxf7 Bxf2+",
+          "also": [],
+          "body": { "vi": "Ăn cả hậu lẫn xe, và máy cũng thích nước này. Nhưng Đen thí tượng ở f2 và bạn phải nhớ rất nhiều biến để sống sót.", "en": "It forks queen and rook, and the engine likes it too. But Black sacrifices on f2 and you must know a lot of theory to survive." }
+        },
+        {
+          "moves": "d4",
+          "also": [],
+          "body": { "vi": "Chặn đường của tượng c5 trước. Cũng là một nước tốt.", "en": "Blocks the c5-bishop first. Also a good move." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -273,6 +342,46 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "Tốt e5 là mồi: sau Nxe5, Đen có Qg5 tấn công cả mã e5 lẫn tốt g2. Đổi mã ở d4 vừa đơn giản vừa cho Trắng thế tốt hơn.", "en": "The e5-pawn is bait: after Nxe5 Black has Qg5, hitting both the knight on e5 and the g2-pawn. Trading on d4 is simple and leaves White better." }
+    },
+    {
+      "id": "tempo-pawns",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen lùi 6...Bb6 thay vì chiếu. Dùng trung tâm thế nào?", "en": "Black retreats 6...Bb6 instead of giving check. How do you use the centre?" },
+      "hint": { "vi": "Đẩy tốt nào cũng được, miễn là đuổi được một mã.", "en": "Push a pawn that chases a knight." },
+      "fen": "r1bqk2r/pppp1ppp/1bn2n2/8/2BPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7",
+      "accept": [
+        "d5",
+        "e5"
+      ],
+      "explanation": { "vi": "Đẩy tốt để đuổi quân: 7.d5 đuổi mã c6, 7.e5 đuổi mã f6. Nếu chỉ nhập thành thì Đen kịp Nxe4 hoặc d5 và trung tâm tan ngay.", "en": "Push with tempo: 7.d5 hits the c6-knight and 7.e5 hits the f6-knight. If you just castle, Black gets in ...Nxe4 or ...d5 and the centre falls apart." }
+    },
+    {
+      "id": "tour",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Nhập thành rồi đưa mã b1 tới f1.", "en": "You are White. Castle and bring the b1-knight to f1." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7 h3 h6 Nbd2 Re8 Nf1",
+      "name": "Italian Game: Classical Variation, Giuoco Pianissimo, Main Line",
+      "explanation": { "vi": "Re1 phải đi trước, vì f1 còn bị xe chiếm. Sau Nf1, mã lên g3 hoặc e3 tùy Đen xếp quân.", "en": "Re1 has to come first because the rook sits on f1. After Nf1 the knight goes to g3 or e3, depending on Black's set-up." }
+    },
+    {
+      "id": "fast-d5",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đẩy 6...d5.", "en": "You are White. Black strikes with 6...d5." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 O-O O-O d5 exd5 Nxd5 Re1",
+      "name": "Italian Game: Classical Variation, Giuoco Pianissimo",
+      "explanation": { "vi": "Đổi ở d5 rồi Re1: tốt e5 của Đen thành mục tiêu.", "en": "Trade on d5, then Re1: Black's e5-pawn becomes a target." }
+    },
+    {
+      "id": "evans",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Chơi Evans Gambit.", "en": "You are White. Play the Evans Gambit." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O",
+      "name": "Italian Game: Evans Gambit, Pierce Defense",
+      "explanation": { "vi": "Thứ tự cần nhớ: b4, c3, d4, nhập thành. Nước nào cũng tranh thời gian.", "en": "Remember the order: b4, c3, d4, castle. Every move gains time." }
     }
   ]
 }

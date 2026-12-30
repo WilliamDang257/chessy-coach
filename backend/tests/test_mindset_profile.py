@@ -1,7 +1,11 @@
 """Hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, coach_prefs trong Cài đặt."""
 
+import sqlite3
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from backend.db.database import MIGRATIONS_DIR
 from backend.profile.cards import sync_mistake_cards
 from backend.tests.test_analysis import CFG
 from backend.tests.test_api import client  # noqa: F401  (fixture)
@@ -43,8 +47,7 @@ def test_drill_grades_each_step_from_stored_analysis(scholar: tuple[TestClient, 
     by_label = {x["label"]: x for x in profile["labels"]}
     assert by_label["no_cct"]["drill_failures"] == 1
     assert by_label["no_cct"]["evidence"] == CFG.mindset.drill_weight
-    assert by_label["no_threat_check"]["drill_failures"] == 1
-    assert by_label["no_threat_check"]["puzzle_themes"] == ["defensiveMove"]
+    assert "no_threat_check" not in by_label  # bước đe dọa chỉ có trong thống kê lượt luyện
     assert all(x["enough"] is False for x in profile["labels"])  # dưới mindset.profile_min_count
     assert game_id == 1
 
@@ -95,3 +98,34 @@ def test_coach_prefs_in_settings(client: TestClient) -> None:  # noqa: F811
         tool["tone"] == "encouraging" and tool["training_style"] == "fast" and tool["explain_depth"] == "deep"
     )
     assert client.put("/api/settings", json={"coach_prefs": {"tone": "rude"}}).status_code == 422
+
+
+def test_migration_drops_threat_label(tmp_path: Path) -> None:
+    """Nhãn no_threat_check chuyển sang nhãn kế tiếp đã khớp; phản hồi về nhãn đó bị xóa, ghi chú còn."""
+    sql = (MIGRATIONS_DIR / "020_drop_threat_label.sql").read_text(encoding="utf-8")
+    conn = sqlite3.connect(tmp_path / "m.db")
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        "CREATE TABLE mistakes (id INTEGER PRIMARY KEY, mindset TEXT, mindset_confidence TEXT,"
+        " mindset_matched TEXT, mindset_feedback TEXT, mindset_user_label TEXT, mindset_user_note TEXT)"
+    )
+    old = "no_threat_check"
+    conn.executemany(
+        "INSERT INTO mistakes VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            (1, old, "medium", f'{{"{old}": "high", "greedy": "high"}}', "confirm", None, "ghi chú"),
+            (2, old, "high", f'{{"{old}": "high"}}', None, None, None),
+            (3, old, "medium", f'{{"{old}":"high","rushed":"medium","let_go":"high"}}', None, None, None),
+            (4, "greedy", "high", '{"greedy": "high"}', "relabel", old, None),
+            (5, "time_panic", "medium", f'{{"time_panic":"high","{old}":"high"}}', "confirm", None, None),
+        ],
+    )
+    conn.executescript(sql)
+    rows = [tuple(r)[1:] for r in conn.execute("SELECT * FROM mistakes ORDER BY id")]
+    assert rows == [
+        ("greedy", "high", '{"greedy":"high"}', None, None, "ghi chú"),
+        (None, None, None, None, None, None),
+        ("rushed", "medium", '{"rushed":"medium","let_go":"high"}', None, None, None),
+        ("greedy", "high", '{"greedy": "high"}', None, None, None),
+        ("time_panic", "medium", '{"time_panic":"high"}', "confirm", None, None),
+    ]

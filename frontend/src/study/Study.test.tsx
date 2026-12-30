@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, waitFor, act } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseRoute } from '../App'
 import { api } from '../api/client'
-import type { QuizQuestion, StudyExercise, StudyLesson, StudyRecommendations, StudySummary } from '../api/types'
+import type { OpeningCharacter, QuizQuestion, StudyExercise, StudyLesson, StudyLessonSummary, StudyRecommendations, StudySummary } from '../api/types'
 import i18n from '../i18n'
 import { CoordinatesPage } from './CoordinatesPage'
 import { ExerciseView } from './ExerciseView'
@@ -28,7 +28,7 @@ const SUMMARY: StudySummary = {
     { topic: 'rook_endgame', score: 40, lessons: 1, started: 1, completed: 0, mastered: 0 },
   ],
   lessons: [
-    { id: 'rook-lucena', topic: 'rook_endgame', level: 2, title: T('Lucena'), intro: T('i'), draft: true, openings: [], repertoire_times: 0, cover: { fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1', orientation: 'white' }, progress: PROGRESS, impact: null },
+    { id: 'rook-lucena', topic: 'rook_endgame', level: 2, title: T('Lucena'), intro: T('i'), draft: true, openings: [], opening: null, repertoire_times: 0, cover: { fen: '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1', orientation: 'white' }, progress: PROGRESS, impact: null },
   ],
   due_count: 2,
   activity: { week_exercises: 3, week_minutes: 5, reviews: 0, review_rate: null },
@@ -127,6 +127,34 @@ describe('Study', () => {
     await user.click(screen.getByRole('button', { name: 'Not now' }))
     expect(dismiss).toHaveBeenCalledWith('rook-lucena')
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+  })
+
+  it('groups openings by family and filters by first move and character', async () => {
+    const opening = (id: string, group: string, color: 'white' | 'black', first_move: string, character: OpeningCharacter): StudyLessonSummary => ({
+      ...SUMMARY.lessons[0], id, topic: 'openings', title: T(id), openings: [{ families: [group], color }], opening: { group, first_move, character },
+    })
+    vi.spyOn(api, 'study').mockResolvedValue({
+      ...SUMMARY,
+      topics: [{ ...SUMMARY.topics[1], topic: 'openings', lessons: 3 }],
+      lessons: [
+        opening('Ruy W', 'Ruy Lopez', 'white', 'e4', 'open'),
+        opening('Ruy B', 'Ruy Lopez', 'black', 'e4', 'open'),
+        opening('KID', "King's Indian Defense", 'black', 'd4', 'semi_closed'),
+      ],
+    })
+    vi.spyOn(api, 'studyRecommendations').mockResolvedValue({ ...RECS, items: [] })
+    vi.spyOn(api, 'studyDrills').mockResolvedValue(DRILLS)
+    const user = userEvent.setup()
+    render(<StudyPage />)
+    const ruy = (await screen.findByRole('heading', { name: /Ruy Lopez/ })).closest('section')!
+    expect(within(ruy).getAllByRole('link').map((a) => a.textContent)).toEqual(['Ruy W', 'Ruy B'])
+    await user.click(screen.getByRole('button', { name: '1.d4' }))
+    expect(screen.queryByText('Ruy W')).not.toBeInTheDocument()
+    expect(screen.getByText('KID')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Open Game' }))
+    expect(screen.getByText('No lessons match these filters.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByText('Ruy B')).toBeInTheDocument()
   })
 
   it('runs a mixed quiz, links the missed lesson and saves the round', async () => {

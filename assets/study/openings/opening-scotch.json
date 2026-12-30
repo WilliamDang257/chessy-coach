@@ -133,6 +133,63 @@
         "13": { "vi": "Giữ e5, nhưng cũng chặn tượng f1 của chính mình.", "en": "Defends e5, and blocks White's f1-bishop too." },
         "15": { "vi": "Đuổi mã. Đen đáp Ba6 hoặc Nb6.", "en": "Kicks the knight. Black answers ...Ba6 or ...Nb6." }
       }
+    },
+    {
+      "title": { "vi": "4...Nf6 5.Nc3: Scotch Four Knights", "en": "4...Nf6 5.Nc3: the Scotch Four Knights" },
+      "body": { "vi": "Không muốn nhớ Mieses Variation? Đi 5.Nc3 giữ e4 trước. Đen ghim mã bằng Bb4, vì thế Trắng đổi ở c6 rồi đặt tượng ở d3. Đen được d5 và trung tâm thoáng, còn Trắng phát triển xong sớm. Thế cờ cân bằng, dễ chơi cho cả hai.", "en": "Not keen on learning the Mieses? Play 5.Nc3 and guard e4 first. Black pins the knight with ...Bb4, so White trades on c6 and puts the bishop on d3. Black gets ...d5 and a free centre, White finishes development quickly. The game is balanced and easy to play for both." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5 O-O O-O Bg5",
+      "notes": {
+        "9": { "vi": "Giữ e4. Đen chưa ăn được gì.", "en": "Guards e4. Nothing hangs." },
+        "11": { "vi": "Mã c3 đang bị ghim, nên e4 thiếu quân giữ. Đổi mã để tránh mất tốt.", "en": "The c3-knight is pinned, so e4 needs help. Trade knights to avoid losing it." },
+        "13": { "vi": "Giữ e4 lần nữa và chuẩn bị nhập thành.", "en": "Guards e4 again and prepares to castle." },
+        "19": { "vi": "Ghim mã f6, quân đang giữ d5.", "en": "Pins the f6-knight, a defender of d5." }
+      }
+    },
+    {
+      "title": { "vi": "4...Bc5 5.Nb3: đuổi tượng, giữ thế linh hoạt", "en": "4...Bc5 5.Nb3: chase the bishop, stay flexible" },
+      "body": { "vi": "Thay vì 5.Be3, Trắng có thể lui mã về b3 và đuổi tượng. Sau đó đặt hậu ở e2, đưa tượng ra e3 đổi con tượng b6 đang nhìn vào f2. Cách này tránh mọi biến có Qf6.", "en": "Instead of 5.Be3, White can drop the knight back to b3 and chase the bishop. Then the queen goes to e2 and the bishop to e3, offering to trade the b6-bishop that eyes f2. This avoids every line with ...Qf6." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nb3 Bb6 Nc3 Nf6 Qe2 O-O Be3",
+      "notes": {
+        "9": { "vi": "Mã rời ô d4 đang bị dòm ngó và đánh vào c5.", "en": "The knight leaves the pressured d4-square and hits c5." },
+        "13": { "vi": "Giữ e4, mở đường nhập thành cánh hậu.", "en": "Guards e4 and clears the way for queenside castling." },
+        "15": { "vi": "Đổi quân tượng tốt nhất của Đen.", "en": "Offers to trade Black's best bishop." }
+      }
+    },
+    {
+      "title": { "vi": "4...Qh4: hậu ra ăn tốt, Trắng lấy thế trận", "en": "4...Qh4: the queen goes pawn hunting" },
+      "body": { "vi": "Steinitz Variation. Hậu Đen đánh e4 và thường ăn được thật. Trắng đừng giữ bằng mọi giá: phát triển Nc3, Be2 rồi nhảy Nb5 nhắm c7. Đen giữ được tốt nhưng vua phải ra d8, không còn nhập thành.", "en": "The Steinitz Variation. Black's queen attacks e4 and usually does win it. White should not defend at all costs: develop with Nc3 and Be2, then jump Nb5 to hit c7. Black keeps the pawn, but the king has to step to d8 and castling is gone." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4 Nc3 Bb4 Be2 Qxe4 Nb5 Bxc3+ bxc3 Kd8 O-O",
+      "notes": {
+        "11": { "vi": "Cho luôn tốt e4 để ra quân nhanh.", "en": "Lets the e4-pawn go to develop fast." },
+        "13": { "vi": "Đánh c7. Nước Nxc7+ sẽ chĩa đôi vua và xe.", "en": "Hits c7. Nxc7+ would fork king and rook." },
+        "16": { "vi": "Giữ c7, nhưng vua kẹt giữa bàn cờ.", "en": "Protects c7, but the king is stuck in the centre." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Ai đưa Scotch trở lại?", "en": "Who brought the Scotch back?" },
+          "body": { "vi": "Đến năm 1900, Scotch gần như bị bỏ vì người ta cho rằng nó giải tỏa trung tâm quá sớm. Cuối thế kỷ 20, Garry Kasparov dùng lại nó để tránh Ruy Lopez đã bị phân tích quá kỹ.", "en": "By 1900 the Scotch had fallen out of favour because it was thought to release the central tension too early. In the late 20th century Garry Kasparov revived it, partly to avoid the heavily analysed Ruy Lopez." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Scotch Game”",
+              "url": "https://en.wikipedia.org/wiki/Scotch_Game",
+              "quote": "Garry Kasparov led a revival of the Scotch in the late 20th century, however, arguing it caused Black lasting strategic problems while avoiding the extensively analysed Ruy Lopez."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "5...dxc6: đổi hậu, vua Đen lỡ nhập thành", "en": "5...dxc6: trade queens and stop Black castling" },
+      "body": { "vi": "Trong biến 4...Nf6 5.Nxc6, Đen nên ăn lại bằng tốt b. Nếu Đen ăn bằng tốt d, Trắng đổi hậu ngay. Vua Đen phải ăn lại ở d8 và mất quyền nhập thành. Trắng còn có đa số tốt cánh vua để dùng ở tàn cuộc.", "en": "After 4...Nf6 5.Nxc6 Black should recapture with the b-pawn. If the d-pawn takes, White trades queens at once. The black king must recapture on d8 and can no longer castle. White also keeps a healthy kingside majority for the ending." },
+      "fen": "r1bqkb1r/ppp2ppp/2p2n2/8/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 0 6",
+      "branches": [
+        {
+          "moves": "Qxd8+ Kxd8",
+          "also": [],
+          "body": { "vi": "Đen có tốt chồng ở cột c và vua ở giữa. Trắng chơi Nc3, Be3 rồi từ từ đẩy tốt cánh vua.", "en": "Black has doubled c-pawns and a king in the centre. White continues Nc3, Be3 and slowly advances the kingside pawns." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -257,6 +314,44 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Bình thường hậu ra sớm sẽ bị Nc6 đuổi. Ở đây con mã đó đã bị đổi rồi.", "en": "Normally an early queen is chased by ...Nc6. Here that knight has been traded off." }
+    },
+    {
+      "id": "four-knights",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Gặp 4...Nf6, chơi 5.Nc3 cho chắc.", "en": "You are White. Meet 4...Nf6 with the solid 5.Nc3." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3 d5 exd5 cxd5 O-O O-O Bg5",
+      "name": "Scotch Game: Schmidt Variation",
+      "explanation": { "vi": "Đổi ở c6 vì mã c3 bị ghim, rồi Bd3, nhập thành và Bg5.", "en": "Trade on c6 because the c3-knight is pinned, then Bd3, castle and Bg5." }
+    },
+    {
+      "id": "potter",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Gặp 4...Bc5, đuổi tượng bằng mã.", "en": "You are White. Meet 4...Bc5 by chasing the bishop with the knight." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nb3 Bb6 Nc3 Nf6 Qe2 O-O Be3",
+      "name": "Scotch Game: Potter Variation",
+      "explanation": { "vi": "Nb3, Nc3, Qe2, Be3: đủ để tránh mọi rắc rối ở d4 và f2.", "en": "Nb3, Nc3, Qe2, Be3: enough to avoid any trouble on d4 and f2." }
+    },
+    {
+      "id": "steinitz-line",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen ra hậu ăn tốt e4.", "en": "You are White. Black's queen comes out to take e4." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4 Nc3 Bb4 Be2 Qxe4 Nb5 Bxc3+ bxc3 Kd8 O-O",
+      "name": "Scotch Game: Modern Defense",
+      "explanation": { "vi": "Bỏ tốt e4, nhảy Nb5 đánh c7. Vua Đen mất quyền nhập thành.", "en": "Give up e4 and jump to b5 hitting c7. Black's king loses the right to castle." }
+    },
+    {
+      "id": "dxc6-queen",
+      "type": "move",
+      "prompt": { "vi": "Đen vừa ăn lại bằng tốt d. Nước mạnh nhất của Trắng?", "en": "Black has just recaptured with the d-pawn. What is White's strongest move?" },
+      "hint": { "vi": "Cột d vừa mở.", "en": "The d-file has just opened." },
+      "fen": "r1bqkb1r/ppp2ppp/2p2n2/8/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 0 6",
+      "accept": [
+        "Qxd8+"
+      ],
+      "explanation": { "vi": "6.Qxd8+: vua Đen phải ăn lại và hết quyền nhập thành. Giữ e4 bằng 6.Bd3 thì bỏ lỡ cơ hội này.", "en": "6.Qxd8+: the black king has to recapture and can no longer castle. Guarding e4 with 6.Bd3 misses the chance." }
     }
   ]
 }

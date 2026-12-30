@@ -25,6 +25,7 @@ from backend.study.models import (
     PlayoutExercise,
     Section,
 )
+from backend.study.openings import opening_info
 from backend.study.scoring import (
     Attempt,
     Progress,
@@ -253,7 +254,7 @@ def summary(
     progress = progress_all(conn, cfg, library)
     due = _due_ids(conn, library, at)
     due_lessons = {eid.partition(".")[0] for eid in due}
-    lessons = []
+    lessons: list[dict[str, Any]] = []
     for lid, x in library.lessons.items():
         les = x.lesson
         lessons.append(
@@ -266,15 +267,14 @@ def summary(
                 "intro": les.intro.model_dump(),
                 "draft": x.status == "draft",
                 "openings": [o.model_dump() for o in les.signals.openings],
+                "opening": opening_info(les),
                 "repertoire_times": repertoire_times.get(lid, 0),
                 "progress": progress[lid].to_json() | {"needs_review": lid in due_lessons},
                 "impact": impact.get(lid),
                 "cover": _cover(les),
             }
         )
-    lessons.sort(
-        key=lambda d: (TOPICS.index(d["topic"]), -d["repertoire_times"], d["order"])  # type: ignore[operator]
-    )
+    lessons = _grouped(lessons)
     return {
         "topics": [
             topic_summary(t, [progress[lid] for lid, x in library.lessons.items() if x.lesson.topic == t])
@@ -286,6 +286,22 @@ def summary(
         "history": _history(cfg, library, _attempts(conn), at),
         "mastery": {"score": cfg.study.mastery_score, "days": cfg.study.mastery_days},
     }
+
+
+def _grouped(lessons: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Theo chủ đề; bài khai cuộc cùng họ đứng liền nhau, họ người dùng hay chơi lên đầu."""
+    times: dict[str, int] = {}
+    first: dict[str, int] = {}
+    for d in lessons:
+        group = (d["opening"] or {}).get("group") or d["id"]
+        times[group] = times.get(group, 0) + d["repertoire_times"]
+        first[group] = min(first.get(group, d["order"]), d["order"])
+
+    def key(d: dict[str, Any]) -> tuple[int, int, int, str, int]:
+        group = (d["opening"] or {}).get("group") or d["id"]
+        return TOPICS.index(d["topic"]), -times[group], first[group], group, d["order"]
+
+    return sorted(lessons, key=key)
 
 
 def lesson_view(

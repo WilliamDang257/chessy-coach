@@ -151,6 +151,54 @@
         "6": { "vi": "Mã đứng vững ở d5 vì Trắng không có Nc3 để đuổi.", "en": "The knight is comfortable on d5 because there is no Nc3 to challenge it." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Najdorf gặp 6.Bg5: đưa hậu ra c7", "en": "Najdorf against 6.Bg5: queen to c7" },
+      "body": { "vi": "Trắng ghim mã và sẽ đẩy f4, nhập thành cánh hậu. Đen gỡ ghim bằng e6 và Be7, đặt hậu ở c7, mã d7, rồi b5. Vua Đen thường ở lại giữa một lúc, vì cánh vua là nơi Trắng sắp tấn công.", "en": "White pins the knight and will follow with f4 and queenside castling. Black breaks the pin with ...e6 and ...Be7, puts the queen on c7 and a knight on d7, then plays ...b5. The black king usually stays in the centre for a while, because the kingside is where White is about to attack." },
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7",
+      "notes": {
+        "12": { "vi": "Giữ d5. Chấp nhận bị ghim một lát.", "en": "Covers d5 and accepts the pin for a moment." },
+        "14": { "vi": "Gỡ ghim.", "en": "Breaks the pin." },
+        "16": { "vi": "Giữ e5 và nhìn vào c3, c2 dọc cột c.", "en": "Guards e5 and looks down the c-file at c3 and c2." },
+        "18": { "vi": "Sẵn sàng ăn lại ở f6 bằng mã. Tiếp theo là b5.", "en": "Ready to recapture on f6 with a knight. Next comes ...b5." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Cái tên Najdorf", "en": "The name Najdorf" },
+          "body": { "vi": "Biến này mang tên đại kiện tướng Miguel Najdorf, dù ông không phải kỳ thủ mạnh đầu tiên chơi nó.", "en": "The variation is named after grandmaster Miguel Najdorf, although he was not the first strong player to use it." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Sicilian Defence, Najdorf Variation”",
+              "url": "https://en.wikipedia.org/wiki/Sicilian_Defence%2C_Najdorf_Variation",
+              "quote": "The opening is named after the Polish-Argentine grandmaster Miguel Najdorf, although he was not the first strong player to play the variation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Tránh Open: Rossolimo và Moscow (Bb5)", "en": "Avoiding the Open: Rossolimo and Moscow (Bb5)" },
+      "body": { "vi": "Trắng đưa tượng ra b5 để khỏi vào Open Sicilian. Trước 2...d6 3.Bb5+ (Moscow), chặn bằng Bd7 rồi đổi tượng là đơn giản nhất. Tượng ô trắng của Trắng mất đi, và Đen phát triển dễ dàng.", "en": "White plays Bb5 to stay out of the Open Sicilian. Against 2...d6 3.Bb5+ (the Moscow), blocking with ...Bd7 and trading bishops is simplest. White's light-squared bishop is gone and Black develops with ease." },
+      "moves": "e4 c5 Nf3 d6 Bb5+ Bd7 Bxd7+ Qxd7 O-O Nc6 c3 Nf6",
+      "notes": {
+        "6": { "vi": "Chặn và mời đổi.", "en": "Blocks and offers a trade." },
+        "8": { "vi": "Ăn bằng hậu để mã b8 ra c6.", "en": "Recapture with the queen so that the b8-knight can go to c6." },
+        "12": { "vi": "Đánh e4 ngay khi Trắng định đẩy d4.", "en": "Hits e4 just as White prepares d4." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Smith–Morra Gambit: ăn, rồi phát triển cẩn thận", "en": "Smith–Morra Gambit: take it, then develop with care" },
+      "body": { "vi": "Trắng thí tốt c để mở cột và ra quân nhanh. Đen cứ ăn. Sau đó dựng hàng rào d6, e6, đưa mã ra f6 và tượng về e7. Tốt e6 làm cùn con tượng c4. Trắng còn quân hoạt động, Đen còn một tốt dư.", "en": "White gives the c-pawn to open files and develop fast. Just take it. Then build a wall with ...d6 and ...e6, bring the knight to f6 and the bishop to e7. The e6-pawn blunts the c4-bishop. White has activity, Black has an extra pawn." },
+      "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 O-O Nf6 Qe2 Be7",
+      "notes": {
+        "6": { "vi": "Ăn được. Từ chối bằng d3 hoặc Nf6 cũng ổn.", "en": "It can be taken. Declining with ...d3 or ...Nf6 is fine too." },
+        "10": { "vi": "Chặn e5.", "en": "Stops e5." },
+        "12": { "vi": "Đóng đường chéo của tượng c4.", "en": "Shuts the c4-bishop's diagonal." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -260,6 +308,67 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Đen có tốt d và e, Trắng chỉ còn tốt e. Ngược lại, Trắng phát triển nhanh hơn.", "en": "Black has d- and e-pawns against White's e-pawn. Development, on the other hand, favours White." }
+    },
+    {
+      "id": "bg5-main",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Najdorf, Trắng đi 6.Bg5.", "en": "You are Black. Najdorf against 6.Bg5." },
+      "color": "black",
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7",
+      "name": "Sicilian Defense: Najdorf Variation, Main Line",
+      "explanation": { "vi": "e6, Be7, Qc7, Nbd7: gỡ ghim rồi mới tấn công cánh hậu.", "en": "...e6, ...Be7, ...Qc7, ...Nbd7: break the pin first, then attack on the queenside." }
+    },
+    {
+      "id": "moscow",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chiếu 3.Bb5+.", "en": "You are Black. White checks with 3.Bb5+." },
+      "color": "black",
+      "moves": "e4 c5 Nf3 d6 Bb5+ Bd7 Bxd7+ Qxd7 O-O Nc6 c3 Nf6",
+      "name": "Sicilian Defense: Moscow Variation, Main Line",
+      "explanation": { "vi": "Chặn bằng Bd7, ăn lại bằng hậu, rồi ra mã.", "en": "Block with ...Bd7, recapture with the queen, then develop the knights." }
+    },
+    {
+      "id": "morra",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Nhận Smith–Morra Gambit.", "en": "You are Black. Accept the Smith–Morra Gambit." },
+      "color": "black",
+      "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 O-O Nf6 Qe2 Be7",
+      "name": "Sicilian Defense: Smith-Morra Gambit Accepted, Scheveningen Formation",
+      "explanation": { "vi": "Ăn tốt, rồi d6 và e6 làm hàng rào.", "en": "Take the pawn, then ...d6 and ...e6 as a wall." }
+    },
+    {
+      "id": "ng5-f7",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi Ng5, cùng tượng c4 đánh f7. Nước nào tốt nhất?", "en": "White has just played Ng5, joining the c4-bishop against f7. What is best?" },
+      "hint": { "vi": "Chặn đường của tượng.", "en": "Shut the bishop's line." },
+      "fen": "rnbqkb1r/pp2pppp/3p1n2/2p3N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 3 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "e6",
+          "text": { "vi": "e6", "en": "e6" }
+        },
+        {
+          "id": "b",
+          "move": "Bg4",
+          "text": { "vi": "Bg4", "en": "Bg4" }
+        },
+        {
+          "id": "c",
+          "move": "Be6",
+          "text": { "vi": "Be6", "en": "Be6" }
+        },
+        {
+          "id": "d",
+          "move": "Qb6",
+          "text": { "vi": "Qb6", "en": "Qb6" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "...e6 cắt đường chéo của tượng c4, và mã g5 đứng không để làm gì. ...Be6? thì Nxe6 fxe6 Bxe6, Trắng hơn tốt và vua Đen hở.", "en": "...e6 cuts the c4-bishop's diagonal and leaves the g5-knight with nothing to do. ...Be6? allows Nxe6 fxe6 Bxe6, when White is a pawn up and Black's king is exposed." }
     }
   ]
 }

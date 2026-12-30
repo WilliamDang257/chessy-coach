@@ -93,7 +93,7 @@ style_share = 0.4                        # intent chiếm >= x số ghi chú: l�
 
 [mindset]
 # Nhãn tư duy (backend/tactics/mindset.py). Nhãn chính = quy tắc khớp đầu tiên theo priority.
-priority = ["time_panic", "no_threat_check", "miscalculation", "greedy", "no_blunder_check",
+priority = ["time_panic", "miscalculation", "greedy", "no_blunder_check",
             "no_cct", "let_go", "rushed", "no_plan"]
 disabled = []                             # quy tắc đúng < 70% khi kiểm tra bằng nhãn tay: tắt
 medium_only = []                          # ... hoặc chỉ cho mức medium

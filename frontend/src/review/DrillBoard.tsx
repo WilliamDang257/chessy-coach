@@ -131,7 +131,7 @@ export function DrillBoard({ card, onDone }: { card: ReviewCard; onDone: (answer
           />
         </div>
       </div>
-      <div className="side-col drill">
+      <div className="side-col"><section className="card drill">
         <p>
           <strong>{t(`puzzles.toMove.${card.to_move}`)}</strong> · {t('drill.title')}
         </p>
@@ -205,7 +205,7 @@ export function DrillBoard({ card, onDone }: { card: ReviewCard; onDone: (answer
           </>
         )}
         {error && <p className="error">{error}</p>}
-      </div>
+      </section></div>
     </div>
   )
 }

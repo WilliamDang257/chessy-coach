@@ -157,6 +157,17 @@
           "body": { "vi": "Vua đi sai phía là hỏng: phải ở lại trước mặt hai tốt.", "en": "The wrong direction spoils everything: the king must stay in front of the pawns." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Hàng 5, cột khác: vẫn cắt từ bên cạnh", "en": "Fifth rank, other files: still attack from the side" },
+      "body": { "vi": "Hai tốt c5 và d5, Đen đi trước. Vẫn là Rh5: xe đánh từ bên cạnh nên một tốt tiến là tốt kia mất. Đi từ phía sau hay chiếu thì chỉ hòa.", "en": "Pawns on c5 and d5, Black to move. Again it is ...Rh5: the rook attacks from the side, so when one pawn advances the other one falls. Going behind them or checking only draws." },
+      "fen": "8/8/8/2PP4/8/8/6kr/1K6 b - - 0 1",
+      "moves": "Rh5 d6 Rxc5",
+      "notes": {
+        "1": { "vi": "Đánh cả hai tốt từ bên cạnh.", "en": "Attacks both pawns from the side." },
+        "3": { "vi": "Còn một tốt thì xe chặn được.", "en": "The rook can handle a single pawn." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -234,6 +245,14 @@
         "Kxc6"
       ],
       "explanation": { "vi": "Vua ở lại trước mặt hai tốt, hoặc ăn luôn c6. Đi sang cột e là thua.", "en": "Stay in front of the pawns or simply take on c6. Going to the e-file loses." }
+    },
+    {
+      "id": "fifth-white",
+      "type": "wdl",
+      "prompt": { "vi": "Hai tốt ở b5 và c5, lần này Trắng đi trước. Kết quả?", "en": "Pawns on b5 and c5, this time White moves first. Result?" },
+      "fen": "8/8/8/1PP5/8/8/5k1r/K7 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Trắng đẩy được một tốt lên hàng 6 trước khi xe kịp sang h5, nên hòa. Đen đi trước thì Đen thắng.", "en": "White gets one pawn to the sixth rank before the rook reaches h5, so it is a draw. With Black to move, Black wins." }
     }
   ]
 }

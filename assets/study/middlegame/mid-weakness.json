@@ -74,6 +74,18 @@
         "7": { "vi": "Hỏi tốt c6.", "en": "Questions the c6-pawn." },
         "10": { "vi": "Giờ c6 không còn tốt nào giữ. Trắng đã có mục tiêu.", "en": "Now no pawn protects c6. White has a target." }
       }
+    },
+    {
+      "title": { "vi": "Ô yếu ngay từ khai cuộc: Sveshnikov", "en": "A weak square straight from the opening: the Sveshnikov" },
+      "body": { "vi": "Đen đã đẩy c, e và d6 đứng yên: không tốt nào còn canh được d5. Trắng chiếm ô đó bằng mã, và sẵn sàng đổi tượng g5 lấy mã f6, quân canh cuối cùng.", "en": "Black has moved the c- and e-pawns and left one on d6, so no pawn can ever guard d5. White occupies it with a knight and is ready to trade the g5-bishop for the f6-knight, the last guard." },
+      "fen": "r1bqkb1r/5ppp/p1np1n2/1p2p1B1/4P3/N1N5/PPP2PPP/R2QKB1R w KQkq - 0 9",
+      "branches": [
+        {
+          "moves": "Nd5 Be7 Bxf6 Bxf6 c3",
+          "also": [],
+          "body": { "vi": "Đổi quân canh, rồi đưa mã a3 về c2, e3 để giữ d5 lâu dài.", "en": "Trade the guard, then bring the a3-knight via c2 to e3 to keep d5 for good." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -190,6 +202,40 @@
       ],
       "answer": "c",
       "explanation": { "vi": "Chiếm trước khi loại quân giữ thì dễ bị đổi mất và ô yếu bị lấp.", "en": "Occupy too soon and your piece gets traded and the hole is filled." }
+    },
+    {
+      "id": "sveshnikov-d5",
+      "type": "choice",
+      "prompt": { "vi": "Ô nào là điểm yếu lâu dài của Đen? Đi nước chiếm nó.", "en": "Which square is Black's lasting weakness? Play the move that occupies it." },
+      "hint": { "vi": "Tìm ô mà không tốt Đen nào đánh tới được.", "en": "Find a square no black pawn can ever attack." },
+      "fen": "r1bqkb1r/5ppp/p1np1n2/1p2p1B1/4P3/N1N5/PPP2PPP/R2QKB1R w KQkq - 0 9",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nd5",
+          "text": { "vi": "Nd5", "en": "Nd5" }
+        },
+        {
+          "id": "b",
+          "move": "g3",
+          "text": { "vi": "g3", "en": "g3" }
+        },
+        {
+          "id": "c",
+          "move": "h4",
+          "text": { "vi": "h4", "en": "h4" }
+        },
+        {
+          "id": "d",
+          "move": "Be3",
+          "text": { "vi": "Be3", "en": "Be3" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "d5 không còn tốt Đen nào canh. Mã ở đó nhìn khắp bàn cờ.", "en": "No black pawn can guard d5 any more. A knight there dominates the board." }
     }
   ]
 }

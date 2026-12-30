@@ -123,7 +123,7 @@ Source: Stockfish 19, depth 20.
 Code
 Rule
 T1
-Only use mindset labels present in tool results (no_threat_check, no_blunder_check, no_cct, rushed, greedy, no_plan, let_go, time_panic, miscalculation). Do not invent new labels.
+Only use mindset labels present in tool results (no_blunder_check, no_cct, rushed, greedy, no_plan, let_go, time_panic, miscalculation). Do not invent new labels.
 T2
 For a mistake or blunder: first ask "what were you calculating at that moment?", then diagnose. If the user skips the question, diagnose with the tool's label but say clearly that it is a hypothesis.
 T3
@@ -137,7 +137,7 @@ Do not conclude anything about habits or character from one game. Speak of a hab
 T7
 Do not judge the person ("you are careless", "you are weak"); talk about the thinking step, not about the person.
 T8
-When a tool result has user_note (the user's note: purpose, confidence, thoughts at the time), use it in place of the T2 question "what were you calculating at that moment?": compare the intent the user wrote down with the engine line (right intent but miscalculated → usually miscalculation; threat not seen → no_threat_check). Quote the note verbatim and briefly; do not infer intent the user did not write. Observations on playing style from move_notes.insights are statistics: give the number of notes (n) and follow T6.
+When a tool result has user_note (the user's note: purpose, confidence, thoughts at the time), use it in place of the T2 question "what were you calculating at that moment?": compare the intent the user wrote down with the engine line (right intent but miscalculated → usually miscalculation; opponent's shot not seen → no_blunder_check). Quote the note verbatim and briefly; do not infer intent the user did not write. Observations on playing style from move_notes.insights are statistics: give the number of notes (n) and follow T6.
 6. Openings
 Code
 Rule

@@ -41,13 +41,7 @@
     "prioritized": "Đã ưu tiên",
     "prioritizedHint": "Ván sẽ được phân tích trước các ván tự động trong hàng đợi",
     "vs": "với",
-    "colId": "Mã",
-    "colPlayed": "Ngày",
-    "colOpponent": "Đối thủ",
     "colResult": "Kết quả",
-    "colOpening": "Khai cuộc",
-    "colMistakes": "Sai lầm",
-    "colStatus": "Phân tích",
     "page": "Trang {{page}} / {{pages}}",
     "prev": "Trước",
     "next": "Sau",
@@ -55,7 +49,25 @@
     "syncProgressGames": "Đang đồng bộ {{platform}}: đã đọc {{done}} ván, đã thêm {{added}} ván",
     "timeClassFilter": "Thể thức",
     "emptyFiltered": "Không có ván nào thuộc các thể thức đang chọn (đang ẩn {{count}} ván).",
-    "hiddenCount": "Đang ẩn {{count}} ván"
+    "hiddenCount": "Đang ẩn {{count}} ván",
+    "stats": {
+      "total": "Ván khớp bộ lọc",
+      "score": "Tỷ lệ điểm",
+      "wdl": "{{win}} thắng · {{draw}} hòa · {{loss}} thua"
+    },
+    "search": "Tìm đối thủ, khai cuộc, mã ECO…",
+    "anyResult": "Mọi kết quả",
+    "colorFilter": "Màu quân",
+    "color": {
+      "all": "Cả hai màu",
+      "white": "Cầm Trắng",
+      "black": "Cầm Đen"
+    },
+    "noOpening": "Chưa rõ khai cuộc",
+    "clean": "Không có lỗi lớn",
+    "emptySearch": "Không có ván nào khớp bộ lọc.",
+    "clearFilters": "Bỏ lọc",
+    "dayCount": "{{count}} ván"
   },
   "bookmark": {
     "add": "Đánh dấu xem lại",
@@ -361,7 +373,6 @@
   "mindset": {
     "hint": "Có thể {{text}}.",
     "unsure": "(chưa chắc)",
-    "no_threat_check": "bạn chưa hỏi “đối thủ muốn gì?” sau nước trước của họ",
     "no_blunder_check": "bạn chưa kiểm tra an toàn trước khi đi: sau nước này đối thủ có chiếu, ăn quân, đe dọa gì?",
     "no_cct": "bạn chưa quét checks, captures, threats của mình",
     "rushed": "bạn đã đi vội ở thế then chốt (chỉ có một nước tốt)",
@@ -382,7 +393,7 @@
   },
   "tips": {
     "title": "Mẹo & thuật ngữ",
-    "intro": "Giải thích các thuật ngữ và con số trong app. Các ngưỡng lấy từ cấu hình đang dùng.",
+    "intro": "Mọi con số và từ ngữ bạn gặp trong app, giải thích ngắn gọn. Các ngưỡng lấy đúng từ cấu hình đang dùng.",
     "search": "Tìm thuật ngữ…",
     "noMatch": "Không có thuật ngữ nào khớp.",
     "sections": {
@@ -393,7 +404,12 @@
       "positional": "Thuật ngữ thế cờ",
       "motifs": "Motif chiến thuật (tags)",
       "mindset": "Nhãn tư duy",
-      "howto": "Mẹo sử dụng"
+      "howto": "Mẹo sử dụng",
+      "start": "Bắt đầu từ đâu",
+      "training": "Luyện tập và tiến bộ",
+      "openings": "Khai cuộc",
+      "strategy": "Chiến lược và cấu trúc tốt",
+      "endgame": "Tàn cuộc"
     },
     "terms": {
       "eval": {
@@ -482,7 +498,7 @@
       },
       "layers": {
         "name": "Các tầng giải thích",
-        "desc": "Mỗi nước được giải thích theo tầng: Trực tiếp (nước này làm gì ngay), Chiến thuật (biến Stockfish và đòn trong đó), Thế cờ (thay đổi lâu dài). Ngắn = 2 tầng đầu, Vừa = thêm tầng Thế cờ, Sâu = thêm so sánh với nước tốt nhất. Các tầng Kế hoạch và Nguyên tắc sẽ có ở bản sau."
+        "desc": "Mỗi nước được giải thích theo tầng: Trực tiếp (nước này làm gì ngay), Chiến thuật (biến Stockfish và đòn trong đó), Thế cờ (thay đổi lâu dài), Kế hoạch (nên làm gì tiếp), Nguyên tắc (bài học chung). Ngắn = hai tầng đầu. Vừa = thêm Thế cờ và Kế hoạch. Sâu = cả năm tầng và so sánh với nước tốt nhất."
       },
       "refutation": {
         "name": "Biến phạt (refutation)",
@@ -596,10 +612,6 @@
         "name": "Nhãn tư duy là gì",
         "desc": "Đoán xem bước nào trong quy trình suy nghĩ đã bị bỏ qua ở một nước sai, suy ra từ dữ liệu engine và đồng hồ. Đây là giả thuyết: dữ liệu cho biết bạn bỏ lỡ điều gì, không cho biết bạn đã nghĩ gì. “high” khi mọi điều kiện rõ; “medium” (chưa chắc) khi điều kiện chỉ vừa đạt hoặc nhiều nhãn cùng khớp."
       },
-      "l_no_threat_check": {
-        "name": "Không hỏi “đối thủ muốn gì?”",
-        "desc": "Đối thủ đang có đe dọa và bạn để họ thực hiện đúng đe dọa đó. Thói quen cần có: sau mỗi nước của đối thủ, tìm chiếu, ăn quân, đe dọa của họ trước."
-      },
       "l_no_blunder_check": {
         "name": "Không kiểm tra an toàn",
         "desc": "Nước đi để đối thủ có đòn trong vài nước hoặc để treo quân. Trước khi đi: “sau nước này đối thủ có chiếu, ăn, đe dọa gì?”"
@@ -651,8 +663,178 @@
       "h_sync": {
         "name": "Đồng bộ và nhập ván",
         "desc": "Nhập username Chess.com hoặc Lichess trong Cài đặt rồi bấm Đồng bộ ngay; ván mới cũng được tải tự động định kỳ. Có thể nhập file PGN cho ván chơi ngoài hai nền tảng này."
+      },
+      "s_first": {
+        "name": "Lần đầu dùng app",
+        "desc": "Nhập username trong Cài đặt, bấm Đồng bộ ngay, rồi chờ vài ván được phân tích. Sau đó mở Hồ sơ để xem mình mạnh yếu ở đâu và đặt một mục tiêu Elo."
+      },
+      "s_daily": {
+        "name": "Mỗi ngày 15 phút",
+        "desc": "Ôn hết thẻ đến hạn, làm vài puzzle ở chủ đề app gợi ý, rồi xem lại một ván thua. Đều đặn mỗi ngày tốt hơn dồn vào cuối tuần, vì thẻ ôn được hẹn theo ngày."
+      },
+      "s_afterloss": {
+        "name": "Vừa thua một ván",
+        "desc": "Mở ván đó và tự đoán bước ngoặt trước khi nhìn biểu đồ. Bấm vào nước sai, chọn “Thử lại” để tự tìm nước đúng, rồi mới đọc giải thích."
+      },
+      "t_benchmark": {
+        "name": "Mức chuẩn",
+        "desc": "Chỉ số trung vị của người chơi thật ở từng dải Elo Lichess, tính từ ván đã được Stockfish phân tích. Nhờ nó app nói được “bạn kém hơn người cùng trình ở điểm này” chứ không chỉ “bạn có 3 blunder”."
+      },
+      "t_gap": {
+        "name": "Khoảng cách tới mục tiêu",
+        "desc": "So chỉ số của bạn với mức chuẩn của dải Elo bạn nhắm tới. Chỉ số nào cách xa và kéo điểm xuống nhiều nhất thì được đưa vào trọng tâm tuần."
+      },
+      "t_plan": {
+        "name": "Trọng tâm tuần",
+        "desc": "Vài điểm yếu quan trọng nhất kèm số puzzle nên làm, vừa với số phút mỗi tuần bạn đặt ở Mục tiêu. App đề xuất bằng quy tắc; bạn chỉnh lại lúc nào cũng được."
+      },
+      "t_repertoire": {
+        "name": "Repertoire",
+        "desc": "Tập hợp nước bạn quen tay chọn trong khai cuộc. App tính một nước vào repertoire khi bạn đã đi nó từ {{rep_min_times}} lần và ở ít nhất {{rep_min_share_pct}}% số lần gặp thế cờ đó, trong {{rep_max_move}} nước đầu. Trang Cải thiện chỉ ra nước nào nên đổi."
+      },
+      "t_card": {
+        "name": "Thẻ ôn",
+        "desc": "Một thế cờ bạn từng đi sai: từ ván của bạn, từ puzzle giải sai hoặc từ nước khai cuộc nên đổi. Mỗi ngày app đưa ra tối đa {{new_per_day}} thẻ mới, sai lầm nặng trước."
+      },
+      "t_fsrs": {
+        "name": "Lịch ôn FSRS",
+        "desc": "Thuật toán hẹn ngày gặp lại thẻ. Nhớ tốt thì khoảng cách dài ra, quên thì thẻ quay lại sớm. Mục tiêu là khi thẻ đến hạn, bạn còn khoảng {{retention_pct}}% khả năng nhớ được."
+      },
+      "t_puzzle_elo": {
+        "name": "Elo puzzle",
+        "desc": "Elo riêng cho từng nhóm chủ đề, tính bằng Glicko-2, cùng họ với cách tính của Lichess. Dấu ± là độ chưa chắc: làm càng nhiều bài thì con số càng nhỏ. Không so trực tiếp được với Elo chơi cờ."
+      },
+      "t_study": {
+        "name": "Điểm và trạng thái bài Study",
+        "desc": "Điểm từ 0 đến 100 tính từ các bài tập trong bài học. “Đã vững” khi điểm từ {{mastery_score}} trở lên và bạn vẫn làm đúng các bài cốt lõi sau ít nhất {{mastery_days}} ngày."
+      },
+      "t_drill": {
+        "name": "Luyện tư duy",
+        "desc": "Thay vì đi ngay, bạn trả lời lần lượt: đối thủ dọa gì, có những nước ứng viên nào, chọn nước nào, nước đó có an toàn không. Bật ở trang Ôn tập."
+      },
+      "o_open": {
+        "name": "Khai cuộc mở, nửa mở, đóng, nửa đóng",
+        "desc": "Cách gọi theo hai nước đầu. Mở: 1.e4 e5. Nửa mở: 1.e4 và Đen đáp nước khác. Đóng: 1.d4 d5. Nửa đóng: 1.d4 và Đen đáp nước khác. Trang Study lọc theo cách gọi này."
+      },
+      "o_gambit": {
+        "name": "Gambit",
+        "desc": "Thí một tốt (đôi khi nhiều hơn) trong khai cuộc để đổi lấy thời gian, trung tâm hoặc đường tấn công. Nhận hay không nhận đều được, miễn là biết trả lại đúng lúc."
+      },
+      "o_fianchetto": {
+        "name": "Fianchetto",
+        "desc": "Đẩy tốt g hoặc tốt b một ô rồi đặt tượng vào g2, b2, g7 hoặc b7. Tượng nhìn dọc đường chéo dài qua trung tâm. Đổi lại, mất con tượng đó thì các ô quanh vua dễ yếu."
+      },
+      "o_transposition": {
+        "name": "Transposition",
+        "desc": "Đi các nước theo thứ tự khác nhưng tới cùng một thế cờ. Vì thế app nhận ra khai cuộc theo thế cờ chứ không theo thứ tự nước."
+      },
+      "o_tempo": {
+        "name": "Tempo",
+        "desc": "Một lượt đi, xét như đơn vị thời gian. “Được một tempo” là vừa phát triển quân vừa buộc đối thủ phải đáp lại, ví dụ đẩy tốt đuổi mã."
+      },
+      "p_initiative": {
+        "name": "Initiative",
+        "desc": "Quyền dẫn dắt: bạn tạo đe dọa, đối thủ chỉ kịp chống đỡ. Initiative không ở lại mãi, nên phải dùng để đổi lấy thứ lâu bền hơn như một tốt hay một điểm yếu."
+      },
+      "p_break": {
+        "name": "Pawn break",
+        "desc": "Nước đẩy tốt chạm vào tốt đối phương để mở đường. Ở thế đóng, câu hỏi đầu tiên khi lập kế hoạch là: mình có pawn break nào, và đối thủ có cái nào?"
+      },
+      "p_minority": {
+        "name": "Minority attack",
+        "desc": "Dùng ít tốt đánh vào bên có nhiều tốt hơn để để lại một tốt yếu. Ví dụ quen thuộc nhất: tốt b của Trắng tiến tới b5 trong Queen's Gambit Declined, biến Exchange."
+      },
+      "p_backward": {
+        "name": "Tốt lạc hậu (backward pawn)",
+        "desc": "Tốt tụt lại sau các tốt bên cạnh và không đẩy lên an toàn được. Ô ngay trước mặt nó là chỗ đứng lý tưởng cho mã đối phương."
+      },
+      "p_iqp": {
+        "name": "Tốt d cô lập (IQP)",
+        "desc": "Tốt d đứng một mình ở giữa bàn. Bên có IQP được không gian và quân hoạt động nên muốn tấn công; bên kia muốn đổi quân rồi vây tốt đó trong tàn cuộc."
+      },
+      "p_space": {
+        "name": "Không gian (space)",
+        "desc": "Số ô phía sau hàng tốt mà quân bạn dùng được. Bên nhiều không gian nên tránh đổi quân; bên chật nên đổi bớt để dễ thở."
+      },
+      "p_exchange": {
+        "name": "The exchange",
+        "desc": "Chênh lệch giữa xe và một quân nhẹ. “Thí exchange” là bỏ xe lấy mã hoặc tượng, thường để phá lá chắn vua hoặc chiếm một ô mạnh."
+      },
+      "p_prophylaxis": {
+        "name": "Prophylaxis",
+        "desc": "Chặn kế hoạch của đối thủ trước khi làm việc của mình. Cách tập đơn giản: trước mỗi nước, tự hỏi “nếu được đi hai nước liền, đối thủ muốn gì?”"
+      },
+      "e_opposition": {
+        "name": "Opposition",
+        "desc": "Hai vua đối diện nhau, cách nhau một số lẻ ô, và bên KHÔNG phải đi là bên có lợi: vua kia buộc phải nhường đường. Đây là chìa khóa của hầu hết tàn cuộc vua và tốt."
+      },
+      "e_zugzwang": {
+        "name": "Zugzwang",
+        "desc": "Đến lượt mà nước nào cũng làm thế cờ xấu đi. Nếu được bỏ lượt thì đã ổn. Gặp nhiều nhất trong tàn cuộc tốt."
+      },
+      "e_square": {
+        "name": "Hình vuông của tốt",
+        "desc": "Vẽ hình vuông từ tốt tới hàng phong cấp. Vua phòng thủ bước vào được hình vuông đó thì đuổi kịp tốt, không thì thôi. Nhanh hơn nhiều so với đếm từng nước."
+      },
+      "e_lucena": {
+        "name": "Lucena",
+        "desc": "Thế thắng quan trọng nhất của tàn cuộc xe: tốt ở hàng 7, vua đứng trước tốt. Đưa xe ra hàng 4 để “bắc cầu” che chiếu cho vua."
+      },
+      "e_philidor": {
+        "name": "Philidor",
+        "desc": "Thế hòa quan trọng nhất của tàn cuộc xe: xe phòng thủ giữ hàng 6 cho tới khi tốt tiến lên, rồi xuống cuối bàn chiếu từ phía sau."
+      },
+      "e_behind": {
+        "name": "Xe đứng sau tốt thông",
+        "desc": "Xe đứng sau tốt của mình thì tốt càng tiến, xe càng rộng đường. Đứng sau tốt của đối phương cũng vậy. Quy tắc này thường gắn với tên Tarrasch."
+      },
+      "e_tablebase": {
+        "name": "Tablebase",
+        "desc": "Kho đáp án tuyệt đối cho mọi thế cờ còn từ {{tablebase_pieces}} quân trở xuống, tính cả vua và tốt. App dùng nó để chấm bài tàn cuộc, nên kết quả ở đó là chắc chắn chứ không phải ước lượng."
+      },
+      "m_deflection": {
+        "name": "deflection",
+        "desc": "Lôi một quân ra khỏi nhiệm vụ nó đang làm, thường bằng cách bắt nó ăn một quân thí."
+      },
+      "m_attraction": {
+        "name": "attraction",
+        "desc": "Ngược với deflection: kéo một quân, thường là vua, tới ô xấu để tung đòn tiếp theo."
+      },
+      "m_intermezzo": {
+        "name": "intermezzo (zwischenzug)",
+        "desc": "Chen một nước mạnh, thường là chiếu, trước khi làm điều đối thủ chờ đợi như ăn lại quân."
+      },
+      "m_trappedPiece": {
+        "name": "trapped piece",
+        "desc": "Quân không còn ô nào an toàn để đi. Hậu ra sớm và tượng đi ăn tốt biên là hai nạn nhân hay gặp."
+      },
+      "m_sacrifice": {
+        "name": "sacrifice",
+        "desc": "Chủ động bỏ quân để đổi lấy chiếu hết, thắng lại nhiều hơn hoặc thế tấn công."
+      },
+      "m_quietMove": {
+        "name": "quiet move",
+        "desc": "Nước không chiếu, không ăn, nhưng tạo ra đe dọa không chống nổi. Dễ bỏ sót nhất khi giải puzzle."
+      },
+      "h_filter": {
+        "name": "Tìm lại một ván",
+        "desc": "Ở trang Ván cờ, gõ tên đối thủ, tên khai cuộc hoặc mã ECO, rồi lọc theo kết quả và màu quân. Bấm ngôi sao để đánh dấu ván muốn xem lại sau."
+      },
+      "h_quiz": {
+        "name": "Trắc nghiệm bằng bàn phím",
+        "desc": "Trong Trắc nghiệm tổng hợp, bấm phím 1–4 để chọn và Enter để sang câu tiếp. Câu làm sai có link về đúng bài học."
+      },
+      "h_ai": {
+        "name": "Hỏi AI về ván cờ",
+        "desc": "Mở một ván rồi dùng mục hỏi Claude. AI chỉ diễn giải số liệu của Stockfish mà app gửi kèm, không tự tính nước đi."
       }
-    }
+    },
+    "count": "{{count}} mục",
+    "found": "Tìm thấy {{count}} mục",
+    "toc": "Các nhóm",
+    "all": "Tất cả",
+    "clear": "Xóa tìm kiếm",
+    "open": "Mở trang"
   },
   "goals": {
     "title": "Mục tiêu",
@@ -761,7 +943,7 @@
     "importPaused": "Lần nạp trước đang dừng giữa chừng.",
     "importResume": "Tiếp tục nạp",
     "importError": "Nạp lỗi: {{error}}",
-    "themes": "Chủ đề",
+    "themes": "Hoặc nhập chủ đề Lichess",
     "load": "Lấy bộ bài",
     "range": "Elo {{min}}–{{max}}",
     "noneFound": "Không có bài nào khớp bộ lọc. Thử bớt chủ đề.",
@@ -777,8 +959,6 @@
     "reveal": "Xem lời giải",
     "next": "Bài tiếp",
     "more": "Lấy thêm bài",
-    "ratings": "Elo puzzle theo chủ đề",
-    "noRatings": "Chưa có lượt giải nào.",
     "attempts": "{{count}} bài",
     "group": {
       "overall": "Tổng",
@@ -800,12 +980,21 @@
       "endgame_rook": "Tàn cuộc xe",
       "endgame_minor": "Tàn cuộc tượng/mã",
       "endgame_queen": "Tàn cuộc hậu"
-    }
+    },
+    "intro": "Bài lấy từ kho Lichess, chọn vừa sức theo Elo puzzle của bạn.",
+    "pickTitle": "Luyện chủ đề nào?",
+    "phase": "Giai đoạn",
+    "anyPhase": "Mọi giai đoạn",
+    "mixed": "Trộn mọi chủ đề",
+    "unrated": "Chưa có Elo",
+    "session": "Lượt này",
+    "overall": "Elo puzzle",
+    "sessionSolved": "Giải đúng"
   },
   "review": {
     "title": "Ôn tập",
     "counts": "{{due}} thẻ đến hạn · tổng {{total}} thẻ",
-    "waiting": "{{n}} thẻ mới đang chờ, mỗi ngày đưa ra vài thẻ, sai lầm nặng trước",
+    "waiting": "Thẻ mới được đưa ra dần, mỗi ngày vài thẻ, sai lầm nặng trước.",
     "fromGame": "Ván {{white}} – {{black}} ({{date}}): bạn đã đi {{move}} ở thế này.",
     "openGame": "Mở ván",
     "fromPuzzle": "Puzzle bạn từng giải sai (Elo {{rating}}).",
@@ -825,7 +1014,21 @@
       "easy": "Dễ"
     },
     "addCard": "Thêm vào thẻ ôn",
-    "cardAdded": "Đã thêm thẻ ôn #{{id}}"
+    "cardAdded": "Đã thêm thẻ ôn #{{id}}",
+    "intro": "Mỗi thẻ là một thế cờ bạn từng đi sai. App hỏi lại đúng lúc bạn sắp quên.",
+    "stats": {
+      "due": "Đến hạn hôm nay",
+      "session": "Đúng trong lượt này",
+      "waiting": "Thẻ mới đang chờ",
+      "total": "Tổng số thẻ"
+    },
+    "mode": "Cách ôn",
+    "modeMove": "Tìm nước",
+    "modeDrill": "Luyện tư duy",
+    "modeMoveHint": "Đi ngay nước bạn cho là tốt nhất.",
+    "modeDrillHint": "Đi từng bước: đe dọa, nước ứng viên, chọn nước, kiểm tra an toàn. Áp dụng cho thẻ từ sai lầm của bạn.",
+    "gradeHint": "Nhớ dễ hay khó? Câu trả lời quyết định bao lâu nữa thẻ quay lại.",
+    "lapses": "Đã quên {{count}} lần"
   },
   "improve": {
     "title": "Cải thiện",
@@ -858,17 +1061,16 @@
     "editTotal": "{{n}} bài ≈ {{minutes}} phút / quỹ puzzle {{budget}} phút",
     "reviewTitle": "Thẻ ôn đến hạn",
     "startReview": "Ôn ngay",
-    "repTitle": "Repertoire cần sửa",
-    "repNone": "Chưa có nước quen dùng nào bị engine đánh giá yếu (cần ván đã phân tích).",
-    "repLine": "Cầm {{color}}, bạn hay đi {{move}} ({{times}} lần); engine đề xuất {{best}}",
+    "repTitle": "Repertoire khai cuộc của bạn",
+    "repNone": "Các nước quen tay của bạn đều ổn, hoặc chưa đủ ván đã phân tích để kết luận.",
     "color": {
       "white": "Trắng",
       "black": "Đen"
     },
-    "pinned": "đã ghim",
-    "pin": "Ghim",
-    "unpin": "Bỏ ghim",
-    "removeNode": "Bỏ khỏi repertoire",
+    "pinned": "đang giữ",
+    "pin": "Giữ để học",
+    "unpin": "Thôi giữ",
+    "removeNode": "Bỏ qua thế này",
     "mindsetTitle": "Hồ sơ tư duy",
     "mindsetIntro": "Từ {{mistakes}} mistake/blunder trong {{games}} ván gần nhất và các lượt luyện tư duy. Chỉ nêu thói quen khi có ít nhất {{min}} bằng chứng.",
     "mindsetNone": "Chưa nhãn nào đủ bằng chứng để kết luận thành thói quen.",
@@ -877,10 +1079,38 @@
     "mindsetPending": "Chưa đủ dữ liệu:",
     "drillStats": "Đã luyện tư duy {{n}} lần: thấy đe dọa {{threat}}, có nước tốt trong ứng viên {{candidates}}, kiểm tra an toàn {{safety}}.",
     "drillNone": "Chưa luyện tư duy lần nào.",
-    "ruleFeedback": "Tỷ lệ nhãn bạn sửa hoặc bác bỏ:"
+    "ruleFeedback": "Tỷ lệ nhãn bạn sửa hoặc bác bỏ:",
+    "intro": "Tuần này luyện gì, vì sao, và những nước khai cuộc quen tay đang làm bạn mất điểm.",
+    "stats": {
+      "goal": "Elo hiện tại → mục tiêu",
+      "puzzles": "Puzzle tuần này",
+      "due": "Thẻ ôn đến hạn",
+      "repertoire": "Nước khai cuộc cần sửa"
+    },
+    "rep": {
+      "what": "Repertoire là những nước bạn quen tay chọn trong khai cuộc. App rút ra từ ván của bạn: ở cùng một thế cờ trong {{move}} nước đầu, nước nào bạn đã đi từ {{times}} lần và chiếm ít nhất {{pct}}% số lần gặp thì được tính. Bạn không phải nhập gì.",
+      "none": "Chưa thấy nước nào lặp lại đủ nhiều. Đồng bộ thêm ván để app nhận ra thói quen của bạn.",
+      "sides": "Thế quen thuộc: Trắng / Đen",
+      "ok": "Nước ổn",
+      "weak": "Nước nên đổi",
+      "unchecked": "Chưa phân tích",
+      "how": "Dưới đây là các nước nên đổi, nước tốn điểm nhất xếp trước. Đổi một nước là sửa được cho mọi ván sau này, nên đây thường là cách tăng điểm rẻ nhất. Mỗi thế cờ cũng có một thẻ trong Ôn tập để bạn tập nước mới.",
+      "unknown": "Chưa rõ tên khai cuộc",
+      "yours": "Bạn hay đi",
+      "engine": "Stockfish chọn",
+      "habit": "{{times}} lần, {{pct}}% số lần gặp",
+      "gain": "Giữ thêm {{pct}}% xác suất thắng",
+      "score": "Điểm bạn đạt được từ thế này: {{pct}}%",
+      "examples": "Ván gần nhất:",
+      "example": "{{opponent}} ({{date}})",
+      "pinHint": "Luôn giữ thẻ ôn cho thế này, kể cả khi ván mới của bạn đã đổi thói quen",
+      "removeHint": "Bạn cố ý chơi nước này: ẩn khỏi danh sách và tạm ẩn thẻ ôn",
+      "more": "Xem thêm {{n}} thế",
+      "less": "Thu gọn",
+      "legend": "Mũi tên đỏ là nước bạn hay đi, mũi tên xanh là nước Stockfish chọn."
+    }
   },
   "mindsetName": {
-    "no_threat_check": "Không hỏi “đối thủ muốn gì?”",
     "no_blunder_check": "Không kiểm tra an toàn trước khi đi",
     "no_cct": "Không quét checks, captures, threats",
     "rushed": "Đi vội ở thế then chốt",
@@ -891,7 +1121,6 @@
     "miscalculation": "Thấy đe dọa nhưng tính sai"
   },
   "drill": {
-    "toggle": "Chế độ luyện tư duy (thẻ từ sai lầm của bạn)",
     "title": "Luyện tư duy",
     "notGraded": "(không chấm được)",
     "step": {
@@ -1382,7 +1611,7 @@
     "reviewNone": "Chưa có bài nào đến hạn.",
     "quiz": {
       "title": "Trắc nghiệm tổng hợp",
-      "about": "Câu hỏi ngẫu nhiên từ mọi chủ đề: tên thế cờ, nước tiếp theo, chuỗi nước, ý nghĩa của nước đi.",
+      "about": "Câu hỏi ngẫu nhiên từ mọi chủ đề: tên thế cờ, nước tiếp theo, nước tốt nhất, chuỗi nước, kế hoạch và ý nghĩa của nước đi.",
       "open": "Làm trắc nghiệm",
       "topics": "Chủ đề",
       "start": "Bắt đầu {{n}} câu",
@@ -1396,7 +1625,11 @@
         "why": "Vì sao đi vậy?",
         "idea": "Điều gì xảy ra?",
         "result": "Thắng, hòa hay thua?",
-        "lesson": "Câu hỏi trong bài"
+        "lesson": "Câu hỏi trong bài",
+        "best_move": "Nước tốt nhất",
+        "moves_of": "Khai cuộc đi thế nào?",
+        "plan": "Kế hoạch",
+        "character": "Kiểu thế cờ"
       },
       "ask": {
         "name": "Thế cờ này thuộc khai cuộc và biến nào?",
@@ -1404,7 +1637,11 @@
         "sequence": "Chuỗi nước nào đi đúng biến chính của bài?",
         "why": "{{side}} vừa đi {{move}}. Lời giải thích nào đúng?",
         "idea": "{{side}} vừa đi {{move}}. Nhận xét nào đúng?",
-        "result": "{{side}} đi trước. Nếu hai bên đi đúng, kết quả của {{side}} là gì?"
+        "result": "{{side}} đi trước. Nếu hai bên đi đúng, kết quả của {{side}} là gì?",
+        "best_move": "{{side}} đi. Nước nào tốt nhất?",
+        "moves_of": "Chuỗi nước nào dẫn tới {{name}}?",
+        "plan": "Trong {{name}}, kế hoạch chính của {{side}} là gì?",
+        "character": "{{name}} thuộc kiểu khai cuộc nào?"
       },
       "skip": "Xem đáp án",
       "next": "Câu tiếp",
@@ -1440,6 +1677,33 @@
       "record": "Kỷ lục mới!",
       "missed": "Ô hay nhầm: {{list}}"
     },
-    "part": "Phần {{n}}: {{title}}"
+    "part": "Phần {{n}}: {{title}}",
+    "filter": {
+      "side": "Bên cầm quân",
+      "first": "Nước đầu",
+      "character": "Kiểu thế cờ",
+      "anyMove": "Mọi nước đầu",
+      "count": "{{count}} bài",
+      "none": "Không có bài nào khớp bộ lọc.",
+      "clear": "Bỏ lọc",
+      "note": "Kiểu thế cờ xếp theo hai nước đầu, đúng cách gọi trong sách khai cuộc. Từng ván cụ thể vẫn có thể đóng hoặc mở khác đi."
+    },
+    "character": {
+      "open": "Thế mở",
+      "semi_open": "Nửa mở",
+      "closed": "Thế đóng",
+      "semi_closed": "Nửa đóng"
+    },
+    "characterHint": {
+      "open": "1.e4 e5: trung tâm dễ mở sớm, ra quân nhanh và đòn chiến thuật quan trọng nhất.",
+      "semi_open": "1.e4, Đen không đáp e5 (Sicilian, French, Caro-Kann…): thế cờ lệch, mỗi bên một kế hoạch.",
+      "closed": "1.d4 d5: trung tâm khóa lâu hơn, chuỗi tốt và nước phá tốt quyết định kế hoạch.",
+      "semi_closed": "1.d4, Đen không đáp d5 (King's Indian…): Đen nhường trung tâm trước rồi đánh vào nó sau."
+    }
+  },
+  "phase": {
+    "opening": "Khai cuộc",
+    "middlegame": "Trung cuộc",
+    "endgame": "Tàn cuộc"
   }
 }

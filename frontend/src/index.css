@@ -280,7 +280,6 @@ p.error.banner, .banner {
 .pill.status-running, .pill.status-pending { background: var(--accent-soft); color: var(--link); }
 .pill.status-running::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
 .pill.status-prioritized { background: var(--accent-soft); color: var(--link); outline: 1px solid currentColor; }
-button.prioritize { margin-left: var(--sp-2); }
 .pill.status-error, .pill.status-failed { background: var(--error-soft); color: var(--error-text); }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
@@ -289,6 +288,17 @@ button.prioritize { margin-left: var(--sp-2); }
 .toolbar .title { font-weight: 600; margin-right: auto; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toolbar .title .muted { font-weight: 400; }
 .motif { color: var(--text-muted); }
+
+/* Đầu trang: tiêu đề và một câu nói trang này để làm gì */
+.page-head { margin-bottom: var(--sp-4); }
+.page-head h2 { margin-bottom: var(--sp-1); }
+.page-head p { max-width: 72ch; margin: 0; }
+
+/* Thanh lọc phía trên danh sách */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-4); }
+.filter-bar input[type='search'] { flex: 1 1 220px; max-width: 320px; }
+.filter-bar .chips { align-items: center; }
+.filter-note { flex-basis: 100%; margin: 0; }
 
 /* Khối nội dung dạng thẻ */
 .comment, .retry, .analysis-panel, .explain, .session-note, .puzzle-import, .settings section, .improve section,
@@ -315,6 +325,38 @@ tr.clickable:hover { background: var(--surface-2); }
 .chip.badge-mistake { background: var(--mistake); color: #2a1503; }
 .chip.badge-missed_tactic { background: var(--missed); color: #1d0f36; }
 :root[data-theme='light'] .chip.badge-missed_tactic { color: #fff; }
+/* Danh sách ván: gộp theo ngày, mỗi ván một hàng có vạch màu theo kết quả */
+.game-list { max-width: 1180px; }
+.stat-wide { flex: 2 1 260px; align-content: center; }
+.wdl-bar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
+.wdl-bar i { flex-basis: 0; }
+.wdl-win { background: var(--ok); }
+.wdl-draw { background: var(--border-strong); }
+.wdl-loss { background: var(--blunder); }
+.game-day { margin-bottom: var(--sp-4); }
+.game-day h3 { font-size: var(--fs-sm); color: var(--text-muted); }
+.game-day h3 .small { font-weight: 400; }
+.game-day ul { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.game-row {
+  position: relative; display: grid; grid-template-columns: 28px 52px minmax(0, 1fr) 110px 110px 210px; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); border-left: 3px solid var(--border-strong); transition: background 0.1s;
+}
+.game-row:last-child { border-bottom: none; }
+.game-row:hover, .game-row:focus-within { background: var(--surface-2); }
+.game-win { border-left-color: var(--ok); }
+.game-loss { border-left-color: var(--blunder); }
+.game-row p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-link { color: var(--text); font-weight: 600; }
+.game-link::after { content: ''; position: absolute; inset: 0; } /* cả hàng bấm được */
+.game-row button { position: relative; z-index: 1; } /* nút nằm trên vùng bấm của hàng */
+.game-row .bookmark-star { width: 28px; min-height: 28px; }
+.game-meta { display: flex; align-items: center; gap: var(--sp-2); }
+.game-status { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
+@media (max-width: 1000px) {
+  .game-row { grid-template-columns: 28px 52px minmax(0, 1fr) auto; }
+  .game-meta { display: none; }
+  .game-status { grid-column: 3 / -1; justify-content: flex-start; }
+}
 .pager { display: flex; gap: var(--sp-3); align-items: center; margin-top: var(--sp-3); }
 a.row-link { color: inherit; }
 /* Trạng thái rỗng: một câu giải thích + hành động tiếp theo */
@@ -470,16 +512,25 @@ span.san { font-weight: 600; }
 .mindset { font-size: 0.9em; margin: 0.2em 0 0.4em 1.2em; color: var(--text-muted); }
 
 /* --- Mẹo & thuật ngữ -------------------------------------------------------------------------------------- */
-.tips { max-width: 900px; }
-.tips-search { width: 100%; max-width: 440px; margin: 4px 0 14px; }
-.tips-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.tips-toc a { padding: 3px 10px; border-radius: 14px; background: var(--surface-2); text-decoration: none; color: var(--text); font-size: 0.9em; }
-.tips-toc a:hover { background: var(--surface-3); }
-.tips section { margin-top: 22px; }
-.tips h3 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-.tips .tip { margin: 12px 0; }
-.tips dt { font-weight: 650; }
-.tips dd { margin: 3px 0 0 0; line-height: 1.55; color: var(--text-muted); }
+.tips { max-width: 1180px; }
+.tips-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.tips-layout aside { position: sticky; top: 0; display: grid; gap: var(--sp-3); }
+.tips-layout aside input { width: 100%; }
+.tips-layout nav { display: grid; gap: 2px; }
+.tips-layout nav button { justify-content: flex-start; gap: var(--sp-2); height: auto; border-color: transparent; background: transparent; color: var(--text-muted); font-weight: 500; text-align: left; white-space: normal; }
+.tips-layout nav button:hover:not(:disabled) { background: var(--surface); color: var(--text); }
+.tips-layout nav button[aria-pressed='true'] { background: var(--accent-soft); color: var(--link); font-weight: 600; }
+.tips-layout nav .num { margin-left: auto; color: var(--text-faint); font-size: var(--fs-xs); font-weight: 400; }
+.tips section { margin-bottom: var(--sp-5); }
+.tip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--sp-3); margin: 0; }
+.tip { padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.tip dt { font-weight: 600; }
+.tip dd { margin: var(--sp-1) 0 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.55; }
+@media (max-width: 900px) {
+  .tips-layout { grid-template-columns: 1fr; }
+  .tips-layout aside { position: static; }
+  .tips-layout nav { display: flex; flex-wrap: wrap; }
+}
 
 /* --- Mục tiêu ---------------------------------------------------------------------------------------------- */
 .goals { max-width: 960px; }
@@ -519,20 +570,62 @@ span.san { font-weight: 600; }
 .claude-setup ol { padding-left: 20px; }
 
 /* --- Puzzle ------------------------------------------------------------------------------------------------ */
-.puzzle-page .toolbar input { width: 240px; }
 .puzzle-import { max-width: 680px; }
 .puzzle-import progress { display: block; margin: 8px 0; }
-.puzzle-ratings { margin-top: 18px; max-width: 680px; }
-.rating-changes { padding-left: 1.2em; }
+.puzzle-page .review { margin-bottom: var(--sp-5); }
+.rating-changes { list-style: none; padding: 0; margin: 0 0 var(--sp-3); display: grid; gap: var(--sp-1); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.rating-changes .up { color: var(--ok); }
+.rating-changes .down { color: var(--blunder); }
+.theme-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--sp-2); }
+.theme-grid button { width: 100%; height: 100%; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--sp-2) var(--sp-3); text-align: left; white-space: normal; }
+.theme-grid button span { color: var(--text-muted); font-size: var(--fs-xs); font-weight: 400; font-variant-numeric: tabular-nums; }
+.theme-grid button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent-line); }
+.theme-form { display: flex; align-items: flex-end; gap: var(--sp-2); margin-top: var(--sp-3); }
+.theme-form label { flex: 1; max-width: 360px; margin: 0; }
+
+/* --- Ôn tập ------------------------------------------------------------------------------------------------- */
+.review-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.review-note { margin-top: var(--sp-4); }
+.review-progress { max-width: none; height: 6px; margin-bottom: var(--sp-4); }
+/* Đầu trang có số liệu và thanh tiến độ: thu bàn cờ để nằm gọn trong màn hình. */
+.review-page .board-col, .puzzle-page .board-col { width: min(calc(100vh - 290px), calc(100vw - var(--sidebar-w) - 56px - 24px - 340px)); }
+.puzzle-page .board-col { width: min(calc(100vh - 170px), calc(100vw - var(--sidebar-w) - 56px - 24px - 340px)); }
 
 /* --- Cải thiện --------------------------------------------------------------------------------------------- */
-.improve { max-width: 960px; }
-.improve section h3 { margin-top: 0; }
-.improve .weakness, .improve .plan-focus > li { margin-bottom: 0.7rem; }
-.improve .progress-row { display: flex; align-items: center; gap: 0.6rem; margin: 0.25rem 0; }
-.improve .progress-row .gap-bar > span { background: var(--accent); }
-.improve .plan-editor .row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.improve { max-width: 1180px; }
+.improve-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: var(--sp-3); align-items: start; }
+@media (max-width: 1000px) { .improve-grid { grid-template-columns: 1fr; } }
+.weaknesses, .plan-focus, .rep-cards, .habits { list-style: none; padding: 0; margin: 0; }
+.weakness { display: grid; grid-template-columns: 28px 1fr; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.weakness:first-child { border-top: none; padding-top: 0; }
+.weakness p { margin: var(--sp-1) 0 0; }
+.weakness .study-actions { margin: var(--sp-2) 0 0; }
+.weakness-facts { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.rank { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-3); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-focus { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.plan-focus > li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); background: var(--surface-2); border-radius: var(--radius); }
+.plan-focus progress { height: 6px; margin: var(--sp-1) 0; }
+.plan-focus .button { margin-top: auto; }
+.improve .plan-editor .row { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .improve .plan-editor input { width: 5rem; }
+.habits { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.habits > li { display: grid; gap: var(--sp-1); }
+.habits .share-bar { width: 100%; height: 6px; background: var(--surface-3); }
+.habits .share-bar > span { background: var(--accent); }
+.rep-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.rep-card { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: var(--sp-4); align-items: start; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--radius-lg); }
+.rep-card p { margin: 0 0 var(--sp-2); }
+.rep-card .pill { background: var(--surface-3); }
+.rep-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.rep-moves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin: 0 0 var(--sp-2); }
+.rep-moves > div { padding-left: var(--sp-2); border-left: 3px solid var(--border-strong); }
+.rep-moves dt { color: var(--text-muted); font-size: var(--fs-xs); }
+.rep-moves dd { margin: 0; }
+.rep-moves dt + dd { font-size: var(--fs-lg); font-weight: 600; }
+.rep-moves .rep-bad { border-color: var(--blunder); }
+.rep-moves .rep-good { border-color: var(--ok); }
+.rep-card .study-actions { margin: 0; }
+@media (max-width: 620px) { .rep-cards { grid-template-columns: 1fr; } .rep-card { grid-template-columns: 1fr; } }
 
 /* --- Luyện tư duy, phản hồi nhãn, tùy chọn huấn luyện ---------------------------------------------------- */
 .drill-steps li { color: var(--text-faint); }
@@ -634,16 +727,11 @@ table.compact th, table.compact td { padding: 6px 10px; }
 .move-note textarea { width: 100%; resize: vertical; min-height: 64px; margin-top: 8px; }
 .move-note p.small { margin: 8px 0 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.time-class-filter { align-items: center; margin-bottom: 12px; }
-.time-class-filter .icon { vertical-align: -1px; }
 /* Dấu “xem lại sau”: ngôi sao rỗng, bật thì tô đầy màu nhấn */
 .bookmark-star .icon path { transition: fill 0.12s; }
 .bookmark-star.on { color: var(--accent); }
 .bookmark-star.on .icon path { fill: currentColor; }
-td.star-cell { width: 1%; padding-right: 0; }
-td.star-cell button.icon-only { width: 28px; min-height: 28px; color: var(--text-muted); }
-td.star-cell button.icon-only.on { color: var(--accent); }
-.bookmark-note { display: block; margin-left: 0; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+.bookmark-note { font-style: italic; }
 .bookmark-control { display: flex; align-items: center; gap: var(--sp-2); }
 .bookmark-control input { width: 240px; }
 .chip-btn {
@@ -696,10 +784,11 @@ td.star-cell button.icon-only.on { color: var(--accent); }
 
 /* Trang chủ Study: ô số liệu, luyện nhanh, gợi ý, chủ đề và lưới thẻ bài học */
 .study-home > * { margin-bottom: var(--sp-5); }
-.study-stats { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.study-stat { flex: 1 1 150px; display: grid; gap: 2px; padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.study-stat strong { font-size: 1.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.study-stat span { color: var(--text-muted); font-size: var(--fs-sm); }
+.stats { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.side-panel .stats, .puzzle-page .review .stats { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 0; }
+.stat { flex: 1 1 150px; display: grid; gap: 2px; padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.stat strong { font-size: 1.6rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat > span { color: var(--text-muted); font-size: var(--fs-sm); }
 .study-practice { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--sp-3); }
 .study-tile { display: grid; align-content: start; gap: var(--sp-1); padding: var(--sp-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text-muted); font-size: var(--fs-sm); transition: border-color 0.15s, background 0.15s; }
 .study-tile:hover { text-decoration: none; background: var(--surface-2); border-color: var(--accent-line); }
@@ -730,10 +819,28 @@ td.star-cell button.icon-only.on { color: var(--accent); }
 .study-card-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .study-card-progress { display: flex; align-items: center; gap: var(--sp-2); margin-top: auto; }
 .study-card-progress progress { height: 6px; }
-.mini-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+.study-groups { display: grid; gap: var(--sp-4) var(--sp-3); }
+/* Đủ rộng: ba cột chung cho mọi nhóm, nhóm ít bài nằm cạnh nhau thay vì để trống nửa hàng. */
+@media (min-width: 1240px) {
+  .study-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .study-group.span-2 { grid-column: span 2; }
+  .study-group.span-3 { grid-column: span 3; }
+  .study-group.span-1 .study-cards { grid-template-columns: 1fr; }
+  .study-group.span-2 .study-cards { grid-template-columns: 1fr 1fr; }
+  .study-group.span-3 .study-cards { grid-template-columns: 1fr 1fr 1fr; }
+}
+.study-group h4 { margin: 0 0 var(--sp-2); }
+.study-group h4 .small { font-weight: 400; margin-left: var(--sp-1); }
+.study-group .study-cards { margin-top: 0; }
+.mini-board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
 .mini-board span { aspect-ratio: 1; background: var(--board-light); }
 .mini-board .dark { background: var(--board-dark); }
 .mini-board svg { display: block; width: 100%; height: 100%; }
+.mini-board .mini-arrows { position: absolute; inset: 0; opacity: 0.85; }
+.mini-arrows line { stroke-width: 0.17; stroke-linecap: round; }
+.mini-arrow-bad { stroke: var(--blunder); fill: var(--blunder); }
+.mini-arrow-good { stroke: var(--ok); fill: var(--ok); }
+.mini-arrows polygon { stroke: none; }
 
 /* Bài học, trắc nghiệm, tìm tọa độ */
 .study-lesson-head p { margin-bottom: var(--sp-2); }

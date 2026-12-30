@@ -289,6 +289,17 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Lucena ở cánh vua", "en": "Lucena on the kingside" },
+      "body": { "vi": "Tốt nằm ở cột nào không quan trọng, miễn không phải cột a hoặc h. Chiếu trước để đẩy vua Đen ra xa thêm một cột, rồi vẫn là ba bước cũ: xe lên hàng 4, vua đi xuống, xe che check.", "en": "The file does not matter as long as it is not the a- or h-file. Check first to push the black king one file further away, then the same three steps: rook to the fourth rank, king walks down, rook blocks." },
+      "fen": "6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1",
+      "moves": "Re1+ Kd7 Re4 Rh1 Kf7 Rf1+ Kg6 Rg1+ Kf6 Rf1+ Kg5 Rg1+ Rg4",
+      "notes": {
+        "1": { "vi": "Vua Đen phải rời xa cột f.", "en": "Drives the king away from the f-file." },
+        "3": { "vi": "Xe lên hàng 4.", "en": "The rook goes to the fourth rank." },
+        "13": { "vi": "Cầu đã xong.", "en": "The bridge is built." }
+      }
     }
   ],
   "exercises": [
@@ -450,6 +461,17 @@
       "finish": "promotion",
       "max_moves": 20,
       "explanation": { "vi": "Bạn đã thoát khỏi mọi check mà vẫn giữ được tốt. Nhớ ba bước: xe lên hàng 4, vua đi xuống, xe che check.", "en": "You escaped every check and kept the pawn. Remember the three steps: rook to the fourth, king down the board, rook blocks." }
+    },
+    {
+      "id": "kingside",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Trắng. Dựng cầu ở cánh vua.", "en": "You play White. Build the bridge on the kingside." },
+      "hint": { "vi": "Xe đã ở hàng 4 rồi. Giờ đưa vua ra.", "en": "The rook is already on the fourth rank. Bring the king out." },
+      "fen": "6K1/3k2P1/8/8/4R3/8/8/7r w - - 0 1",
+      "goal": "win",
+      "finish": "promotion",
+      "max_moves": 25,
+      "explanation": { "vi": "Vua ra f7, g6, f6, g5 rồi xe che ở g4.", "en": "The king comes out via f7, g6, f6, g5 and the rook blocks on g4." }
     }
   ]
 }

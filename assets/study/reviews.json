@@ -1,186 +1,186 @@
 {
   "mid-king-attack": {
-    "hash": "5e25d76ee2ad2992d81071714271c67ddfe8f0eb1f1d442594e1682c995e663d",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "e78dd8daad8c31daaeee9a23640dcaa393a7c612ff142de756596768105b435c",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "mid-structure": {
-    "hash": "ff57c2eb3e05e9f665e1b8fc15ebd9a5babd0e2858982ed06bfccc32fd56e087",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "7b85b60239ba1369445e96f730eafb8744a0a5df5bd99d362fac0df7e620fcb1",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "mid-three-questions": {
-    "hash": "2fb7d1c736a5a8d700e784eec7f4fe1a5e0479c9c29c93f45df38113648ae369",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "165447ff0008891e06c8bb84abec02828af30aa8478e7be2b37feb05c7bde455",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "mid-trades": {
-    "hash": "d0b2e507056c5bec4fa2013a423fbcf81b804ac00109ea7064741369fb750ef9",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "c03df26dc2e70042f23e0ff8a1deecf692cc01b6c0f02e2007c4b0a04cb8950d",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "mid-weakness": {
-    "hash": "653be795cf0d04e8972bb021d921b8ce085f3ca02226a7cacd5fb0cb2717bfdb",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "76cc995bb6a56d547813ebc9519997e972a8a47086ef2e450644fb643c2154b9",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "mid-worst-piece": {
-    "hash": "37b04e100e4c3332e55f259ed662bcc7ddb1ecc2b250e89e2b8514e0b49cf215",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "c80de984066c886385a613feca6a51a9fc7a0a99eab1db3939c1605f2231bd3a",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-caro-kann": {
-    "hash": "85026ed56f1c587aa951944ae23c0cf61c7fa6c67fcad314595acc1cff17a2f0",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "e4dd387f7109061f1d66788631b5e00c0de6e833b4ea00d228f08941e524d3b4",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-caro-kann-white": {
-    "hash": "94c59d67b7f9f3e3dcb0cd2849e15b909e0f88a9d58319125a141c4f347521d3",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "d5d1954b150c50396428fa7d1f2f413803e7c77f729590425054fc4a6914b235",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-french": {
-    "hash": "13b5238f272d1109aed39659f16f6e91dc53d8a2cc888f33dccc7b50d55e7ce0",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "dbb737a5ce0b277949ca2cfb7065f8fdc6e58b142fdefd5b76c4f1fc0c7baa66",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-french-white": {
-    "hash": "2d3cf86ac42347889535f23fc9bd128e9153617994b6a95987e0c3d62103640e",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "b0de50270ce4d2f7a13918f1f120953ecb4be5558b9f84cfbfa2a6da130f7a68",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-italian": {
-    "hash": "52fc9689488d4e86dd60cdc5f7f9fb6e86f0dca27ad8fa71aff00e4eefe61a87",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "c4b2217b0c6bb82ef0f9527891dbfcf603b9428a5d3b21b6a1482da16b59a9e7",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-italian-black": {
-    "hash": "803e1142a82e7f8204fc3d06157ac4a172b82a78ae895d85158fd4d9fd25ec43",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "4d59738bf00a62220ad44ae82b9bfef8ea4f5213fb43b08cad6e16dd676a5649",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-kings-gambit-black": {
-    "hash": "c8f63645f07cf07f6e7157c8aa31b8ec994b932e0baba9183ba1c70edeca4f5e",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "54abedd14094b1ba1bb28bddef017b4c464bd8098a597157a3d6b5c0e1299ca0",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-kings-indian": {
-    "hash": "4da4f1cdf84263171c57f9bbd3ff6152709232925afa266301d7dfe136937581",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "05c1864a56adffde448383eb38307a129b9b41e12b4b8fd427d29b3af1d8f29a",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-london": {
-    "hash": "b7116031ec2309e6420f05219146aa4def6ce7447c02b0057cdb243d40d218bf",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "2235243870a9190232f6208b366a109d6c31eaeeda988d7ee9f435b24c8341c1",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-london-black": {
-    "hash": "e6b6a6300ffd76bc7e902d917e347d65cc96c65400a73baa3f2b1694ceff3c63",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "42b524e8eb30d97125fcd8d226e54ffaa677f59a1968e80936381c9957afdb43",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-open-sicilian": {
-    "hash": "ff147312e0d13291d8b44bc8d8a82a5d16287f4e72dd3911d03a5ebe2b5628c7",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "c0d1b0fb21c4289d85e8a6e8fd531bff54b85fce6b9d88e25d9ddd3a22aeaa44",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-petrov-white": {
-    "hash": "f8c598ac222e309d06e8a108dc02f400e0310f2bc200286a63c0b55cb5769528",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "f8dde235035d50b94236d2af5efb1877b07a58fd4aedeae67415e9bbefe3921c",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-philidor-white": {
-    "hash": "f77afc2b8f3cc0f91dc483e88ffa2df453f851f538140d14e317a88db4548342",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "56da9b9aa72087c55eeb131e55c53186266a88b46c30061f18b6c340b31b7613",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-qgd-black": {
-    "hash": "4e0a21912b02491ba517cf94b49eb5f2ee831947329d7653a67fe9c12122c350",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "7820280bf7ef73eff86308c8a2fef86f308d5720a55791f7200756b2b69bbbee",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-queens-gambit": {
-    "hash": "ebeeceb560905c092d1ffa6dee7e8329068195fe9bef6f9a6bbd9d25426ca46d",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "91b7adfc86a0b95389c8031480a05d1af1c7ca572373ce1a692df26ff2266b96",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-ruy-lopez": {
-    "hash": "83b9b8db4d724ca26b56c531992bb05ae7c127c80b52ccf1145a4669203d37df",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "0666b14df8a3f644791c50168ac514595a345382435a50711678061059cb6272",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-ruy-lopez-black": {
-    "hash": "4962dd788ad089040c698bab5930c7a771fdcf6bdd2ae86b3ad005c62c811bf8",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "843619ca0814579aec5ca9bf1f47aaa730e73f3d6ead3c37101bcbc34b44e5d9",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-scandinavian-white": {
-    "hash": "e9f9027b3998af5396f3645ac5ee562f082713425b0aa0c4a064182362fbb6d1",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "3c71c53ef10768d77a9d67c2b93d13087d9279a41b540ecb897d80f2839313d3",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-scotch": {
-    "hash": "691e620f180808264c334c463ec18ad764af789756f9b3aa27c6b8ca4bc64d9d",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "eba1129e15e1ba3ba2795553e067e3c2fbd916d06e84d19db34d4b49f208b6cf",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-scotch-black": {
-    "hash": "9edbded69b93b11316259087573d6438e4470518abe0dedd40239120b74a18ce",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "6b2b6af91f02fbd0fc9d7f9b14f38c203526f314f2075a92b8da7a34fc23438e",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-scotch-gambit": {
-    "hash": "bf8213ca5110ca47a269ec1c9e2c84c4aaa35092b4eca2fcf24c6301cd25eeda",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "a677fd5b00e08d37075ac3e1a2bd0d2302fcf986e0093d9fd51a9beb347e3130",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-sicilian": {
-    "hash": "de1229a3a31fa9e8b1e7397e7be27092abce5eadcc1022f0d320e50b9a3f9aaa",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "7a8d238e6183411eacd9a332ff30af244f746f6c230b4cb94391ee19bf4b4488",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-slav": {
-    "hash": "6a5a4554c9718279bba17e9bb36a99fa9ca7f72373e17c7ef8659c528b8c3385",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "56b3c72619b53eecdcac44d81a741957b3fe0ed718caf0bbdac24d392f75b0a7",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "opening-vienna-black": {
-    "hash": "8bba837e48313d526f95880dc057df7344b086529d1bdc36f54a0f2f41455b12",
-    "approved_at": "2026-12-30T12:47:06Z"
+    "hash": "ccc608912e3f8e4d0dcf2e7750680e65e28838db835746fe86c70db43f0d7510",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-breakthrough": {
-    "hash": "cf22cdf53c14dbfddcb02d7900b90d06b7488eb19be1824692fb4ef2e4ba2ba4",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "e2e97f2e6c3fa597faa0d16c13e198c8ad11682e4a8cfe7836cc998e801c7f57",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-distant-opposition": {
-    "hash": "3276b02efb6446a2e514200d76d8ab4381a3e4d5559d8ec9c3627a59d7858af3",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "e54b202b6e6705a6b31cb2a70fae54792d28be711fd5c6ff7d05dd5856b943d0",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-key-squares": {
-    "hash": "347c4ba77890e7cdd6add0109b7a085f31b4a2b61a8d48d089a3f4aecc71c129",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "2b9a04ad54ba722f30250cd8988f93ecc961ccda9d9625055b4f032daedfbe4a",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-opposition": {
-    "hash": "7bf23bf31d0565ab7cfe652f34fd1812128931c2df592251bdeab84b122ef1b5",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "4c0d22b97e533b63dd788c8d4b602cf510462f4c34191f484d9c007c9d7fb1c5",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-outside-passer": {
-    "hash": "68a349823acfce95f282a19c3eeb195eb865f2979e95bec551f6a1887f99f71b",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "0cfaba2d0836aba72de2372869f080f1b55c7c67204d19dbfe35920c02de01ff",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-rook-pawn": {
-    "hash": "998dcdc978fbb563839c7f3e9e5edc30791135e9308e88bec649931409d13ded",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "46eef0eb6578c35bdc625c3210a06e4ff95b0b35d7e80f5d18d61239b3a842df",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-square": {
-    "hash": "1a67f1ce0a818ea9b45b26681f6bb615106bb27bdf204385b353b52058776306",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "2cf8fc3f7b1126a5febccfd9fb04133fc082722aca2f161c1f3b3b0aa0dedea0",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "pawn-triangulation": {
-    "hash": "afe59332589dd4d694148761a82e306d51b4d72b6d920857267c66ad0e17aa4d",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "94115cf670e981a085a8ee8d388e18bc94c9dd13709799f8ff106d13effd3214",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-behind-passer": {
-    "hash": "873b3f6ecc80934f4e20f418b441affa8356c43ba1ae55ee90f64eb39aac4245",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "76814d371b2952f23e8df77cbe12fcd3094d5092ceb78d2e6e6dc131fc8fe32c",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-cut-king": {
-    "hash": "ca5e40f7f4854517bfe2b8a178b3dcd9351dad45833d20cb97e51ff9e6e4ad24",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "06002180cc19c91d17c81e9a929a1b5832876d7a69336eaa4479f02e4abfe342",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-lucena": {
-    "hash": "12d5fa85b20db2f64a52cf1f49d94ea518af4c2a4ac77911dbea5c033f3de23a",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "876dc7c8fef743d4269ca60fd25b5f628550950d1e761b5df6f9f5f58705fa26",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-philidor": {
-    "hash": "6a0b97f3ac316aaba0da3801dae5ebc69c63f25015dcca8781c4c0d1615500d7",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "8145cb3ab70a91db62d8f984d20465f5ed5d13bbe96e74bf9caaba473ca097aa",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-short-side": {
-    "hash": "5dd2c9e45ded9eb89a371d73954cca7166b1dca82998da92c712973f65bd1154",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "d548f062bf69241a6e55ffa1ce79968d9d2d03cdf234ce22622863e54a0326f6",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-vancura": {
-    "hash": "7ad8d03f391fa4603c99d868a6e625fb0a7004dc54b425c0dc18a75b484cfb76",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "e94498845749eb7318148c1fc760434e17801b6dc8cfaea5f67e6c57fc35908a",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-vs-connected": {
-    "hash": "f97c084861931f6fc8d824efbd53fe406c309c8c5d1c2bfab3368fe7c265fda6",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "62ea21a8a843c51b5e2a31d86a6958c8d35e42e2950a31f707ee7f3b5123cb37",
+    "approved_at": "2026-12-30T20:53:13Z"
   },
   "rook-vs-pawn": {
-    "hash": "edc498a6851633bbacad62c441d7824096797673a067b3f430fba15a4c23327c",
-    "approved_at": "2026-12-29T07:04:39Z"
+    "hash": "5e8324ec69eacdf221f58d4f7afe2504cc41136b84cc175e0f7823526c6dbc59",
+    "approved_at": "2026-12-30T20:53:13Z"
   }
 }

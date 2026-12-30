@@ -51,10 +51,17 @@ describe('PuzzlePage', () => {
     expect(await screen.findByText(/White to move/)).toBeInTheDocument()
     expect(load).toHaveBeenCalledWith({ themes: ['mateIn1'] })
     expect(screen.getByText('Rating 1100–1400')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Fork/ })).toHaveAttribute('aria-pressed', 'false')
 
     await user.click(screen.getByRole('button', { name: 'Show solution' }))
     expect(screen.getByText(/Rd8#/)).toBeInTheDocument()
     await waitFor(() => expect(attempt).toHaveBeenCalledWith('p1', expect.objectContaining({ solved: false, revealed: true })))
     expect(await screen.findByText('Overall: 1500 → 1450')).toBeInTheDocument()
+    expect(screen.getByText('0/1')).toBeInTheDocument() // lượt này: chưa giải đúng bài nào
+
+    await user.click(screen.getByRole('button', { name: /^Fork/ }))
+    expect(load).toHaveBeenLastCalledWith({ themes: ['fork'] })
+    await user.click(screen.getByRole('button', { name: 'Endgame' }))
+    expect(load).toHaveBeenLastCalledWith({ themes: ['fork', 'endgame'] })
   })
 })

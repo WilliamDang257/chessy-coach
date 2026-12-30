@@ -124,6 +124,38 @@
         "9": { "vi": "Giữ e4 mà chưa cần mã c3.", "en": "Protects e4 without needing Nc3." },
         "13": { "vi": "Lại là ý khóa d5.", "en": "The d5 clamp again." }
       }
+    },
+    {
+      "title": { "vi": "English Attack trước Najdorf", "en": "The English Attack against the Najdorf" },
+      "body": { "vi": "Kế hoạch dễ nhớ: Be3, f3, Qd2, nhập thành cánh hậu, rồi đẩy g4–g5. Tốt f3 giữ e4 và chuẩn bị g4. Đen đua ở cánh hậu, ai tới trước thắng.", "en": "An easy plan to remember: Be3, f3, Qd2, castle queenside, then g4–g5. The f3-pawn guards e4 and prepares g4. Black races on the queenside, and whoever gets there first wins." },
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O",
+      "notes": {
+        "13": { "vi": "Lui về b3, nhìn c5 và a5.", "en": "Back to b3, watching c5 and a5." },
+        "15": { "vi": "Giữ e4, chuẩn bị g4.", "en": "Guards e4 and prepares g4." },
+        "19": { "vi": "Hai vua ở hai cánh. Từ đây đẩy g4, h4.", "en": "Kings on opposite wings. From here, g4 and h4." }
+      }
+    },
+    {
+      "title": { "vi": "Sveshnikov: nhảy vào b5 rồi giành d5", "en": "Sveshnikov: jump to b5, then fight for d5" },
+      "body": { "vi": "Đen đẩy 5...e5 đuổi mã, để hở ô d5. Trắng nhảy b5, ghim mã f6, rồi đưa mã c3 vào d5. Đổi tượng lấy mã f6 để Đen mất một quân canh d5. Mã a3 sẽ về c2 rồi e3.", "en": "Black kicks the knight with 5...e5 and gives up the d5-square. White jumps to b5, pins the f6-knight and lands the other knight on d5. Trading the bishop for the f6-knight removes a guard of d5. The a3-knight comes back via c2 to e3." },
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Nd5 Be7 Bxf6 Bxf6 c3",
+      "notes": {
+        "11": { "vi": "Nhắm d6. Đây là nước duy nhất làm Đen khó chịu.", "en": "Aims at d6, the only move that really bothers Black." },
+        "13": { "vi": "Đánh vào quân canh d5.", "en": "Hits a guard of d5." },
+        "21": { "vi": "Mở đường cho mã a3 về c2, e3.", "en": "Clears the way for the a3-knight to return via c2 to e3." }
+      }
+    },
+    {
+      "title": { "vi": "Đen đẩy e5 mà không có a6: chiếu Bb5+", "en": "...e5 without ...a6: check on b5" },
+      "body": { "vi": "Đen đi 5...e5 ngay thay vì a6. Đừng lui mã: 6.Bb5+! Đen chặn kiểu nào Trắng cũng có Nf5 rất mạnh. Vì vậy Najdorf mới phải đi a6 trước.", "en": "Black plays 5...e5 at once instead of ...a6. Do not retreat: 6.Bb5+! However Black blocks, Nf5 comes with great force. That is exactly why the Najdorf plays ...a6 first." },
+      "fen": "rnbqkb1r/pp3ppp/3p1n2/4p3/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+      "branches": [
+        {
+          "moves": "Bb5+ Bd7 Bxd7+ Qxd7 Nf5",
+          "also": [],
+          "body": { "vi": "Mã đứng ở f5 vĩnh viễn, vì tượng ô trắng của Đen đã bị đổi.", "en": "The knight sits on f5 for good, since Black's light-squared bishop is gone." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -240,6 +272,36 @@
       "moves": "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Bd3 Nf6 O-O d6 c4",
       "name": "Sicilian Defense: Kan Variation, Modern Variation",
       "explanation": { "vi": "Bố trí đơn giản, nhiều đất.", "en": "A simple setup with plenty of space." }
+    },
+    {
+      "id": "english",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Bày English Attack.", "en": "You are White. Set up the English Attack." },
+      "color": "white",
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O O-O-O",
+      "name": "Sicilian Defense: Najdorf Variation, English Attack",
+      "explanation": { "vi": "Be3, f3, Qd2, O-O-O rồi g4.", "en": "Be3, f3, Qd2, O-O-O and then g4." }
+    },
+    {
+      "id": "sveshnikov",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Sveshnikov.", "en": "You are White. Black plays the Sveshnikov." },
+      "color": "white",
+      "moves": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Nd5 Be7 Bxf6 Bxf6 c3",
+      "name": "Sicilian Defense: Lasker-Pelikan Variation, Sveshnikov Variation, Chelyabinsk Variation",
+      "explanation": { "vi": "Mọi nước đều xoay quanh ô d5.", "en": "Every move revolves around the d5-square." }
+    },
+    {
+      "id": "dragon-d5",
+      "type": "move",
+      "prompt": { "vi": "Dragon: Đen vừa phản công 8...d5. Đáp lại thế nào?", "en": "Dragon: Black has just struck with 8...d5. How do you respond?" },
+      "hint": { "vi": "Tượng g7 đang chờ đường chéo mở ra.", "en": "The g7-bishop is hoping for an open diagonal." },
+      "fen": "rnbq1rk1/pp2ppbp/5np1/3p4/3NP3/2N1BP2/PPPQ2PP/R3KB1R w KQ - 0 9",
+      "accept": [
+        "e5"
+      ],
+      "explanation": { "vi": "9.e5! đuổi mã f6 và khóa luôn tượng g7. 9.exd5 kém hơn vì Nxd5 mở đường chéo cho tượng đó.", "en": "9.e5! kicks the f6-knight and locks out the g7-bishop. 9.exd5 is weaker because ...Nxd5 opens that bishop's diagonal." }
     }
   ]
 }

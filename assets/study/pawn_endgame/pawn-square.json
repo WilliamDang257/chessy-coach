@@ -161,6 +161,26 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Tốt của chính mình chắn đường vua", "en": "Your own pawn in the king's way" },
+      "body": { "vi": "Theo hình vuông thì vua Đen vừa kịp đuổi tốt a. Nhưng đường chéo ngắn nhất đi qua d5, nơi tốt Đen đang đứng. Vua phải đi vòng và chậm mất một nước. Trước khi đếm ô, hãy nhìn xem đường có thông không.", "en": "By the square rule the black king is just in time to catch the a-pawn. But the shortest diagonal runs through d5, where Black's own pawn stands. The king has to go around and loses a move. Before counting squares, check that the road is clear." },
+      "fen": "8/8/8/3p4/P3k3/8/8/7K w - - 0 1",
+      "moves": "a5 Kd4 a6 Kc5 a7 Kb6 a8=Q",
+      "notes": {
+        "1": { "vi": "Đẩy ngay. Vua Đen không vào được d5.", "en": "Go at once. The black king cannot use d5." },
+        "3": { "vi": "Vua Đen đi vòng nên tới muộn.", "en": "The king goes around and arrives late." }
+      }
+    },
+    {
+      "title": { "vi": "Hai tốt cách nhau một cột tự giữ nhau", "en": "Two pawns one file apart protect each other" },
+      "body": { "vi": "Vua Trắng ở rất xa mà vẫn thắng. Vua Đen tấn công tốt này thì tốt kia tiến lên. Ăn được một tốt nghĩa là đã ra khỏi hình vuông của tốt còn lại.", "en": "White's king is far away and White still wins. When the black king attacks one pawn, the other one advances. Winning a pawn means stepping out of the square of the other." },
+      "fen": "8/8/8/2k5/8/P1P5/8/7K b - - 0 1",
+      "moves": "Kc4 a4 Kxc3 a5 Kb4 a6 Kb5 a7",
+      "notes": {
+        "2": { "vi": "Tốt bị đánh là c3, nên tốt a chạy.", "en": "The c3-pawn is attacked, so the a-pawn runs." },
+        "4": { "vi": "Vua Đen đang ở c3, ngoài hình vuông của tốt a.", "en": "The black king is on c3, outside the a-pawn's square." }
+      }
     }
   ],
   "exercises": [
@@ -224,6 +244,27 @@
       "finish": "promotion",
       "max_moves": 8,
       "explanation": { "vi": "Chậm một nước là hỏng: trong cuộc đua này phải đẩy tốt liên tục.", "en": "One lost move is enough to spoil it: in this race you have to push the pawn every time." }
+    },
+    {
+      "id": "blocked-road",
+      "type": "move",
+      "prompt": { "vi": "Trắng đi và thắng. Chỉ một nước.", "en": "White to move and win. Only one move." },
+      "hint": { "vi": "Vua Đen phải đi qua ô nào?", "en": "Which square does the black king need?" },
+      "fen": "8/8/8/3p4/P3k3/8/8/7K w - - 0 1",
+      "accept": [
+        "a5"
+      ],
+      "explanation": { "vi": "Vua Đen muốn vào hình vuông phải qua d5, nhưng ô đó bị chính tốt Đen chiếm.", "en": "To enter the square the king needs d5, but Black's own pawn is there." }
+    },
+    {
+      "id": "two-pawns",
+      "type": "move",
+      "prompt": { "vi": "Vua Đen đang đánh cả hai tốt. Nước nào thắng?", "en": "The black king attacks both pawns. Which move wins?" },
+      "fen": "8/8/8/8/2k5/P1P5/8/7K w - - 0 1",
+      "accept": [
+        "a4"
+      ],
+      "explanation": { "vi": "Bỏ tốt c, chạy tốt a. Sau Kxc3 a5 vua Đen không đuổi kịp.", "en": "Leave the c-pawn and run with the a-pawn. After ...Kxc3 a5 the black king is too late." }
     }
   ]
 }

@@ -41,13 +41,7 @@
     "prioritized": "Prioritised",
     "prioritizedHint": "This game is analysed before the automatic games in the queue",
     "vs": "vs",
-    "colId": "ID",
-    "colPlayed": "Date",
-    "colOpponent": "Opponent",
     "colResult": "Result",
-    "colOpening": "Opening",
-    "colMistakes": "Mistakes",
-    "colStatus": "Analysis",
     "page": "Page {{page}} / {{pages}}",
     "prev": "Previous",
     "next": "Next",
@@ -55,7 +49,25 @@
     "syncProgressGames": "Syncing {{platform}}: {{done}} games read, {{added}} added",
     "timeClassFilter": "Time control",
     "emptyFiltered": "No games match the selected time controls ({{count}} games hidden).",
-    "hiddenCount": "{{count}} games hidden"
+    "hiddenCount": "{{count}} games hidden",
+    "stats": {
+      "total": "Games matching",
+      "score": "Score",
+      "wdl": "{{win}} wins · {{draw}} draws · {{loss}} losses"
+    },
+    "search": "Search opponent, opening, ECO…",
+    "anyResult": "Any result",
+    "colorFilter": "Colour",
+    "color": {
+      "all": "Both colours",
+      "white": "As White",
+      "black": "As Black"
+    },
+    "noOpening": "Unknown opening",
+    "clean": "No big mistakes",
+    "emptySearch": "No games match these filters.",
+    "clearFilters": "Clear filters",
+    "dayCount": "{{count}} games"
   },
   "bookmark": {
     "add": "Mark for review",
@@ -361,7 +373,6 @@
   "mindset": {
     "hint": "You may have {{text}}.",
     "unsure": "(not sure)",
-    "no_threat_check": "not asked “what does my opponent want?” after their last move",
     "no_blunder_check": "skipped the safety check: after this move, what checks, captures and threats does your opponent have?",
     "no_cct": "not scanned your own checks, captures and threats",
     "rushed": "moved too quickly at a critical moment (only one good move)",
@@ -382,7 +393,7 @@
   },
   "tips": {
     "title": "Tips & glossary",
-    "intro": "What the terms and numbers in the app mean. Thresholds reflect the current configuration.",
+    "intro": "Every number and word you meet in the app, explained briefly. Thresholds come from the settings in use.",
     "search": "Search terms…",
     "noMatch": "No matching terms.",
     "sections": {
@@ -393,7 +404,12 @@
       "positional": "Positional terms",
       "motifs": "Tactical motifs (tags)",
       "mindset": "Mindset labels",
-      "howto": "How to use the app"
+      "howto": "Using the app",
+      "start": "Where to start",
+      "training": "Training and progress",
+      "openings": "Openings",
+      "strategy": "Strategy and pawn structure",
+      "endgame": "Endgames"
     },
     "terms": {
       "eval": {
@@ -482,7 +498,7 @@
       },
       "layers": {
         "name": "Explanation layers",
-        "desc": "Each move is explained in layers: Direct (what the move does right away), Tactical (Stockfish's lines and the tactics in them), Positional (long-term changes). Short = first two layers, Medium adds Positional, Deep also compares with the best move. Plan and Principle layers come in a later version."
+        "desc": "Each move is explained in layers: Direct (what the move does right away), Tactical (Stockfish's lines and the tactics in them), Positional (long-term changes), Plan (what to do next) and Principle (the general lesson). Short = the first two. Medium adds Positional and Plan. Deep has all five and compares with the best move."
       },
       "refutation": {
         "name": "Refutation line",
@@ -596,10 +612,6 @@
         "name": "What mindset labels are",
         "desc": "A guess at which step of the thinking process was skipped on a mistake, inferred from engine data and the clock. It's a hypothesis: the data shows what you missed, not what you thought. “high” when every condition is clear; “medium” (not sure) when a condition only just holds or several labels match."
       },
-      "l_no_threat_check": {
-        "name": "Didn't ask “what does my opponent want?”",
-        "desc": "The opponent had a threat and you let them carry it out. Habit: after every opponent move, look for their checks, captures and threats first."
-      },
       "l_no_blunder_check": {
         "name": "Skipped the safety check",
         "desc": "The move allowed a tactic within a few moves or left a piece hanging. Before moving: “after this, what checks, captures and threats does my opponent have?”"
@@ -651,8 +663,178 @@
       "h_sync": {
         "name": "Syncing and importing",
         "desc": "Enter your Chess.com or Lichess username in Settings and press Sync now; new games are also fetched periodically. You can import PGN files for games played elsewhere."
+      },
+      "s_first": {
+        "name": "First time here",
+        "desc": "Enter your username in Settings, press Sync now and let a few games be analysed. Then open Profile to see your strengths and weaknesses, and set a rating goal."
+      },
+      "s_daily": {
+        "name": "15 minutes a day",
+        "desc": "Clear the due cards, do a few puzzles in the suggested theme, then go over one lost game. A little every day beats a weekend binge, because cards are scheduled by day."
+      },
+      "s_afterloss": {
+        "name": "You just lost a game",
+        "desc": "Open the game and guess the turning point before looking at the graph. Click the mistake, press “Try again” to find the right move yourself, and only then read the explanation."
+      },
+      "t_benchmark": {
+        "name": "Benchmark",
+        "desc": "The median numbers of real players in each Lichess rating band, taken from games analysed by Stockfish. It lets the app say “you are behind players of your level here” and not just “you made 3 blunders”."
+      },
+      "t_gap": {
+        "name": "Gap to your goal",
+        "desc": "Compares your numbers with the benchmark of the rating band you aim for. Whatever is furthest behind and costs the most goes into the weekly focus."
+      },
+      "t_plan": {
+        "name": "Weekly focus",
+        "desc": "Your most important weaknesses with a number of puzzles that fits the weekly minutes set in Goals. The app proposes it by rules and you can edit it at any time."
+      },
+      "t_repertoire": {
+        "name": "Repertoire",
+        "desc": "The moves you habitually choose in the opening. A move counts once you have played it at least {{rep_min_times}} times and in at least {{rep_min_share_pct}}% of the games reaching that position, within the first {{rep_max_move}} moves. The Improve page shows which ones to change."
+      },
+      "t_card": {
+        "name": "Review card",
+        "desc": "A position you once got wrong: from your games, from failed puzzles or from an opening move worth changing. At most {{new_per_day}} new cards appear per day, worst mistakes first."
+      },
+      "t_fsrs": {
+        "name": "FSRS schedule",
+        "desc": "The algorithm that decides when a card returns. Good recall stretches the interval, forgetting shortens it. The aim is that you still have about a {{retention_pct}}% chance of remembering when the card is due."
+      },
+      "t_puzzle_elo": {
+        "name": "Puzzle rating",
+        "desc": "A separate rating for each theme group, computed with Glicko-2, the same family of formulas Lichess uses. The ± is the uncertainty and shrinks as you solve more. It is not comparable with your playing rating."
+      },
+      "t_study": {
+        "name": "Study score and state",
+        "desc": "A score from 0 to 100 based on the lesson's exercises. A lesson is “Mastered” at {{mastery_score}} or more, once you also get its key exercises right at least {{mastery_days}} days later."
+      },
+      "t_drill": {
+        "name": "Thinking drill",
+        "desc": "Instead of moving at once you answer in order: what is the threat, which moves are candidates, which one do you choose, and is it safe? Switch it on in Review."
+      },
+      "o_open": {
+        "name": "Open, semi-open, closed and semi-closed openings",
+        "desc": "Names based on the first two moves. Open: 1.e4 e5. Semi-open: 1.e4 and any other reply. Closed: 1.d4 d5. Semi-closed: 1.d4 and any other reply. The Study page filters by these names."
+      },
+      "o_gambit": {
+        "name": "Gambit",
+        "desc": "Offering a pawn (sometimes more) in the opening for time, the centre or attacking lines. You may accept or decline, as long as you know when to give it back."
+      },
+      "o_fianchetto": {
+        "name": "Fianchetto",
+        "desc": "Moving the g- or b-pawn and placing the bishop on g2, b2, g7 or b7, where it looks down the long diagonal. The price: if that bishop is traded, the squares around the king may become weak."
+      },
+      "o_transposition": {
+        "name": "Transposition",
+        "desc": "Reaching the same position by a different move order. That is why the app recognises openings by position and not by the order of moves."
+      },
+      "o_tempo": {
+        "name": "Tempo",
+        "desc": "A single move seen as a unit of time. You “gain a tempo” when a developing move also forces a reply, such as a pawn push that hits a knight."
+      },
+      "p_initiative": {
+        "name": "Initiative",
+        "desc": "Being the one who makes threats while the opponent can only respond. It does not last, so convert it into something durable such as a pawn or a weakness."
+      },
+      "p_break": {
+        "name": "Pawn break",
+        "desc": "A pawn push that makes contact with an enemy pawn to open lines. In closed positions, planning starts with one question: which breaks do I have, and which does my opponent have?"
+      },
+      "p_minority": {
+        "name": "Minority attack",
+        "desc": "Attacking a larger group of pawns with a smaller one to leave a weak pawn behind. The classic case is White's b-pawn advancing to b5 in the Exchange Variation of the Queen's Gambit Declined."
+      },
+      "p_backward": {
+        "name": "Backward pawn",
+        "desc": "A pawn that lags behind its neighbours and cannot advance safely. The square in front of it is an ideal home for an enemy knight."
+      },
+      "p_iqp": {
+        "name": "Isolated queen's pawn (IQP)",
+        "desc": "A lone d-pawn in the centre. Its owner gets space and activity and wants to attack; the other side wants trades and then to besiege the pawn in the ending."
+      },
+      "p_space": {
+        "name": "Space",
+        "desc": "The room behind your pawn front. The side with more space should avoid trades; the cramped side should welcome them."
+      },
+      "p_exchange": {
+        "name": "The exchange",
+        "desc": "The difference between a rook and a minor piece. An “exchange sacrifice” gives a rook for a knight or bishop, often to wreck the king's cover or win a strong square."
+      },
+      "p_prophylaxis": {
+        "name": "Prophylaxis",
+        "desc": "Stopping the opponent's plan before carrying out your own. A simple habit: before each move ask, “what would my opponent do with two moves in a row?”"
+      },
+      "e_opposition": {
+        "name": "Opposition",
+        "desc": "The kings face each other with an odd number of squares between them, and the side NOT to move has the advantage: the other king must give way. It is the key to most king and pawn endings."
+      },
+      "e_zugzwang": {
+        "name": "Zugzwang",
+        "desc": "It is your turn and every move makes things worse. If only you could pass. Most common in pawn endings."
+      },
+      "e_square": {
+        "name": "The square of the pawn",
+        "desc": "Draw a square from the pawn to its promotion rank. If the defending king can step inside, it catches the pawn; otherwise it does not. Much faster than counting moves."
+      },
+      "e_lucena": {
+        "name": "Lucena",
+        "desc": "The key winning position in rook endings: pawn on the seventh with the king in front of it. Bring the rook to the fourth rank to “build a bridge” against checks."
+      },
+      "e_philidor": {
+        "name": "Philidor",
+        "desc": "The key drawing method in rook endings: the defending rook holds the sixth rank until the pawn advances, then drops back to check from behind."
+      },
+      "e_behind": {
+        "name": "Rooks belong behind passed pawns",
+        "desc": "Behind your own passed pawn, the rook gains room with every step it takes. The same goes for an enemy passer. The rule is usually credited to Tarrasch."
+      },
+      "e_tablebase": {
+        "name": "Tablebase",
+        "desc": "Perfect answers for every position with {{tablebase_pieces}} pieces or fewer, kings and pawns included. The app uses it to grade endgame exercises, so those results are certain and not estimates."
+      },
+      "m_deflection": {
+        "name": "deflection",
+        "desc": "Dragging a piece away from its duty, usually by making it capture something."
+      },
+      "m_attraction": {
+        "name": "attraction",
+        "desc": "The opposite of deflection: luring a piece, often the king, onto a bad square for the next blow."
+      },
+      "m_intermezzo": {
+        "name": "intermezzo (zwischenzug)",
+        "desc": "Slipping in a strong move, often a check, before the expected one such as a recapture."
+      },
+      "m_trappedPiece": {
+        "name": "trapped piece",
+        "desc": "A piece with no safe square left. An early queen and a bishop that grabs an edge pawn are frequent victims."
+      },
+      "m_sacrifice": {
+        "name": "sacrifice",
+        "desc": "Giving up material on purpose for mate, for more material back, or for an attack."
+      },
+      "m_quietMove": {
+        "name": "quiet move",
+        "desc": "A move with no check or capture that still creates an unstoppable threat. The easiest kind to miss in puzzles."
+      },
+      "h_filter": {
+        "name": "Find a game again",
+        "desc": "On the Games page, type an opponent, an opening or an ECO code, then filter by result and colour. Press the star to mark a game for later."
+      },
+      "h_quiz": {
+        "name": "Quiz by keyboard",
+        "desc": "In the mixed quiz, press 1–4 to choose and Enter to go on. Each miss links to its lesson."
+      },
+      "h_ai": {
+        "name": "Ask an AI about a game",
+        "desc": "Open a game and use the Ask Claude section. The AI only explains the Stockfish numbers the app sends along; it does not calculate moves itself."
       }
-    }
+    },
+    "count": "{{count}} entries",
+    "found": "{{count}} entries found",
+    "toc": "Sections",
+    "all": "All",
+    "clear": "Clear search",
+    "open": "Open page"
   },
   "goals": {
     "title": "Goals",
@@ -761,7 +943,7 @@
     "importPaused": "The previous load stopped part-way.",
     "importResume": "Continue loading",
     "importError": "Load failed: {{error}}",
-    "themes": "Themes",
+    "themes": "Or type Lichess themes",
     "load": "Get puzzles",
     "range": "Rating {{min}}–{{max}}",
     "noneFound": "No puzzles match the filter. Try fewer themes.",
@@ -777,8 +959,6 @@
     "reveal": "Show solution",
     "next": "Next puzzle",
     "more": "Get more puzzles",
-    "ratings": "Puzzle rating by theme",
-    "noRatings": "No puzzles solved yet.",
     "attempts": "{{count}} puzzles",
     "group": {
       "overall": "Overall",
@@ -800,12 +980,21 @@
       "endgame_rook": "Rook endgame",
       "endgame_minor": "Minor piece endgame",
       "endgame_queen": "Queen endgame"
-    }
+    },
+    "intro": "Puzzles from the Lichess store, matched to your puzzle rating.",
+    "pickTitle": "What do you want to train?",
+    "phase": "Phase",
+    "anyPhase": "Any phase",
+    "mixed": "Mixed themes",
+    "unrated": "Not rated yet",
+    "session": "This session",
+    "overall": "Puzzle rating",
+    "sessionSolved": "Solved"
   },
   "review": {
     "title": "Review",
     "counts": "{{due}} cards due · {{total}} cards in total",
-    "waiting": "{{n}} new cards waiting; a few are added each day, worst mistakes first",
+    "waiting": "New cards come out a few per day, worst mistakes first.",
     "fromGame": "Game {{white}} – {{black}} ({{date}}): you played {{move}} in this position.",
     "openGame": "Open game",
     "fromPuzzle": "A puzzle you missed before (rating {{rating}}).",
@@ -825,7 +1014,21 @@
       "easy": "Easy"
     },
     "addCard": "Add to review cards",
-    "cardAdded": "Review card #{{id}} added"
+    "cardAdded": "Review card #{{id}} added",
+    "intro": "Each card is a position you once got wrong. The app asks again just before you forget it.",
+    "stats": {
+      "due": "Due today",
+      "session": "Right this session",
+      "waiting": "New cards waiting",
+      "total": "Cards in total"
+    },
+    "mode": "Review mode",
+    "modeMove": "Find the move",
+    "modeDrill": "Thinking drill",
+    "modeMoveHint": "Play the move you think is best.",
+    "modeDrillHint": "Step by step: threat, candidate moves, choice, safety check. Used for cards from your own mistakes.",
+    "gradeHint": "How hard was it to recall? Your answer sets when the card comes back.",
+    "lapses": "Forgotten {{count}} times"
   },
   "improve": {
     "title": "Improve",
@@ -858,17 +1061,16 @@
     "editTotal": "{{n}} puzzles ≈ {{minutes}} min / puzzle budget {{budget}} min",
     "reviewTitle": "Review cards due",
     "startReview": "Review now",
-    "repTitle": "Repertoire to fix",
-    "repNone": "None of your usual moves is rated weak by the engine yet (needs analysed games).",
-    "repLine": "As {{color}}, you usually play {{move}} ({{times}} times); the engine prefers {{best}}",
+    "repTitle": "Your opening repertoire",
+    "repNone": "Your habitual moves are all fine, or there are not enough analysed games to tell.",
     "color": {
       "white": "White",
       "black": "Black"
     },
-    "pinned": "pinned",
-    "pin": "Pin",
-    "unpin": "Unpin",
-    "removeNode": "Remove from repertoire",
+    "pinned": "kept",
+    "pin": "Keep to study",
+    "unpin": "Stop keeping",
+    "removeNode": "Ignore this position",
     "mindsetTitle": "Thinking profile",
     "mindsetIntro": "From {{mistakes}} mistakes/blunders in your last {{games}} games plus thinking drills. A habit is only named with at least {{min}} pieces of evidence.",
     "mindsetNone": "No label has enough evidence to call it a habit yet.",
@@ -877,10 +1079,38 @@
     "mindsetPending": "Not enough data yet:",
     "drillStats": "{{n}} thinking drills: saw the threat {{threat}}, good move among candidates {{candidates}}, safety check {{safety}}.",
     "drillNone": "No thinking drills yet.",
-    "ruleFeedback": "Share of labels you corrected or rejected:"
+    "ruleFeedback": "Share of labels you corrected or rejected:",
+    "intro": "What to train this week, why, and the habitual opening moves that cost you points.",
+    "stats": {
+      "goal": "Current rating → goal",
+      "puzzles": "Puzzles this week",
+      "due": "Cards due",
+      "repertoire": "Opening moves to fix"
+    },
+    "rep": {
+      "what": "Your repertoire is the set of moves you habitually choose in the opening. The app works it out from your games: in the first {{move}} moves, a move counts when you have played it at least {{times}} times and in at least {{pct}}% of the games that reached the position. You enter nothing.",
+      "none": "No move repeats often enough yet. Sync more games so the app can spot your habits.",
+      "sides": "Familiar positions: White / Black",
+      "ok": "Fine",
+      "weak": "Worth changing",
+      "unchecked": "Not analysed yet",
+      "how": "These are the moves worth changing, most costly first. Changing one fixes every future game, so it is often the cheapest way to gain points. Each position also has a card in Review so you can practise the new move.",
+      "unknown": "Unnamed opening",
+      "yours": "You usually play",
+      "engine": "Stockfish prefers",
+      "habit": "{{times}} times, {{pct}}% of the time",
+      "gain": "Keeps {{pct}}% more win probability",
+      "score": "Your score from this position: {{pct}}%",
+      "examples": "Recent games:",
+      "example": "{{opponent}} ({{date}})",
+      "pinHint": "Keep the review card for this position even if your habit changes in new games",
+      "removeHint": "You play this on purpose: hide it here and pause its review card",
+      "more": "Show {{n}} more",
+      "less": "Show less",
+      "legend": "The red arrow is your usual move, the green arrow is Stockfish's choice."
+    }
   },
   "mindsetName": {
-    "no_threat_check": "Not asking “what does the opponent want?”",
     "no_blunder_check": "No safety check before moving",
     "no_cct": "Not scanning checks, captures, threats",
     "rushed": "Rushing a critical position",
@@ -891,7 +1121,6 @@
     "miscalculation": "Saw the threat but miscalculated"
   },
   "drill": {
-    "toggle": "Thinking drill (cards from your own mistakes)",
     "title": "Thinking drill",
     "notGraded": "(not graded)",
     "step": {
@@ -1382,7 +1611,7 @@
     "reviewNone": "Nothing is due yet.",
     "quiz": {
       "title": "Mixed quiz",
-      "about": "Random questions from every topic: position names, next moves, sequences and what a move is for.",
+      "about": "Random questions from every topic: position names, next moves, best moves, sequences, plans and what a move is for.",
       "open": "Take the quiz",
       "topics": "Topics",
       "start": "Start {{n}} questions",
@@ -1396,7 +1625,11 @@
         "why": "Why this move?",
         "idea": "What happens?",
         "result": "Win, draw or loss?",
-        "lesson": "From the lesson"
+        "lesson": "From the lesson",
+        "best_move": "Best move",
+        "moves_of": "How does it go?",
+        "plan": "Plan",
+        "character": "Type of game"
       },
       "ask": {
         "name": "Which opening and variation is this?",
@@ -1404,7 +1637,11 @@
         "sequence": "Which sequence follows the lesson's main line?",
         "why": "{{side}} has just played {{move}}. Which explanation is right?",
         "idea": "{{side}} has just played {{move}}. Which comment is right?",
-        "result": "{{side}} to move. With best play, what is the result for {{side}}?"
+        "result": "{{side}} to move. With best play, what is the result for {{side}}?",
+        "best_move": "{{side}} to move. Which move is best?",
+        "moves_of": "Which moves lead to the {{name}}?",
+        "plan": "What is {{side}}'s main plan in the {{name}}?",
+        "character": "What type of opening is the {{name}}?"
       },
       "skip": "Show the answer",
       "next": "Next question",
@@ -1440,6 +1677,33 @@
       "record": "New best!",
       "missed": "Squares you missed: {{list}}"
     },
-    "part": "Part {{n}}: {{title}}"
+    "part": "Part {{n}}: {{title}}",
+    "filter": {
+      "side": "Side",
+      "first": "First move",
+      "character": "Type of game",
+      "anyMove": "Any first move",
+      "count": "{{count}} lessons",
+      "none": "No lessons match these filters.",
+      "clear": "Clear filters",
+      "note": "The type follows the first two moves, as opening books name them. A given game can still turn out more open or closed."
+    },
+    "character": {
+      "open": "Open Game",
+      "semi_open": "Semi-Open Game",
+      "closed": "Closed Game",
+      "semi_closed": "Semi-Closed Game"
+    },
+    "characterHint": {
+      "open": "1.e4 e5: the centre tends to open early, so quick development and tactics matter most.",
+      "semi_open": "1.e4 without ...e5 (Sicilian, French, Caro-Kann…): unbalanced positions with a plan for each side.",
+      "closed": "1.d4 d5: the centre stays closed longer; pawn chains and pawn breaks set the plan.",
+      "semi_closed": "1.d4 without ...d5 (King's Indian…): Black lets White take the centre, then attacks it."
+    }
+  },
+  "phase": {
+    "opening": "Opening",
+    "middlegame": "Middlegame",
+    "endgame": "Endgame"
   }
 }

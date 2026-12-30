@@ -146,6 +146,49 @@
         "10": { "vi": "Tấn công d4. Chậm một nước so với French, nhưng đáng.", "en": "Hits d4. It costs a move compared with the French, but it is worth it." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Panov Attack: Trắng đổi rồi đẩy c4", "en": "Panov Attack: White trades and plays c4" },
+      "body": { "vi": "Thế cờ chuyển sang kiểu Queen's Gambit: mở, nhiều quân hoạt động. Đen ra mã f6, tượng b4, và để Trắng có tốt d4 cô lập. Kế hoạch là chặn ở d5 rồi đánh nó.", "en": "The game turns into a Queen's Gambit type: open and full of piece play. Black develops ...Nf6 and ...Bb4 and lets White have an isolated d4-pawn. The plan is to block it on d5 and then attack it." },
+      "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Bb4",
+      "notes": {
+        "8": { "vi": "Đánh d5 trước, chưa vội ăn c4.", "en": "Supports d5 and does not rush to take on c4." },
+        "10": { "vi": "Giữ d5 và mở đường cho tượng f8.", "en": "Guards d5 and opens the f8-bishop." },
+        "12": { "vi": "Ghim mã c3 để giảm áp lực lên d5.", "en": "Pins the c3-knight and eases the pressure on d5." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Caro và Kann", "en": "Caro and Kann" },
+          "body": { "vi": "Khai cuộc mang tên kỳ thủ người Anh Horatio Caro và kỳ thủ người Áo Marcus Kann, hai người cùng phân tích nó năm 1886.", "en": "The opening is named after the English player Horatio Caro and the Austrian player Marcus Kann, who both analysed it in 1886." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Caro–Kann Defence”",
+              "url": "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence",
+              "quote": "The opening is named after the English player Horatio Caro and the Austrian player Marcus Kann, both of whom analysed it in 1886."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Advance với h4: nhớ h5 hoặc h6", "en": "Advance with h4: remember ...h5 or ...h6" },
+      "body": { "vi": "Trắng đi 4.h4 để chờ bạn quên. Nếu bạn đi 4...e6 theo thói quen thì g4 và h5 nhốt chết tượng f5. Đi 4...h5 để ngăn hẳn g4.", "en": "White plays 4.h4 and waits for you to forget. If you play 4...e6 out of habit, g4 and h5 trap the f5-bishop. Play 4...h5 to stop g4 for good." },
+      "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq - 0 4",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "h5 c4 e6",
+          "also": [],
+          "body": { "vi": "Tượng an toàn, giờ mới tới lượt e6.", "en": "The bishop is safe, and now ...e6 is fine." }
+        },
+        {
+          "moves": "e6 g4 Be4 f3 Bg6 h5",
+          "also": [],
+          "body": { "vi": "Bẫy đã sập: tượng hết ô.", "en": "The trap has shut: the bishop has no squares left." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -268,6 +311,49 @@
       "moves": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4",
       "name": "Caro-Kann Defense: Exchange Variation, Rubinstein Variation",
       "explanation": { "vi": "Tượng ra g4 trước khi đi e6, vẫn nguyên tắc đó.", "en": "The bishop goes to g4 before ...e6: the same principle again." }
+    },
+    {
+      "id": "panov",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Panov Attack.", "en": "You are Black. White plays the Panov Attack." },
+      "color": "black",
+      "moves": "e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 e6 Nf3 Bb4",
+      "name": "Caro-Kann Defense: Panov Attack, Main Line",
+      "explanation": { "vi": "Nf6, e6, Bb4: giống Nimzo-Indian.", "en": "...Nf6, ...e6, ...Bb4, much like a Nimzo-Indian." }
+    },
+    {
+      "id": "h4-advance",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi 4.h4. Nước nào giữ được tượng?", "en": "White has just played 4.h4. How do you keep the bishop safe?" },
+      "hint": { "vi": "Tượng f5 lui về đâu nếu Trắng đẩy g4?", "en": "Where does the f5-bishop go after g4?" },
+      "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "h5",
+          "text": { "vi": "h5", "en": "h5" }
+        },
+        {
+          "id": "b",
+          "move": "e6",
+          "text": { "vi": "e6", "en": "e6" }
+        },
+        {
+          "id": "c",
+          "move": "b6",
+          "text": { "vi": "b6", "en": "b6" }
+        },
+        {
+          "id": "d",
+          "move": "Nd7",
+          "text": { "vi": "Nd7", "en": "Nd7" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "4...h5 ngăn g4. 4...e6? 5.g4 Be4 6.f3 Bg6 7.h5 bắt chết tượng.", "en": "4...h5 stops g4. 4...e6? 5.g4 Be4 6.f3 Bg6 7.h5 traps the bishop." }
     }
   ]
 }

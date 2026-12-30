@@ -125,6 +125,42 @@
       "body": { "vi": "Trắng đổi ở d5 thì tượng c8 được tự do ngay và thế cờ đối xứng. Đen chỉ cần phát triển bình thường là cân bằng.", "en": "If White trades on d5, the c8-bishop is free at once and the position is symmetrical. Normal development is enough for equality." },
       "moves": "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6 O-O O-O",
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Tarrasch 3.Nd2: đẩy c5, chịu tốt cô lập", "en": "Tarrasch 3.Nd2: play ...c5 and accept an isolated pawn" },
+      "body": { "vi": "Mã ở d2 không bị Bb4 ghim, nhưng cũng không đánh d5. Đen tận dụng ngay bằng c5. Sau khi đổi, tốt d5 đứng một mình, đổi lại tượng c8, nỗi khổ của French, được mở đường hoàn toàn.", "en": "On d2 the knight cannot be pinned by ...Bb4, but it does not attack d5 either. Black uses that at once with ...c5. After the trades the d5-pawn stands alone, but the c8-bishop, the problem child of the French, is completely free." },
+      "moves": "e4 e6 d4 d5 Nd2 c5 exd5 exd5 Ngf3 Nc6 Bb5 Bd6 dxc5 Bxc5",
+      "notes": {
+        "6": { "vi": "Mã d2 không gây áp lực d5, nên đẩy được ngay.", "en": "The d2-knight puts no pressure on d5, so this works at once." },
+        "8": { "vi": "Ăn bằng tốt để tượng c8 mở đường.", "en": "Recapture with the pawn to open the c8-bishop." },
+        "14": { "vi": "Tượng đứng đẹp, nhìn thẳng f2.", "en": "A fine bishop, aimed straight at f2." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Classical 3.Nc3 Nf6: đổi tượng rồi đẩy c5", "en": "Classical 3.Nc3 Nf6: trade bishops, then ...c5" },
+      "body": { "vi": "Đen ra mã đánh e4. Trắng ghim rồi đẩy e5, hai tượng ô đen bị đổi. Thế Đen đang chật nên đổi bớt quân là có lợi. Sau đó vẫn là kế hoạch quen thuộc: c5 đánh vào chân chuỗi tốt.", "en": "Black develops and hits e4. White pins and pushes e5, and the dark-squared bishops come off, which eases Black's cramped position. Then it is the old story: ...c5 against the base of the pawn chain." },
+      "moves": "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 a6 Nf3 c5",
+      "notes": {
+        "10": { "vi": "Mã lui d7 để tốt f còn đi được.", "en": "The knight goes to d7 and keeps the f-pawn free." },
+        "14": { "vi": "Ngăn Nb5 trước khi đẩy c5.", "en": "Stops Nb5 before playing ...c5." },
+        "16": { "vi": "Đòn phá quen thuộc vào d4.", "en": "The familiar break against d4." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vì sao gọi là French Defense?", "en": "Why the French Defense?" },
+          "body": { "vi": "Tên này có từ trận đấu bằng thư giữa hai thành phố London và Paris năm 1834.", "en": "The name goes back to a correspondence match between the cities of London and Paris in 1834." },
+          "sources": [
+            {
+              "title": "Wikipedia, “French Defence”",
+              "url": "https://en.wikipedia.org/wiki/French_Defence",
+              "quote": "The name \"French Defence\" originates from a correspondence match between the cities of London and Paris in 1834."
+            }
+          ]
+        }
+      ]
     }
   ],
   "exercises": [
@@ -255,6 +291,24 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Tốt e6 chặn đường chéo của nó.", "en": "The e6-pawn blocks its diagonal." }
+    },
+    {
+      "id": "tarrasch",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đi 3.Nd2.", "en": "You are Black. White plays 3.Nd2." },
+      "color": "black",
+      "moves": "e4 e6 d4 d5 Nd2 c5 exd5 exd5 Ngf3 Nc6 Bb5 Bd6 dxc5 Bxc5",
+      "name": "French Defense: Tarrasch Variation, Open System, Main Line",
+      "explanation": { "vi": "c5 ngay, ăn lại bằng tốt, và tượng c8 được tự do.", "en": "...c5 at once, recapture with the pawn, and the c8-bishop is free." }
+    },
+    {
+      "id": "classical",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Chơi biến Classical.", "en": "You are Black. Play the Classical Variation." },
+      "color": "black",
+      "moves": "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 Bxe7 Qxe7 f4 a6 Nf3 c5",
+      "name": "French Defense: Classical Variation, Steinitz Variation",
+      "explanation": { "vi": "Nfd7, đổi tượng, a6 rồi c5.", "en": "...Nfd7, trade bishops, ...a6 and then ...c5." }
     }
   ]
 }

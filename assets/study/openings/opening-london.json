@@ -125,6 +125,51 @@
           "body": { "vi": "Quên mất b2. Lần này Đen ăn được thật.", "en": "Forgets about b2. This time Black really can take it." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Đen đánh trả ngay ở c5 và ăn b2", "en": "Black hits back with ...c5 and grabs b2" },
+      "body": { "vi": "Đây là câu hỏi khó nhất cho người chơi London: Đen đưa hậu ra b6 rồi ăn b2. Đừng giữ tốt. Đi 4.Nc3 và để hậu ăn: sau 5.Nb5 Trắng dọa Nc7+ bắt xe a8, trong khi hậu Đen bị lạc.", "en": "This is the toughest test for a London player: the black queen comes to b6 and takes b2. Do not defend the pawn. Play 4.Nc3 and let the queen feast: after 5.Nb5 White threatens Nc7+ winning the a8-rook while Black's queen has gone astray." },
+      "moves": "d4 Nf6 Bf4 c5 e3 Qb6 Nc3 Qxb2 Nb5",
+      "notes": {
+        "7": { "vi": "Mã nhắm b5 và d5. Tốt b2 là mồi.", "en": "The knight eyes b5 and d5. The b2-pawn is bait." },
+        "9": { "vi": "Dọa Nc7+ bắt xe. Đen phải tìm nước Nd5 để thoát.", "en": "Threatens Nc7+ and the rook. Black has to find ...Nd5." }
+      }
+    },
+    {
+      "title": { "vi": "Gặp hệ thống fianchetto: thêm h3", "en": "Against the fianchetto: add h3" },
+      "body": { "vi": "Khi Đen đặt tượng ở g7, tượng f4 dễ bị Nh5 đuổi đổi. Đi h3 để tượng có ô lui h2. Trung tâm giữ bằng c3, không vội Bd3 vì e5 của Đen có thể chĩa đôi.", "en": "When Black puts a bishop on g7, the f4-bishop can be chased and traded by ...Nh5. Play h3 so that it can drop back to h2. Hold the centre with c3, and do not rush Bd3, since ...e5-e4 can fork." },
+      "moves": "d4 Nf6 Bf4 g6 Nf3 Bg7 e3 O-O Be2 d6 h3 c5 c3",
+      "notes": {
+        "9": { "vi": "Ở e2 tượng không bị e5–e4 chĩa đôi.", "en": "On e2 the bishop is safe from an ...e5–e4 fork." },
+        "11": { "vi": "Cho tượng f4 một lối thoát ở h2.", "en": "Gives the f4-bishop a way out on h2." },
+        "13": { "vi": "Giữ d4, khép đường chéo của tượng g7.", "en": "Supports d4 and blunts the g7-bishop." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vì sao gọi là London?", "en": "Why the name London?" },
+          "body": { "vi": "Khai cuộc này xuất hiện bảy lần trong giải London 1922, trong đó có ván của José Raúl Capablanca, Alexander Alekhine và Akiba Rubinstein.", "en": "The opening appeared seven times at the London tournament of 1922, including in games by José Raúl Capablanca, Alexander Alekhine and Akiba Rubinstein." },
+          "sources": [
+            {
+              "title": "Wikipedia, “London System”",
+              "url": "https://en.wikipedia.org/wiki/London_System",
+              "quote": "The name London System derives from the reappearance of the opening on seven occasions in the very strong London tournament of 1922, including in games by José Raúl Capablanca, Alexander Alekhine and Akiba Rubinstein."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Đen đi 2...Bf5: đổi kế hoạch sang c4", "en": "2...Bf5: switch plans to c4" },
+      "body": { "vi": "Đen bắt chước. Lúc này đừng máy móc bày thế London. Tượng c8 đã rời cánh hậu nên b7 yếu: đẩy c4 rồi đưa hậu ra b3 đánh cả b7 và d5.", "en": "Black copies you. Do not set up the London on autopilot here. The c8-bishop has left the queenside, so b7 is weak: push c4 and bring the queen to b3 to hit both b7 and d5." },
+      "fen": "rn1qkbnr/ppp2ppp/4p3/3p1b2/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+      "branches": [
+        {
+          "moves": "c4 Nf6 Nc3 c6 Qb3",
+          "also": [],
+          "body": { "vi": "Hậu đánh b7. Đen phải tìm cách giữ bằng Qb6 hoặc Qc8.", "en": "The queen hits b7. Black has to defend with ...Qb6 or ...Qc8." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -215,6 +260,24 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "Qb3 giữ b2 và mời đổi hậu theo cách có lợi cho Trắng. Hai nước kia đều bỏ ngỏ b2.", "en": "Qb3 protects b2 and offers a queen trade that suits White. The other two leave b2 hanging." }
+    },
+    {
+      "id": "b2-gambit",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Hậu Đen định ăn b2.", "en": "You are White. Black's queen wants the b2-pawn." },
+      "color": "white",
+      "moves": "d4 Nf6 Bf4 c5 e3 Qb6 Nc3 Qxb2 Nb5",
+      "name": "Indian Defense: Accelerated London System",
+      "explanation": { "vi": "Nc3 rồi Nb5. Trắng bỏ một tốt để dọa Nc7+.", "en": "Nc3 and then Nb5. White gives a pawn to threaten Nc7+." }
+    },
+    {
+      "id": "fianchetto",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đặt tượng ở g7.", "en": "You are White. Black fianchettoes the king's bishop." },
+      "color": "white",
+      "moves": "d4 Nf6 Bf4 g6 Nf3 Bg7 e3 O-O Be2 d6 h3 c5 c3",
+      "name": "Indian Defense: Accelerated London System",
+      "explanation": { "vi": "Nhớ h3 cho tượng và c3 cho d4.", "en": "Remember h3 for the bishop and c3 for d4." }
     }
   ]
 }

@@ -105,6 +105,54 @@
         "12": { "vi": "Ghim mã f3, tăng áp lực lên tốt d4 cô lập.", "en": "Pins the f3-knight and leans on the isolated d4-pawn." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "4...Bc5: đánh thẳng vào d4", "en": "4...Bc5: straight at d4" },
+      "body": { "vi": "Nước này dễ hiểu hơn Mieses: tượng ra c5 đánh d4, hậu ra f6 đánh tiếp. Trắng phải giữ bằng Be3 và c3. Sau đó Đen đưa mã qua e7, mã còn lại lên e5 đuổi tượng c4, và hậu sang g6 nhìn vào e4 cùng g2.", "en": "This is easier to grasp than the Mieses: the bishop goes to c5 to hit d4, and the queen joins on f6. White has to defend with Be3 and c3. Black then brings a knight to e7, jumps ...Ne5 to hit the c4-bishop, and swings the queen to g6 to eye e4 and g2." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 Ne5 Be2 Qg6 O-O d6",
+      "notes": {
+        "10": { "vi": "Đánh d4 lần thứ ba.", "en": "Hits d4 a third time." },
+        "12": { "vi": "Không ra f6 vì hậu đã ở đó. Mã e7 còn giữ d5 và f5.", "en": "Not to f6, where the queen stands. From e7 the knight covers d5 and f5." },
+        "14": { "vi": "Đuổi tượng khỏi đường chéo nhắm vào f7.", "en": "Chases the bishop off the diagonal aimed at f7." },
+        "16": { "vi": "Hậu đánh e4 và nhìn vào g2.", "en": "The queen hits e4 and eyes g2." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Trắng đổi ngay 5.Nxc6: nước chen giữa Qf6", "en": "White takes 5.Nxc6: the in-between move ...Qf6" },
+      "body": { "vi": "Đừng vội ăn lại ở c6. 5...Qf6! dọa Qxf2# nên Trắng phải lo cho f2 trước. Con mã c6 không chạy đi đâu được, Đen ăn lại sau bằng tốt d và mở đường cho tượng c8.", "en": "Do not rush to recapture on c6. 5...Qf6! threatens ...Qxf2#, so White must look after f2 first. The c6-knight is not going anywhere useful, and Black takes it next with the d-pawn, opening the c8-bishop." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 Qf6 Qd2 dxc6 Nc3 Be6",
+      "notes": {
+        "10": { "vi": "Dọa chiếu bí ở f2 trước, ăn mã sau.", "en": "Threatens mate on f2 first, takes the knight second." },
+        "12": { "vi": "Mở đường cho tượng c8, đáng giá hơn việc giữ tốt đẹp.", "en": "Opens the c8-bishop, which matters more than tidy pawns." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "5.Nf5: đuổi mã bằng d5", "en": "5.Nf5: meet it with ...d5" },
+      "body": { "vi": "Trắng nhảy 5.Nf5 đánh g7. Đáp mạnh nhất là phản công ở trung tâm: 5...d5! Tượng c8 mở đường và đánh luôn mã f5. Nếu Trắng ăn g7 thì vua Đen bước sang f8 đuổi mã, Trắng tụt lại về phát triển.", "en": "White jumps 5.Nf5 at g7. The strongest answer is a central counter: 5...d5! The c8-bishop opens up and hits the f5-knight. If White grabs g7, the king steps to f8 and chases the knight, leaving White behind in development." },
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b2N2/4P3/8/PPP2PPP/RNBQKB1R b KQkq - 2 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "d5 Nxg7+ Kf8",
+          "also": [],
+          "body": { "vi": "Mã g7 hết ô lui an toàn ngoài h5, còn Đen sắp ra quân ào ạt.", "en": "The g7-knight has little to go to but h5, while Black's pieces pour out." }
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Scotch Gambit: mã lên g5 thì sao?", "en": "Scotch Gambit: what about Ng5?" },
+      "body": { "vi": "Sau 4.Bc4 Nf6 5.Ng5, Trắng nhắm f7 như trong Two Knights. Nhưng ở đây tốt d của Trắng đã mất nên 5...d5 còn mạnh hơn: tượng c4 bị chặn, Đen hơn tốt và quân ra dễ.", "en": "After 4.Bc4 Nf6 5.Ng5 White aims at f7 as in the Two Knights. But here White's d-pawn is gone, so 5...d5 is even stronger: the c4-bishop is blocked, and Black is a pawn up with easy development." },
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/6N1/2BpP3/8/PPP2PPP/RNBQK2R b KQkq - 3 5",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "d5 exd5 Qe7+",
+          "also": [],
+          "body": { "vi": "Chiếu trước khi ăn lại, Trắng không kịp nhập thành.", "en": "A check before recapturing, and White has no time to castle." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -234,6 +282,94 @@
       "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 e5 d5 Bb5 Ne4 Nxd4 Bd7",
       "name": "Italian Game: Scotch Gambit, Max Lange Attack",
       "explanation": { "vi": "Đen có mã mạnh ở e4 và không còn vấn đề gì.", "en": "Black has a strong knight on e4 and no problems." }
+    },
+    {
+      "id": "classical",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Đáp Scotch bằng 4...Bc5.", "en": "You are Black. Answer the Scotch with 4...Bc5." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7 Bc4 Ne5 Be2 Qg6 O-O d6",
+      "name": "Scotch Game: Classical Variation",
+      "explanation": { "vi": "Tượng c5, hậu f6, mã e7, rồi Ne5 và Qg6.", "en": "Bishop c5, queen f6, knight e7, then ...Ne5 and ...Qg6." }
+    },
+    {
+      "id": "qf6-intermezzo",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng ăn c6 ở nước thứ năm.", "en": "You are Black. White takes on c6 on move five." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Nxc6 Qf6 Qd2 dxc6 Nc3 Be6",
+      "name": "Scotch Game: Classical Variation, Intermezzo Variation",
+      "notes": {
+        "10": { "vi": "Nước chen giữa (zwischenzug).", "en": "The in-between move (zwischenzug)." }
+      },
+      "explanation": { "vi": "Chen Qf6 dọa chiếu bí trước, rồi mới ăn lại bằng tốt d.", "en": "Insert ...Qf6 with a mate threat first, then recapture with the d-pawn." }
+    },
+    {
+      "id": "mieses-recapture",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đổi mã ở c6. Đen ăn lại thế nào?", "en": "White has just traded knights on c6. How does Black recapture?" },
+      "fen": "r1bqkb1r/pppp1ppp/2N2n2/8/4P3/8/PPP2PPP/RNBQKB1R b KQkq - 0 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nxe4",
+          "text": { "vi": "Nxe4", "en": "Nxe4" }
+        },
+        {
+          "id": "b",
+          "move": "bxc6",
+          "text": { "vi": "bxc6", "en": "bxc6" }
+        },
+        {
+          "id": "c",
+          "move": "Bc5",
+          "text": { "vi": "Bc5", "en": "Bc5" }
+        },
+        {
+          "id": "d",
+          "move": "Be7",
+          "text": { "vi": "Be7", "en": "Be7" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "5...bxc6: Đen giữ được quyền nhập thành và thêm tốt cho trung tâm. 5...dxc6 kém hơn một chút vì Trắng đổi hậu ở d8, vua Đen mất quyền nhập thành.", "en": "5...bxc6 keeps castling rights and gains a central pawn. 5...dxc6 is slightly worse because White trades queens on d8 and Black's king can no longer castle." }
+    },
+    {
+      "id": "bg5-h6",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa ghim mã bằng 5.Bg5. Nước nào tốt nhất?", "en": "White has just pinned the knight with 5.Bg5. What is best?" },
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/6B1/3NP3/8/PPP2PPP/RN1QKB1R b KQkq - 2 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "h6",
+          "text": { "vi": "h6", "en": "h6" }
+        },
+        {
+          "id": "b",
+          "move": "a6",
+          "text": { "vi": "a6", "en": "a6" }
+        },
+        {
+          "id": "c",
+          "move": "b6",
+          "text": { "vi": "b6", "en": "b6" }
+        },
+        {
+          "id": "d",
+          "move": "Rb8",
+          "text": { "vi": "Rb8", "en": "Rb8" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "5...h6 hỏi thăm tượng ngay. Nếu tượng lui về h4 thì g5 rồi Nxe4; nếu đổi ở f6 thì Đen có cặp tượng và hậu ra ô tốt.", "en": "5...h6 puts the question at once. If the bishop drops back to h4, ...g5 and ...Nxe4 follow; if it takes on f6, Black gets the bishop pair and an active queen." }
     }
   ]
 }

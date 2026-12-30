@@ -38,7 +38,7 @@ _DECIMAL = re.compile(r"\d+[.,]\d+")
 _RATE_KEY = re.compile(r"wp|pct|percent|rate|share|accuracy|^(win|draw|loss|white|black)$")
 _EVAL_KEY = re.compile(r"cp|eval")
 _LABELS = (
-    "no_threat_check", "no_blunder_check", "no_cct", "rushed", "greedy", "no_plan", "let_go", "time_panic",
+    "no_blunder_check", "no_cct", "rushed", "greedy", "no_plan", "let_go", "time_panic",
     "miscalculation",
 )  # fmt: skip
 

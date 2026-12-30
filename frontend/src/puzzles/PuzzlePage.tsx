@@ -7,6 +7,7 @@ import { api } from '../api/client'
 import type { AttemptResult, Puzzle, PuzzleStoreStatus, ThemeRating } from '../api/types'
 import { errorText } from '../lib/errors'
 import { uciSquares } from '../lib/game'
+import { Stat } from '../lib/Stat'
 import { applyReply, playMove, startProgress } from '../lib/puzzle'
 
 const REPLY_DELAY_MS = 350
@@ -70,10 +71,12 @@ function PuzzleBoard({
   puzzle,
   onRecorded,
   nextButton,
+  children,
 }: {
   puzzle: Puzzle
-  onRecorded: () => void
+  onRecorded: (solved: boolean) => void
   nextButton: React.ReactNode
+  children?: React.ReactNode
 }) {
   const { t } = useTranslation()
   const [progress, setProgress] = useState(() => startProgress(puzzle))
@@ -90,7 +93,7 @@ function PuzzleBoard({
     api.puzzleAttempt(puzzle.id, { solved, revealed: wasRevealed, seconds }).then(
       (r) => {
         setResult(r)
-        onRecorded()
+        onRecorded(solved)
       },
       (e: unknown) => setError(errorText(t, e)),
     )
@@ -155,41 +158,126 @@ function PuzzleBoard({
         </div>
       </div>
       <div className="side-col">
-        <p>
-          <strong>{t(`puzzles.toMove.${puzzle.to_move}`)}</strong> · {t('puzzles.rating', { rating: puzzle.rating })}
-        </p>
-        {!showSolution && <p className="muted">{t('puzzles.find')}</p>}
-        {progress.status === 'solved' && <p className="ok">{t('puzzles.solved')}</p>}
-        {progress.status === 'failed' && <p className="bad">{t('puzzles.failed')}</p>}
-        {showSolution && (
-          <p>
-            {t('puzzles.solution')} {puzzle.solution_san.join(' ')} ·{' '}
-            <span className="muted">{puzzle.themes.join(', ')}</span>
+        <section className="card puzzle-card">
+          <p className="study-card-tags">
+            <span className="pill"><span className={`piece-${puzzle.to_move}`} />{t(`puzzles.toMove.${puzzle.to_move}`)}</span>
+            <span className="pill">{t('puzzles.rating', { rating: puzzle.rating })}</span>
           </p>
-        )}
-        {error && <p className="error">{error}</p>}
-        {result && (
-          <ul className="rating-changes">
-            {result.ratings.map((r) => (
-              <li key={r.group}>
-                {t(`puzzles.group.${r.group}`, { defaultValue: r.group })}: {r.before} → {r.after}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p>
-          {!showSolution && <button onClick={reveal}>{t('puzzles.reveal')}</button>}
-          {showSolution && nextButton}
-        </p>
+          {!showSolution && <p className="study-prompt">{t('puzzles.find')}</p>}
+          {progress.status === 'solved' && <p className="study-prompt ok" role="status">{t('puzzles.solved')}</p>}
+          {progress.status === 'failed' && <p className="study-prompt bad" role="status">{t('puzzles.failed')}</p>}
+          {showSolution && (
+            <>
+              <p>{t('puzzles.solution')} <strong>{puzzle.solution_san.join(' ')}</strong></p>
+              <p className="study-card-tags">{puzzle.themes.map((x) => <span key={x} className="pill">{x}</span>)}</p>
+            </>
+          )}
+          {error && <p className="error">{error}</p>}
+          {result && (
+            <ul className="rating-changes">
+              {result.ratings.map((r) => (
+                <li key={r.group} className={r.after >= r.before ? 'up' : 'down'}>
+                  {t(`puzzles.group.${r.group}`, { defaultValue: r.group })}: {r.before} → {r.after}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="study-actions">
+            {!showSolution && <button onClick={reveal}>{t('puzzles.reveal')}</button>}
+            {showSolution && nextButton}
+          </div>
+        </section>
+        {children}
       </div>
     </div>
+  )
+}
+
+/** Nhóm Elo và một chủ đề Lichess đại diện để luyện riêng nhóm đó. */
+const GROUP_THEME: Record<string, string> = {
+  mate: 'mate', fork: 'fork', pin: 'pin', skewer: 'skewer', discovered: 'discoveredAttack', hanging: 'hangingPiece',
+  trapped: 'trappedPiece', removal: 'deflection', intermezzo: 'intermezzo', sacrifice: 'sacrifice', defense: 'defensiveMove',
+  quiet: 'quietMove', attack: 'kingsideAttack', promotion: 'advancedPawn', endgame_pawn: 'pawnEndgame',
+  endgame_rook: 'rookEndgame', endgame_minor: 'bishopEndgame', endgame_queen: 'queenEndgame',
+}
+const PHASES = ['opening', 'middlegame', 'endgame']
+
+/** Chọn nhanh chủ đề: bấm một nhóm để luyện, giai đoạn để thu hẹp; ô nhập cho chủ đề Lichess bất kỳ. */
+function ThemePicker({
+  themes,
+  ratings,
+  onPick,
+}: {
+  themes: string[]
+  ratings: ThemeRating[]
+  onPick: (themes: string[]) => void
+}) {
+  const { t } = useTranslation()
+  const [text, setText] = useState(themes.join(', '))
+  const [shown, setShown] = useState(themes)
+  if (shown !== themes) {
+    // Bộ lọc đổi từ ngoài (link hoặc nút nhóm): cập nhật ô nhập theo.
+    setShown(themes)
+    setText(themes.join(', '))
+  }
+  const rated = new Map(ratings.map((r) => [r.group, r]))
+  const phase = themes.find((x) => PHASES.includes(x))
+  const motifs = themes.filter((x) => !PHASES.includes(x))
+  return (
+    <section className="card puzzle-themes">
+      <div className="section-head">
+        <h3>{t('puzzles.pickTitle')}</h3>
+        <div className="segmented" role="group" aria-label={t('puzzles.phase')}>
+          {[undefined, ...PHASES].map((p) => (
+            <button key={p ?? 'all'} aria-pressed={phase === p} onClick={() => onPick(p ? [...motifs, p] : motifs)}>
+              {t(p ? `phase.${p}` : 'puzzles.anyPhase')}
+            </button>
+          ))}
+        </div>
+      </div>
+      <ul className="theme-grid">
+        <li>
+          <button aria-pressed={motifs.length === 0} onClick={() => onPick(phase ? [phase] : [])}>
+            <strong>{t('puzzles.mixed')}</strong>
+            <span>{rated.has('overall') ? `Elo ${rated.get('overall')!.rating}` : t('puzzles.unrated')}</span>
+          </button>
+        </li>
+        {Object.entries(GROUP_THEME).map(([group, theme]) => {
+          const r = rated.get(group)
+          return (
+            <li key={group}>
+              <button aria-pressed={motifs.includes(theme)} onClick={() => onPick(phase ? [theme, phase] : [theme])}>
+                <strong>{t(`puzzles.group.${group}`)}</strong>
+                <span title={r ? `±${r.rd}` : undefined}>
+                  {r ? `Elo ${r.rating} · ${t('puzzles.attempts', { count: r.attempts })}` : t('puzzles.unrated')}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <form
+        className="theme-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onPick(parseThemes(text))
+        }}
+      >
+        <label>
+          {t('puzzles.themes')}
+          <input value={text} placeholder="fork, middlegame" onChange={(e) => setText(e.target.value)} />
+        </label>
+        <button type="submit">{t('puzzles.load')}</button>
+      </form>
+    </section>
   )
 }
 
 export function PuzzlePage({ themes: initialThemes }: { themes: string[] }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<PuzzleStoreStatus | null>(null)
-  const [themeText, setThemeText] = useState(initialThemes.join(', '))
+  const [themes, setThemes] = useState(initialThemes)
+  const [session, setSession] = useState<boolean[]>([])
   const [queue, setQueue] = useState<Puzzle[]>([])
   const [range, setRange] = useState<[number, number] | null>(null)
   const [ratings, setRatings] = useState<ThemeRating[]>([])
@@ -233,6 +321,10 @@ export function PuzzlePage({ themes: initialThemes }: { themes: string[] }) {
   useEffect(() => {
     if (ready) load(initialThemes)
   }, [ready, load, initialThemes])
+  const pick = (next: string[]) => {
+    setThemes(next)
+    load(next)
+  }
 
   if (!status) return error ? <p className="error">{error}</p> : <p className="muted">{t('common.loading')}</p>
   if (!ready) return <ImportPanel status={status} onStarted={refreshStatus} />
@@ -244,42 +336,47 @@ export function PuzzlePage({ themes: initialThemes }: { themes: string[] }) {
         {t('puzzles.next')}
       </button>
     ) : (
-      <button className="primary" onClick={() => load(parseThemes(themeText))}>
+      <button className="primary" onClick={() => load(themes)}>
         {t('puzzles.more')}
       </button>
     )
 
+  const solved = session.filter(Boolean).length
+  const overall = ratings.find((r) => r.group === 'overall')
   return (
     <div className="puzzle-page">
-      <div className="toolbar">
-        <label>
-          {t('puzzles.themes')}{' '}
-          <input value={themeText} placeholder="fork, middlegame" onChange={(e) => setThemeText(e.target.value)} />
-        </label>
-        <button onClick={() => load(parseThemes(themeText))}>{t('puzzles.load')}</button>
-        {range && <span className="muted">{t('puzzles.range', { min: range[0], max: range[1] })}</span>}
-      </div>
+      <header className="page-head">
+        <h2>{t('nav.puzzles')}</h2>
+        <p className="muted">
+          {t('puzzles.intro')} {range && <span>{t('puzzles.range', { min: range[0], max: range[1] })}</span>}
+        </p>
+      </header>
       {error && <p className="error">{error}</p>}
-
-      {puzzle && <PuzzleBoard key={puzzle.id} puzzle={puzzle} onRecorded={refreshRatings} nextButton={nextButton} />}
-
-      <section className="puzzle-ratings">
-        <h3>{t('puzzles.ratings')}</h3>
-        {ratings.length === 0 ? (
-          <p className="muted">{t('puzzles.noRatings')}</p>
-        ) : (
-          <ul>
-            {ratings.map((r) => (
-              <li key={r.group}>
-                {t(`puzzles.group.${r.group}`, { defaultValue: r.group })}: {r.rating}{' '}
-                <span className="muted">
-                  (±{r.rd}, {t('puzzles.attempts', { count: r.attempts })})
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {puzzle && (
+        <PuzzleBoard
+          key={puzzle.id}
+          puzzle={puzzle}
+          nextButton={nextButton}
+          onRecorded={(ok) => {
+            setSession((s) => [...s, ok])
+            refreshRatings()
+          }}
+        >
+          <section className="card">
+            <h3>{t('puzzles.session')}</h3>
+            <div className="stats">
+              <Stat value={overall?.rating ?? '–'} label={t('puzzles.overall')} />
+              <Stat value={`${solved}/${session.length}`} label={t('puzzles.sessionSolved')} />
+            </div>
+            {session.length > 0 && (
+              <div className="study-dots" aria-hidden="true">
+                {session.slice(-20).map((ok, i) => <span key={i} className={ok ? 'right' : 'wrong'} />)}
+              </div>
+            )}
+          </section>
+        </PuzzleBoard>
+      )}
+      <ThemePicker themes={themes} ratings={ratings} onPick={pick} />
     </div>
   )
 }

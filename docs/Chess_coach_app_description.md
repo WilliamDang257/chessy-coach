@@ -191,7 +191,6 @@ Mỗi sai lầm được gắn một **nhãn tư duy**: bước nào trong quy t
 
 | Nhãn | Dấu hiệu trong dữ liệu | Tư duy cần có |
 | --- | --- | --- |
-| Không hỏi “đối thủ muốn gì?” | Nước trước của đối thủ tạo đe dọa (nếu bỏ lượt thì mất nhiều xác suất thắng) và nước của mình không xử lý đe dọa đó | Sau mỗi nước của đối thủ, tìm chiếu, ăn quân, đe dọa của họ trước |
 | Không kiểm tra an toàn trước khi đi | Nước đi để đối thủ có đòn ngay trong 1–3 nước, hoặc để treo quân | Trước khi đi: “sau nước này, đối thủ có chiếu, ăn, đe dọa gì?” |
 | Không quét đòn cho mình | Có `missed_tactic`, nước tốt nhất là chiếu hoặc ăn quân | Ở mỗi nước, liệt kê chiếu, ăn, đe dọa của mình trước khi nghĩ kế hoạch |
 | Đi vội ở thế then chốt | Thế cờ chỉ có một nước tốt (chênh lệch với nước thứ hai lớn) nhưng thời gian nghĩ ngắn hơn nhiều so với trung bình của người dùng | Nhận ra thời điểm then chốt (căng thẳng, nhiều trao đổi) và dành thời gian ở đó |
@@ -200,7 +199,7 @@ Mỗi sai lầm được gắn một **nhãn tư duy**: bước nào trong quy t
 | Buông khi đang thắng | Đã có xác suất thắng ≥ 80% rồi để đối thủ phản công | Khi thắng: chặn phản công trước, đổi quân, đơn giản hóa |
 | Hoảng khi thiếu giờ | Blunder khi còn dưới 10% thời gian | Giữ thời gian dự phòng; ở thế khó, chọn nước an toàn |
 
-Nhãn tư duy được thống kê qua nhiều ván. Trang “Cải thiện” hiển thị **hồ sơ tư duy**, ví dụ “45% sai lầm của bạn đến từ việc không hỏi đối thủ muốn gì”, và gợi ý luyện tương ứng: puzzle chủ đề `defensiveMove` cho nhãn thứ nhất, puzzle thường cho nhãn thứ ba.
+Nhãn tư duy được thống kê qua nhiều ván. Trang “Cải thiện” hiển thị **hồ sơ tư duy**, ví dụ “45% sai lầm của bạn đến từ việc không kiểm tra an toàn trước khi đi”, và gợi ý luyện tương ứng (ví dụ puzzle chủ đề `hangingPiece`). Nhãn “không hỏi đối thủ muốn gì” đã bỏ từ bản 0.9.0 theo ý người dùng.
 
 **Chế độ luyện tư duy:** với thẻ ôn từ sai lầm của chính người dùng, app không hỏi ngay “nước nào đúng” mà đi qua từng bước: (1) đối thủ đang đe dọa gì? (người dùng vẽ mũi tên), (2) liệt kê 2–3 nước ứng viên, (3) chọn nước, (4) kiểm tra an toàn. App chấm từng bước dựa trên sự kiện đã tính, nên người dùng tập đúng quy trình chứ không chỉ nhớ đáp án.
 
@@ -356,7 +355,7 @@ M3 gọi backend tại `http://127.0.0.1:<port>` (cổng đọc từ file `%LOCA
 | `GET` | `/benchmarks?band=` | Mức chuẩn của một dải Elo |
 | `POST` | `/sync?platform=chesscom\|lichess` | Đồng bộ ván và Elo từ một hoặc cả hai nền tảng |
 | `GET` | `/ratings?platform=&time_class=` | Lịch sử Elo |
-| `GET` | `/games?limit=&offset=&platform=&exclude_time_class=&bookmarked=` | Danh sách ván, mới nhất trước; `exclude_time_class` (lặp được) ẩn thể thức khỏi danh sách, ván vẫn ở DB; `bookmarked=true` chỉ lấy ván đã đánh dấu; trả `total`, `hidden` (số ván bị ẩn), `items` (mỗi ván có `bookmark`) |
+| `GET` | `/games?limit=&offset=&platform=&exclude_time_class=&bookmarked=&result=&color=&q=` | Danh sách ván, mới nhất trước; `exclude_time_class` (lặp được) ẩn thể thức khỏi danh sách, ván vẫn ở DB; `bookmarked=true` chỉ lấy ván đã đánh dấu; trả `total`, `hidden` (số ván bị ẩn), `items` (mỗi ván có `bookmark`) |
 | `PUT/DELETE` | `/games/{id}/bookmark` | Đánh dấu ván để xem lại hoặc phân tích sâu sau (kèm ghi chú ngắn) / bỏ đánh dấu |
 | `POST` | `/games/import` | Nhập một hoặc nhiều ván từ file PGN (chống trùng như đồng bộ) |
 | `WS` | `/analysis/stream` | Top 3 biến cập nhật liên tục |
@@ -694,7 +693,7 @@ Xây theo 7 giai đoạn; mỗi giai đoạn kết thúc bằng một bản dùn
 3. **Chỉ số, mức chuẩn và hồ sơ khai cuộc (M11 phần 1):** bộ chỉ số kỹ năng theo giai đoạn; `tools/benchmark_builder` dựng bảng mức chuẩn và hồ sơ khai cuộc từ kho Lichess; trang “Mục tiêu” (đặt mục tiêu trong app, hiện tại so với mức chuẩn).
 4. **Kết nối Claude (M3):** tool registry trong backend, MCP server (proxy) với 17 công cụ và ngân sách token, game digest, câu hỏi gợi ý, `explain_move` đủ 5 tầng, bộ quy tắc AI coach có phiên bản (`backend/coach/rules/`, `GET /coach/rules`), Project “Huấn luyện cờ” và các mẫu câu lệnh.
 5. **Cải thiện và luyện tập (M11 phần 2, M6, M9):** bộ chọn trọng tâm theo quy tắc, trang “Cải thiện”, trang “Hồ sơ”, kho puzzle với bộ lọc, Elo puzzle theo chủ đề, repertoire suy ra từ ván, thẻ ôn FSRS, hồ sơ tư duy, phản hồi nhãn, chế độ luyện tư duy, tùy biến `coach_prefs`. Vòng lặp cốt lõi hoàn chỉnh.
-6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase, trang “Study” (bài học và bài tập khai cuộc, middlegame, tàn cuộc tốt, tàn cuộc xe; trắc nghiệm tổng hợp; tìm tọa độ; tính điểm, ôn tập, gợi ý bài theo Hồ sơ). *Trạng thái 2026-12-30: đã làm `verify_line`, client tablebase và trang Study với 46 bài (phần lớn được tạm duyệt khi chưa đọc từng bài, lỗi lời văn sửa sau); các phần khác chưa làm.*
+6. **Khai cuộc và kiến thức (M5, M7, M10):** trang “Khai cuộc”, `compare_openings`, `verify_line`, chủ đề chiến thuật theo khai cuộc, pipeline nạp sách và embedding, tablebase, trang “Study” (bài học và bài tập khai cuộc, middlegame, tàn cuộc tốt, tàn cuộc xe; trắc nghiệm tổng hợp; tìm tọa độ; tính điểm, ôn tập, gợi ý bài theo Hồ sơ). *Trạng thái 2026-12-31: đã làm `verify_line`, client tablebase và trang Study với 46 bài (phần lớn được tạm duyệt khi chưa đọc từng bài, lỗi lời văn sửa sau), bài khai cuộc xếp theo nhóm và lọc theo màu quân, nước đầu, kiểu thế cờ; các phần khác chưa làm.*
 7. **Chia sẻ và phát hành (M12):** chat trong app với API key riêng, kiểm tra câu trả lời tự động, giới hạn chi phí, chế độ không dùng LLM; kiểm tra bản mới qua GitHub Releases; file `.mcpb`; đóng gói kèm giấy phép GPLv3 và link mã nguồn. *Trạng thái 2026-12-25: đã làm, trừ ký số (không làm); chat mới thử với máy chủ giả lập, chưa thử với API thật.*
 
 **Phiên bản 1 (v1) = giai đoạn 1–5:** đủ để bạn tự dùng hằng tuần với Claude Desktop: đồng bộ và phân tích ván, giải thích nhiều tầng, chẩn đoán tư duy, mục tiêu và mức chuẩn, trang Cải thiện. Trong v1, `compare_openings` và `verify_line` có thể đã khai báo nhưng trả lỗi `not_implemented` (`verify_line` có từ 2026-12-29); `lookup_knowledge` chỉ có phần `opening` (từ `opening_nodes`) và `stats` (Lichess Explorer, cần token), phần `books` và `tablebase` trả `not_implemented`. Claude nói rõ tính năng chưa có; vì chưa có `verify_line`, Claude không nêu biến nào ngoài kết quả công cụ (quy tắc G2). Giai đoạn 6–7 làm sau khi đã dùng v1 vài tuần.

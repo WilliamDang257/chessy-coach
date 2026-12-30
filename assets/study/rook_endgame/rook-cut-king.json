@@ -122,6 +122,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Tốt lên một hàng, chỉ cần cắt một cột", "en": "One rank further, one file is enough" },
+      "body": { "vi": "Dùng lại quy tắc số 5: tốt ở hàng 5, vua Đen bị cắt một cột, 5 + 1 = 6, thường thắng. So với tốt ở e4 cũng cắt một cột (4 + 1 = 5, hòa), chỉ một hàng thôi mà kết quả đổi hẳn.", "en": "Use the rule of five again: pawn on the fifth, king cut off by one file, 5 + 1 = 6, usually a win. With the pawn on e4 and the same one-file cut (4 + 1 = 5) it is a draw. One rank changes everything." },
+      "fen": "4r3/8/2k5/4P3/4K3/8/8/3R4 w - - 0 1",
+      "moves": "Kf5 Rf8+ Ke6 Re8+ Kf6",
+      "notes": {
+        "1": { "vi": "Vua giúp tốt, xe d1 giữ bức tường ở cột d.", "en": "The king helps the pawn while the d1-rook keeps the wall on the d-file." },
+        "5": { "vi": "Vua đi cạnh tốt để tránh check. Đừng vội đánh xe bằng Kf7: Rxe5 là hòa.", "en": "The king stays next to the pawn. Do not rush to hit the rook with Kf7: ...Rxe5 draws." }
+      }
     }
   ],
   "exercises": [
@@ -217,6 +227,14 @@
       "finish": "hold",
       "max_moves": 15,
       "explanation": { "vi": "Check từ phía trước, rồi tấn công tốt ngay khi vua Trắng rời nó.", "en": "Check from the front and attack the pawn whenever the king leaves it." }
+    },
+    {
+      "id": "fifth-one-file",
+      "type": "wdl",
+      "prompt": { "vi": "Tốt ở e5, vua Đen bị cắt một cột. Trắng đi trước. Kết quả?", "en": "Pawn on e5, king cut off by one file. White to move. Result?" },
+      "fen": "4r3/8/2k5/4P3/4K3/8/8/3R4 w - - 0 1",
+      "result": "win",
+      "explanation": { "vi": "5 + 1 = 6, lớn hơn 5: thắng.", "en": "5 + 1 = 6, more than 5: a win." }
     }
   ]
 }

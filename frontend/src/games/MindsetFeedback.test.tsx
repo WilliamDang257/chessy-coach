@@ -12,7 +12,7 @@ const MISTAKE: Mistake = {
   kind: 'blunder',
   phase: 'opening',
   motif: null,
-  mindset: 'no_threat_check',
+  mindset: 'no_blunder_check',
   mindset_confidence: 'high',
   comment: { template: 'x', params: {} },
 }
@@ -25,8 +25,8 @@ describe('MindsetFeedback', () => {
 
   it('confirms or relabels with a note', async () => {
     const send = vi.spyOn(api, 'mindsetFeedback')
-      .mockResolvedValueOnce({ id: 5, mindset: 'no_threat_check', mindset_feedback: 'confirm', mindset_user_label: null, mindset_user_note: null })
-      .mockResolvedValueOnce({ id: 5, mindset: 'no_threat_check', mindset_feedback: 'relabel', mindset_user_label: 'rushed', mindset_user_note: 'saw it' })
+      .mockResolvedValueOnce({ id: 5, mindset: 'no_blunder_check', mindset_feedback: 'confirm', mindset_user_label: null, mindset_user_note: null })
+      .mockResolvedValueOnce({ id: 5, mindset: 'no_blunder_check', mindset_feedback: 'relabel', mindset_user_label: 'rushed', mindset_user_note: 'saw it' })
     const user = userEvent.setup()
     render(<MindsetFeedback mistake={MISTAKE} />)
     await user.click(screen.getByRole('button', { name: 'Correct' }))
@@ -42,7 +42,7 @@ describe('MindsetFeedback', () => {
   })
 
   it('rejects when no other label fits', async () => {
-    const send = vi.spyOn(api, 'mindsetFeedback').mockResolvedValue({ id: 5, mindset: 'no_threat_check', mindset_feedback: 'reject', mindset_user_label: null, mindset_user_note: null })
+    const send = vi.spyOn(api, 'mindsetFeedback').mockResolvedValue({ id: 5, mindset: 'no_blunder_check', mindset_feedback: 'reject', mindset_user_label: null, mindset_user_note: null })
     const user = userEvent.setup()
     render(<MindsetFeedback mistake={MISTAKE} />)
     await user.click(screen.getByRole('button', { name: 'Not right, I actually thought…' }))

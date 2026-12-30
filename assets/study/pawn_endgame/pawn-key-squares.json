@@ -162,6 +162,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Tốt cột b, g ở hàng 5: coi chừng hết nước đi", "en": "Knight pawn on the fifth: beware of stalemate" },
+      "body": { "vi": "Vua Trắng đã ở g6, vua Đen trong góc. Đường gọn nhất là Kf7: vua Đen chỉ còn h7, tốt lên kèm chiếu và phong cấp. Nếu đẩy tốt không đúng lúc, vua Đen trong góc có thể hết nước đi và ván cờ hòa.", "en": "White's king is on g6, Black's in the corner. The cleanest way is Kf7: the black king has only h7, and the pawn advances with check and promotes. Push at the wrong time and the cornered king may be stalemated." },
+      "fen": "7k/8/6K1/6P1/8/8/8/8 w - - 0 1",
+      "moves": "Kf7 Kh7 g6+ Kh8 g7+ Kh7 g8=Q+",
+      "notes": {
+        "1": { "vi": "Giữ g8 và g7, vua Đen buộc phải ra h7.", "en": "Covers g8 and g7, so the king must go to h7." },
+        "3": { "vi": "Tốt lên kèm chiếu nên không sợ hết nước đi.", "en": "Advancing with check, so there is no stalemate." }
+      }
     }
   ],
   "exercises": [
@@ -263,6 +273,17 @@
       "finish": "promotion",
       "max_moves": 25,
       "explanation": { "vi": "Vua tới key square trước, tốt đi sau.", "en": "The king reaches a key square first, the pawn follows." }
+    },
+    {
+      "id": "knight-pawn",
+      "type": "move",
+      "prompt": { "vi": "Trắng đi và thắng. Chỉ một nước.", "en": "White to move and win. Only one move." },
+      "hint": { "vi": "Vua trước, tốt sau.", "en": "King first, pawn second." },
+      "fen": "6k1/8/7K/6P1/8/8/8/8 w - - 0 1",
+      "accept": [
+        "Kg6"
+      ],
+      "explanation": { "vi": "Vua lên trước tốt và giành opposition. Đẩy 1.g6 thì Kh8 rồi Đen giữ hòa.", "en": "The king goes in front of the pawn and takes the opposition. After 1.g6 Kh8 Black holds." }
     }
   ]
 }

@@ -123,6 +123,29 @@
         "11": { "vi": "Ra tượng trước khi đi e3 hay Nbd2.", "en": "The bishop comes out before the knight goes to d2." },
         "13": { "vi": "Tượng c8 đã rời đi nên b7 yếu.", "en": "The c8-bishop has left, so b7 is weak." }
       }
+    },
+    {
+      "title": { "vi": "Classical 4...Bf5: đuổi tượng để lấy đất", "en": "Classical 4...Bf5: gain space by chasing the bishop" },
+      "body": { "vi": "Trắng đánh con tượng ba lần: Ng3, h4, h5. Mỗi lần đuổi được thêm đất ở cánh vua. Cuối cùng đổi tượng bằng Bd3 để hậu đứng đẹp ở d3.", "en": "White hits the bishop three times: Ng3, h4, h5. Every hit gains kingside space. In the end Bd3 trades it off and the queen lands nicely on d3." },
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3",
+      "notes": {
+        "9": { "vi": "Đánh tượng, thêm một nước phát triển miễn phí.", "en": "Hits the bishop with a free developing move." },
+        "11": { "vi": "Dọa h5 bắt tượng.", "en": "Threatens h5, winning the bishop." },
+        "15": { "vi": "Tốt h5 đóng băng cánh vua của Đen.", "en": "The h5-pawn freezes Black's kingside." },
+        "17": { "vi": "Đổi quân tốt nhất của Đen.", "en": "Trades off Black's best piece." }
+      }
+    },
+    {
+      "title": { "vi": "Panov: Đen ăn c4", "en": "Panov: Black takes on c4" },
+      "body": { "vi": "Đen ăn 4...dxc4 thì Trắng lấy lại ngay bằng tượng. Tượng ở c4 nhìn f7, mã sẽ ra f3 và c3. Tốt d4 cô lập nhưng Trắng có quân hoạt động, thường tấn công bằng Qb3 và Ne5.", "en": "If Black takes on c4, White regains it at once with the bishop. From c4 it eyes f7, and the knights go to f3 and c3. The d4-pawn is isolated, but White has active pieces and often attacks with Qb3 and Ne5." },
+      "fen": "rnbqkbnr/pp2pppp/8/8/2pP4/8/PP3PPP/RNBQKBNR w KQkq - 0 5",
+      "branches": [
+        {
+          "moves": "Bxc4 Nf6 Nf3 e6 O-O",
+          "also": [],
+          "body": { "vi": "Trắng phát triển nhanh hơn, tốt d4 là cái giá phải trả.", "en": "White is ahead in development, and the d4-pawn is the price." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -205,6 +228,49 @@
       "moves": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3",
       "name": "Caro-Kann Defense: Exchange Variation, Rubinstein Variation",
       "explanation": { "vi": "Thế cờ đơn giản, áp lực nhẹ lên b7.", "en": "A simple position with light pressure on b7." }
+    },
+    {
+      "id": "classical",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi 4...Bf5.", "en": "You are White. Black plays 4...Bf5." },
+      "color": "white",
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3",
+      "name": "Caro-Kann Defense: Classical Variation, Spassky Variation",
+      "explanation": { "vi": "Ng3, h4, h5 rồi đổi tượng ở d3.", "en": "Ng3, h4, h5, then trade bishops on d3." }
+    },
+    {
+      "id": "panov-bf5",
+      "type": "choice",
+      "prompt": { "vi": "Panov: Đen vừa đưa tượng ra f5. Đánh vào đâu?", "en": "Panov: Black has just developed the bishop to f5. Where do you strike?" },
+      "hint": { "vi": "Tượng c8 rời đi thì tốt nào mất người giữ?", "en": "Which pawn lost its guard when the c8-bishop left?" },
+      "fen": "rn1qkb1r/pp2pppp/5n2/3p1b2/2PP4/2N5/PP3PPP/R1BQKBNR w KQkq - 3 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "c5",
+          "text": { "vi": "c5", "en": "c5" }
+        },
+        {
+          "id": "b",
+          "move": "Qb3",
+          "text": { "vi": "Qb3", "en": "Qb3" }
+        },
+        {
+          "id": "c",
+          "move": "Bf4",
+          "text": { "vi": "Bf4", "en": "Bf4" }
+        },
+        {
+          "id": "d",
+          "move": "a3",
+          "text": { "vi": "a3", "en": "a3" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "6.Qb3! Tượng đã bỏ b7, hậu đánh cả b7 lẫn d5. Các nước phát triển khác không khai thác được chỗ yếu này.", "en": "6.Qb3! The bishop has abandoned b7, and the queen hits both b7 and d5. Other developing moves let the chance go." }
     }
   ]
 }

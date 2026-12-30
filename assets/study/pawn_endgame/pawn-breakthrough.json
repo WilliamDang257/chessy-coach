@@ -102,6 +102,18 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Cầm Đen thì cũng vậy", "en": "The same with Black" },
+      "body": { "vi": "Lật bàn cờ lại: ba tốt Đen đã ở hàng 4, ba tốt Trắng còn ở hàng 2, vua Trắng ở xa. Vẫn bắt đầu bằng tốt giữa.", "en": "Turn the board around: Black's three pawns are on the fourth rank, White's still on the second, and White's king is far away. Start with the middle pawn again." },
+      "fen": "6k1/8/8/8/ppp5/8/PPP5/6K1 b - - 0 1",
+      "moves": "b3 axb3 c3 bxc3 a3",
+      "notes": {
+        "1": { "vi": "Tốt giữa đi trước.", "en": "The middle pawn goes first." },
+        "3": { "vi": "Đánh vào phía còn lại.", "en": "Strike on the other side." },
+        "5": { "vi": "Cột a mở, không ai chặn được.", "en": "The a-file is open and nobody can stop it." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -180,6 +192,16 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Trắng bỏ tới hai tốt, nên tốt còn lại phải tự mình chạy tới nơi trước vua đối phương.", "en": "White gives up two pawns, so the last one has to outrun the enemy king by itself." }
+    },
+    {
+      "id": "black-break",
+      "type": "move",
+      "prompt": { "vi": "Bạn cầm Đen. Đi và thắng.", "en": "You play Black. Move and win." },
+      "fen": "6k1/8/8/8/ppp5/8/PPP5/6K1 b - - 0 1",
+      "accept": [
+        "b3"
+      ],
+      "explanation": { "vi": "Tốt giữa đẩy trước. Trắng ăn bằng tốt nào thì Đen đẩy tốt ở phía bên kia.", "en": "The middle pawn first. Whichever way White captures, Black pushes the pawn on the other side." }
     }
   ]
 }

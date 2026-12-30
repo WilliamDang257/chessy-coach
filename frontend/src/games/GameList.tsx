@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import type { GameBookmark, GameList as GameListData, GameListItem, SyncStatus } from '../api/types'
 import { errorText } from '../lib/errors'
 import { analysisStatusText } from '../lib/status'
 import { Icon } from '../lib/icons'
+import { Stat } from '../lib/Stat'
 import { BookmarkStar } from './BookmarkControl'
 import { ImportDialog } from './ImportDialog'
 
 const PAGE = 50
+const SEARCH_DELAY_MS = 300
 const TIME_CLASSES = ['ultrabullet', 'bullet', 'blitz', 'rapid', 'classical', 'daily'] as const
+const RESULTS = ['all', 'win', 'draw', 'loss'] as const
+const COLORS = ['all', 'white', 'black'] as const
+const MISTAKES = ['blunder', 'mistake', 'missed_tactic'] as const
 const HIDDEN_KEY = 'games.hiddenTimeClasses'
 const DEFAULT_HIDDEN = ['ultrabullet', 'bullet']
 
@@ -25,13 +30,85 @@ function loadHidden(): string[] {
   return DEFAULT_HIDDEN
 }
 
-function opponent(g: GameListItem): string {
-  const name = g.color === 'white' ? g.black_name : g.white_name
-  return `${name ?? '?'}${g.opp_elo ? ` (${g.opp_elo})` : ''}`
+/** Gộp các ván liền nhau cùng ngày (danh sách đã xếp mới nhất trước). */
+function byDay(items: GameListItem[]): [string, GameListItem[]][] {
+  const days = new Map<string, GameListItem[]>()
+  for (const g of items) {
+    const day = g.played_at.slice(0, 10)
+    days.set(day, [...(days.get(day) ?? []), g])
+  }
+  return [...days]
+}
+
+function dayLabel(day: string, lang: string): string {
+  return new Date(`${day}T00:00:00`).toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+function GameRow({
+  game: g,
+  prioritizing,
+  onPrioritize,
+  onBookmark,
+}: {
+  game: GameListItem
+  prioritizing: boolean
+  onPrioritize: () => void
+  onBookmark: (b: GameBookmark | null) => void
+}) {
+  const { t } = useTranslation()
+  const opponent = g.color === 'white' ? g.black_name : g.white_name
+  const queued = g.analysis_status === 'pending' && g.analysis_prioritized
+  const canPrioritize = g.analysis_status === 'none' || (g.analysis_status === 'pending' && !g.analysis_prioritized)
+  return (
+    <li className={`game-row game-${g.result}`}>
+      <BookmarkStar gameId={g.id} bookmark={g.bookmark} onChange={onBookmark} />
+      <span className={`game-result result-${g.result}`}>{t(`result.${g.result}`)}</span>
+      <div className="game-main">
+        <a className="game-link" href={`#/games/${g.id}`}>
+          <span className={`piece-${g.color}`} title={t(`games.color.${g.color}`)} /> {t('games.vs')} {opponent ?? '?'}
+        </a>
+        {g.opp_elo && <span className="muted small"> {g.opp_elo}</span>}
+        <p className="muted small">
+          {g.opening_name ?? g.eco ?? t('games.noOpening')}
+        </p>
+        {g.bookmark?.note && <p className="small bookmark-note">{g.bookmark.note}</p>}
+      </div>
+      <span className="game-meta">
+        <span className="pill">{g.time_class}</span>
+        <span className="muted small">#{g.id}</span>
+      </span>
+      <span className="game-mistakes">
+        {MISTAKES.map((k) =>
+          g.mistake_counts[k] ? (
+            <span key={k} className={`chip badge-${k}`} title={t(`class.${k}`)}>
+              {g.mistake_counts[k]}
+            </span>
+          ) : null,
+        )}
+        {g.analysis_status === 'done' && MISTAKES.every((k) => !g.mistake_counts[k]) && (
+          <span className="muted small">{t('games.clean')}</span>
+        )}
+      </span>
+      <span className="game-status">
+        {g.analysis_status === 'done' ? (
+          <span className="muted small">{analysisStatusText(t, g)}</span>
+        ) : (
+          <span className={`pill status-${queued ? 'prioritized' : g.analysis_status}`} title={queued ? t('games.prioritizedHint') : undefined}>
+            {queued ? t('games.prioritized') : analysisStatusText(t, g)}
+          </span>
+        )}
+        {canPrioritize && (
+          <button className="sm" disabled={prioritizing} title={t('games.prioritizeHint')} onClick={onPrioritize}>
+            {t(g.analysis_status === 'none' ? 'games.analyzeNow' : 'games.prioritize')}
+          </button>
+        )}
+      </span>
+    </li>
+  )
 }
 
 export function GameList() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [page, setPage] = useState(0)
   const [data, setData] = useState<GameListData | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -40,13 +117,35 @@ export function GameList() {
   const [importing, setImporting] = useState(false)
   const [hidden, setHidden] = useState<string[]>(loadHidden)
   const [onlyBookmarked, setOnlyBookmarked] = useState(false)
+  const [result, setResult] = useState<(typeof RESULTS)[number]>('all')
+  const [color, setColor] = useState<(typeof COLORS)[number]>('all')
+  const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
+
+  // Chờ người dùng ngừng gõ rồi mới tìm.
+  useEffect(() => {
+    if (search.trim() === query) return
+    const timer = window.setTimeout(() => {
+      setQuery(search.trim())
+      setPage(0)
+    }, SEARCH_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [search, query])
 
   const load = useCallback(() => {
     api
-      .games({ limit: PAGE, offset: page * PAGE, excludeTimeClasses: hidden, bookmarked: onlyBookmarked || undefined })
+      .games({
+        limit: PAGE,
+        offset: page * PAGE,
+        excludeTimeClasses: hidden,
+        bookmarked: onlyBookmarked || undefined,
+        result: result === 'all' ? undefined : result,
+        color: color === 'all' ? undefined : color,
+        q: query || undefined,
+      })
       .then(setData, (e: unknown) => setError(errorText(t, e)))
     api.syncStatus().then(setSync, () => {})
-  }, [page, hidden, onlyBookmarked, t])
+  }, [page, hidden, onlyBookmarked, result, color, query, t])
 
   const setBookmark = (id: number, b: GameBookmark | null) => {
     // Đang lọc “chỉ ván đã đánh dấu”: bỏ dấu thì tải lại để ván rời khỏi danh sách.
@@ -99,7 +198,17 @@ export function GameList() {
     }
   }
 
+  const days = useMemo(() => byDay(data?.items ?? []), [data])
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE)) : 1
+  const filtered = result !== 'all' || color !== 'all' || query !== ''
+  const res = data?.results
+  const clearFilters = () => {
+    setResult('all')
+    setColor('all')
+    setSearch('')
+    setQuery('')
+    setPage(0)
+  }
 
   return (
     <div className="game-list">
@@ -118,7 +227,46 @@ export function GameList() {
             : t('games.syncProgressGames', { platform: p.platform, done: p.done, added: p.added })}
         </p>
       ))}
-      <div className="chips time-class-filter" role="group" aria-label={t('games.timeClassFilter')}>
+      {notice && !syncing && <p className="notice">{notice}</p>}
+      {error && <p className="error">{error}</p>}
+
+      {data && res && data.total > 0 && (
+        <div className="stats">
+          <Stat value={data.total.toLocaleString(i18n.language)} label={t('games.stats.total')} />
+          <Stat value={`${Math.round(((res.win + res.draw / 2) / data.total) * 100)}%`} label={t('games.stats.score')} />
+          <div className="stat stat-wide">
+            <span className="wdl-bar" role="img" aria-label={t('games.stats.wdl', res)}>
+              {(['win', 'draw', 'loss'] as const).map((k) => (
+                <i key={k} className={`wdl-${k}`} style={{ flexGrow: res[k] }} />
+              ))}
+            </span>
+            <span>{t('games.stats.wdl', res)}</span>
+          </div>
+        </div>
+      )}
+
+      <div className="filter-bar">
+        <input
+          type="search"
+          value={search}
+          placeholder={t('games.search')}
+          aria-label={t('games.search')}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <div className="segmented" role="group" aria-label={t('games.colResult')}>
+          {RESULTS.map((r) => (
+            <button key={r} aria-pressed={result === r} onClick={() => { setResult(r); setPage(0) }}>
+              {t(r === 'all' ? 'games.anyResult' : `result.${r}`)}
+            </button>
+          ))}
+        </div>
+        <div className="segmented" role="group" aria-label={t('games.colorFilter')}>
+          {COLORS.map((c) => (
+            <button key={c} aria-pressed={color === c} onClick={() => { setColor(c); setPage(0) }}>
+              {t(`games.color.${c}`)}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           className={`chip-btn${onlyBookmarked ? ' active' : ''}`}
@@ -130,115 +278,69 @@ export function GameList() {
         >
           <Icon name="star" size={12} /> {t('bookmark.onlyMarked')}
         </button>
-        <span className="muted small">{t('games.timeClassFilter')}</span>
-        {TIME_CLASSES.map((tc) => (
-          <button
-            key={tc}
-            type="button"
-            className={`chip-btn${hidden.includes(tc) ? '' : ' active'}`}
-            aria-pressed={!hidden.includes(tc)}
-            onClick={() => toggleTimeClass(tc)}
-          >
-            {tc}
-          </button>
-        ))}
-        {!!data?.hidden && data.total > 0 && (
-          <span className="muted small">{t('games.hiddenCount', { count: data.hidden })}</span>
-        )}
+        <div className="chips" role="group" aria-label={t('games.timeClassFilter')}>
+          <span className="muted small">{t('games.timeClassFilter')}</span>
+          {TIME_CLASSES.map((tc) => (
+            <button
+              key={tc}
+              type="button"
+              className={`chip-btn${hidden.includes(tc) ? '' : ' active'}`}
+              aria-pressed={!hidden.includes(tc)}
+              onClick={() => toggleTimeClass(tc)}
+            >
+              {tc}
+            </button>
+          ))}
+          {!!data?.hidden && data.total > 0 && (
+            <span className="muted small">{t('games.hiddenCount', { count: data.hidden })}</span>
+          )}
+        </div>
       </div>
-      {notice && !syncing && <p className="notice">{notice}</p>}
-      {error && <p className="error">{error}</p>}
-      {data && data.total === 0 && onlyBookmarked && <p className="empty">{t('bookmark.empty')}</p>}
-      {data && data.total === 0 && !onlyBookmarked && data.hidden > 0 && (
-        <p className="empty">{t('games.emptyFiltered', { count: data.hidden })}</p>
-      )}
-      {data && data.total === 0 && !onlyBookmarked && data.hidden === 0 && (
+
+      {data && data.total === 0 && (
         <div className="empty">
-          <p>{t('games.empty')}</p>
-          <p>
-            <a className="button" href="#/settings">{t('nav.settings')}</a> <button onClick={() => setImporting(true)}>{t('games.import')}</button>
-          </p>
+          {filtered ? (
+            <>
+              <p>{t('games.emptySearch')}</p>
+              <button onClick={clearFilters}>{t('games.clearFilters')}</button>
+            </>
+          ) : onlyBookmarked ? (
+            <p>{t('bookmark.empty')}</p>
+          ) : data.hidden > 0 ? (
+            <p>{t('games.emptyFiltered', { count: data.hidden })}</p>
+          ) : (
+            <>
+              <p>{t('games.empty')}</p>
+              <a className="button" href="#/settings">{t('nav.settings')}</a>
+              <button onClick={() => setImporting(true)}>{t('games.import')}</button>
+            </>
+          )}
         </div>
       )}
-      {data && data.total > 0 && (
-        <>
-          <table>
-            <thead>
-              <tr>
-                <th aria-label={t('bookmark.column')} />
-                <th>{t('games.colId')}</th>
-                <th>{t('games.colPlayed')}</th>
-                <th>{t('games.colOpponent')}</th>
-                <th>{t('games.colResult')}</th>
-                <th>{t('games.colOpening')}</th>
-                <th>{t('games.colMistakes')}</th>
-                <th>{t('games.colStatus')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((g) => (
-                <tr key={g.id} onClick={() => (window.location.hash = `#/games/${g.id}`)} className="clickable">
-                  <td className="star-cell">
-                    <BookmarkStar gameId={g.id} bookmark={g.bookmark} onChange={(b) => setBookmark(g.id, b)} />
-                  </td>
-                  <td className="muted">#{g.id}</td>
-                  <td>
-                    <a className="row-link" href={`#/games/${g.id}`}>{g.played_at.slice(0, 10)}</a>
-                    <span className="sub">{g.time_class}</span>
-                  </td>
-                  <td>
-                    <span className={`piece-${g.color}`} /> {opponent(g)}
-                  </td>
-                  <td className={`result-${g.result}`}>{t(`result.${g.result}`)}</td>
-                  <td>
-                    {g.opening_name ?? g.eco ?? ''}
-                    {g.bookmark?.note && <span className="sub bookmark-note">{g.bookmark.note}</span>}
-                  </td>
-                  <td>
-                    {(['blunder', 'mistake', 'missed_tactic'] as const).map((k) =>
-                      g.mistake_counts[k] ? (
-                        <span key={k} className={`chip badge-${k}`} title={t(`class.${k}`)}>
-                          {g.mistake_counts[k]}
-                        </span>
-                      ) : null,
-                    )}
-                  </td>
-                  <td>
-                    {g.analysis_status === 'done' ? (
-                      <span className="muted">{analysisStatusText(t, g)}</span>
-                    ) : g.analysis_status === 'pending' && g.analysis_prioritized ? (
-                      <span className="pill status-prioritized" title={t('games.prioritizedHint')}>
-                        {t('games.prioritized')}
-                      </span>
-                    ) : (
-                      <span className={`pill status-${g.analysis_status}`}>{analysisStatusText(t, g)}</span>
-                    )}
-                    {(g.analysis_status === 'none' || (g.analysis_status === 'pending' && !g.analysis_prioritized)) && (
-                      <button
-                        className="sm prioritize"
-                        disabled={prioritizing === g.id}
-                        title={t('games.prioritizeHint')}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          void prioritize(g.id)
-                        }}
-                      >
-                        {t(g.analysis_status === 'none' ? 'games.analyzeNow' : 'games.prioritize')}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {pages > 1 && (
-            <div className="pager">
-              <button className="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('games.prev')}</button>
-              <span className="muted small">{t('games.page', { page: page + 1, pages })}</span>
-              <button className="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('games.next')}</button>
-            </div>
-          )}
-        </>
+      {days.map(([day, items]) => (
+        <section key={day} className="game-day">
+          <h3>
+            {dayLabel(day, i18n.language)} <span className="muted small">{t('games.dayCount', { count: items.length })}</span>
+          </h3>
+          <ul>
+            {items.map((g) => (
+              <GameRow
+                key={g.id}
+                game={g}
+                prioritizing={prioritizing === g.id}
+                onPrioritize={() => void prioritize(g.id)}
+                onBookmark={(b) => setBookmark(g.id, b)}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+      {data && data.total > 0 && pages > 1 && (
+        <div className="pager">
+          <button className="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('games.prev')}</button>
+          <span className="muted small">{t('games.page', { page: page + 1, pages })}</span>
+          <button className="sm" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t('games.next')}</button>
+        </div>
       )}
       {importing && <ImportDialog onClose={() => setImporting(false)} onImported={load} />}
     </div>

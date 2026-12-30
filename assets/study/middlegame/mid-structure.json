@@ -94,6 +94,24 @@
           "body": { "vi": "Ra xe vào cột mở, vẫn giữ d5.", "en": "Takes the open file while keeping an eye on d5." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Chuỗi tốt: đánh vào chân chuỗi", "en": "Pawn chains: hit the base" },
+      "body": { "vi": "Trắng có chuỗi d4–e5. Đầu chuỗi e5 được d4 giữ, còn chân chuỗi d4 không có tốt nào giữ. Vì vậy Đen đánh vào d4 bằng c5, rồi thêm Nc6 và Qb6. Đánh vào đầu chuỗi bằng f6 ngay thì tự làm yếu vua mình.", "en": "White has a chain on d4 and e5. The head on e5 is protected by d4, but no pawn protects the base on d4. So Black hits d4 with ...c5 and adds ...Nc6 and ...Qb6. Hitting the head with an early ...f6 only weakens Black's own king." },
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "c5 c3 Nc6 Nf3 Qb6",
+          "also": [],
+          "body": { "vi": "Ba quân cùng nhìn vào d4.", "en": "Three units bear down on d4." }
+        },
+        {
+          "moves": "f6 Bd3",
+          "also": [],
+          "body": { "vi": "Đường chéo tới vua Đen mở ra quá sớm.", "en": "The diagonal to Black's king opens far too early." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -240,6 +258,40 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Càng ít quân, tốt cô lập càng khó giữ.", "en": "The fewer the pieces, the harder an isolated pawn is to defend." }
+    },
+    {
+      "id": "chain-base",
+      "type": "choice",
+      "prompt": { "vi": "Trắng có chuỗi tốt d4–e5. Đen đi nước nào đánh đúng chỗ?", "en": "White has a d4–e5 pawn chain. Which move hits the right spot?" },
+      "hint": { "vi": "Tốt nào trong chuỗi không được tốt khác giữ?", "en": "Which pawn of the chain has no pawn behind it?" },
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "choices": [
+        {
+          "id": "a",
+          "move": "f6",
+          "text": { "vi": "f6", "en": "f6" }
+        },
+        {
+          "id": "b",
+          "move": "c5",
+          "text": { "vi": "c5", "en": "c5" }
+        },
+        {
+          "id": "c",
+          "move": "Bb4+",
+          "text": { "vi": "Bb4+", "en": "Bb4+" }
+        },
+        {
+          "id": "d",
+          "move": "g5",
+          "text": { "vi": "g5", "en": "g5" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Đánh vào chân chuỗi là d4, vì nó không có tốt nào giữ.", "en": "Hit the base of the chain, d4, because no pawn protects it." }
     }
   ]
 }

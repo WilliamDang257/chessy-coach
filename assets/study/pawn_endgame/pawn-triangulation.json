@@ -123,6 +123,18 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Nhận ra khi bạn cầm Đen", "en": "Spot it with Black" },
+      "body": { "vi": "Vẫn cấu trúc đó, lật ngược: Đen có tốt c3 thông, Trắng bị trói. Đen đi trước mà không có nước ép ngay, nên đi vòng ba nước để trả lượt cho Trắng.", "en": "The same structure upside down: Black has a passed c3-pawn and White is tied up. Black is to move and has no immediate squeeze, so the king takes three moves instead of two to hand the turn to White." },
+      "fen": "8/8/8/8/p2k4/P1p5/8/2K5 b - - 0 1",
+      "moves": "Kc5 Kd1 Kd5 Kc1 Kd4",
+      "notes": {
+        "1": { "vi": "Bước thứ nhất của tam giác.", "en": "First side of the triangle." },
+        "3": { "vi": "Vẫn chạm được c4 và d4. Trắng chỉ có c1 và d1.", "en": "Still in touch with c4 and d4. White only has c1 and d1." },
+        "5": { "vi": "Đúng thế cờ ban đầu, nhưng giờ tới lượt Trắng.", "en": "The starting position, but with White to move." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -225,6 +237,14 @@
       "finish": "promotion",
       "max_moves": 30,
       "explanation": { "vi": "Đi vòng c4–d4–d5 để đổi lượt, rồi đưa vua vào c5 hoặc d6.", "en": "The triangle c4–d4–d5 passes the move, then the king enters on c5 or d6." }
+    },
+    {
+      "id": "white-zugzwang",
+      "type": "wdl",
+      "prompt": { "vi": "Trắng đi trước. Kết quả cho Trắng?", "en": "White to move. What is the result for White?" },
+      "fen": "8/8/8/8/p2k4/P1p5/8/2K5 w - - 0 1",
+      "result": "loss",
+      "explanation": { "vi": "Trắng phải nhường đường: Kc2 thì Kc4, Kd1 thì Kd3. Đó là zugzwang.", "en": "White has to give way: Kc2 is met by ...Kc4 and Kd1 by ...Kd3. That is zugzwang." }
     }
   ]
 }

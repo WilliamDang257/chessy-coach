@@ -127,6 +127,39 @@
           "body": { "vi": "Cũng chơi được, ít gặp nên Đen dễ lạ.", "en": "Also playable, and rare enough to surprise." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Mở trung tâm bằng 3.d4", "en": "Open the centre with 3.d4" },
+      "body": { "vi": "Thay vì ăn e5, Trắng đẩy d4. Đen ăn e4 thì Bd3 đánh mã, và sau d5 Trắng mới ăn e5. Mã e5 đứng rất mạnh, Đen thường phải đổi nó ở d7.", "en": "Instead of taking on e5, White pushes d4. If Black takes on e4, Bd3 hits the knight, and only after ...d5 does White take on e5. The e5-knight is very strong, so Black usually trades it from d7." },
+      "moves": "e4 e5 Nf3 Nf6 d4 Nxe4 Bd3 d5 Nxe5 Nd7 Nxd7 Bxd7 O-O",
+      "notes": {
+        "5": { "vi": "Đánh e5 bằng tốt, giữ nguyên áp lực.", "en": "Hits e5 with a pawn and keeps the tension." },
+        "7": { "vi": "Đánh mã e4 trước, ăn e5 sau.", "en": "Hit the e4-knight first, take e5 later." },
+        "13": { "vi": "Nhập thành trước. Sau đó c4 đánh vào d5.", "en": "Castle first. Then c4 hits d5." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Người đặt tên lại chê nó", "en": "Its namesake did not like it" },
+          "body": { "vi": "Trong cuốn sách cờ đầu tiên in bằng tiếng Nga, năm 1824, chính Alexander Petrov đã chê nước 2...Nf6 mà sau này mang tên ông.", "en": "In the first chess book printed in Russian, from 1824, Alexander Petrov himself criticised the move 2...Nf6 that would later carry his name." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Petroff Defence”",
+              "url": "https://en.wikipedia.org/wiki/Petrov%27s_Defence",
+              "quote": "In his 1824 work Shakhmatnaya Igra, the first chess book to be published in Russian, Petrov himself criticized the move 2...Nf6 which would later be named after him, and made no mention of 3...d6."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Muốn đổi hậu sớm: 5.Qe2", "en": "For an early queen trade: 5.Qe2" },
+      "body": { "vi": "5.Qe2 đánh mã e4 và ghim cột e. Đen gần như chỉ có 5...Qe7. Trắng đi d3, rồi thường đổi hậu: thế cờ yên, Trắng hơi dễ chơi. Nếu Đen quên và giữ mã bằng f5, d3 thắng quân.", "en": "5.Qe2 hits the e4-knight and pins along the e-file. Black practically has only 5...Qe7. White plays d3 and usually trades queens for a calm game that is a touch easier for White. If Black forgets and props the knight with ...f5, d3 wins it." },
+      "moves": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Qe2 Qe7 d3 Nf6 Bg5",
+      "notes": {
+        "9": { "vi": "Mã e4 vừa bị đánh vừa bị ghim vào vua.", "en": "The e4-knight is attacked and pinned to the king." },
+        "13": { "vi": "Phát triển, và chờ Đen đổi hậu.", "en": "Develops and waits for Black to trade queens." }
+      }
     }
   ],
   "exercises": [
@@ -267,6 +300,49 @@
       "moves": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Be2",
       "name": "Petrov's Defense: Stafford Gambit Accepted",
       "explanation": { "vi": "Hơn một tốt, vua an toàn, bẫy hết tác dụng.", "en": "A pawn up, a safe king and no traps left." }
+    },
+    {
+      "id": "d4",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đi biến 3.d4.", "en": "You are White. Play the 3.d4 line." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nf6 d4 Nxe4 Bd3 d5 Nxe5 Nd7 Nxd7 Bxd7 O-O",
+      "name": "Petrov's Defense: Modern Attack, Center Variation",
+      "explanation": { "vi": "Bd3 trước, ăn e5 sau, rồi nhập thành.", "en": "Bd3 first, take e5 next, then castle." }
+    },
+    {
+      "id": "qe2-f5",
+      "type": "choice",
+      "prompt": { "vi": "Đen giữ mã bằng 5...f5. Nước nào thắng quân?", "en": "Black props up the knight with 5...f5. What wins a piece?" },
+      "hint": { "vi": "Quân bị ghim thì đánh bằng quân rẻ nhất.", "en": "Attack a pinned piece with your cheapest unit." },
+      "fen": "rnbqkb1r/ppp3pp/3p4/5p2/4n3/5N2/PPPPQPPP/RNB1KB1R w KQkq - 0 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "d3",
+          "text": { "vi": "d3", "en": "d3" }
+        },
+        {
+          "id": "b",
+          "move": "Nc3",
+          "text": { "vi": "Nc3", "en": "Nc3" }
+        },
+        {
+          "id": "c",
+          "move": "g3",
+          "text": { "vi": "g3", "en": "g3" }
+        },
+        {
+          "id": "d",
+          "move": "h4",
+          "text": { "vi": "h4", "en": "h4" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "6.d3! Mã e4 bị ghim vào vua, không chạy được. Tốt ăn mã ở nước sau.", "en": "6.d3! The e4-knight is pinned to the king and cannot move. The pawn takes it next." }
     }
   ]
 }

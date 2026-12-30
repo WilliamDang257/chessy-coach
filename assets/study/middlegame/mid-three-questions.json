@@ -96,6 +96,23 @@
         "5": { "vi": "Giữ tượng, không để đối thủ được đổi quân có lợi.", "en": "Keeps the bishop instead of allowing a favourable trade." },
         "7": { "vi": "Tới nơi: c6 sắp thành điểm yếu.", "en": "There it is: c6 is about to become weak." }
       }
+    },
+    {
+      "title": { "vi": "Ăn được tốt rồi, hỏi lại câu 1", "en": "You have won a pawn: ask question one again" },
+      "body": { "vi": "Hậu Đen vừa ăn b2 và Trắng đáp bằng Nb5. Trước khi ăn tiếp, hỏi: đối thủ muốn gì? Câu trả lời là Nc7+, chĩa đôi vua và xe a8. Nước tốt phải trả lời câu đó trước.", "en": "Black's queen has just taken on b2 and White replied Nb5. Before grabbing more, ask what the opponent wants. The answer is Nc7+, forking the king and the a8-rook. A good move deals with that first." },
+      "fen": "rnb1kb1r/pp1ppppp/5n2/1Np5/3P1B2/4P3/PqP2PPP/R2QKBNR b KQkq - 1 5",
+      "branches": [
+        {
+          "moves": "Nd5 Rb1 Qxa2",
+          "also": [],
+          "body": { "vi": "Mã giữ c7 và đánh cả tượng f4. Lời dọa đã hết.", "en": "The knight guards c7 and hits the f4-bishop as well. The threat is over." }
+        },
+        {
+          "moves": "Qb4+ c3",
+          "also": [],
+          "body": { "vi": "Chiếu một nước rồi vẫn phải chạy hậu, trong khi c7 vẫn bỏ trống.", "en": "One check, and then the queen has to run anyway while c7 is still unguarded." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -243,6 +260,40 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "Đối thủ tấn công ở cánh khi trung tâm chưa khóa thì đáp bằng đòn ở trung tâm.", "en": "Meet a flank attack with a blow in the centre when the centre is not closed." }
+    },
+    {
+      "id": "answer-threat",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi Nb5. Đen đi nước nào?", "en": "White has just played Nb5. What should Black play?" },
+      "hint": { "vi": "Trắng muốn nhảy vào ô nào tiếp theo?", "en": "Which square does White want to jump to next?" },
+      "fen": "rnb1kb1r/pp1ppppp/5n2/1Np5/3P1B2/4P3/PqP2PPP/R2QKBNR b KQkq - 1 5",
+      "choices": [
+        {
+          "id": "a",
+          "move": "cxd4",
+          "text": { "vi": "cxd4", "en": "cxd4" }
+        },
+        {
+          "id": "b",
+          "move": "Nd5",
+          "text": { "vi": "Nd5", "en": "Nd5" }
+        },
+        {
+          "id": "c",
+          "move": "Na6",
+          "text": { "vi": "Na6", "en": "Na6" }
+        },
+        {
+          "id": "d",
+          "move": "Qb4+",
+          "text": { "vi": "Qb4+", "en": "Qb4+" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Trắng dọa Nc7+. 5...Nd5 giữ c7 và đánh tượng f4 cùng lúc. Na6 cũng chặn Nc7 nhưng Trắng có Rb1 bắt hậu lạc đường.", "en": "White threatens Nc7+. 5...Nd5 guards c7 and hits the f4-bishop at the same time. ...Na6 also stops Nc7, but the stray queen gets into trouble." }
     }
   ]
 }

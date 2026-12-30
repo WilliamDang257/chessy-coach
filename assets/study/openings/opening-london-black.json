@@ -152,6 +152,35 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Đánh trả bằng fianchetto", "en": "Hit back with a fianchetto" },
+      "body": { "vi": "Không đi d5 thì tượng f4 không có gì để nhìn. Đen đặt tượng ở g7, nhập thành, đẩy c5 rồi đổi ở d4. Sau đó mã ra c6 và Đen chuẩn bị e5.", "en": "Without ...d5 the f4-bishop has nothing to bite on. Black puts a bishop on g7, castles, plays ...c5 and trades on d4. The knight then goes to c6 and ...e5 is in the air." },
+      "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 d6 h3 O-O Be2 c5 c3 cxd4 exd4 Nc6",
+      "notes": {
+        "8": { "vi": "Khóa ô e5, chỗ mà mã Trắng muốn tới.", "en": "Controls e5, where White's knight would like to go." },
+        "12": { "vi": "Đánh trung tâm từ cánh, đúng tinh thần khai cuộc này.", "en": "Attacks the centre from the side, the point of the whole setup." },
+        "16": { "vi": "Nhìn vào d4 và chuẩn bị e5.", "en": "Eyes d4 and prepares ...e5." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Trắng ăn c5 thì sao?", "en": "What if White takes on c5?" },
+      "body": { "vi": "Sau 2...c5 3.dxc5, đừng lo mất tốt. Đen đi e6 hoặc Nc6 rồi ăn lại bằng tượng. Trắng mất quân giữ trung tâm, Đen lại được một nước phát triển.", "en": "After 2...c5 3.dxc5 do not worry about the pawn. Play ...e6 or ...Nc6 and recapture with the bishop. White has given up a central pawn and Black gains a developing move." },
+      "fen": "rnbqkbnr/pp2pppp/8/2Pp4/5B2/8/PPP1PPPP/RN1QKBNR b KQkq - 0 3",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "e6 Nf3 Bxc5",
+          "also": [],
+          "body": { "vi": "Lấy lại tốt kèm một nước phát triển. Trắng cố giữ bằng b4 thì a5 phá ngay.", "en": "Regains the pawn with development. If White clings on with b4, ...a5 breaks it up." }
+        },
+        {
+          "moves": "Nc6 Nf3 f6",
+          "also": [],
+          "body": { "vi": "Chuẩn bị e5: vừa mở tượng f8 vừa đuổi tượng f4.", "en": "Prepares ...e5, opening the f8-bishop and chasing the f4-bishop." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -257,6 +286,24 @@
         "Qxb2"
       ],
       "explanation": { "vi": "Xe a1 bị nhốt sau mã b1, nên Đen lời xe.", "en": "The a1-rook is shut in behind the b1-knight, so Black wins it." }
+    },
+    {
+      "id": "kings-side",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Chơi London với tượng ở g7.", "en": "You are Black. Meet the London with a bishop on g7." },
+      "color": "black",
+      "moves": "d4 Nf6 Bf4 g6 e3 Bg7 Nf3 d6 h3 O-O Be2 c5 c3 cxd4 exd4 Nc6",
+      "name": "Indian Defense: Accelerated London System",
+      "explanation": { "vi": "g6, Bg7, d6, nhập thành, c5, đổi ở d4, Nc6.", "en": "...g6, ...Bg7, ...d6, castle, ...c5, trade on d4, ...Nc6." }
+    },
+    {
+      "id": "qc1",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng tránh Qxb2 bằng 5.Qc1.", "en": "You are Black. White avoids ...Qxb2 with 5.Qc1." },
+      "color": "black",
+      "moves": "d4 d5 Bf4 Nf6 e3 c5 Nf3 Qb6 Qc1 Nc6 c3 Bf5",
+      "name": "Queen's Pawn Game: Accelerated London System",
+      "explanation": { "vi": "Hậu Trắng về c1 là thụ động. Cứ ra quân: Nc6 rồi Bf5.", "en": "White's queen on c1 is passive. Just develop: ...Nc6 and then ...Bf5." }
     }
   ]
 }

@@ -129,7 +129,7 @@ Nguồn: Stockfish 19, độ sâu 20.
 Mã
 Quy tắc
 T1
-Chỉ dùng nhãn tư duy có trong kết quả công cụ (no_threat_check, no_blunder_check, no_cct, rushed, greedy, no_plan, let_go, time_panic, miscalculation). Không tự đặt nhãn mới.
+Chỉ dùng nhãn tư duy có trong kết quả công cụ (no_blunder_check, no_cct, rushed, greedy, no_plan, let_go, time_panic, miscalculation). Không tự đặt nhãn mới.
 T2
 Với mistake và blunder: hỏi trước "lúc đó bạn đã tính gì?" rồi mới chẩn đoán. Nếu người dùng bỏ qua câu hỏi, chẩn đoán theo nhãn của công cụ nhưng nói rõ là giả thuyết.
 T3
@@ -143,7 +143,7 @@ Không kết luận về thói quen hay tính cách từ một ván. Nói về t
 T7
 Không phán xét con người ("bạn bất cẩn", "bạn kém"); nói về bước suy nghĩ, không nói về người.
 T8
-Khi kết quả công cụ có user_note (ghi chú của người dùng: mục đích, mức tự tin, suy nghĩ lúc đi), dùng nó thay cho câu hỏi "lúc đó bạn đã tính gì?" của T2: đối chiếu ý định người dùng ghi với biến của engine (ý định đúng nhưng tính sai → thường là miscalculation; không thấy đe dọa → no_threat_check). Trích ghi chú nguyên văn, ngắn gọn; không suy diễn thêm ý định người dùng không ghi. Nhận định về lối chơi từ move_notes.insights là thống kê, nêu kèm số ghi chú (n) và theo T6.
+Khi kết quả công cụ có user_note (ghi chú của người dùng: mục đích, mức tự tin, suy nghĩ lúc đi), dùng nó thay cho câu hỏi "lúc đó bạn đã tính gì?" của T2: đối chiếu ý định người dùng ghi với biến của engine (ý định đúng nhưng tính sai → thường là miscalculation; không thấy đòn của đối thủ → no_blunder_check). Trích ghi chú nguyên văn, ngắn gọn; không suy diễn thêm ý định người dùng không ghi. Nhận định về lối chơi từ move_notes.insights là thống kê, nêu kèm số ghi chú (n) và theo T6.
 6. Khai cuộc
 Mã
 Quy tắc

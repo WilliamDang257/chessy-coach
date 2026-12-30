@@ -95,6 +95,23 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Greek gift: thí tượng ở h7", "en": "The Greek gift: a bishop on h7" },
+      "body": { "vi": "Đen vừa nhập thành, mã f6 đã bị đuổi, tốt e5 của Trắng chiếm ô f6. Kiểm ba điều kiện: tượng nhắm h7, mã nhảy được lên g5, hậu tới được h5. Đủ cả ba thì tính Bxh7+. Nếu vua ăn: Ng5+ rồi Qh5 dọa chiếu bí ở h7.", "en": "Black has just castled, the f6-knight has been chased away and White's e5-pawn controls f6. Check three conditions: a bishop aimed at h7, a knight that can jump to g5, and a queen that can reach h5. With all three, look at Bxh7+. If the king takes, Ng5+ and Qh5 threaten mate on h7." },
+      "fen": "rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 5 7",
+      "branches": [
+        {
+          "moves": "Bxh7+ Kh8 Ng5",
+          "also": [],
+          "body": { "vi": "Đen không dám ăn. Trắng đã hơn tốt và tiếp tục với h4 hoặc Qh5.", "en": "Black does not dare take. White is already a pawn up and continues with h4 or Qh5." }
+        },
+        {
+          "moves": "O-O",
+          "also": [],
+          "body": { "vi": "An toàn, nhưng Đen kịp đưa quân về canh cánh vua.", "en": "Safe, but Black gets time to bring defenders back." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -235,6 +252,41 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Cả hai đều tấn công, nên mỗi nhịp đều quý.", "en": "Both sides are attacking, so every tempo counts." }
+    },
+    {
+      "id": "greek-gift",
+      "type": "choice",
+      "key": true,
+      "prompt": { "vi": "Đen vừa nhập thành. Tượng d3 nhìn h7, mã f3 lên được g5, hậu tới được h5. Trắng đi nước nào?", "en": "Black has just castled. The d3-bishop eyes h7, the f3-knight can reach g5 and the queen h5. What does White play?" },
+      "hint": { "vi": "Vua Đen chỉ có một quân canh h7: chính nó.", "en": "Only the king itself guards h7." },
+      "fen": "rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 5 7",
+      "choices": [
+        {
+          "id": "a",
+          "move": "O-O",
+          "text": { "vi": "O-O", "en": "O-O" }
+        },
+        {
+          "id": "b",
+          "move": "Bxh7+",
+          "text": { "vi": "Bxh7+", "en": "Bxh7+" }
+        },
+        {
+          "id": "c",
+          "move": "a3",
+          "text": { "vi": "a3", "en": "a3" }
+        },
+        {
+          "id": "d",
+          "move": "Ng5",
+          "text": { "vi": "Ng5", "en": "Ng5" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Đủ ba điều kiện của Greek gift. Nếu Kxh7 thì Ng5+; vua về g8 thì Qh5 dọa Qh7#.", "en": "All three conditions of the Greek gift are there. After ...Kxh7 comes Ng5+; if the king returns to g8, Qh5 threatens Qh7#." }
     }
   ]
 }

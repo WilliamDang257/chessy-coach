@@ -53,8 +53,11 @@ const DATA: ImproveData = {
   review: { due_count: 4, new_waiting: 0, total: 20, next_due: null },
   repertoire_weak: [
     { id: 9, color: 'white', fen: '', ply: 5, move_uci: 'f1c4', move_san: 'Bc4', times: 6, share: 0.8, score: 0.4, engine_ok: false,
-      wp_drop: 12, best_uci: 'd2d4', best_san: 'd4', user_status: null },
+      wp_drop: 12, best_uci: 'd2d4', best_san: 'd4', user_status: null,
+      line: ['e4', 'e5', 'Nf3', 'Nc6'], opening: 'Italian Game',
+      examples: [{ game_id: 12, ply: 5, played_at: '2026-12-02T10:00:00Z', result: 'loss', opponent: 'eve' }] },
   ],
+  repertoire: { white: 8, black: 5, ok: 10, weak: 1, unchecked: 2, min_times: 3, min_share: 0.6, max_move: 12 },
   puzzles_imported: true,
   mindset: {
     games: 40,
@@ -62,7 +65,7 @@ const DATA: ImproveData = {
     labelled: 50,
     min_count: 10,
     labels: [
-      { label: 'no_threat_check', from_games: 20, drill_failures: 2, evidence: 24, share: 0.45, enough: true, puzzle_themes: ['defensiveMove'] },
+      { label: 'no_blunder_check', from_games: 20, drill_failures: 2, evidence: 24, share: 0.45, enough: true, puzzle_themes: ['defensiveMove'] },
       { label: 'greedy', from_games: 3, drill_failures: 0, evidence: 3, share: 0.06, enough: false, puzzle_themes: ['sacrifice'] },
     ],
     rule_feedback: [{ label: 'greedy', confirmed: 1, rejected: 1, relabelled: 0, wrong_rate: 0.5 }],
@@ -87,8 +90,13 @@ describe('ImprovePage', () => {
     const practice = screen.getAllByRole('link', { name: 'Practice puzzles' })
     expect(practice.map((l) => l.getAttribute('href'))).toContain('#/puzzles?themes=fork,middlegame')
     expect(screen.getByText(/4 cards due · 20 cards in total/)).toBeInTheDocument()
-    expect(screen.getByText(/you usually play 3.Bc4 \(6 times\); the engine prefers d4/)).toBeInTheDocument()
-    expect(screen.getByText(/45% of your mistakes: Not asking/)).toBeInTheDocument()
+    // Repertoire: nước quen dùng, nước engine chọn, đường tới thế cờ và ván ví dụ
+    expect(screen.getByText('3. Bc4')).toBeInTheDocument()
+    expect(screen.getByText('6 times, 80% of the time')).toBeInTheDocument()
+    expect(screen.getByText('3. d4')).toBeInTheDocument()
+    expect(screen.getByText('1.e4 e5 2.Nf3 Nc6')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'eve (2026-12-02)' })).toHaveAttribute('href', '#/games/12?ply=5')
+    expect(screen.getByText(/45% of your mistakes: No safety check/)).toBeInTheDocument()
     expect(screen.getByText(/Greedy capture \(3\/10\)/)).toBeInTheDocument()
     expect(screen.getByText(/4 thinking drills: saw the threat 2\/4/)).toBeInTheDocument()
   })
@@ -107,7 +115,7 @@ describe('ImprovePage', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(save).toHaveBeenCalledWith(1, [{ metric: 'blunders_per_game', phase: 'middlegame', puzzle_themes: ['fork', 'middlegame'], suggested_count: 40 }])
     expect(await screen.findByText('edited by you', { exact: false })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Pin' }))
+    await user.click(screen.getByRole('button', { name: 'Keep to study' }))
     expect(pin).toHaveBeenCalledWith(9, 'pinned')
   })
 

@@ -149,6 +149,61 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Open Ruy Lopez: Đen ăn tốt e4", "en": "Open Ruy Lopez: Black takes on e4" },
+      "body": { "vi": "Trắng nhập thành và để ngỏ e4. Đen ăn thật thì đừng vội lấy lại: đẩy 6.d4 trước để mở trung tâm khi vua Đen còn ở giữa. Đen trả lại tốt, đổi lại được quân hoạt động. Trắng dùng Nbd2 và c3 để đuổi hoặc đổi con mã e4.", "en": "White castles and leaves e4 hanging. If Black really takes it, do not rush to win it back: push 6.d4 first and open the centre while Black's king is still in the middle. Black returns the pawn for active pieces, and White uses Nbd2 and c3 to chase or trade the e4-knight." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 Nbd2 Nc5 c3",
+      "notes": {
+        "11": { "vi": "Mở trung tâm trước, tốt lấy lại sau.", "en": "Open the centre first and collect the pawn later." },
+        "15": { "vi": "Lấy lại tốt. Tốt e5 còn chặn không cho mã Đen về f6.", "en": "Regains the pawn. The e5-pawn also keeps Black's knight off f6." },
+        "17": { "vi": "Hỏi thăm con mã đứng ở e4.", "en": "Questions the knight on e4." },
+        "19": { "vi": "Chừa ô c2 để tượng không bị đổi.", "en": "Clears c2 so that the bishop is not traded off." }
+      }
+    },
+    {
+      "title": { "vi": "Tránh Marshall Attack bằng 8.a4", "en": "Sidestep the Marshall with 8.a4" },
+      "body": { "vi": "Nếu Đen nhập thành sớm ở nước thứ bảy, 8.c3 cho phép 8...d5, tức Marshall Attack: Đen thí một tốt để lao vào vua Trắng. Không muốn học hết biến đó? Đi 8.a4. Trắng đánh vào b5 và xe a1 có việc làm ngay.", "en": "If Black castles on move seven, 8.c3 allows 8...d5, the Marshall Attack: Black gives a pawn to storm White's king. Don't want to learn all that? Play 8.a4. White hits b5 and the a1-rook gets a job at once." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 Bb7 d3 d6 Nbd2",
+      "notes": {
+        "14": { "vi": "Dấu hiệu nhận biết: Đen nhập thành trước, chưa đi d6.", "en": "The tell-tale sign: Black castles before playing ...d6." },
+        "15": { "vi": "Dọa axb5, vì tốt a6 bị ghim vào xe a8.", "en": "Threatens axb5, as the a6-pawn is pinned to the a8-rook." },
+        "17": { "vi": "Giữ e4 chắc rồi mới chơi tiếp.", "en": "Hold e4 firmly before anything else." }
+      }
+    },
+    {
+      "title": { "vi": "Tránh Berlin bằng 4.d3", "en": "Avoid the Berlin ending with 4.d3" },
+      "body": { "vi": "Nước 4.O-O Nxe4 dẫn tới một tàn cuộc rất chắc cho Đen. Muốn giữ hậu trên bàn thì đi 4.d3. Kế hoạch sau đó giống hệt Italian: c3, nhập thành, Nbd2 rồi Nf1.", "en": "4.O-O Nxe4 leads to an ending that is very solid for Black. To keep the queens on, play 4.d3. The plan is then the same as in the Italian: c3, castle, Nbd2 and Nf1." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5 c3 O-O O-O d6 Nbd2",
+      "notes": {
+        "7": { "vi": "Giữ e4. Đen không còn gì để ăn.", "en": "Guards e4. There is nothing left to take." },
+        "9": { "vi": "Chuẩn bị d4, và đánh vào đường lui của tượng c5.", "en": "Prepares d4 and gains ground against the c5-bishop." },
+        "13": { "vi": "Mã sẽ qua f1 tới g3 hoặc e3.", "en": "The knight heads via f1 to g3 or e3." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vì sao Berlin nổi tiếng?", "en": "Why is the Berlin famous?" },
+          "body": { "vi": "Vladimir Kramnik dùng Berlin Defense trong trận tranh ngôi vô địch thế giới năm 2000 và hòa bốn trong tám ván Garry Kasparov cầm Trắng. Từ đó 4.d3 cũng phổ biến theo.", "en": "Vladimir Kramnik used the Berlin Defense in the 2000 world championship match and drew four of the eight games in which Garry Kasparov had White. Many players have looked for ways around it since." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Ruy Lopez”",
+              "url": "https://en.wikipedia.org/wiki/Ruy_Lopez",
+              "quote": "It gained widespread popularity in the 2000s after Vladimir Kramnik demonstrated its viability in the 2000 Classical World Championship match against Garry Kasparov, successfully using it to draw in four of Kasparov's eight games with white."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Exchange Variation: đổi ở c6 rồi vào tàn cuộc", "en": "Exchange Variation: trade on c6 and head for the ending" },
+      "body": { "vi": "4.Bxc6 làm cánh hậu của Đen có tốt chồng. Trắng đổi hậu, và nếu đổi hết quân thì bốn tốt cánh vua của Trắng đấu với ba tốt của Đen dễ tạo tốt thông hơn. Đổi lại Đen có cặp tượng, nên thế cờ vẫn cân bằng.", "en": "4.Bxc6 gives Black doubled queenside pawns. White trades queens, and if everything else comes off, White's four kingside pawns against three make a passed pawn more easily than Black's crippled majority. In return Black has the bishop pair, so the game stays balanced." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1",
+      "notes": {
+        "9": { "vi": "Nhập thành đã. Ăn e5 ngay thì Qd4 lấy lại tốt.", "en": "Castle first. Taking e5 at once runs into ...Qd4." },
+        "11": { "vi": "Đổi tốt d lấy tốt e để có đa số tốt ở cánh vua.", "en": "Trades the d-pawn for the e-pawn and creates the kingside majority." },
+        "17": { "vi": "Đổi hậu là điều Trắng mong.", "en": "A queen trade is just what White wants." }
+      }
     }
   ],
   "exercises": [
@@ -257,6 +312,43 @@
         "Re1"
       ],
       "explanation": { "vi": "Re1 ghim mã e4 vào vua. Đen phải đi d5 để giữ mã.", "en": "Re1 pins the e4-knight to the king. Black has to play ...d5 to hold it." }
+    },
+    {
+      "id": "open",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đen ăn 5...Nxe4.", "en": "You are White. Black takes 5...Nxe4." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 Nbd2 Nc5 c3",
+      "name": "Ruy Lopez: Open, Bernstein Variation",
+      "explanation": { "vi": "Đẩy d4 trước, lấy lại e5, rồi làm phiền con mã e4.", "en": "Push d4 first, win back e5, then bother the e4-knight." }
+    },
+    {
+      "id": "anti-marshall",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen nhập thành sớm, hãy tránh Marshall Attack.", "en": "You are White. Black castles early, so avoid the Marshall Attack." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 Bb7 d3 d6 Nbd2",
+      "name": "Ruy Lopez: Closed, Anti-Marshall",
+      "explanation": { "vi": "8.a4 đánh vào b5. Trắng giữ thế cờ yên, không phải nhớ biến thí tốt.", "en": "8.a4 hits b5. White keeps things calm with no gambit theory to remember." }
+    },
+    {
+      "id": "anti-berlin",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Gặp Berlin nhưng muốn giữ hậu.", "en": "You are White. You meet the Berlin but want to keep the queens." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5 c3 O-O O-O d6 Nbd2",
+      "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation",
+      "explanation": { "vi": "4.d3 giữ e4 nên Đen không có Nxe4.", "en": "4.d3 protects e4, so there is no ...Nxe4." }
+    },
+    {
+      "id": "exchange",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Chơi Exchange Variation.", "en": "You are White. Play the Exchange Variation." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6 d4 exd4 Nxd4 c5 Nb3 Qxd1 Rxd1",
+      "name": "Ruy Lopez: Exchange Variation, Gligoric Variation",
+      "explanation": { "vi": "Đổi ở c6, mở cột d, đổi hậu. Về lâu dài đa số tốt cánh vua là vốn của Trắng.", "en": "Trade on c6, open the d-file, swap queens. The kingside majority is White's long-term asset." }
     }
   ]
 }

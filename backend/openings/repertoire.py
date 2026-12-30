@@ -31,8 +31,10 @@ from backend.core.config import AppConfig
 from backend.core.errors import AppError
 from backend.core.events import EventBus
 from backend.db.database import connect, utcnow
+from backend.openings.book import OpeningBook
 
 log = logging.getLogger(__name__)
+MAX_EXAMPLES = 3
 SCORE = {"win": 1.0, "draw": 0.5, "loss": 0.0}
 
 
@@ -248,6 +250,64 @@ def list_nodes(conn: sqlite3.Connection, *, weak_only: bool = False) -> list[dic
         sql += " AND engine_ok = 0"
     sql += " ORDER BY color DESC, ply, times DESC"
     return [node_json(r) for r in conn.execute(sql)]
+
+
+def summary(conn: sqlite3.Connection, cfg: AppConfig) -> dict[str, Any]:
+    """Số nút theo màu quân và theo đánh giá của engine, kèm ngưỡng suy luận để giao diện giải thích."""
+    rows = conn.execute(
+        "SELECT color, engine_ok, COUNT(*) AS n FROM repertoire WHERE COALESCE(user_status, '') != 'removed'"
+        " GROUP BY color, engine_ok"
+    ).fetchall()
+    kinds = {1: "ok", 0: "weak", None: "unchecked"}
+    out: dict[str, Any] = {k: 0 for k in ("white", "black", *kinds.values())}
+    for r in rows:
+        out[r["color"]] += r["n"]
+        out[kinds[r["engine_ok"]]] += r["n"]
+    rcfg = cfg.repertoire
+    return out | {
+        "min_times": rcfg.min_times,
+        "min_share": rcfg.min_share,
+        "max_move": (rcfg.max_plies + 1) // 2,
+    }
+
+
+def _examples(conn: sqlite3.Connection, epd: str, move: str) -> list[sqlite3.Row]:
+    """Các ván gần nhất người dùng đi ``move`` tại thế cờ này (ván đã phân tích)."""
+    return conn.execute(
+        "SELECT g.id AS game_id, a.ply, g.pgn, g.played_at, g.result,"
+        " CASE g.color WHEN 'white' THEN g.black_name ELSE g.white_name END AS opponent"
+        " FROM move_analysis a JOIN games g ON g.id = a.game_id"
+        " WHERE a.epd_before = ? AND a.move_uci = ? AND a.is_user_move = 1"
+        " ORDER BY g.played_at DESC LIMIT ?",
+        (epd, move, MAX_EXAMPLES),
+    ).fetchall()
+
+
+def weak_nodes(conn: sqlite3.Connection, book: OpeningBook) -> list[dict[str, Any]]:
+    """Nước quen dùng bị engine đánh giá yếu, mất nhiều nhất (số lần × mức mất) lên đầu. Mỗi nút kèm các nước
+    dẫn tới thế cờ, tên khai cuộc và ván ví dụ."""
+    out = []
+    for node in list_nodes(conn, weak_only=True):
+        games = _examples(conn, " ".join(node["fen"].split()[:4]), node["move_uci"])
+        line: list[str] = []
+        name = None
+        if games:
+            moves = opening_moves(games[0]["pgn"], games[0]["ply"] - 1)
+            board = chess.Board()
+            for move in moves:
+                line.append(board.san(move))
+                board.push(move)
+            name = book.tag(moves).name
+        node |= {
+            "line": line,
+            "opening": name,
+            "examples": [
+                {k: g[k] for k in ("game_id", "ply", "played_at", "result", "opponent")} for g in games
+            ],
+        }
+        out.append(node)
+    out.sort(key=lambda n: -n["times"] * (n["wp_drop"] or 0))
+    return out
 
 
 def node_at(conn: sqlite3.Connection, epd: str) -> dict[str, Any] | None:

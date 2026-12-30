@@ -134,6 +134,52 @@
           "body": { "vi": "Hậu ra f3 tấn công xe a8 không ai giữ. Đen mất quân.", "en": "The queen on f3 hits the undefended rook on a8, and Black loses material." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Trắng chơi 5.Bf4: đáp bằng c5", "en": "White plays 5.Bf4: answer with ...c5" },
+      "body": { "vi": "Tượng ra f4 thay vì g5 thì không ghim gì cả. Đen nhập thành rồi đẩy c5 ngay. Đổi ở c5 xong, tượng e7 ra ô đẹp và hai bên phát triển ngang nhau.", "en": "With the bishop on f4 rather than g5 nothing is pinned. Black castles and strikes with ...c5 at once. After the trade on c5 the e7-bishop lands on a good square and both sides develop evenly." },
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bf4 O-O e3 c5 dxc5 Bxc5",
+      "notes": {
+        "12": { "vi": "Không có ghim ở f6 nên đẩy được ngay.", "en": "No pin on f6, so the break works at once." },
+        "14": { "vi": "Tượng đi hai lần nhưng đứng ở ô tích cực.", "en": "The bishop has moved twice, but it now stands actively." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Catalan: ăn c4 rồi đẩy a6, b5", "en": "The Catalan: take on c4, then ...a6 and ...b5" },
+      "body": { "vi": "Trắng đi g3 và Bg2 để tượng nhìn dọc đường chéo dài. Đen ăn c4 khi Trắng đã nhập thành. Trắng mất hai nước hậu để lấy lại, Đen dùng thời gian đó đẩy a6 và b5, chuẩn bị Bb7 chặn đường chéo.", "en": "White plays g3 and Bg2 so that the bishop rakes the long diagonal. Black takes on c4 once White has castled. White spends two queen moves regaining it, and Black uses the time for ...a6 and ...b5, ready to oppose the diagonal with ...Bb7." },
+      "moves": "d4 d5 c4 e6 Nf3 Nf6 g3 Be7 Bg2 O-O O-O dxc4 Qc2 a6 Qxc4 b5",
+      "notes": {
+        "12": { "vi": "Lúc này ăn mới đúng: Trắng không còn lấy lại ngay được.", "en": "Now is the moment: White cannot regain it at once." },
+        "14": { "vi": "Chuẩn bị b5. Nếu Trắng chậm, Đen giữ luôn tốt.", "en": "Prepares ...b5. If White dawdles, Black simply keeps the pawn." },
+        "16": { "vi": "Đuổi hậu, dọn chỗ cho Bb7.", "en": "Chases the queen and clears b7 for the bishop." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Vũ khí của các nhà vô địch", "en": "A champions' weapon" },
+          "body": { "vi": "Vladimir Kramnik, Viswanathan Anand và Magnus Carlsen đều từng dùng Catalan trong các ván tranh ngôi vô địch thế giới.", "en": "Vladimir Kramnik, Viswanathan Anand and Magnus Carlsen have all used the Catalan in world championship games." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Catalan Opening”",
+              "url": "https://en.wikipedia.org/wiki/Catalan_Opening",
+              "quote": "The Catalan has had proponents at the highest level in chess, with Vladimir Kramnik, Viswanathan Anand and Magnus Carlsen all employing the opening in their World Chess Championship title games."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Tarrasch Defense: chịu tốt cô lập để quân thoáng", "en": "Tarrasch Defense: an isolated pawn for free pieces" },
+      "body": { "vi": "Đen đẩy c5 ngay ở nước thứ ba. Sau khi đổi, Đen thường còn tốt d5 cô lập. Đổi lại, cả hai tượng và hai mã đều có ô tốt. Hợp với người thích quân hoạt động hơn là giữ cấu trúc.", "en": "Black strikes with ...c5 on move three. After the trades Black is usually left with an isolated d5-pawn. In return both bishops and both knights get good squares. It suits players who prefer active pieces to a tidy structure." },
+      "moves": "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O",
+      "notes": {
+        "6": { "vi": "Đánh d4 ngay, chấp nhận tốt cô lập sau này.", "en": "Hits d4 at once and accepts an isolated pawn later." },
+        "8": { "vi": "Tượng c8 mở đường luôn, khỏi lo bị nhốt.", "en": "The c8-bishop is open straight away." },
+        "14": { "vi": "Sắp tới là Re8 và Bg4 hoặc Be6.", "en": "Next come ...Re8 and ...Bg4 or ...Be6." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -265,6 +311,44 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "Trả lại tốt và phát triển. Giữ bằng b5 thì bị a4 rồi Qf3.", "en": "Return the pawn and develop. Holding it with ...b5 runs into a4 and Qf3." }
+    },
+    {
+      "id": "bf4",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đưa tượng ra f4.", "en": "You are Black. White develops the bishop to f4." },
+      "color": "black",
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bf4 O-O e3 c5 dxc5 Bxc5",
+      "name": "Queen's Gambit Declined: Harrwitz Attack, Main Line",
+      "explanation": { "vi": "Không bị ghim thì đẩy c5 sớm.", "en": "With no pin, play ...c5 early." }
+    },
+    {
+      "id": "catalan",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Catalan.", "en": "You are Black. White plays the Catalan." },
+      "color": "black",
+      "moves": "d4 d5 c4 e6 Nf3 Nf6 g3 Be7 Bg2 O-O O-O dxc4 Qc2 a6 Qxc4 b5",
+      "name": "Catalan Opening: Open Defense, Classical Line",
+      "explanation": { "vi": "Nhập thành, ăn c4, a6, b5, rồi Bb7.", "en": "Castle, take on c4, ...a6, ...b5, then ...Bb7." }
+    },
+    {
+      "id": "tarrasch",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đi Tarrasch Defense.", "en": "You are Black. Play the Tarrasch Defense." },
+      "color": "black",
+      "moves": "d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O",
+      "name": "Tarrasch Defense: Classical Variation",
+      "explanation": { "vi": "c5, ăn lại bằng tốt e, rồi ra quân bình thường.", "en": "...c5, recapture with the e-pawn, then develop naturally." }
+    },
+    {
+      "id": "early-e4",
+      "type": "move",
+      "prompt": { "vi": "Trắng vừa đẩy 4.e4 khi chưa đủ quân giữ. Đen đi nước nào?", "en": "White has just pushed 4.e4 without enough support. What does Black play?" },
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PPP3/2N5/PP3PPP/R1BQKBNR b KQkq - 0 4",
+      "accept": [
+        "Nxe4",
+        "dxe4"
+      ],
+      "explanation": { "vi": "Ăn ở e4 bằng mã hoặc tốt đều tốt: Trắng không đủ quân lấy lại mà vẫn yên ổn.", "en": "Taking on e4 with the knight or the pawn is good: White cannot recover it comfortably." }
     }
   ]
 }

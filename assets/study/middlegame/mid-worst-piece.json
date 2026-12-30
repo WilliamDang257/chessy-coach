@@ -73,6 +73,19 @@
           "body": { "vi": "Bỏ cột mở để giữ một tốt chưa ai tấn công.", "en": "Leaves the open file to guard a pawn nobody is attacking." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Cứu một tượng xấu", "en": "Rescue a bad bishop" },
+      "body": { "vi": "Cùng thế cờ mã tốt đấu tượng xấu, nhưng nhìn từ phía Đen. Tượng d7 bị chính tốt e6 và d5 nhốt. Có hai cách cứu: đưa nó ra ngoài chuỗi tốt, hoặc đổi nó đi. Ô b5 và a4 cho cả hai cách.", "en": "The good knight against bad bishop position again, now from Black's side. The d7-bishop is walled in by its own pawns on e6 and d5. There are two remedies: take it outside the pawn chain, or trade it off. The squares b5 and a4 offer both." },
+      "fen": "2r2rk1/pp1bqppp/4p3/3pP3/5P2/P1P2N2/1P1Q2PP/3RR1K1 b - - 0 1",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Bb5 Nd4 Bc4",
+          "also": [],
+          "body": { "vi": "Tượng ra ngoài chuỗi tốt và đứng vững ở c4.", "en": "The bishop gets outside the chain and settles on c4." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -212,6 +225,28 @@
       ],
       "answer": "b",
       "explanation": { "vi": "Từ e3 hoặc g3, mã nhìn vào d5 và f5.", "en": "From e3 or g3 the knight eyes d5 and f5." }
+    },
+    {
+      "id": "free-bishop",
+      "type": "choice",
+      "prompt": { "vi": "Bạn cầm Đen. Làm gì với tượng d7?", "en": "You play Black. What do you do with the d7-bishop?" },
+      "fen": "2r2rk1/pp1bqppp/4p3/3pP3/5P2/P1P2N2/1P1Q2PP/3RR1K1 b - - 0 1",
+      "choices": [
+        {
+          "id": "a",
+          "text": { "vi": "Để yên, nó đang giữ e6", "en": "Leave it, it guards e6" }
+        },
+        {
+          "id": "b",
+          "text": { "vi": "Đưa ra b5, ra ngoài chuỗi tốt", "en": "Take it to b5, outside the pawn chain" }
+        },
+        {
+          "id": "c",
+          "text": { "vi": "Lui về e8 cho an toàn", "en": "Retreat it to e8 for safety" }
+        }
+      ],
+      "answer": "b",
+      "explanation": { "vi": "Tượng xấu vì tốt của mình đứng cùng màu ô với nó. Ra khỏi chuỗi tốt là nó hết xấu.", "en": "A bishop is bad when its own pawns stand on its colour. Outside the chain it is no longer bad." }
     }
   ]
 }

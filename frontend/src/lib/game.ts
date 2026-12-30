@@ -12,6 +12,11 @@ export function moveNumberLabel(ply: number): string {
   return ply % 2 === 1 ? `${n}.` : `${n}...`
 }
 
+/** Chuỗi SAN từ đầu ván có số thứ tự nước: "1.e4 e5 2.Nf3". */
+export function numberedLine(line: string[]): string {
+  return line.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san)).join(' ')
+}
+
 /** Tham số cho template nhận xét: làm tròn wp_drop, giữ nguyên phần còn lại. */
 export function commentParams(comment: CommentTemplate): Record<string, string | number> {
   const params = { ...comment.params }

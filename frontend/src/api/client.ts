@@ -138,7 +138,16 @@ export const api = {
   updateStatus: () => request<UpdateStatus>('GET', '/api/updates/status'),
   installUpdate: () => request<{ started: boolean; version: string }>('POST', '/api/updates/install'),
   games: (
-    params: { limit?: number; offset?: number; platform?: string; bookmarked?: boolean; excludeTimeClasses?: string[] } = {},
+    params: {
+      limit?: number
+      offset?: number
+      platform?: string
+      bookmarked?: boolean
+      result?: 'win' | 'draw' | 'loss'
+      color?: 'white' | 'black'
+      q?: string
+      excludeTimeClasses?: string[]
+    } = {},
   ) => {
     const { excludeTimeClasses = [], ...rest } = params
     const q = new URLSearchParams()

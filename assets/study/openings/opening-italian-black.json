@@ -148,6 +148,64 @@
         "18": { "vi": "Mã đứng vững trên d5, ngay trước tốt cô lập.", "en": "The knight sits firmly on d5, right in front of the isolated pawn." }
       },
       "orientation": "black"
+    },
+    {
+      "title": { "vi": "Trắng chơi 4.d3: cứ xây như thường", "en": "White plays 4.d3: build normally" },
+      "body": { "vi": "Sau 3...Nf6, phần lớn người chơi đi 4.d3 để tránh rắc rối. Không có đòn nào cả, nên Đen chỉ cần ra quân: Be7, nhập thành, d6 rồi Be6 để đổi con tượng c4 khó chịu.", "en": "After 3...Nf6 most players choose 4.d3 to avoid trouble. There are no tactics yet, so Black simply develops: ...Be7, castles, ...d6 and then ...Be6 to trade the annoying c4-bishop." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1 d6 a4 Be6",
+      "notes": {
+        "8": { "vi": "Khiêm tốn nhưng chắc: g5 được giữ, Ng5 không còn đáng sợ.", "en": "Modest but solid: g5 is covered, so Ng5 is harmless." },
+        "12": { "vi": "Giữ e5 và mở đường cho tượng c8.", "en": "Holds e5 and opens the way for the c8-bishop." },
+        "14": { "vi": "Mời đổi tượng. Nếu Trắng ăn, fxe6 mở cột f cho xe.", "en": "Offers a trade. If White takes, ...fxe6 opens the f-file for the rook." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Evans Gambit: ăn, rồi trả lại đúng lúc", "en": "Evans Gambit: take, then give back in time" },
+      "body": { "vi": "Trắng thí tốt b4. Ăn là tốt nhất, nhưng đừng cố ôm hết chiến lợi phẩm. Đen giữ e5 bằng d6, đỡ f7 bằng Qd7, và sẵn sàng trả tốt để ra quân cho xong.", "en": "White offers the b4-pawn. Taking is best, but do not cling to everything. Black holds e5 with ...d6, covers f7 with ...Qd7, and is ready to return the pawn to finish development." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 d6 Qb3 Qd7",
+      "notes": {
+        "8": { "vi": "Ăn. Lùi Bb6 cũng được, nhưng thế thì Trắng được thêm đất mà không mất gì.", "en": "Take. ...Bb6 is playable, but White then gains space for nothing." },
+        "10": { "vi": "Lùi về a5, vẫn để mắt tới c3.", "en": "Back to a5, where it still looks at c3." },
+        "12": { "vi": "Giữ e5. Nếu ăn liền ở d4 thì Trắng mở được nhiều đường hơn.", "en": "Supports e5. Grabbing on d4 opens more lines for White." },
+        "14": { "vi": "Trông vụng nhưng giữ f7, và hậu không bị đuổi như ở e7 hay f6.", "en": "Looks clumsy, but it guards f7 and the queen is harder to chase than on e7 or f6." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "4.d4 trong Two Knights: ăn e4 được, nếu nhớ d5", "en": "4.d4 in the Two Knights: you may take e4 if you remember ...d5" },
+      "body": { "vi": "Trắng mở trung tâm rồi nhập thành, bỏ ngỏ e4. Đen ăn được, vì sau 6.Re1 có 6...d5! Trắng lấy lại quân bằng một đòn ghim khéo léo, nhưng Đen giữ được tốt đủ lâu để cân bằng.", "en": "White opens the centre and castles, leaving e4 hanging. Black can take it because 6.Re1 is met by 6...d5! White regains the piece with a neat pin, but Black gets full equality." },
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4 Be6",
+      "notes": {
+        "12": { "vi": "Nước duy nhất. Giữ mã e4 và đánh vào tượng c4.", "en": "The only move. It protects the e4-knight and hits the c4-bishop." },
+        "15": { "vi": "Mã vào ô c3 đang bị tốt d4 nhìn, nhưng tốt d4 bị ghim vì hậu d5 không ai giữ.", "en": "The knight jumps in front of the d4-pawn, which cannot take because the d5-queen is loose." },
+        "16": { "vi": "Hậu tránh mã, và khi mã c3 rời đi thì từ a5 nhìn thẳng xuống xe e1.", "en": "The queen sidesteps the knight, and once that knight leaves c3 she looks straight at the e1-rook." },
+        "18": { "vi": "Chặn cột e. Vua sẽ nhập thành cánh hậu.", "en": "Blocks the e-file. The king will castle queenside." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Ba cú lao vào quá sớm", "en": "Three premature raids" },
+      "body": { "vi": "Ở cấp độ câu lạc bộ, bạn sẽ gặp Trắng lao vào f7 quá sớm. Đếm quân trước khi hoảng: cả ba lần Đen đều hơn quân.", "en": "At club level you will meet White lunging forward too early. Count before you panic: Black comes out ahead in material all three times." },
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Ng5 Qxg5",
+          "also": [],
+          "body": { "vi": "Ô g5 đang bị hậu d8 nhìn. Trắng quên mất, mã mất không.", "en": "The d8-queen already covers g5. White forgot, and the knight is simply lost." }
+        },
+        {
+          "moves": "Nxe5 Nxe5",
+          "also": [],
+          "body": { "vi": "Mã c6 giữ e5. Trắng định d4 đánh đôi tượng và mã, nhưng mã Đen ăn luôn tượng c4 và Đen vẫn hơn một quân.", "en": "The c6-knight protects e5. White hopes for d4 forking bishop and knight, but the knight simply takes the c4-bishop and Black stays a piece up." }
+        },
+        {
+          "moves": "Bxf7+ Kxf7",
+          "also": [],
+          "body": { "vi": "Thí tượng lấy một tốt. Vua Đen hơi lộ, nhưng Trắng không có đủ quân để tấn công.", "en": "A bishop for one pawn. Black's king is a little exposed, but White lacks the pieces to attack it." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -279,6 +337,79 @@
         "Bb4+"
       ],
       "explanation": { "vi": "Chiếu để không mất nhịp, sau đó đẩy d5 phá trung tâm.", "en": "The check gains time; then ...d5 breaks the centre." }
+    },
+    {
+      "id": "two-knights-d5",
+      "type": "move",
+      "key": true,
+      "prompt": { "vi": "Đen đã ăn e4, Trắng vừa đi 6.Re1. Tìm nước giữ được mã.", "en": "Black took on e4 and White has just played 6.Re1. Find the move that keeps things together." },
+      "hint": { "vi": "Vừa đỡ, vừa đánh.", "en": "Defend and attack with one move." },
+      "fen": "r1bqkb1r/pppp1ppp/2n5/8/2Bpn3/5N2/PPP2PPP/RNBQR1K1 b kq - 1 6",
+      "accept": [
+        "d5"
+      ],
+      "explanation": { "vi": "6...d5 giữ mã và đánh tượng cùng lúc. 6...f5 cũng giữ mã nhưng làm vua hở và kém hẳn.", "en": "6...d5 guards the knight and hits the bishop at once. 6...f5 also guards the knight but opens your king and is clearly worse." }
+    },
+    {
+      "id": "quiet",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi hiền bằng 4.d3.", "en": "You are Black. White plays the quiet 4.d3." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1 d6 a4 Be6",
+      "name": "Italian Game: Two Knights Defense, Modern Bishop's Opening",
+      "explanation": { "vi": "Ra quân, nhập thành, rồi mời đổi tượng c4. Không cần tìm đòn khi thế cờ chưa có đòn.", "en": "Develop, castle, then offer to trade the c4-bishop. Do not hunt for tactics that are not there." }
+    },
+    {
+      "id": "evans-take",
+      "type": "choice",
+      "prompt": { "vi": "Trắng vừa đi 4.b4. Đen đi nước nào?", "en": "White has just played 4.b4. What should Black do?" },
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Bxf2+",
+          "text": { "vi": "Bxf2+", "en": "Bxf2+" }
+        },
+        {
+          "id": "b",
+          "move": "d5",
+          "text": { "vi": "d5", "en": "d5" }
+        },
+        {
+          "id": "c",
+          "move": "Bd4",
+          "text": { "vi": "Bd4", "en": "Bd4" }
+        },
+        {
+          "id": "d",
+          "move": "Bxb4",
+          "text": { "vi": "Bxb4", "en": "Bxb4" }
+        }
+      ],
+      "answer": "d",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Ăn tốt là câu trả lời thẳng nhất. Bxf2+ mất tượng vô ích, còn các nước khác nhường đất cho Trắng.", "en": "Taking the pawn is the most direct answer. ...Bxf2+ just loses a bishop, and the others hand White space." }
+    },
+    {
+      "id": "loose-knight",
+      "type": "move",
+      "prompt": { "vi": "Trắng vừa nhảy 4.Ng5 khi tượng của bạn ở c5. Đi nước nào?", "en": "White has just jumped to g5 while your bishop is on c5. What do you play?" },
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+      "accept": [
+        "Qxg5"
+      ],
+      "explanation": { "vi": "Hậu d8 nhìn thẳng vào g5 vì mã Đen chưa ra f6. Trước khi lo f7, hãy xem quân tấn công có ai giữ không.", "en": "With no knight on f6, the d8-queen sees g5. Before worrying about f7, check whether the attacker is protected." }
+    },
+    {
+      "id": "evans-line",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đáp Evans Gambit.", "en": "You are Black. Meet the Evans Gambit." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 d6 Qb3 Qd7",
+      "name": "Italian Game: Evans Gambit, Tartakower Attack",
+      "explanation": { "vi": "Ăn b4, lùi a5, giữ e5 bằng d6, giữ f7 bằng Qd7.", "en": "Take on b4, drop to a5, hold e5 with ...d6 and f7 with ...Qd7." }
     }
   ]
 }

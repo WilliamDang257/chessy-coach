@@ -250,6 +250,35 @@ def test_list_games_hides_excluded_time_classes(client: TestClient) -> None:
     assert client.get("/api/games", params={"exclude_time_class": "nope"}).status_code in (400, 422)
 
 
+def test_list_games_filters_by_result_color_and_text(client: TestClient) -> None:
+    client.put("/api/settings", json={"lichess_username": "willy"})
+    added = client.post("/api/games/import", json={"pgn": LICHESS_GAME + "\n" + LOCAL_GAME}).json()["added"]
+    ctx: AppContext = client.app.state.ctx  # type: ignore[attr-defined]
+    sql = (
+        "UPDATE games SET result = ?, color = ?, white_name = ?, black_name = 'me', opening_name = ?, eco = ?"
+        " WHERE id = ?"
+    )
+    ctx.conn.execute(sql, ("win", "white", "100%_sure", "Italian Game", "C50", added[0]))
+    ctx.conn.execute(sql, ("loss", "black", "someone", "Slav Defense", "D10", added[1]))
+
+    def ids(**params: str) -> list[int]:
+        body = client.get("/api/games", params=params).json()
+        assert sum(body["results"].values()) == body["total"] == len(body["items"])
+        return sorted(g["id"] for g in body["items"])
+
+    assert client.get("/api/games", params={"limit": 1}).json()["results"] == {"win": 1, "draw": 0, "loss": 1}
+    assert ids(result="win") == [added[0]] and ids(color="black") == [added[1]]
+    assert ids(result="win", color="black") == [] and ids(result="draw") == []
+    assert ids(q="italian") == [added[0]] and ids(q=" d10 ") == [added[1]] and ids(q="SOME") == [added[1]]
+    # % và _ là chữ thường, không phải ký tự đại diện của LIKE
+    assert ids(q="%_") == [added[0]] and ids(q="_") == [added[0]]
+    # số ván bị ẩn chỉ tính bộ lọc thể thức, trong phạm vi các bộ lọc còn lại
+    ctx.conn.execute("UPDATE games SET time_class = 'bullet' WHERE id = ?", (added[0],))
+    body = client.get("/api/games", params={"exclude_time_class": "bullet", "result": "win"}).json()
+    assert (body["total"], body["hidden"]) == (0, 1)
+    assert client.get("/api/games", params={"result": "nope"}).status_code in (400, 422)
+
+
 def test_bookmark_game(client: TestClient) -> None:
     client.put("/api/settings", json={"lichess_username": "willy"})
     added = client.post("/api/games/import", json={"pgn": LICHESS_GAME + "\n" + LOCAL_GAME}).json()["added"]
@@ -297,6 +326,9 @@ def test_tips_params_come_from_config(client: TestClient) -> None:
     assert body["metric_depth"] == ctx.cfg.engine.metric_depth
     assert body["blunder"] == ctx.cfg.classification.blunder
     assert body["mobility_delta"] == ctx.cfg.explain.mobility_delta
+    assert body["new_per_day"] == ctx.cfg.review.new_per_day
+    assert body["rep_min_times"] == ctx.cfg.repertoire.min_times
+    assert body["tablebase_pieces"] == ctx.cfg.tablebase.max_pieces
     assert all(isinstance(v, int | float) for v in body.values())
 
 

@@ -112,3 +112,33 @@ def test_lookup_knowledge_reports_repertoire(client: TestClient) -> None:  # noq
         "/api/tools/lookup_knowledge", json={"fen": chess.STARTING_FEN, "parts": ["opening"]}
     ).json()
     assert out["opening"]["in_repertoire"] is True and out["opening"]["repertoire"]["move_san"] == "e4"
+
+
+def test_weak_nodes_show_the_way_there_and_example_games(client: TestClient) -> None:  # noqa: F811
+    ctx = ctx_of(client)
+    ids = [add_game(ctx.conn, ITALIAN, "white") for _ in range(4)]
+    before = epd_after("e4", "e5", "Nf3", "Nc6")
+    sql = (
+        "INSERT INTO move_analysis (game_id, ply, is_user_move, phase, epd_before, move_uci, best_uci,"
+        " wp_best, wp_played, wp_drop, class, engine_version, depth)"
+        " VALUES (?, ?, 1, 'opening', ?, ?, 'd2d4', 55, ?, ?, 'mistake', 'fake', 18)"
+    )
+    for gid in ids:
+        ctx.conn.execute(sql, (gid, 5, before, "f1c4", 40, 15))
+    ctx.conn.execute(sql, (ids[0], 1, epd_after(), "e2e4", 55, 0))
+    rebuild(ctx.conn, CFG)
+
+    body = client.get("/api/improve").json()
+    [node] = body["repertoire_weak"]
+    assert node["move_san"] == "Bc4" and node["line"] == ["e4", "e5", "Nf3", "Nc6"]
+    assert node["opening"] == "King's Knight Opening: Normal Variation"
+    assert len(node["examples"]) == 3 and {e["ply"] for e in node["examples"]} == {5}
+    assert set(node["examples"][0]) == {"game_id", "ply", "played_at", "result", "opponent"}
+    summary = body["repertoire"]
+    assert (summary["white"], summary["black"]) == (3, 0)
+    assert (summary["ok"], summary["weak"], summary["unchecked"]) == (1, 1, 1)  # Nf3 chưa phân tích
+    assert summary["min_times"] == CFG.repertoire.min_times
+
+    client.put(f"/api/repertoire/{node['id']}", json={"status": "removed"})
+    body = client.get("/api/improve").json()
+    assert body["repertoire_weak"] == [] and body["repertoire"]["white"] == 2

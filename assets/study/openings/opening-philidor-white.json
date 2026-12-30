@@ -140,6 +140,42 @@
         "13": { "vi": "Ngăn b5 đuổi tượng.", "en": "Stops ...b5 from chasing the bishop." },
         "15": { "vi": "Giữ e4 thêm.", "en": "Extra support for e4." }
       }
+    },
+    {
+      "title": { "vi": "Đen đi 3...Nf6: ăn e5 và ra hậu", "en": "3...Nf6: take on e5 and bring out the queen" },
+      "body": { "vi": "Đen đánh e4 thay vì giữ e5. Trắng ăn 4.dxe5, mã ăn e4, rồi 5.Qd5 đuổi mã và dọa Qxf7#. Đen trả lại tốt d6, còn Trắng phát triển trước một bước.", "en": "Black attacks e4 instead of defending e5. White takes 4.dxe5, the knight takes on e4, and 5.Qd5 hits the knight and threatens Qxf7#. The d6-pawns come off and White is a step ahead in development." },
+      "moves": "e4 e5 Nf3 d6 d4 Nf6 dxe5 Nxe4 Qd5 Nc5 Bg5 Qd7 exd6 Bxd6 Nc3",
+      "notes": {
+        "9": { "vi": "Đánh mã e4 và dọa chiếu bí ở f7.", "en": "Hits the e4-knight and threatens mate on f7." },
+        "11": { "vi": "Đánh hậu, thêm một quân ra trận.", "en": "Hits the queen and develops." },
+        "15": { "vi": "Trắng sắp nhập thành cánh hậu, hai xe vào giữa.", "en": "White will castle queenside with rooks in the centre." }
+      }
+    },
+    {
+      "title": { "vi": "Philidor Countergambit: 3...f5", "en": "Philidor Countergambit: 3...f5" },
+      "body": { "vi": "Morphy từng chơi nước này. Đừng để nó làm bạn rối: tốt f rời đi thì đường chéo tới g8 mở ra, nên 4.Bc4 rất mạnh. Vua Đen khó nhập thành cánh vua.", "en": "Morphy played this move. Do not let it confuse you: with the f-pawn gone the diagonal to g8 is open, so 4.Bc4 is very strong. Black will struggle to castle kingside." },
+      "fen": "rnbqkbnr/ppp3pp/3p4/4pp2/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
+      "branches": [
+        {
+          "moves": "Bc4 Nc6 Nc3",
+          "also": [],
+          "body": { "vi": "Mọi quân ra đúng chỗ, tượng c4 giữ vua Đen ở lại giữa bàn.", "en": "Every piece comes out to a good square, and the c4-bishop keeps Black's king in the centre." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Morphy cũng chơi 3...f5", "en": "Morphy played 3...f5 too" },
+          "body": { "vi": "Paul Morphy nhiều lần đi 3...f5 trong năm 1858.", "en": "Paul Morphy used 3...f5 several times in 1858." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Philidor Defence”",
+              "url": "https://en.wikipedia.org/wiki/Philidor_Defence",
+              "quote": "In the 19th century, 3...f5 was also played several times in 1858 by Paul Morphy."
+            }
+          ]
+        }
+      ]
     }
   ],
   "exercises": [
@@ -226,6 +262,48 @@
       "moves": "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7 O-O O-O a4 c6 Re1",
       "name": "Philidor Defense: Lion Variation",
       "explanation": { "vi": "Trắng có nhiều đất và ép lâu dài.", "en": "White has space and lasting pressure." }
+    },
+    {
+      "id": "nf6",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen đi 3...Nf6.", "en": "You are White. Black plays 3...Nf6." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 d6 d4 Nf6 dxe5 Nxe4 Qd5 Nc5 Bg5 Qd7 exd6 Bxd6 Nc3",
+      "name": "Philidor Defense: Nimzowitsch Variation, Rellstab Variation",
+      "explanation": { "vi": "dxe5, Qd5, Bg5 rồi trả tốt để ra quân.", "en": "dxe5, Qd5, Bg5, then give the pawn back to develop." }
+    },
+    {
+      "id": "f5",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa đẩy 3...f5. Nước nào khai thác vua Đen?", "en": "Black has just pushed 3...f5. Which move targets the black king?" },
+      "fen": "rnbqkbnr/ppp3pp/3p4/4pp2/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Bg5",
+          "text": { "vi": "Bg5", "en": "Bg5" }
+        },
+        {
+          "id": "b",
+          "move": "Nbd2",
+          "text": { "vi": "Nbd2", "en": "Nbd2" }
+        },
+        {
+          "id": "c",
+          "move": "Bc4",
+          "text": { "vi": "Bc4", "en": "Bc4" }
+        },
+        {
+          "id": "d",
+          "move": "Bb5+",
+          "text": { "vi": "Bb5+", "en": "Bb5+" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "4.Bc4 chiếm đường chéo Đen vừa mở. 4.exf5 cũng tốt: Bxf5 rồi thì Trắng đánh vào b7 và e5.", "en": "4.Bc4 takes the diagonal Black has just opened. 4.exf5 is good as well: after ...Bxf5 White plays against b7 and e5." }
     }
   ]
 }

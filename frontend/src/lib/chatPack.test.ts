@@ -50,7 +50,7 @@ const PACK: ChatPack = {
         tactical: { refutation: { san: ['Qxf7#'], motifs: ['mate', 'mateIn1'] } },
         plan: [{ idea: 'castle' }],
       },
-      mindset: { label: 'no_threat_check', confidence: 'medium', phrasing: 'You may have not checked the threat.' },
+      mindset: { label: 'no_blunder_check', confidence: 'medium', phrasing: 'You may have not checked the threat.' },
       user_note: { intent: 'development', text: 'just developing' },
       training: { retry_ply: 6, puzzle_themes: ['mateIn1'] },
       source: { engine: 'Stockfish 19', depth: 12 },

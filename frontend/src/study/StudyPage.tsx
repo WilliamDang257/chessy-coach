@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { StudyDrills, StudyLessonSummary, StudyRecommendations, StudySummary, StudyTopic } from '../api/types'
+import type { OpeningCharacter, StudyDrills, StudyLessonSummary, StudyRecommendations, StudySummary, StudyTopic } from '../api/types'
 import { errorText } from '../lib/errors'
 import { Icon } from '../lib/icons'
+import { Stat } from '../lib/Stat'
 import { LineChart, type Series } from '../profile/charts'
 import { MiniBoard } from './MiniBoard'
 import { local, reasonText } from './text'
@@ -16,14 +17,32 @@ const TOPIC_COLOR: Record<StudyTopic, string> = {
 }
 type Side = 'all' | 'white' | 'black'
 const SIDES: Side[] = ['all', 'white', 'black']
+const FIRST_MOVES = ['all', 'e4', 'd4'] as const
+type FirstMove = (typeof FIRST_MOVES)[number]
+const CHARACTERS: OpeningCharacter[] = ['open', 'semi_open', 'closed', 'semi_closed']
+interface OpeningFilter {
+  side: Side
+  first: FirstMove
+  character: OpeningCharacter | null
+}
+const NO_FILTER: OpeningFilter = { side: 'all', first: 'all', character: null }
 
-function Stat({ value, label }: { value: ReactNode; label: string }) {
+function matches(x: StudyLessonSummary, f: OpeningFilter): boolean {
   return (
-    <div className="study-stat">
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
+    (f.side === 'all' || x.openings.some((o) => o.color === f.side)) &&
+    (f.first === 'all' || x.opening?.first_move === f.first) &&
+    (f.character === null || x.opening?.character === f.character)
   )
+}
+
+/** Gộp các bài liền nhau cùng họ khai cuộc (backend đã xếp cạnh nhau). */
+function byGroup(lessons: StudyLessonSummary[]): [string, StudyLessonSummary[]][] {
+  const groups = new Map<string, StudyLessonSummary[]>()
+  for (const x of lessons) {
+    const name = x.opening?.group ?? x.id
+    groups.set(name, [...(groups.get(name) ?? []), x])
+  }
+  return [...groups]
 }
 
 /** Vòng tiến độ của một chủ đề; con số ở giữa là điểm 0–100. */
@@ -172,6 +191,44 @@ function LessonCard({ lesson }: { lesson: StudyLessonSummary }) {
   )
 }
 
+/** Lọc khai cuộc theo bên cầm quân, nước đầu và kiểu thế cờ. */
+function OpeningFilters({ value, count, onChange }: { value: OpeningFilter; count: number; onChange: (f: OpeningFilter) => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="filter-bar">
+      <div className="segmented" role="group" aria-label={t('study.filter.side')}>
+        {SIDES.map((x) => (
+          <button key={x} aria-pressed={value.side === x} onClick={() => onChange({ ...value, side: x })}>{t(`study.side.${x}`)}</button>
+        ))}
+      </div>
+      <div className="segmented" role="group" aria-label={t('study.filter.first')}>
+        {FIRST_MOVES.map((x) => (
+          <button key={x} aria-pressed={value.first === x} onClick={() => onChange({ ...value, first: x })}>
+            {x === 'all' ? t('study.filter.anyMove') : `1.${x}`}
+          </button>
+        ))}
+      </div>
+      <div className="chips" role="group" aria-label={t('study.filter.character')}>
+        {CHARACTERS.map((x) => (
+          <button
+            key={x}
+            className={`chip-btn${value.character === x ? ' active' : ''}`}
+            aria-pressed={value.character === x}
+            title={t(`study.characterHint.${x}`)}
+            onClick={() => onChange({ ...value, character: value.character === x ? null : x })}
+          >
+            {t(`study.character.${x}`)}
+          </button>
+        ))}
+      </div>
+      <span className="muted small">{t('study.filter.count', { count })}</span>
+      <p className="muted small filter-note">
+        {value.character ? t(`study.characterHint.${value.character}`) : t('study.filter.note')}
+      </p>
+    </div>
+  )
+}
+
 export function StudyPage() {
   const { t } = useTranslation()
   const [data, setData] = useState<StudySummary | null>(null)
@@ -179,7 +236,7 @@ export function StudyPage() {
   const [drills, setDrills] = useState<StudyDrills | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [picked, setPicked] = useState<StudyTopic | null>(null)
-  const [side, setSide] = useState<Side>('all')
+  const [filter, setFilter] = useState<OpeningFilter>(NO_FILTER)
 
   const loadRecs = useCallback(() => {
     api.studyRecommendations().then(setRecs, (e: unknown) => setError(errorText(t, e)))
@@ -190,13 +247,14 @@ export function StudyPage() {
     loadRecs()
   }, [t, loadRecs])
 
+  const topics = useMemo(() => (data?.topics ?? []).filter((s) => s.lessons > 0), [data])
+  const topic = picked ?? topics[0]?.topic
+  const lessons = useMemo(
+    () => (data?.lessons ?? []).filter((x) => x.topic === topic && (topic !== 'openings' || matches(x, filter))),
+    [data, topic, filter],
+  )
   if (!data) return error ? <p className="error">{error}</p> : <p className="muted">{t('common.loading')}</p>
   const a = data.activity
-  const topics = data.topics.filter((s) => s.lessons > 0)
-  const topic = picked ?? topics[0]?.topic
-  const lessons = data.lessons.filter(
-    (x) => x.topic === topic && (topic !== 'openings' || side === 'all' || x.openings.some((o) => o.color === side)),
-  )
   const series: Series[] = topics.map((s) => ({
     name: t(`study.topic.${s.topic}`),
     color: TOPIC_COLOR[s.topic],
@@ -211,7 +269,7 @@ export function StudyPage() {
         <p className="muted">{t('study.intro')}</p>
       </header>
       {error && <p className="error">{error}</p>}
-      <div className="study-stats">
+      <div className="stats">
         <Stat value={`${mastered}/${data.lessons.length}`} label={t('study.stats.mastered')} />
         <Stat value={a.week_exercises} label={t('study.stats.week')} />
         <Stat value={a.week_minutes} label={t('study.stats.minutes')} />
@@ -240,14 +298,32 @@ export function StudyPage() {
               </button>
             ))}
           </div>
-          {topic === 'openings' && (
-            <div className="segmented">
-              {SIDES.map((x) => (
-                <button key={x} aria-pressed={side === x} onClick={() => setSide(x)}>{t(`study.side.${x}`)}</button>
-              ))}
-            </div>
+          {topic === 'openings' ? (
+            <>
+              <OpeningFilters value={filter} count={lessons.length} onChange={setFilter} />
+              {lessons.length === 0 && (
+                <div className="empty">
+                  <p>{t('study.filter.none')}</p>
+                  <button onClick={() => setFilter(NO_FILTER)}>{t('study.filter.clear')}</button>
+                </div>
+              )}
+              <div className="study-groups">
+                {byGroup(lessons).map(([name, items]) => (
+                  <section key={name} className={`study-group span-${Math.min(items.length, 3)}`}>
+                    <h4>
+                      {name}
+                      {items[0].opening?.character && (
+                        <span className="muted small"> {t(`study.character.${items[0].opening.character}`)}</span>
+                      )}
+                    </h4>
+                    <ul className="study-cards">{items.map((x) => <LessonCard key={x.id} lesson={x} />)}</ul>
+                  </section>
+                ))}
+              </div>
+            </>
+          ) : (
+            <ul className="study-cards">{lessons.map((x) => <LessonCard key={x.id} lesson={x} />)}</ul>
           )}
-          <ul className="study-cards">{lessons.map((x) => <LessonCard key={x.id} lesson={x} />)}</ul>
         </section>
       )}
       {data.history.length > 1 && (

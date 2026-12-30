@@ -134,6 +134,46 @@
           "body": { "vi": "Chơi chậm cũng tốt.", "en": "The quiet move is also good." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Hậu về d6: chơi g3", "en": "Queen to d6: play g3" },
+      "body": { "vi": "3...Qd6 ít lộ hơn Qa5 và định đi a6, b5. Trắng cứ ra quân: d4, Nf3, g3. Tượng sắp ra f4 đánh hậu lần nữa, còn tượng g2 canh đường chéo dài.", "en": "3...Qd6 is less exposed than ...Qa5 and plans ...a6 and ...b5. White just develops: d4, Nf3, g3. The bishop is about to hit the queen again from f4, while the other one takes the long diagonal from g2." },
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 g3",
+      "notes": {
+        "7": { "vi": "Mở đường cho tượng c1, sắp Bf4 đánh hậu.", "en": "Opens the c1-bishop, which will hit the queen from f4." },
+        "11": { "vi": "Vừa chuẩn bị Bf4 vừa dọn chỗ cho Bg2.", "en": "Supports Bf4 and makes room for Bg2." }
+      }
+    },
+    {
+      "title": { "vi": "Portuguese Gambit: 3...Bg4", "en": "Portuguese Gambit: 3...Bg4" },
+      "body": { "vi": "Sau 2...Nf6 3.d4, Đen không ăn lại d5 mà đưa tượng ra g4. Đáp thẳng thừng bằng 4.f3: đuổi tượng, rồi giữ tốt dư bằng c4. Hoặc đi 4.Bb5+ cho chắc.", "en": "After 2...Nf6 3.d4 Black does not recapture on d5 but plays the bishop to g4. Answer bluntly with 4.f3: chase it away and then keep the extra pawn with c4. Or play the safer 4.Bb5+." },
+      "fen": "rn1qkb1r/ppp1pppp/5n2/3P4/3P2b1/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+      "branches": [
+        {
+          "moves": "f3 Bf5 Bb5+ Nbd7 c4",
+          "also": [],
+          "body": { "vi": "Trắng giữ tốt dư. Đen có phát triển, nhưng chưa đủ bù.", "en": "White keeps the extra pawn. Black has some development, not quite enough for it." }
+        },
+        {
+          "moves": "Bb5+ Nbd7 Be2",
+          "also": [],
+          "body": { "vi": "Dụ mã ra d7 rồi mới lui: tượng g4 mất đường về d7.", "en": "Lures the knight to d7 and then retreats: the g4-bishop can no longer go back to d7." }
+        }
+      ],
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Larsen thắng nhà vô địch thế giới", "en": "Larsen beats the world champion" },
+          "body": { "vi": "Bent Larsen thắng nhà đương kim vô địch thế giới Anatoly Karpov bằng Scandinavian tại Montreal 1979, và khai cuộc này được chơi nhiều hơn hẳn.", "en": "Bent Larsen beat the reigning world champion Anatoly Karpov with the Scandinavian at Montreal 1979, which gave the opening a boost." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Scandinavian Defense”",
+              "url": "https://en.wikipedia.org/wiki/Scandinavian_Defense",
+              "quote": "he defeated World Champion Anatoly Karpov with it at Montreal 1979, spurring a rise in popularity."
+            }
+          ]
+        }
+      ]
     }
   ],
   "exercises": [
@@ -263,6 +303,24 @@
       "moves": "e4 d5 exd5 Qxd5 Nc3 Qd8 d4 Nf6 Nf3 Bg4 h3",
       "name": "Scandinavian Defense: Valencian Variation, Main Line",
       "explanation": { "vi": "Trắng dẫn trước về phát triển.", "en": "White leads in development." }
+    },
+    {
+      "id": "qd6",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Hậu Đen lui về d6.", "en": "You are White. Black's queen drops back to d6." },
+      "color": "white",
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6 Nf3 a6 g3",
+      "name": "Scandinavian Defense: Bronstein Variation",
+      "explanation": { "vi": "d4, Nf3, g3 rồi Bf4.", "en": "d4, Nf3, g3 and then Bf4." }
+    },
+    {
+      "id": "nf3-bg4",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen ăn lại bằng mã và ghim ở g4.", "en": "You are White. Black recaptures with the knight and pins from g4." },
+      "color": "white",
+      "moves": "e4 d5 exd5 Nf6 Nf3 Nxd5 d4 Bg4 Be2",
+      "name": "Scandinavian Defense: Modern Variation",
+      "explanation": { "vi": "Be2 gỡ ghim. Sau đó nhập thành và đẩy c4 đuổi mã.", "en": "Be2 breaks the pin. Then castle and kick the knight with c4." }
     }
   ]
 }

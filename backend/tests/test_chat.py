@@ -394,13 +394,13 @@ def evidence(*values: Any) -> Evidence:
         ("Tỷ lệ blunder 12%.", []),
         ("Engine cho +1,35.", []),
         ("Engine cho -4.80.", ["-4.80"]),
-        ("Có thể là no_threat_check.", []),
+        ("Có thể là no_blunder_check.", []),
         ("Có thể là time_panic.", ["time_panic"]),
     ],
 )
 def test_validator(answer: str, expected: list[str]) -> None:
     ev = evidence({"move": "3...Nf6", "best": ["g6", "Qf3"], "played": "Qxf7#",
-                   "wp_before": 48.2, "wp_after": 17.0, "cp": 135, "label": "no_threat_check", "ply": 39,
+                   "wp_before": 48.2, "wp_after": 17.0, "cp": 135, "label": "no_blunder_check", "ply": 39,
                    "game_id": 1, "blunder_rate": 0.12})  # fmt: skip
     assert [i.text for i in check_answer(answer, ev, _boards(SCHOLAR), CFG.chat)] == expected
 

@@ -84,11 +84,10 @@ def test_no_cct_when_best_was_capture() -> None:
     assert label_mistake(quiet, M) is None
 
 
-def test_no_threat_check_vs_miscalculation() -> None:
+def test_ignored_threat_vs_miscalculation() -> None:
     threat = Threat(wp_loss=60.0, move=mv("h5f7"))
     ignored = make(move_class="blunder", kind="blunder", threat=threat, refutation_first=mv("h5f7"))
-    r = label_mistake(ignored, M)
-    assert r is not None and r.label == "no_threat_check" and r.matched["no_threat_check"] == "high"
+    assert label_mistake(ignored, M) is None  # bỏ qua đe dọa không còn là một nhãn riêng
 
     reacted = make(move_class="blunder", kind="blunder", threat=threat, refutation_first=mv("d1d8"))
     r2 = label_mistake(reacted, M)

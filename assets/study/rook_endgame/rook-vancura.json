@@ -149,6 +149,17 @@
           "result": "win"
         }
       ]
+    },
+    {
+      "title": { "vi": "Đánh tốt từ bên cạnh trước khi nó tới a6", "en": "Hit the pawn from the side before it reaches a6" },
+      "body": { "vi": "Tốt mới ở a5 và vua Trắng đang tới gần. Xe Đen phải sang f5 đánh tốt từ bên cạnh ngay. Tốt lên a6 thì xe theo lên f6: đúng thế Vancura. Chậm một nước là vua Trắng che được và Đen thua.", "en": "The pawn is still on a5 and White's king is coming. The black rook must go to f5 at once and hit the pawn from the side. If it moves to a6, the rook follows to f6: the Vancura position. One slow move and White's king covers the pawn and wins." },
+      "fen": "R7/6k1/8/P7/8/1K6/8/5r2 b - - 0 1",
+      "moves": "Rf5 a6 Rf6",
+      "notes": {
+        "1": { "vi": "Đánh tốt a5 từ bên cạnh, xe a8 bị trói.", "en": "Hits the a5-pawn from the side and ties down the a8-rook." },
+        "3": { "vi": "Theo tốt lên hàng 6.", "en": "Follows the pawn to the sixth rank." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -214,6 +225,18 @@
       "finish": "hold",
       "max_moves": 15,
       "explanation": { "vi": "Xe tấn công a6 từ bên cạnh, và check ngang mỗi khi vua Trắng tới giữ tốt.", "en": "The rook hits a6 from the side and checks whenever the king protects the pawn." }
+    },
+    {
+      "id": "reach-it",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa.", "en": "Black to move and draw." },
+      "hint": { "vi": "Xe cần đánh tốt a6 từ bên cạnh.", "en": "The rook must attack the a6-pawn from the side." },
+      "fen": "R7/6k1/P7/8/2K5/8/8/5r2 b - - 0 1",
+      "accept": [
+        "Rf6",
+        "Rf4+"
+      ],
+      "explanation": { "vi": "Rf6 vào thẳng thế Vancura. Rf4+ check trước rồi mới về f6 cũng được.", "en": "...Rf6 goes straight into the Vancura position. ...Rf4+ first and then ...Rf6 works too." }
     }
   ]
 }

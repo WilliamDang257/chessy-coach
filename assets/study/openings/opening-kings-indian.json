@@ -130,6 +130,56 @@
           "body": { "vi": "Lùi mã cũng chơi được, nhưng bỏ lỡ cơ hội.", "en": "Retreating is playable, but misses the chance." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Sämisch 5.f3: đáp bằng c5", "en": "Sämisch 5.f3: answer with ...c5" },
+      "body": { "vi": "Trắng xây trung tâm chắc bằng f3 và định nhập thành cánh hậu. Tốt f3 chiếm mất ô của mã g1 nên Trắng ra quân chậm. Đen thí luôn tốt c5: đổi hậu xong, tượng g7 và hai xe hoạt động ngay, còn Trắng chưa ra được quân cánh vua.", "en": "White builds a solid centre with f3 and plans to castle queenside. The f3-pawn takes the g1-knight's square, so White is slow. Black simply offers the c5-pawn: after the queens come off, the g7-bishop and the rooks spring to life while White's kingside is still asleep." },
+      "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5 dxc5 dxc5 Qxd8 Rxd8 Bxc5 Nc6",
+      "notes": {
+        "12": { "vi": "Đánh d4 trên đường chéo của tượng g7.", "en": "Hits d4 on the g7-bishop's diagonal." },
+        "14": { "vi": "Cho đổi hậu. Tốt mất, thế trận được.", "en": "Allows the queen trade. A pawn goes, activity comes." },
+        "18": { "vi": "Nhìn vào ô d4, nơi tốt Trắng không còn canh được.", "en": "Eyes d4, which no white pawn can guard any more." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Fianchetto 3.Nf3 và g3", "en": "The Fianchetto with Nf3 and g3" },
+      "body": { "vi": "Tượng g2 của Trắng làm tấn công cánh vua khó hơn. Đen đổi hướng: mã ra d7, đẩy e5, rồi gây áp lực trung tâm thay vì lao vào vua.", "en": "White's g2-bishop makes a kingside attack harder. Black changes direction: the knight goes to d7, ...e5 follows, and the pressure goes into the centre rather than at the king." },
+      "moves": "d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nbd7 Nc3 e5",
+      "notes": {
+        "12": { "vi": "Chuẩn bị e5. Mã này sau đó hay ra c5.", "en": "Prepares ...e5. This knight often heads for c5 later." },
+        "14": { "vi": "Vẫn là nước phá quen thuộc.", "en": "The familiar break." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Four Pawns Attack: đánh vào trung tâm quá rộng", "en": "Four Pawns Attack: hit the overextended centre" },
+      "body": { "vi": "Trắng đẩy cả bốn tốt. Trông đáng sợ, nhưng bốn tốt cần rất nhiều quân giữ. Nhập thành rồi đẩy c5 và e6: mở cột e khi Trắng chưa kịp phát triển.", "en": "White pushes all four pawns. It looks frightening, but four pawns need a lot of support. Castle, then play ...c5 and ...e6, opening the e-file before White is fully developed." },
+      "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 c5 d5 e6",
+      "notes": {
+        "12": { "vi": "Buộc trung tâm phải quyết định.", "en": "Forces the centre to make up its mind." },
+        "14": { "vi": "Mở cột e về phía vua Trắng.", "en": "Opens the e-file towards White's king." }
+      },
+      "orientation": "black",
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Kramnik và Kasparov", "en": "Kramnik and Kasparov" },
+          "body": { "vi": "Đầu những năm 2000, Vladimir Kramnik thắng King's Indian nhiều đến mức Garry Kasparov bỏ khai cuộc này. Rồi năm 2012 chính Kramnik lại thắng một ván khi cầm Đen với nó.", "en": "In the early 2000s Vladimir Kramnik scored so well against the King's Indian that Garry Kasparov gave it up. In 2012 Kramnik himself won a game with it as Black." },
+          "sources": [
+            {
+              "title": "Wikipedia, “King's Indian Defence”",
+              "url": "https://en.wikipedia.org/wiki/King%27s_Indian_Defence",
+              "quote": "In the early 2000s the opening's popularity suffered after Vladimir Kramnik began scoring excellently against it, so much so that Kasparov gave up the opening after several critical losses to Kramnik."
+            },
+            {
+              "title": "Wikipedia, “King's Indian Defence”",
+              "url": "https://en.wikipedia.org/wiki/King%27s_Indian_Defence",
+              "quote": "However, Kramnik himself won a game on the black side of the KID in 2012,"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exercises": [
@@ -262,6 +312,33 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Nếu muốn ngăn, Đen có thể đi d5 (Grünfeld). King's Indian chọn cách để Trắng chiếm rồi mới phá.", "en": "Black could play ...d5 (the Grünfeld) to prevent it. The King's Indian chooses to allow it and then break it down." }
+    },
+    {
+      "id": "samisch",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng chơi Sämisch với f3.", "en": "You are Black. White plays the Sämisch with f3." },
+      "color": "black",
+      "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5 dxc5 dxc5 Qxd8 Rxd8 Bxc5 Nc6",
+      "name": "King's Indian Defense: Sämisch Variation, Sämisch Gambit Accepted",
+      "explanation": { "vi": "Đẩy c5 và cho luôn tốt. Quân Đen hoạt động hơn hẳn.", "en": "Push ...c5 and let the pawn go. Black's pieces are far more active." }
+    },
+    {
+      "id": "fianchetto",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đi g3 và Bg2.", "en": "You are Black. White plays g3 and Bg2." },
+      "color": "black",
+      "moves": "d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O Nbd7 Nc3 e5",
+      "name": "King's Indian Defense: Fianchetto Variation, Classical Fianchetto",
+      "explanation": { "vi": "Nbd7 rồi e5. Đánh trung tâm, không vội đánh vua.", "en": "...Nbd7 and then ...e5. Work on the centre, not on the king." }
+    },
+    {
+      "id": "four-pawns",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đẩy bốn tốt.", "en": "You are Black. White pushes four pawns." },
+      "color": "black",
+      "moves": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 c5 d5 e6",
+      "name": "King's Indian Defense: Four Pawns Attack, Dynamic Attack",
+      "explanation": { "vi": "Nhập thành, c5, e6. Phá trung tâm trước khi Trắng ra hết quân.", "en": "Castle, ...c5, ...e6. Break the centre before White is developed." }
     }
   ]
 }

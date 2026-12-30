@@ -169,6 +169,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Tượng đúng màu thì thắng dễ", "en": "With the right bishop it is easy" },
+      "body": { "vi": "Ô phong cấp của tốt h là h8, ô đen. Tượng Trắng ở c3 cũng đi ô đen nên đuổi được vua Đen khỏi góc. So với bài trên, chỉ khác màu tượng mà kết quả đổi hẳn từ hòa thành thắng.", "en": "The h-pawn promotes on h8, a dark square. White's c3-bishop also runs on dark squares, so it can drive the king out of the corner. Compared with the earlier position only the colour of the bishop differs, yet a draw becomes a win." },
+      "fen": "6k1/8/6K1/8/8/2B5/7P/8 w - - 0 1",
+      "moves": "h4 Kf8 h5 Kg8 h6 Kf8 h7",
+      "notes": {
+        "1": { "vi": "Tốt cứ tiến. Tượng canh h8.", "en": "The pawn just walks. The bishop guards h8." },
+        "7": { "vi": "Phong cấp không thể ngăn được nữa.", "en": "Promotion can no longer be stopped." }
+      }
     }
   ],
   "exercises": [
@@ -235,6 +245,14 @@
       "finish": "hold",
       "max_moves": 15,
       "explanation": { "vi": "Cứ ở quanh h8 và g8. Trắng không có cách nào đuổi bạn ra.", "en": "Stay around h8 and g8. White has no way to drive you out." }
+    },
+    {
+      "id": "right-bishop",
+      "type": "wdl",
+      "prompt": { "vi": "Tượng ở c3, tốt h2. Trắng đi trước. Kết quả?", "en": "Bishop on c3, pawn on h2. White to move. Result?" },
+      "fen": "6k1/8/6K1/8/8/2B5/7P/8 w - - 0 1",
+      "result": "win",
+      "explanation": { "vi": "h8 là ô đen, tượng c3 đi ô đen: đúng màu, nên thắng.", "en": "h8 is a dark square and so is the bishop's colour: the right bishop, and a win." }
     }
   ]
 }

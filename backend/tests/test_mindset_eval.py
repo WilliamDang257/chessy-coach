@@ -44,8 +44,8 @@ async def test_report_and_sheet(tmp_path: Path) -> None:
     conn, game_id = await analysed_db(tmp_path)
     assert not needs_analysis(conn, game_id, "done")
     m = conn.execute("SELECT mindset, mindset_confidence, mindset_matched FROM mistakes").fetchone()
-    assert m["mindset"] == "no_threat_check"
-    assert json.loads(m["mindset_matched"]) == {"no_threat_check": "high", "no_blunder_check": "high"}
+    assert m["mindset"] == "no_blunder_check"
+    assert json.loads(m["mindset_matched"]) == {"no_blunder_check": "high"}
 
     def no_log(_msg: str) -> None:
         pass
@@ -62,13 +62,13 @@ async def test_report_and_sheet(tmp_path: Path) -> None:
     assert "https://www.chess.com/game/live/1" in text
     assert "Đối thủ trừng phạt bằng: Qxf7#" in text
     assert "Đe dọa trước nước đi" in text
-    assert "Có thể bạn chưa hỏi “đối thủ muốn gì?”" in text and "`no_threat_check`" in text
+    assert "`no_blunder_check`" in text
 
     sheet = tmp_path / "s.csv"
     write_sheet(sheet, tr, col.sheet)
     rows = list(csv.DictReader(sheet.open(encoding="utf-8-sig", newline="")))
     assert rows[0]["move"] == "3... Nf6" and rows[0]["best"] == "g6"
-    assert rows[0]["auto_label"] == "no_threat_check"
+    assert rows[0]["auto_label"] == "no_blunder_check"
     assert "no_blunder_check (high)" in rows[0]["matched"]
 
 

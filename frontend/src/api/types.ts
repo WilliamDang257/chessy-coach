@@ -62,6 +62,8 @@ export interface GameList {
   total: number
   /** Số ván bị ẩn bởi bộ lọc thể thức (vẫn ở DB). */
   hidden: number
+  /** Thắng/hòa/thua của mọi ván khớp bộ lọc. */
+  results: { win: number; draw: number; loss: number }
   items: GameListItem[]
 }
 
@@ -100,7 +102,6 @@ export interface CommentTemplate {
 }
 
 export type MindsetLabel =
-  | 'no_threat_check'
   | 'no_blunder_check'
   | 'no_cct'
   | 'rushed'
@@ -559,6 +560,22 @@ export interface RepertoireNode {
   best_san: string | null
   user_status: 'pinned' | 'removed' | null
 }
+/** Nước quen dùng bị engine đánh giá yếu, kèm đường đi tới thế cờ và ván ví dụ. */
+export interface WeakRepertoireNode extends RepertoireNode {
+  line: string[]
+  opening: string | null
+  examples: { game_id: number; ply: number; played_at: string; result: string; opponent: string | null }[]
+}
+export interface RepertoireSummary {
+  white: number
+  black: number
+  ok: number
+  weak: number
+  unchecked: number
+  min_times: number
+  min_share: number
+  max_move: number
+}
 
 // GET /api/improve
 export interface ImproveData {
@@ -566,7 +583,8 @@ export interface ImproveData {
   weaknesses: { source: 'gap' | 'mistakes'; band: string; items: Weakness[]; insufficient_data?: InsufficientData[] } | null
   plan: WeeklyPlan | null
   review: { due_count: number; new_waiting: number; total: number; next_due: string | null }
-  repertoire_weak: RepertoireNode[]
+  repertoire_weak: WeakRepertoireNode[]
+  repertoire: RepertoireSummary
   puzzles_imported: boolean
   mindset: MindsetProfile
 }
@@ -851,6 +869,8 @@ export interface StudyLesson {
   progress: StudyProgress
 }
 
+export type OpeningCharacter = 'open' | 'semi_open' | 'closed' | 'semi_closed'
+
 export interface StudyLessonSummary {
   id: string
   topic: StudyTopic
@@ -859,6 +879,7 @@ export interface StudyLessonSummary {
   intro: LocalText
   draft: boolean
   openings: { families: string[]; color: 'white' | 'black' }[]
+  opening: { group: string; first_move: string | null; character: OpeningCharacter | null } | null
   repertoire_times: number
   cover: { fen: string | null; orientation: 'white' | 'black' }
   progress: StudyProgress & { needs_review: boolean }
@@ -887,7 +908,7 @@ export interface StudySummary {
   mastery: { score: number; days: number }
 }
 
-export type QuizKind = 'name' | 'next_move' | 'sequence' | 'why' | 'idea' | 'result' | 'lesson'
+export type QuizKind = 'name' | 'next_move' | 'sequence' | 'why' | 'idea' | 'result' | 'lesson' | 'best_move' | 'moves_of' | 'plan' | 'character'
 
 /** Câu trắc nghiệm tổng hợp, sinh từ nội dung bài học; đáp án chỉ có sau khi trả lời. */
 export interface QuizQuestion {

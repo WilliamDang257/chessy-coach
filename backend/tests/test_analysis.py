@@ -208,9 +208,8 @@ async def test_analyse_game_with_fake_engine() -> None:
     assert nf6.motifs["threat"]["pv_san"] == ["Qxf7#"]
     assert nf6.motifs["threat"]["wp_loss"] > 40  # wp trước nước ~46%, bỏ lượt => bị chiếu hết
     assert nf6.mindset is not None
-    assert nf6.mindset.label == "no_threat_check"
-    assert "no_blunder_check" in nf6.mindset.matched
-    assert nf6.mindset.confidence == "medium"  # nhiều nhãn cùng khớp
+    assert nf6.mindset.label == "no_blunder_check"
+    assert nf6.mindset.matched == {"no_blunder_check": "high"} and nf6.mindset.confidence == "high"
 
 
 def test_save_analysis_roundtrip(tmp_path: Path) -> None:

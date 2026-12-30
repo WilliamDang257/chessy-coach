@@ -138,6 +138,17 @@
           "body": { "vi": "Lùi sang bên kia cũng vậy.", "en": "The same on the other side." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Nước dự phòng của tốt", "en": "The spare pawn move" },
+      "body": { "vi": "Hai vua đối mặt và tới lượt Trắng đi. Bình thường đó là tin xấu. Nhưng tốt còn ở e2 nên có thể đi e3: lượt đi chuyển sang Đen, và Đen phải nhường đường. Vì vậy đừng đẩy tốt sớm khi chưa cần.", "en": "The kings face each other and it is White's move. Normally that is bad news. But the pawn is still on e2 and can play e3: now it is Black's turn, and Black must give way. So do not advance the pawn before you have to." },
+      "fen": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+      "moves": "e3 Kd6 Kf5 Ke7 Ke5",
+      "notes": {
+        "1": { "vi": "Nước chờ. Giờ Đen phải nhường.", "en": "A waiting move. Now Black has to give way." },
+        "3": { "vi": "Đi vòng qua phía vua Đen vừa bỏ.", "en": "Go around the side the king has just left." },
+        "5": { "vi": "Lại giành được opposition.", "en": "The opposition again." }
+      }
     }
   ],
   "exercises": [
@@ -240,6 +251,14 @@
         "e6d6"
       ],
       "explanation": { "vi": "Luôn sẵn sàng đối mặt với vua Trắng. Cứ lùi thẳng rồi giành lại opposition, cuối cùng Trắng phải bỏ tốt hoặc chấp nhận stalemate.", "en": "Always be ready to face the white king. By stepping straight back and retaking the opposition, you leave White to give up the pawn or allow stalemate." }
+    },
+    {
+      "id": "no-spare",
+      "type": "wdl",
+      "prompt": { "vi": "Cùng thế cờ, nhưng tốt đã ở e3. Trắng đi trước. Kết quả?", "en": "Same position, but the pawn is already on e3. White to move. Result?" },
+      "fen": "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1",
+      "result": "draw",
+      "explanation": { "vi": "Tốt ở e3 thì không còn nước chờ: đẩy e4 là không được vì vua đang đứng đó. Đen giữ opposition và hòa.", "en": "With the pawn on e3 there is no waiting move left, since White's own king blocks e4. Black keeps the opposition and draws." }
     }
   ]
 }

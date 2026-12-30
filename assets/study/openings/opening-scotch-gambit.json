@@ -154,6 +154,43 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "5.O-O: cho luôn tốt e4", "en": "5.O-O: let the e4-pawn go too" },
+      "body": { "vi": "Không thích 5.e5? Nhập thành ngay. Đen ăn e4 thì Re1 ghim mã, rồi Bxd5! và Nc3! lấy lại tất cả nhờ hai cú ghim. Kết quả gần cân bằng, nhưng Đen phải biết từng nước.", "en": "Don't like 5.e5? Castle at once. If Black takes on e4, Re1 pins the knight, and then Bxd5! and Nc3! win everything back thanks to two pins. It ends close to equal, but Black has to know every move." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4 Be6 Neg5 O-O-O Nxe6 fxe6 Rxe6",
+      "notes": {
+        "11": { "vi": "Ghim mã e4 vào vua.", "en": "Pins the e4-knight to the king." },
+        "13": { "vi": "Thí tượng một lúc để kéo hậu tới d5.", "en": "Gives the bishop for a moment to drag the queen to d5." },
+        "15": { "vi": "Mã c3 không ăn được vì tốt d4 bị ghim và mã e4 bị ghim. Trắng đang đánh cả hậu lẫn mã.", "en": "The c3-knight cannot be taken: the d4-pawn and the e4-knight are both pinned. White hits queen and knight together." },
+        "23": { "vi": "Hai bên lấy lại đủ quân, xe Trắng đứng rất đẹp.", "en": "Material is level again and White's rook is beautifully placed." }
+      }
+    },
+    {
+      "title": { "vi": "4...Bb4+: chặn bằng c3", "en": "4...Bb4+: block with c3" },
+      "body": { "vi": "Đen chiếu để kéo tốt c3 rồi ăn thêm. Cứ cho: sau 5.c3 dxc3 6.O-O, Trắng nhập thành trong khi Đen mới ra được một tượng. Hai tốt đổi lấy phát triển, thế cờ cân bằng.", "en": "Black checks to draw the pawn to c3 and grab more. Let it happen: after 5.c3 dxc3 6.O-O White has castled while Black has brought out only one bishop. Two pawns for development, and the engine calls it level." },
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bb4+ c3 dxc3 O-O",
+      "notes": {
+        "9": { "vi": "Đánh tượng và mở cột. Lui 5.Bd2 cũng ổn nhưng hiền hơn.", "en": "Hits the bishop and opens lines. 5.Bd2 is fine too, only tamer." },
+        "11": { "vi": "Đừng vội ăn c3: ăn thì Đen đổi quân.", "en": "Do not rush to take on c3; that only helps Black trade." }
+      }
+    },
+    {
+      "title": { "vi": "5.e5 Ne4: hỏi con mã ngay", "en": "5.e5 Ne4: question the knight at once" },
+      "body": { "vi": "Đen nhảy vào e4 thay vì đáp d5. Mã đứng đó không có tốt nào giữ. 6.Qe2 đánh nó ngay, và Đen phải chọn giữa lui mã hoặc đẩy d5 muộn.", "en": "Black jumps to e4 instead of answering ...d5. No pawn supports the knight there. 6.Qe2 hits it straight away, and Black must either retreat or play a belated ...d5." },
+      "fen": "r1bqkb1r/pppp1ppp/2n5/4P3/2Bpn3/5N2/PPP2PPP/RNBQK2R w KQkq - 1 6",
+      "branches": [
+        {
+          "moves": "Qe2 Nc5 O-O",
+          "also": [],
+          "body": { "vi": "Mã đã đi ba lần trong sáu nước. Trắng nhập thành rồi mới lấy lại d4.", "en": "The knight has moved three times in six moves. White castles and regains d4 later." }
+        },
+        {
+          "moves": "O-O d5 exd6",
+          "also": [],
+          "body": { "vi": "Nhập thành trước cũng tốt. Sau d5 thì bắt en passant và cột e mở về phía vua Đen.", "en": "Castling first is also good. After ...d5 capture en passant and the e-file opens towards Black's king." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -307,6 +344,93 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "Nhập thành rồi Re1 giữ e5. Tốt d4 lấy lại sau.", "en": "Castle, then Re1 protects e5. The d4-pawn can wait." }
+    },
+    {
+      "id": "castle",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Trắng. Đi 5.O-O và lấy lại quân nhờ hai cú ghim.", "en": "You are White. Play 5.O-O and win the piece back with two pins." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4 Be6 Neg5 O-O-O Nxe6 fxe6 Rxe6",
+      "name": "Italian Game: Scotch Gambit, Anderssen Attack",
+      "explanation": { "vi": "Re1, Bxd5, Nc3: nhớ đúng ba nước này là đủ.", "en": "Re1, Bxd5, Nc3: remember these three moves and you are fine." }
+    },
+    {
+      "id": "nc3-pin",
+      "type": "choice",
+      "prompt": { "vi": "Hậu Đen vừa ăn tượng ở d5. Nước nào lấy lại quân?", "en": "Black's queen has just taken the bishop on d5. Which move wins it back?" },
+      "hint": { "vi": "Có hai quân Đen đang bị ghim.", "en": "Two black pieces are pinned." },
+      "fen": "r1b1kb1r/ppp2ppp/2n5/3q4/3pn3/5N2/PPP2PPP/RNBQR1K1 w kq - 0 8",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Nc3",
+          "text": { "vi": "Nc3", "en": "Nc3" }
+        },
+        {
+          "id": "b",
+          "move": "c4",
+          "text": { "vi": "c4", "en": "c4" }
+        },
+        {
+          "id": "c",
+          "move": "Ng5",
+          "text": { "vi": "Ng5", "en": "Ng5" }
+        },
+        {
+          "id": "d",
+          "move": "Qd3",
+          "text": { "vi": "Qd3", "en": "Qd3" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "8.Nc3! Tốt d4 bị ghim vào hậu d5 (có Qxd5), mã e4 bị ghim vào vua. Hậu phải chạy và Trắng ăn lại ở e4.", "en": "8.Nc3! The d4-pawn is pinned to the queen on d5 (Qxd5), and the e4-knight is pinned to the king. The queen must move and White takes on e4." }
+    },
+    {
+      "id": "check-c3",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chiếu 4...Bb4+.", "en": "You are White. Black checks with 4...Bb4+." },
+      "color": "white",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Bb4+ c3 dxc3 O-O",
+      "name": "Scotch Game: Scotch Gambit, London Defense",
+      "explanation": { "vi": "Chặn bằng c3, rồi nhập thành luôn. Phát triển quan trọng hơn tốt.", "en": "Block with c3 and castle right away. Development matters more than pawns." }
+    },
+    {
+      "id": "nh5",
+      "type": "choice",
+      "prompt": { "vi": "Đen đáp 5.e5 bằng 5...Nh5. Nước nào tốt nhất?", "en": "Black answers 5.e5 with 5...Nh5. What is best?" },
+      "hint": { "vi": "Mã Đen không chạy đi đâu được. Bạn cần gì trước?", "en": "The knight is not going anywhere. What do you need first?" },
+      "fen": "r1bqkb1r/pppp1ppp/2n5/4P2n/2Bp4/5N2/PPP2PPP/RNBQK2R w KQkq - 1 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "O-O",
+          "text": { "vi": "O-O", "en": "O-O" }
+        },
+        {
+          "id": "b",
+          "move": "c3",
+          "text": { "vi": "c3", "en": "c3" }
+        },
+        {
+          "id": "c",
+          "move": "Bd5",
+          "text": { "vi": "Bd5", "en": "Bd5" }
+        },
+        {
+          "id": "d",
+          "move": "Qe2",
+          "text": { "vi": "Qe2", "en": "Qe2" }
+        }
+      ],
+      "answer": "a",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "Mã ở rìa bàn cờ và không có ô lui tốt. 6.O-O đưa xe vào cột e, và nước g4 sắp tới thành đe dọa thật.", "en": "The knight sits on the rim with no good retreat. 6.O-O brings the rook towards the e-file, and g4 becomes a real threat." }
     }
   ]
 }

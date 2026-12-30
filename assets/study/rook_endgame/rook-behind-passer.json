@@ -117,6 +117,32 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Phía phòng thủ: đứng sau tốt và để vua yên", "en": "The defender: stay behind the pawn, king at home" },
+      "body": { "vi": "Xe Đen đứng sau tốt a7, vua ở g7. Xe Trắng ở a8 bị kẹt: nó rời đi là mất tốt. Đen chỉ cần chờ trên cột a. Vua chỉ được qua lại g7 và h7, ra ô khác là dính Rh8 hoặc chiếu rồi phong cấp.", "en": "Black's rook is behind the a7-pawn and the king is on g7. White's a8-rook is stuck: if it leaves, the pawn falls. Black just waits on the a-file. The king may only shuffle between g7 and h7; anywhere else it runs into Rh8 or a check followed by promotion." },
+      "fen": "R7/P5k1/8/8/8/1K6/8/r7 b - - 0 1",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Kh7 Kb4",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Chờ. Trắng không tiến thêm được.", "en": "Wait. White cannot make progress." }
+        },
+        {
+          "moves": "Kf7 Rh8",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Bước nhầm: Rxa7 thì Rh7+ ăn xe.", "en": "A wrong step: ...Rxa7 allows Rh7+ winning the rook." }
+        },
+        {
+          "moves": "Rxa7 Rxa7+",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Tốt được xe giữ.", "en": "The pawn is protected by the rook." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -196,6 +222,18 @@
       "finish": "promotion",
       "max_moves": 20,
       "explanation": { "vi": "Xe giữ cột a, vua đi lên đuổi xe Đen đi.", "en": "The rook keeps the a-file and the king chases the black rook away." }
+    },
+    {
+      "id": "wait-right",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Nước nào là nước chờ đúng?", "en": "Black to move and draw. Which waiting moves are safe?" },
+      "fen": "R7/P5k1/8/8/8/1K6/8/r7 b - - 0 1",
+      "accept": [
+        "Kh7",
+        "Ra6",
+        "Ra5"
+      ],
+      "explanation": { "vi": "Vua chỉ có h7, xe chỉ được ở trên cột a mà vua Trắng không đuổi được. Kf7 hay Kf6 thua vì Rh8 hoặc Rf8+.", "en": "The king only has h7, and the rook must stay on the a-file out of the king's reach. ...Kf7 or ...Kf6 loses to Rh8 or Rf8+." }
     }
   ]
 }

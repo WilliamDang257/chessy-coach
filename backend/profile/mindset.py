@@ -3,9 +3,9 @@
 - **Nhãn hiệu lực** của một sai lầm: người dùng chọn lại (``relabel``) thì dùng nhãn đó; bác bỏ (``reject``)
   thì không tính; còn lại dùng nhãn do quy tắc gắn (xác nhận ``confirm`` được đếm riêng).
 - **Bằng chứng** của một nhãn = số sai lầm mang nhãn đó trong ``mindset.profile_games`` ván gần nhất
-  + ``mindset.drill_weight`` × số bước sai tương ứng trong chế độ luyện tư duy (không thấy đe dọa ->
-  ``no_threat_check``; không có nước tốt trong các nước ứng viên -> ``no_cct``; kiểm tra an toàn sai ->
-  ``no_blunder_check``). Chỉ nêu thói quen khi bằng chứng >= ``mindset.profile_min_count``.
+  + ``mindset.drill_weight`` × số bước sai tương ứng trong chế độ luyện tư duy (không có nước tốt trong
+  các nước ứng viên -> ``no_cct``; kiểm tra an toàn sai -> ``no_blunder_check``). Chỉ nêu thói quen khi bằng
+  chứng >= ``mindset.profile_min_count``.
 - **Chế độ luyện tư duy** chấm từng bước bằng dữ liệu đã tính lúc phân tích ván (đe dọa khi bỏ lượt, các
   biến tốt nhất, biến phạt của nước đã đi); không gọi engine, bước nào thiếu dữ liệu thì không chấm.
 """
@@ -30,7 +30,6 @@ Verdict = Literal["confirm", "reject", "relabel"]
 
 # Nhãn -> chủ đề puzzle gợi ý (None: puzzle không hợp, nên xem lại ván).
 LABEL_THEMES: dict[str, list[str] | None] = {
-    "no_threat_check": ["defensiveMove"],
     "no_blunder_check": ["hangingPiece"],
     "no_cct": [],
     "rushed": ["long"],
@@ -40,7 +39,8 @@ LABEL_THEMES: dict[str, list[str] | None] = {
     "time_panic": ["short"],
     "miscalculation": ["long"],
 }
-DRILL_LABELS = {"threat_ok": "no_threat_check", "candidates_ok": "no_cct", "safety_ok": "no_blunder_check"}
+# Bước "đối thủ đe dọa gì" vẫn được chấm và thống kê, nhưng không quy ra nhãn nào.
+DRILL_LABELS = {"threat_ok": None, "candidates_ok": "no_cct", "safety_ok": "no_blunder_check"}
 
 
 # --- phản hồi nhãn ------------------------------------------------------------------------------------------

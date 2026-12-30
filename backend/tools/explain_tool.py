@@ -124,7 +124,7 @@ def _mindset(
     evidence: dict[str, Any] = {}
     threat = ann.get("threat") or {}
     refutation = ann.get("refutation") or {}
-    if label in ("no_threat_check", "miscalculation") and threat.get("pv_san"):
+    if label == "miscalculation" and threat.get("pv_san"):
         evidence["threat_line"] = threat["pv_san"][:3]
     if label in ("no_blunder_check", "greedy") and refutation.get("pv_san"):
         evidence["refutation_first"] = refutation["pv_san"][0]
@@ -249,7 +249,7 @@ def explain_in_game(ctx: AppContext, game_id: int, ply: int, depth: Depth) -> di
     if variant in ("mistake", "missed_tactic") and mk is not None:
         mindset = _mindset(mk["mindset"], mk["mindset_confidence"], ann, a["clock_ms"] if a else None, lang)
     elif variant == "opponent":
-        mindset = {"question": mindset_text(lang)["no_threat_check"]["question"], "for": "opponent_move"}
+        mindset = {"question": mindset_text(lang)["opponent_move"]["question"], "for": "opponent_move"}
     principles = principle_facts(
         variant=variant, motifs=motifs, direct=direct, positional=positional,
         mindset=mk["mindset"] if mk else None,

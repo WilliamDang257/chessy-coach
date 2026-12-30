@@ -57,7 +57,7 @@ export const GAME: GameDetail = {
       kind: 'blunder',
       phase: 'opening',
       motif: 'mate',
-      mindset: 'no_threat_check',
+      mindset: 'no_blunder_check',
       mindset_confidence: 'medium',
       comment: {
         template: 'comment.blunder',

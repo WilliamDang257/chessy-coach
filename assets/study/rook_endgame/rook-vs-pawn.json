@@ -133,6 +133,26 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Tốt cột b: vua chui vào góc để hòa", "en": "Knight pawn: hide in the corner for a draw" },
+      "body": { "vi": "Đen sắp mất tốt b2. Nước cứu là Ka1! Nếu xe ăn b2 thì vua Đen hết nước đi, hòa. Đi Kc1 thì Trắng chiếu ở h1 rồi ăn tốt.", "en": "Black is about to lose the b2-pawn. The saving move is ...Ka1! If the rook takes on b2, Black has no legal moves: stalemate. After ...Kc1 White checks on h1 and then takes the pawn." },
+      "fen": "8/8/8/8/8/1K6/1p5R/1k6 b - - 0 1",
+      "orientation": "black",
+      "branches": [
+        {
+          "moves": "Ka1 Rxb2",
+          "also": [],
+          "result": "draw",
+          "body": { "vi": "Đen hết nước đi: hòa.", "en": "Black has no moves: stalemate." }
+        },
+        {
+          "moves": "Kc1 Rh1+ Kd2 Kxb2",
+          "also": [],
+          "result": "loss",
+          "body": { "vi": "Mất tốt, và xe thắng vua trơ trọi.", "en": "The pawn is gone, and a rook beats a bare king." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -220,6 +240,17 @@
       "finish": "mate",
       "max_moves": 35,
       "explanation": { "vi": "Đưa vua xuống trước, bắt tốt, rồi mate bằng xe.", "en": "King first, win the pawn, then mate with the rook." }
+    },
+    {
+      "id": "stalemate-save",
+      "type": "move",
+      "prompt": { "vi": "Đen đi và giữ hòa. Chỉ một nước.", "en": "Black to move and draw. Only one move." },
+      "hint": { "vi": "Muốn hòa, bạn cần hết nước đi.", "en": "To draw, you want to run out of moves." },
+      "fen": "8/8/8/8/8/1K6/1p5R/1k6 b - - 0 1",
+      "accept": [
+        "Ka1"
+      ],
+      "explanation": { "vi": "Vào góc! Rxb2 là stalemate.", "en": "Into the corner! Rxb2 is stalemate." }
     }
   ]
 }

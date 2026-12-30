@@ -1,8 +1,6 @@
 {
-  "no_threat_check": {
-    "phrasing": "You may not have asked “what does my opponent want?” after their last move",
-    "question": "What does my opponent's last move threaten?",
-    "habit": "After every opponent move, find what it attacks, which lines it opens and which checks it prepares."
+  "opponent_move": {
+    "question": "What does my opponent's last move threaten?"
   },
   "no_blunder_check": {
     "phrasing": "You may have skipped checking your opponent's replies before moving",

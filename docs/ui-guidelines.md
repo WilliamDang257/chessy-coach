@@ -53,6 +53,10 @@ Cài đặt → Giao diện: **Tối** (mặc định) · **Sáng** · **Theo h�
 
 **Form.** Nhãn bọc ô nhập (`<label>Nhãn <input/></label>`): chữ nhãn nhỏ, màu phụ, ô nằm dưới; checkbox tự nằm ngang. Ô nhập ngắn (username, token) không kéo hết chiều rộng thẻ.
 
+**Số liệu đầu trang.** `<div className="stats">` chứa các `Stat` (`lib/Stat.tsx`): số lớn ở trên, nhãn nhỏ ở dưới, tối đa bốn ô. Không lặp lại cùng con số ở câu chữ bên dưới.
+
+**Bộ lọc danh sách.** `.filter-bar`: ô tìm kiếm trước, rồi các nhóm `.segmented` (chọn một) và `.chip-btn` (bật/tắt nhiều mục). Kết quả lọc rỗng phải có nút bỏ lọc.
+
 **Thẻ.** `.card` (hoặc các class thẻ có sẵn): `h3` làm tiêu đề, một hành động chính nếu có. Trạng thái rỗng dùng `.empty`: một câu giải thích + nút đi tiếp.
 
 ## Bố cục trang ván

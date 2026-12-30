@@ -8,7 +8,7 @@ describe('GameList', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en')
     window.localStorage.clear()
-    vi.spyOn(api, 'games').mockResolvedValue({ total: 0, hidden: 0, items: [] })
+    vi.spyOn(api, 'games').mockResolvedValue({ total: 0, hidden: 0, results: { win: 0, draw: 0, loss: 0 }, items: [] })
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -33,7 +33,7 @@ describe('GameList', () => {
 
   it('hides bullet by default and remembers toggled time controls', async () => {
     vi.spyOn(api, 'syncStatus').mockResolvedValue({ platforms: [], jobs: {}, games_pending_analysis: 0, progress: [] })
-    const games = vi.mocked(api.games).mockResolvedValue({ total: 0, hidden: 3, items: [] })
+    const games = vi.mocked(api.games).mockResolvedValue({ total: 0, hidden: 3, results: { win: 0, draw: 0, loss: 0 }, items: [] })
     render(<GameList />)
     expect(await screen.findByText('No games match the selected time controls (3 games hidden).')).toBeInTheDocument()
     expect(games).toHaveBeenLastCalledWith(expect.objectContaining({ excludeTimeClasses: ['ultrabullet', 'bullet'] }))
@@ -57,7 +57,7 @@ describe('GameList', () => {
       left_theory_ply: null, mistake_counts: {}, bookmark: null,
     } as const
     const games = vi.mocked(api.games).mockResolvedValue({
-      total: 2, hidden: 0,
+      total: 2, hidden: 0, results: { win: 0, draw: 0, loss: 0 },
       items: [
         { ...base, id: 7, analysis_status: 'pending', analysis_prioritized: false },
         { ...base, id: 6, analysis_status: 'none', analysis_prioritized: false },
@@ -72,7 +72,7 @@ describe('GameList', () => {
     expect(screen.getByRole('button', { name: 'Analyse' })).toBeInTheDocument() // ván chưa xếp hàng
 
     games.mockResolvedValue({
-      total: 1, hidden: 0, items: [{ ...base, id: 7, analysis_status: 'pending', analysis_prioritized: true }],
+      total: 1, hidden: 0, results: { win: 0, draw: 0, loss: 0 }, items: [{ ...base, id: 7, analysis_status: 'pending', analysis_prioritized: true }],
     })
     fireEvent.click(screen.getByRole('button', { name: 'Analyse' }))
     expect(await screen.findByText('Prioritised')).toBeInTheDocument()
@@ -87,7 +87,7 @@ describe('GameList', () => {
       white_name: 'me', black_name: 'opp', user_elo: null, opp_elo: null, counts_for_metrics: true,
       left_theory_ply: null, analysis_status: 'done', mistake_counts: {}, bookmark: null,
     } as const
-    const games = vi.mocked(api.games).mockResolvedValue({ total: 1, hidden: 0, items: [{ ...item }] })
+    const games = vi.mocked(api.games).mockResolvedValue({ total: 1, hidden: 0, results: { win: 0, draw: 0, loss: 0 }, items: [{ ...item }] })
     const save = vi.spyOn(api, 'saveBookmark').mockResolvedValue({ note: '', created_at: 'x', updated_at: 'x' })
     render(<GameList />)
 
@@ -95,6 +95,11 @@ describe('GameList', () => {
     fireEvent.click(star)
     await waitFor(() => expect(save).toHaveBeenCalledWith(5))
     expect(await screen.findByRole('button', { name: 'Remove mark' })).toHaveAttribute('aria-pressed', 'true')
+
+    // tìm kiếm và lọc kết quả gửi đúng tham số
+    fireEvent.click(screen.getByRole('button', { name: 'Loss' }))
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: ' sicilian ' } })
+    await waitFor(() => expect(games).toHaveBeenLastCalledWith(expect.objectContaining({ result: 'loss', q: 'sicilian' })))
 
     fireEvent.click(screen.getByRole('button', { name: /Marked only/ }))
     await waitFor(() => expect(games).toHaveBeenLastCalledWith(expect.objectContaining({ bookmarked: true })))

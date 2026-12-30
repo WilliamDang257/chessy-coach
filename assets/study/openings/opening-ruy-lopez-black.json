@@ -118,6 +118,50 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Berlin Defense: ăn e4 rồi lui mã về d6", "en": "Berlin Defense: take e4 and drop back to d6" },
+      "body": { "vi": "3...Nf6 đánh ngay vào e4. Trắng nhập thành, Đen ăn. Nếu Trắng đi 5.Re1 thì mã lui về d6 và đánh tượng b5. Các quân được đổi bớt, cột e mở, và thế cờ rất khó thua.", "en": "3...Nf6 hits e4 at once. White castles and Black takes. After 5.Re1 the knight drops back to d6 and hits the b5-bishop. Pieces come off, the e-file opens, and Black's position is very hard to break." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5 Be7 Bf1 Nxe5 Rxe5 O-O d4 Bf6",
+      "notes": {
+        "6": { "vi": "Đánh e4 thay vì lo cho mã c6.", "en": "Attacks e4 instead of worrying about the c6-knight." },
+        "10": { "vi": "Lui và đánh tượng cùng lúc.", "en": "Retreats and hits the bishop." },
+        "12": { "vi": "Chặn cột e trước khi nhập thành.", "en": "Blocks the e-file before castling." },
+        "18": { "vi": "Đuổi xe và cho tượng một đường chéo dài.", "en": "Chases the rook and gives the bishop a long diagonal." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Marshall Attack: cho một tốt, đổi lấy tấn công", "en": "Marshall Attack: a pawn for the initiative" },
+      "body": { "vi": "Đen nhập thành thay vì đi d6, chờ 8.c3 rồi đẩy 8...d5! Trắng ăn hết ở trung tâm và hơn một tốt. Đen thì có các quân sắp hướng cả về vua Trắng: Bd6, Qh4 rồi đưa xe sang. Thế cờ được máy đánh giá gần cân bằng, nên đây là một khoản đầu tư nghiêm túc chứ không phải bẫy.", "en": "Black castles instead of playing ...d6, waits for 8.c3 and strikes with 8...d5! White grabs everything in the centre and is a pawn up. Black's pieces, however, are about to turn on the white king: ...Bd6, ...Qh4 and a rook lift. The engine rates it close to equal, so this is a serious investment and not a cheap trap." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6",
+      "notes": {
+        "14": { "vi": "Nhập thành trước, để dành d6 hay d5 tính sau.", "en": "Castles first and keeps ...d6 or ...d5 in reserve." },
+        "16": { "vi": "Đi đúng lúc c3 vừa lấy mất ô tốt nhất của mã b1.", "en": "Perfect timing: c3 has just taken the b1-knight's best square." },
+        "22": { "vi": "Giữ mã d5. Từ đây tượng ra d6 đuổi xe và nhìn vào h2.", "en": "Protects the d5-knight. Next the bishop goes to d6, hitting the rook and eyeing h2." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Open Ruy Lopez: ăn e4 sau 5.O-O", "en": "Open Ruy Lopez: take e4 after 5.O-O" },
+      "body": { "vi": "Muốn quân hoạt động thay vì ngồi chờ? Ăn e4 ở nước thứ năm. Đừng ôm hai tốt: sau 6.d4, Đen đi b5, d5 và Be6 để xây một chỗ đứng vững cho con mã ở e4.", "en": "Want active pieces instead of waiting? Take e4 on move five. Do not hold on to two pawns: after 6.d4 Black plays ...b5, ...d5 and ...Be6 to give the e4-knight a firm base." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6",
+      "notes": {
+        "12": { "vi": "Đuổi tượng trước, để nó không còn ghim mã c6.", "en": "Chases the bishop so that it no longer pressures c6." },
+        "14": { "vi": "Giữ mã e4 và chặn đường của tượng b3.", "en": "Supports the e4-knight and shuts out the b3-bishop." },
+        "16": { "vi": "Giữ d5, tốt quan trọng nhất trong cả biến này.", "en": "Protects d5, the key pawn of the whole variation." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "Gặp 5.d3: bình tĩnh lấy đất cánh hậu", "en": "Against 5.d3: calmly gain queenside space" },
+      "body": { "vi": "Trắng giữ e4 bằng 5.d3, không cho Open lẫn Marshall. Đen chơi b5 rồi Bc5. Tượng ở c5 đẹp hơn ở e7 vì d4 của Trắng đã chậm mất một nhịp.", "en": "White protects e4 with 5.d3 and rules out both the Open and the Marshall. Black plays ...b5 and ...Bc5. The bishop is better on c5 than on e7 because White's d4 now takes an extra move." },
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 d3 b5 Bb3 Bc5 O-O d6 c3 O-O",
+      "notes": {
+        "10": { "vi": "Giờ e5 đã thật sự bị dọa, nên đuổi tượng đi trước.", "en": "Now e5 really is threatened, so chase the bishop first." },
+        "12": { "vi": "Ra ô tích cực. Nếu Trắng đẩy d4, tượng lui b6.", "en": "An active square. If White pushes d4, it drops to b6." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -257,6 +301,56 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "Phải đổi ở d4 trước. Nhập thành ngay thì mất tốt e5.", "en": "Trade on d4 first. Castling at once drops the e5-pawn." }
+    },
+    {
+      "id": "berlin",
+      "type": "line",
+      "key": true,
+      "prompt": { "vi": "Bạn cầm Đen. Chơi Berlin Defense, Trắng đáp 5.Re1.", "en": "You are Black. Play the Berlin Defense against 5.Re1." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5 Be7 Bf1 Nxe5 Rxe5 O-O d4 Bf6",
+      "name": "Ruy Lopez: Berlin Defense, Rio Gambit Accepted",
+      "explanation": { "vi": "Mã d6, tượng e7, nhập thành, rồi Bf6 đuổi xe.", "en": "Knight to d6, bishop to e7, castle, then ...Bf6 hits the rook." }
+    },
+    {
+      "id": "berlin-retreat",
+      "type": "move",
+      "prompt": { "vi": "Mã của bạn đang ở e4 và Trắng vừa đi 5.Re1. Lui về đâu?", "en": "Your knight is on e4 and White has just played 5.Re1. Where does it go?" },
+      "fen": "r1bqkb1r/pppp1ppp/2n5/1B2p3/4n3/5N2/PPPP1PPP/RNBQR1K1 b kq - 1 5",
+      "accept": [
+        "Nd6",
+        "Nf6"
+      ],
+      "explanation": { "vi": "5...Nd6 hay nhất vì đánh luôn tượng b5. 5...Nf6 cũng được nhưng Trắng lấy lại e5 dễ dàng hơn. Đừng giữ mã bằng f5: vua sẽ hở.", "en": "5...Nd6 is best because it hits the b5-bishop. 5...Nf6 is playable, though White regains e5 more easily. Do not prop the knight up with ...f5: your king gets exposed." }
+    },
+    {
+      "id": "marshall",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Chơi Marshall Attack.", "en": "You are Black. Play the Marshall Attack." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6",
+      "name": "Ruy Lopez: Marshall Attack, Modern Variation",
+      "explanation": { "vi": "Nhập thành, đẩy d5, đổi mã, rồi c6 giữ d5. Kế hoạch kế tiếp là Bd6 và Qh4.", "en": "Castle, push ...d5, trade knights, then ...c6 supports d5. Next come ...Bd6 and ...Qh4." }
+    },
+    {
+      "id": "open",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Đi Open Ruy Lopez.", "en": "You are Black. Play the Open Ruy Lopez." },
+      "color": "black",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6",
+      "name": "Ruy Lopez: Open, Main Line",
+      "explanation": { "vi": "b5, d5, Be6: ba nước xây chỗ đứng cho mã e4.", "en": "...b5, ...d5, ...Be6: three moves that secure the e4-knight." }
+    },
+    {
+      "id": "noah-centre",
+      "type": "move",
+      "prompt": { "vi": "Trắng vừa đẩy 7.d4 quá sớm. Nước nào khai thác được tượng b3?", "en": "White has just pushed 7.d4 too early. Which move exploits the b3-bishop?" },
+      "hint": { "vi": "Đổi mã rồi nghĩ tới c5 và c4.", "en": "Trade knights, then think of ...c5 and ...c4." },
+      "fen": "r1bqkb1r/2p2ppp/p1np1n2/1p2p3/3PP3/1B3N2/PPP2PPP/RNBQ1RK1 b kq - 0 7",
+      "accept": [
+        "Nxd4"
+      ],
+      "explanation": { "vi": "7...Nxd4 8.Nxd4 exd4: nếu hậu ăn lại ở d4 thì c5 đuổi hậu rồi c4 nhốt tượng b3. Đây chính là Noah's Ark Trap, lần này do bạn giăng.", "en": "7...Nxd4 8.Nxd4 exd4: if the queen recaptures on d4, ...c5 chases her and ...c4 traps the b3-bishop. This is the Noah's Ark Trap, and this time you set it." }
     }
   ]
 }

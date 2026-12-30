@@ -24,7 +24,7 @@ const DATA: ProfileData = {
   trend: [],
   results: { white: { win: 4, draw: 1, loss: 1 }, black: { win: 2, draw: 0, loss: 4 } },
   openings: { best: [{ family: 'Italian Game', color: 'white', games: 4, score: 0.75 }], worst: [] },
-  mindset: { games: 12, top: [{ label: 'no_threat_check', share: 0.45, enough: true }] },
+  mindset: { games: 12, top: [{ label: 'no_blunder_check', share: 0.45, enough: true }] },
   puzzle_ratings: [],
   move_notes: { count: 0, min_notes: 5, by_intent: {}, by_confidence: {}, style: { shares: {}, dominant: null }, insights: [], recent: [] },
 }

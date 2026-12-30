@@ -101,7 +101,6 @@ _MOTIF_PRINCIPLE = {
     "smotheredMate": "king_safety_first",
 }
 _MINDSET_PRINCIPLE = {
-    "no_threat_check": "ask_what_opponent_wants",
     "no_blunder_check": "blunder_check",
     "no_cct": "look_for_forcing_moves",
     "rushed": "blunder_check",

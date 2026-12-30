@@ -5,7 +5,6 @@ import type { MindsetLabel, Mistake } from '../api/types'
 import { errorText } from '../lib/errors'
 
 export const MINDSET_LABELS: MindsetLabel[] = [
-  'no_threat_check',
   'no_blunder_check',
   'no_cct',
   'rushed',

@@ -41,7 +41,7 @@ describe('GameView', () => {
     expect(await screen.findByText(/King's Pawn Game/)).toBeInTheDocument()
     expect(screen.getByText(/Left theory at move 2\./)).toBeInTheDocument()
     expect(
-      screen.getByText(/You may have not asked “what does my opponent want\?” after their last move\./),
+      screen.getByText(/You may have skipped the safety check/),
     ).toBeInTheDocument()
     expect(screen.getByText('(not sure)')).toBeInTheDocument()
 

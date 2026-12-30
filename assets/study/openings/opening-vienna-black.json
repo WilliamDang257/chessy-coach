@@ -138,6 +138,26 @@
           "body": { "vi": "Đỡ được, nhưng hậu chặn đường tượng f8.", "en": "It holds, but the queen blocks the f8-bishop." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Trắng chơi 3.g3: đánh trung tâm bằng d5", "en": "White plays 3.g3: strike with ...d5" },
+      "body": { "vi": "Trắng chuẩn bị Bg2 chậm rãi. Đen mở trung tâm luôn bằng d5. Sau khi đổi mã ở c3, Trắng có cặp tượng và cột b, Đen có trung tâm và phát triển thoải mái.", "en": "White slowly prepares Bg2. Black opens the centre at once with ...d5. After the knight trade on c3, White has the bishop pair and the b-file, Black has the centre and easy development." },
+      "moves": "e4 e5 Nc3 Nf6 g3 d5 exd5 Nxd5 Bg2 Nxc3 bxc3 Bd6",
+      "notes": {
+        "6": { "vi": "Trắng chưa đánh gì cả, nên đây là lúc lấy trung tâm.", "en": "White threatens nothing, so now is the time to take the centre." },
+        "10": { "vi": "Đổi để khỏi mất thời gian lui mã.", "en": "Trades instead of losing time with a retreat." },
+        "12": { "vi": "Giữ e5 và sẵn sàng nhập thành.", "en": "Guards e5 and gets ready to castle." }
+      },
+      "orientation": "black"
+    },
+    {
+      "title": { "vi": "3.Bc4 Nc6: bắt con tượng c4", "en": "3.Bc4 Nc6: hunt the c4-bishop" },
+      "body": { "vi": "Không muốn vào biến 3...Nxe4? Đi 3...Nc6 rồi Na5 đổi con tượng c4. Trắng mất cặp tượng, thế cờ yên tĩnh và chắc.", "en": "Don't want the sharp 3...Nxe4? Play 3...Nc6 and then ...Na5 to trade off the c4-bishop. White loses the bishop pair and the game stays calm and solid." },
+      "moves": "e4 e5 Nc3 Nf6 Bc4 Nc6 d3 Na5 Nge2 Nxc4 dxc4",
+      "notes": {
+        "8": { "vi": "Mã ra rìa, nhưng có mục đích: đổi tượng.", "en": "A knight on the rim, but with a purpose: to win the bishop." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -269,6 +289,24 @@
         "kind": "best_move"
       },
       "explanation": { "vi": "g6 vừa chặn vừa đuổi hậu. Nf6 và h6 đều bị chiếu bí ngay ở f7.", "en": "...g6 blocks and kicks the queen. ...Nf6 and ...h6 both allow mate on f7." }
+    },
+    {
+      "id": "g3",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đi 3.g3.", "en": "You are Black. White plays 3.g3." },
+      "color": "black",
+      "moves": "e4 e5 Nc3 Nf6 g3 d5 exd5 Nxd5 Bg2 Nxc3 bxc3 Bd6",
+      "name": "Vienna Game: Mieses Variation",
+      "explanation": { "vi": "d5, đổi mã ở c3, rồi Bd6.", "en": "...d5, trade knights on c3, then ...Bd6." }
+    },
+    {
+      "id": "na5",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng đi 3.Bc4, chơi cách yên tĩnh.", "en": "You are Black. White plays 3.Bc4 and you choose the calm line." },
+      "color": "black",
+      "moves": "e4 e5 Nc3 Nf6 Bc4 Nc6 d3 Na5 Nge2 Nxc4 dxc4",
+      "name": "Bishop's Opening: Vienna Hybrid",
+      "explanation": { "vi": "Nc6, Na5, đổi tượng c4.", "en": "...Nc6, ...Na5 and trade the c4-bishop." }
     }
   ]
 }

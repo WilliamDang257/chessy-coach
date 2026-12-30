@@ -2,6 +2,7 @@
 
 import json
 import random
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,8 @@ from backend.goals.metrics import Score
 from backend.openings.book import OpeningBook
 from backend.study import grading, service
 from backend.study.content import DEFAULT_DIR, REVIEWS, VERIFIED, StudyLibrary, content_hash, lesson_files
-from backend.study.models import TOPICS, Lesson, LineExercise, PlayoutExercise
+from backend.study.models import TOPICS, Lesson, LineExercise, MoveExercise, PlayoutExercise
+from backend.study.openings import character_of, opening_info
 from backend.study.quiz import KINDS, QuizBuilder
 from backend.study.recommend import rank, recommendations
 from backend.study.scoring import Attempt, lesson_progress, lesson_score
@@ -617,6 +619,58 @@ def test_quiz_questions_are_sound_and_rebuild_from_their_id() -> None:
                 after = board.copy()
                 after.push_san(san)
                 assert san == right or builder.book.lookup(after) is None, f"{q.id}: {san} cũng là lý thuyết"
+
+
+def _loaded(lid: str) -> Lesson:
+    return StudyLibrary.load(drafts=True).lessons[lid].lesson
+
+
+def test_openings_are_grouped_by_family_and_labelled() -> None:
+    info = {x: opening_info(_loaded(f"opening-{x}")) for x in ("ruy-lopez", "french", "qgd-black", "slav")}
+    assert info["ruy-lopez"] == {"group": "Ruy Lopez", "first_move": "e4", "character": "open"}
+    assert info["french"] == {"group": "French Defense", "first_move": "e4", "character": "semi_open"}
+    assert info["qgd-black"] == {"group": "Queen's Gambit", "first_move": "d4", "character": "closed"}
+    assert character_of(_loaded("opening-kings-indian")) == "semi_closed"
+    assert opening_info(_loaded("pawn-square")) is None
+
+
+def test_lessons_of_one_family_stay_together(client: TestClient) -> None:  # noqa: F811
+    ctx = ctx_of(client)
+    ctx.study = StudyLibrary.load(drafts=True)
+    lessons = [x for x in client.get("/api/study").json()["lessons"] if x["topic"] == "openings"]
+    groups = [x["opening"]["group"] for x in lessons]
+    runs = [g for i, g in enumerate(groups) if i == 0 or groups[i - 1] != g]
+    assert len(runs) == len(set(groups)), "nhóm bị tách rời"
+    assert {x["id"] for x in lessons if x["opening"]["group"] == "Ruy Lopez"} == {
+        "opening-ruy-lopez",
+        "opening-ruy-lopez-black",
+    }
+
+
+@pytest.mark.parametrize("kind", ["best_move", "moves_of", "plan", "character"])
+def test_new_quiz_kinds_have_one_right_answer(kind: str) -> None:
+    builder = QuizBuilder(StudyLibrary.load(drafts=True), OpeningBook.from_files())
+    spots = [s for s in builder.spots(set(TOPICS)) if s.kind == kind]
+    assert spots
+    seen = 0
+    for spot in random.Random(3).sample(spots, min(12, len(spots))):
+        q = builder._try(spot, 5)
+        if q is None:
+            continue
+        seen += 1
+        texts = {c["id"]: c["text"]["vi"] for c in q.choices}
+        if kind == "best_move":
+            e = spot.lesson.exercises[int(spot.where[1:])]
+            assert isinstance(e, MoveExercise)
+            assert [i for i, san in texts.items() if san in e.accept] == [q.answer], q.id
+        elif kind == "character":
+            assert q.answer == character_of(spot.lesson) and len(texts) == 4
+        elif kind == "plan":
+            assert texts[q.answer] == getattr(spot.lesson.overview, spot.where).vi and q.side == spot.where
+        else:
+            sans = re.sub(r"\d+\.+", "", texts[q.answer]).split()
+            assert builder.book.tag(grading.san_line(" ".join(sans))).name == q.params["name"], q.id
+    assert seen >= 3
 
 
 def test_quiz_api(client: TestClient) -> None:  # noqa: F811

@@ -136,6 +136,17 @@
           ]
         }
       ]
+    },
+    {
+      "title": { "vi": "Tốt cột d: phía ngắn là cánh hậu", "en": "Against a d-pawn the short side is the queenside" },
+      "body": { "vi": "Tốt ở cột d thì phía ngắn là a, b, c. Vua Đen chạy sang c8, xe ở phía dài (cột h) để check ngang. Trắng chiếu và tiến vua, Đen có Rh7+ đúng lúc.", "en": "With a d-pawn the short side is a, b, c. The black king runs to c8 and the rook stays on the long side, the h-file, to check from the side. When White checks and advances the king, ...Rh7+ comes just in time." },
+      "fen": "3k4/6R1/3K4/3P4/8/8/8/7r b - - 0 1",
+      "moves": "Kc8 Rg8+ Kb7 Kd7 Rh7+",
+      "notes": {
+        "1": { "vi": "Tránh Rg8 mate, đi về phía ngắn.", "en": "Steps away from Rg8 mate, towards the short side." },
+        "5": { "vi": "Check ngang từ phía dài.", "en": "A side check from the long side." }
+      },
+      "orientation": "black"
     }
   ],
   "exercises": [
@@ -221,6 +232,17 @@
       "finish": "hold",
       "max_moves": 15,
       "explanation": { "vi": "Vua phía ngắn, xe phía dài, check ngang khi vua Trắng rời tốt.", "en": "King short, rook long, and side checks whenever the white king leaves the pawn." }
+    },
+    {
+      "id": "hold-short-d",
+      "type": "playout",
+      "prompt": { "vi": "Bạn cầm Đen. Trắng dọa Rg8 mate. Giữ hòa.", "en": "You play Black. White threatens Rg8 mate. Hold the draw." },
+      "hint": { "vi": "Phía ngắn ở đây là cánh hậu.", "en": "The short side here is the queenside." },
+      "fen": "3k4/6R1/3K4/3P4/8/8/8/7r b - - 0 1",
+      "goal": "draw",
+      "finish": "hold",
+      "max_moves": 15,
+      "explanation": { "vi": "Vua về phía ngắn, xe check từ phía dài.", "en": "King to the short side, rook checks from the long side." }
     }
   ]
 }

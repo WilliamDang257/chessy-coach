@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { ImproveData, MindsetProfile, PlanFocusInput, RepertoireNode, StudyRecommendation, Weakness, WeeklyPlan } from '../api/types'
+import type { ImproveData, MindsetProfile, PlanFocusInput, StudyLessonSummary, StudyRecommendation, Weakness, WeeklyPlan } from '../api/types'
 import { errorText } from '../lib/errors'
+import { moveNumberLabel } from '../lib/game'
 import { formatMetric } from '../lib/metrics'
+import { Stat } from '../lib/Stat'
 import { local } from '../study/text'
 import { metricLabel } from './GoalsPage'
-
-function moveNumber(ply: number): string {
-  return `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '...'}`
-}
+import { RepertoireSection } from './RepertoireSection'
 
 function puzzleLink(themes: string[]): string {
   return themes.length ? `#/puzzles?themes=${themes.join(',')}` : '#/puzzles'
@@ -23,37 +22,46 @@ function lessonFor(w: Weakness, lessons: StudyRecommendation[]): StudyRecommenda
   return endgame ? lessons.find((l) => l.topic !== 'openings') : undefined
 }
 
-function WeaknessItem({ w, lessons }: { w: Weakness; lessons: StudyRecommendation[] }) {
+function WeaknessItem({ w, rank, lessons }: { w: Weakness; rank: number; lessons: StudyRecommendation[] }) {
   const { t, i18n } = useTranslation()
   const lesson = lessonFor(w, lessons)
   return (
     <li className="weakness">
-      <strong>{metricLabel(t, w)}</strong>
-      {w.value !== undefined && (
-        <span>
-          {' '}· {t('improve.you')} {formatMetric(w.metric, w.value)}
-          {w.band_median !== undefined && <> · {t('improve.band')} {formatMetric(w.metric, w.band_median)}</>}
-        </span>
-      )}
-      {w.count !== undefined && <span> · {t('improve.count', { n: w.count, games: w.sample_games })}</span>}
-      {w.focus_topics.length > 0 && (
-        <span className="muted"> · {t('improve.motifs')}: {w.focus_topics.map((m) => t(`motif.${m}`, m)).join(', ')}</span>
-      )}
-      <div className="small">
-        <a href={puzzleLink(w.puzzle_themes)}>
-          {t('improve.practice')}
-          {w.puzzle_themes.length > 0 && ` (${w.puzzle_themes.join(' + ')})`}
-        </a>
-        {lesson && (
-          <span> · <a href={`#/study/${lesson.lesson_id}`}>{t('study.improveLesson', { title: local(lesson.title, i18n.language) })}</a></span>
+      <span className="rank" aria-hidden="true">{rank}</span>
+      <div>
+        <strong>{metricLabel(t, w)}</strong>
+        <p className="weakness-facts">
+          {w.value !== undefined && (
+            <span className="pill">{t('improve.you')} {formatMetric(w.metric, w.value)}</span>
+          )}
+          {w.band_median !== undefined && (
+            <span className="pill">{t('improve.band')} {formatMetric(w.metric, w.band_median)}</span>
+          )}
+          {w.count !== undefined && <span className="pill">{t('improve.count', { n: w.count, games: w.sample_games })}</span>}
+        </p>
+        {w.focus_topics.length > 0 && (
+          <p className="muted small">{t('improve.motifs')}: {w.focus_topics.map((m) => t(`motif.${m}`, m)).join(', ')}</p>
         )}
-        {w.examples.map((e) => (
-          <span key={`${e.game_id}-${e.ply}`}>
-            {' '}· <a href={`#/games/${e.game_id}?ply=${e.ply}`}>
-              {t('improve.example', { move: moveNumber(e.ply), opponent: e.opponent ?? '?', date: e.played_at.slice(0, 10) })}
+        {w.examples.length > 0 && (
+          <p className="small">
+            {w.examples.map((e, i) => (
+              <span key={`${e.game_id}-${e.ply}`}>
+                {i > 0 && ' · '}
+                <a href={`#/games/${e.game_id}?ply=${e.ply}`}>
+                  {t('improve.example', { move: moveNumberLabel(e.ply), opponent: e.opponent ?? '?', date: e.played_at.slice(0, 10) })}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
+        <div className="study-actions">
+          <a className="button sm" href={puzzleLink(w.puzzle_themes)} title={w.puzzle_themes.join(' + ')}>{t('improve.practice')}</a>
+          {lesson && (
+            <a className="button sm" href={`#/study/${lesson.lesson_id}`}>
+              {t('study.improveLesson', { title: local(lesson.title, i18n.language) })}
             </a>
-          </span>
-        ))}
+          )}
+        </div>
       </div>
     </li>
   )
@@ -139,48 +147,30 @@ function PlanSection({ plan, onChange }: { plan: WeeklyPlan; onChange: (p: Weekl
             {plan.focus.map((f) => (
               <li key={f.rank}>
                 <strong>{metricLabel(t, f)}</strong>
-                <span className="muted"> · {f.puzzle_themes.length ? f.puzzle_themes.join(' + ') : t('improve.anyTheme')}</span>
-                <div className="progress-row">
-                  <span className="gap-bar">
-                    <span style={{ width: `${Math.min(100, (f.done_count / Math.max(f.suggested_count, 1)) * 100)}%` }} />
-                  </span>
-                  {t('improve.done', { done: f.done_count, total: f.suggested_count })}
-                  <span className="muted small"> · {t('improve.rating', { group: t(`puzzles.group.${f.rating_group}`), rating: f.puzzle_rating })}</span>
-                </div>
-                <a className="button" href={puzzleLink(f.puzzle_themes)}>{t('improve.practice')}</a>
+                <span className="muted small">{f.puzzle_themes.length ? f.puzzle_themes.join(' + ') : t('improve.anyTheme')}</span>
+                <progress
+                  max={Math.max(f.suggested_count, 1)}
+                  value={Math.min(f.done_count, f.suggested_count)}
+                  aria-label={t('improve.done', { done: f.done_count, total: f.suggested_count })}
+                />
+                <span className="small">{t('improve.done', { done: f.done_count, total: f.suggested_count })}</span>
+                <span className="muted small">
+                  {t('improve.rating', { group: t(`puzzles.group.${f.rating_group}`), rating: f.puzzle_rating })}
+                </span>
+                <a className={f.rank === plan.focus[0].rank ? 'button primary' : 'button'} href={puzzleLink(f.puzzle_themes)}>
+                  {t('improve.practice')}
+                </a>
               </li>
             ))}
           </ol>
-          <button className="link" onClick={() => setEditing(true)}>{t('improve.edit')}</button>{' '}
-          <button className="link" onClick={() => void repropose()}>{t('improve.repropose')}</button>
+          <div className="study-actions">
+            <button className="sm" onClick={() => setEditing(true)}>{t('improve.edit')}</button>
+            <button className="sm" onClick={() => void repropose()}>{t('improve.repropose')}</button>
+          </div>
         </>
       )}
       {error && <p className="error">{error}</p>}
     </section>
-  )
-}
-
-function RepertoireRow({ node, onChanged }: { node: RepertoireNode; onChanged: () => void }) {
-  const { t } = useTranslation()
-  const set = (status: 'pinned' | 'removed' | null) => {
-    api.setRepertoireStatus(node.id, status).then(onChanged, () => {})
-  }
-  return (
-    <li>
-      {t('improve.repLine', {
-        color: t(`improve.color.${node.color}`),
-        move: `${moveNumber(node.ply)}${node.move_san}`,
-        times: node.times,
-        best: node.best_san ?? '?',
-      })}
-      {node.user_status === 'pinned' && <span className="muted"> · {t('improve.pinned')}</span>}{' '}
-      {node.user_status === 'pinned' ? (
-        <button className="link" onClick={() => set(null)}>{t('improve.unpin')}</button>
-      ) : (
-        <button className="link" onClick={() => set('pinned')}>{t('improve.pin')}</button>
-      )}{' '}
-      <button className="link" onClick={() => set('removed')}>{t('improve.removeNode')}</button>
-    </li>
   )
 }
 
@@ -195,10 +185,11 @@ function MindsetSection({ profile }: { profile: MindsetProfile }) {
       <h3>{t('improve.mindsetTitle')}</h3>
       <p className="muted small">{t('improve.mindsetIntro', { games: profile.games, mistakes: profile.mistakes, min: profile.min_count })}</p>
       {enough.length === 0 && <p>{t('improve.mindsetNone')}</p>}
-      <ul>
+      <ul className="habits">
         {enough.map((l) => (
           <li key={l.label}>
-            {t('improve.mindsetLine', { pct: Math.round(l.share * 100), name: t(`mindsetName.${l.label}`) })}{' '}
+            <span>{t('improve.mindsetLine', { pct: Math.round(l.share * 100), name: t(`mindsetName.${l.label}`) })}</span>
+            <span className="share-bar"><span style={{ width: `${Math.round(l.share * 100)}%` }} /></span>
             {l.puzzle_themes === null ? (
               <span className="muted small">{t('improve.mindsetReview')}</span>
             ) : (
@@ -232,7 +223,8 @@ function MindsetSection({ profile }: { profile: MindsetProfile }) {
 export function ImprovePage() {
   const { t } = useTranslation()
   const [data, setData] = useState<ImproveData | null>(null)
-  const [lessons, setLessons] = useState<StudyRecommendation[]>([])
+  const [recs, setRecs] = useState<StudyRecommendation[]>([])
+  const [lessons, setLessons] = useState<StudyLessonSummary[]>([])
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(() => {
@@ -240,16 +232,23 @@ export function ImprovePage() {
   }, [t])
   useEffect(load, [load])
   useEffect(() => {
-    api.studyRecommendations().then((r) => setLessons(r.items), () => {}) // mục phụ: lỗi thì không hiện link
+    // Link tới bài học là phần phụ: lỗi thì chỉ không hiện link.
+    api.studyRecommendations().then((r) => setRecs(r.items), () => {})
+    api.study().then((r) => setLessons(r.lessons), () => {})
   }, [])
 
   if (error) return <p className="error">{error}</p>
-  if (!data) return <p>{t('common.loading')}</p>
-  const weak = data.weaknesses
+  if (!data) return <p className="muted">{t('common.loading')}</p>
+  const { goal, plan, weaknesses: weak, review } = data
+  const done = plan?.focus.reduce((n, f) => n + Math.min(f.done_count, f.suggested_count), 0) ?? 0
+  const target = plan?.focus.reduce((n, f) => n + f.suggested_count, 0) ?? 0
   return (
     <div className="improve">
-      <h2>{t('improve.title')}</h2>
-      {!data.goal && (
+      <header className="page-head">
+        <h2>{t('improve.title')}</h2>
+        <p className="muted">{t('improve.intro')}</p>
+      </header>
+      {!goal && (
         <p className="notice">
           {t('improve.noGoal')} <a href="#/goals">{t('nav.goals')}</a>
         </p>
@@ -259,41 +258,40 @@ export function ImprovePage() {
           {t('improve.noPuzzles')} <a href="#/puzzles">{t('nav.puzzles')}</a>
         </p>
       )}
-      {weak && (
-        <section>
-          <h3>{t('improve.weakTitle')}</h3>
-          {weak.insufficient_data?.map((r) => (
-            <p key={r.reason} className="muted small">{t(`goals.insufficient.${r.reason}`, r as Record<string, unknown>)}</p>
-          ))}
-          {weak.source === 'mistakes' && weak.items.length > 0 && <p className="muted small">{t('improve.fromMistakes')}</p>}
-          {weak.items.length === 0 ? (
-            <p>{t('improve.noWeakness')}</p>
-          ) : (
-            <ol>
-              {weak.items.map((w) => <WeaknessItem key={`${w.metric}-${w.phase}`} w={w} lessons={lessons} />)}
-            </ol>
-          )}
-        </section>
-      )}
-      {data.mindset && <MindsetSection profile={data.mindset} />}
-      {data.plan && <PlanSection plan={data.plan} onChange={(plan) => setData({ ...data, plan })} />}
-      <section>
-        <h3>{t('improve.reviewTitle')}</h3>
-        <p>
-          {t('review.counts', { due: data.review.due_count, total: data.review.total })}{' '}
-          {data.review.due_count > 0 && <a className="button" href="#/review">{t('improve.startReview')}</a>}
-        </p>
-      </section>
-      <section>
-        <h3>{t('improve.repTitle')}</h3>
-        {data.repertoire_weak.length === 0 ? (
-          <p className="muted">{t('improve.repNone')}</p>
-        ) : (
-          <ul>
-            {data.repertoire_weak.map((n) => <RepertoireRow key={n.id} node={n} onChanged={load} />)}
-          </ul>
+      <div className="stats">
+        {goal && <Stat value={`${goal.current_elo ?? '?'} → ${goal.target_elo}`} label={t('improve.stats.goal')} />}
+        {plan && <Stat value={`${done}/${target}`} label={t('improve.stats.puzzles')} />}
+        <Stat value={review.due_count} label={t('improve.stats.due')} />
+        <Stat value={data.repertoire.weak} label={t('improve.stats.repertoire')} />
+      </div>
+      {plan && <PlanSection plan={plan} onChange={(p) => setData({ ...data, plan: p })} />}
+      <div className="improve-grid">
+        {weak && (
+          <section>
+            <h3>{t('improve.weakTitle')}</h3>
+            {weak.insufficient_data?.map((r) => (
+              <p key={r.reason} className="muted small">{t(`goals.insufficient.${r.reason}`, r as Record<string, unknown>)}</p>
+            ))}
+            {weak.source === 'mistakes' && weak.items.length > 0 && <p className="muted small">{t('improve.fromMistakes')}</p>}
+            {weak.items.length === 0 ? (
+              <p>{t('improve.noWeakness')}</p>
+            ) : (
+              <ol className="weaknesses">
+                {weak.items.map((w, i) => <WeaknessItem key={`${w.metric}-${w.phase}`} w={w} rank={i + 1} lessons={recs} />)}
+              </ol>
+            )}
+          </section>
         )}
-      </section>
+        <div>
+          <section>
+            <h3>{t('improve.reviewTitle')}</h3>
+            <p>{t('review.counts', { due: review.due_count, total: review.total })}</p>
+            {review.due_count > 0 && <a className="button" href="#/review">{t('improve.startReview')}</a>}
+          </section>
+          {data.mindset && <MindsetSection profile={data.mindset} />}
+        </div>
+      </div>
+      <RepertoireSection weak={data.repertoire_weak} summary={data.repertoire} lessons={lessons} onChanged={load} />
     </div>
   )
 }

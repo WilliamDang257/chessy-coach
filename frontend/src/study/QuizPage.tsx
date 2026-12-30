@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
-import type { QuizAnswer, QuizQuestion, StudyDrills, StudyTopic } from '../api/types'
+import type { QuizAnswer, QuizKind, QuizQuestion, StudyDrills, StudyTopic } from '../api/types'
 import { errorText } from '../lib/errors'
+import { numberedLine } from '../lib/game'
 import { StudyBoard } from './StudyBoard'
 import { local } from './text'
 
 const TOPICS: StudyTopic[] = ['openings', 'middlegame', 'pawn_endgame', 'rook_endgame']
 
-/** Chuỗi SAN từ đầu ván có số thứ tự nước: "1.e4 e5 2.Nf3". */
-function numbered(line: string[]): string {
-  return line.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}.${san}` : san)).join(' ')
-}
+/** Dạng câu mà lựa chọn là mã cố định: chữ lấy từ i18n theo nhóm này. */
+const CHOICE_LABELS: Partial<Record<QuizKind, string>> = { result: 'study.result', character: 'study.character' }
+/** Dạng câu đã có tên khai cuộc nằm trong câu hỏi. */
+const NAME_IN_QUESTION: QuizKind[] = ['moves_of', 'plan', 'character']
 
 function Question({ q, last, onDone }: { q: QuizQuestion; last: boolean; onDone: (correct: boolean) => void }) {
   const { t, i18n } = useTranslation()
@@ -22,6 +23,7 @@ function Question({ q, last, onDone }: { q: QuizQuestion; last: boolean; onDone:
 
   // "why"/"idea" hỏi về nước vừa đi nên bên được hỏi là bên không phải lượt đi.
   const justMoved = q.kind === 'why' || q.kind === 'idea'
+  const labels = CHOICE_LABELS[q.kind]
   const side = justMoved ? (q.side === 'white' ? 'black' : 'white') : (q.side ?? 'white')
 
   const choose = useCallback(
@@ -54,13 +56,13 @@ function Question({ q, last, onDone }: { q: QuizQuestion; last: boolean; onDone:
           <span className="pill status-pending">{t(`study.quiz.kind.${q.kind}`)}</span>
           <span className="pill">{t(`study.topic.${q.topic}`)}</span>
         </p>
-        {q.params.name && <p className="muted">{q.params.name}</p>}
+        {q.params.name && !NAME_IN_QUESTION.includes(q.kind) && <p className="muted">{q.params.name}</p>}
         <p className="study-prompt">
           {q.prompt
             ? local(q.prompt, i18n.language)
-            : t(`study.quiz.ask.${q.kind}`, { side: t(`study.color.${side}`), move: q.params.move })}
+            : t(`study.quiz.ask.${q.kind}`, { side: t(`study.color.${side}`), move: q.params.move, name: q.params.name })}
         </p>
-        {q.line.length > 0 && <p className="muted small">{numbered(q.line)}</p>}
+        {q.line.length > 0 && <p className="muted small">{numberedLine(q.line)}</p>}
         <div className="study-choices numbered">
           {q.choices.map((c, i) => {
             const right = answer?.answer === c.id
@@ -75,7 +77,7 @@ function Question({ q, last, onDone }: { q: QuizQuestion; last: boolean; onDone:
               >
                 <kbd aria-hidden="true">{i + 1}</kbd>
                 <span>
-                  {q.kind === 'result' ? t(`study.result.${c.id}`) : local(c.text, i18n.language)}
+                  {labels ? t(`${labels}.${c.id}`) : local(c.text, i18n.language)}
                   {right && ' ✓'}
                   {wrong && ' ✗'}
                 </span>

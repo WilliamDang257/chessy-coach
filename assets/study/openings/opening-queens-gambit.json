@@ -120,6 +120,65 @@
           "body": { "vi": "Đen bỏ hậu rồi lấy lại nhờ Bb4+, vì Trắng chỉ đỡ được bằng Qd2. Kết quả là Đen hơn một quân.", "en": "Black gives up the queen and wins it back with ...Bb4+, because Qd2 is the only way to block. Black ends up a piece ahead." }
         }
       ]
+    },
+    {
+      "title": { "vi": "Gặp Slav: 2...c6", "en": "Meeting the Slav: 2...c6" },
+      "body": { "vi": "Đen giữ d5 bằng tốt c nên tượng c8 không bị nhốt. Trắng ra hai mã, và khi Đen ăn c4 thì đi a4 ngăn b5. Lấy lại c4 bằng tượng sau e3, rồi nhập thành và chuẩn bị e4.", "en": "Black supports d5 with the c-pawn, so the c8-bishop is not locked in. White develops both knights, and once Black takes on c4, plays a4 to stop ...b5. Regain c4 with the bishop after e3, castle and prepare e4." },
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O",
+      "notes": {
+        "9": { "vi": "Chặn b5, nếu không Đen giữ được c4.", "en": "Stops ...b5, which would hold on to c4." },
+        "11": { "vi": "Mở đường cho tượng f1 lấy lại tốt.", "en": "Lets the f1-bishop regain the pawn." },
+        "15": { "vi": "Đã lấy lại tốt, nhập thành xong. Mục tiêu tiếp theo là e4.", "en": "The pawn is back and the king is safe. Next goal: e4." }
+      }
+    },
+    {
+      "title": { "vi": "Gặp Tartakower: cứ yên tâm phát triển", "en": "Meeting the Tartakower: just keep developing" },
+      "body": { "vi": "Biến chính của Queen's Gambit Declined với h6 và b6. Trắng đổi hết quân nhẹ ở d5 để Đen còn tốt d5 cố định, rồi đặt xe ở c1 gây áp lực xuống cột c.", "en": "The main line of the Queen's Gambit Declined with ...h6 and ...b6. White trades minor pieces on d5 so that Black's d5-pawn becomes fixed, then places a rook on c1 to press down the c-file." },
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1",
+      "notes": {
+        "15": { "vi": "Đổi đúng lúc Đen vừa đi b6: ô c6 yếu đi.", "en": "Well timed: ...b6 has just weakened c6." },
+        "21": { "vi": "Xe vào cột nửa mở, nhìn tốt c7.", "en": "The rook takes the half-open file and eyes the c7-pawn." }
+      },
+      "asides": [
+        {
+          "kind": "story",
+          "title": { "vi": "Trận tranh ngôi gần như chỉ có một khai cuộc", "en": "A title match with almost one opening" },
+          "body": { "vi": "Trong 34 ván của trận tranh ngôi vô địch thế giới 1927 giữa Alexander Alekhine và José Raúl Capablanca, chỉ ván một và ván ba không phải Queen's Gambit Declined.", "en": "Of the 34 games of the 1927 world championship match between Alexander Alekhine and José Raúl Capablanca, only the first and third were not a Queen's Gambit Declined." },
+          "sources": [
+            {
+              "title": "Wikipedia, “Queen's Gambit Declined”",
+              "url": "https://en.wikipedia.org/wiki/Queen%27s_Gambit_Declined",
+              "quote": "Of the 34 games played in the 1927 World Championship between Alexander Alekhine and José Raúl Capablanca, all except the first and third began with the Queen's Gambit Declined."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": { "vi": "Albin Countergambit: coi chừng Lasker Trap", "en": "Albin Countergambit: beware the Lasker Trap" },
+      "body": { "vi": "2...e5 đánh trả ngay. Trắng ăn, Đen đẩy d4 cắm một tốt khó chịu. Đừng đuổi nó bằng e3: đó là đường vào bẫy. Phát triển Nf3, g3, Bg2 và Trắng giữ được lợi thế.", "en": "2...e5 hits back at once. White takes, and Black plants an annoying pawn on d4. Do not challenge it with e3, that is the road into the trap. Develop with Nf3, g3 and Bg2, and White keeps an edge." },
+      "moves": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Nge7 Bg2 Ng6 O-O",
+      "notes": {
+        "7": { "vi": "Đánh d4 bằng quân, không bằng tốt e.", "en": "Attack d4 with a piece, not with the e-pawn." },
+        "9": { "vi": "Tượng ở g2 nhìn dọc đường chéo dài và giữ vua.", "en": "The g2-bishop rakes the long diagonal and shields the king." }
+      }
+    },
+    {
+      "title": { "vi": "Lasker Trap diễn ra thế nào?", "en": "How does the Lasker Trap work?" },
+      "body": { "vi": "Đây là lúc Trắng đã đi e3 và Đen chiếu rồi ăn e3. Nhìn thì tượng b4 đang treo. Ăn nó là thua: tốt e3 chiếu ở f2, vua phải lên e2, và tốt ăn luôn mã g1 để phong thành mã.", "en": "White has played e3, Black has checked and captured on e3. The b4-bishop looks free. Taking it loses: the pawn checks on f2, the king must step to e2, and the pawn takes on g1, promoting to a knight." },
+      "fen": "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4p3/PP1B1PPP/RN1QKBNR w KQkq - 0 6",
+      "branches": [
+        {
+          "moves": "Bxb4 exf2+ Ke2 fxg1=N+",
+          "also": [],
+          "body": { "vi": "Phong mã kèm chiếu! Nếu Trắng ăn mã bằng xe thì Bg4+ bắt hậu.", "en": "A knight promotion with check! If the rook takes, ...Bg4+ wins the queen." }
+        },
+        {
+          "moves": "fxe3 Bxd2+ Qxd2",
+          "also": [],
+          "body": { "vi": "Nước đúng: ăn lại ở e3. Tốt xấu, nhưng Trắng không mất gì.", "en": "The right move: recapture on e3. Ugly pawns, but nothing is lost." }
+        }
+      ]
     }
   ],
   "exercises": [
@@ -241,6 +300,101 @@
       ],
       "answer": "a",
       "explanation": { "vi": "Sau b5 và bxc6, Đen thường phải ăn lại bằng tốt b, và tốt c6 không còn tốt nào ở cột bên cạnh để bảo vệ.", "en": "After b5 and bxc6 Black usually has to recapture with the b-pawn, and the c6-pawn has no neighbour to protect it." }
+    },
+    {
+      "id": "slav",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Slav Defense.", "en": "You are White. Black plays the Slav Defense." },
+      "color": "white",
+      "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O",
+      "name": "Slav Defense: Czech Variation, Dutch Variation",
+      "explanation": { "vi": "Nhớ a4 ngay sau khi Đen ăn c4.", "en": "Remember a4 as soon as Black takes on c4." }
+    },
+    {
+      "id": "tartakower",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi h6 và b6.", "en": "You are White. Black plays ...h6 and ...b6." },
+      "color": "white",
+      "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 cxd5 Nxd5 Bxe7 Qxe7 Nxd5 exd5 Rc1",
+      "name": "Queen's Gambit Declined: Tartakower Defense, Makogonov Exchange Variation",
+      "explanation": { "vi": "Đổi hết ở d5, rồi đưa xe ra c1 nhìn tốt c7.", "en": "Trade everything on d5, then Rc1 eyes the c7-pawn." }
+    },
+    {
+      "id": "albin",
+      "type": "line",
+      "prompt": { "vi": "Bạn cầm Trắng. Đen chơi Albin Countergambit.", "en": "You are White. Black plays the Albin Countergambit." },
+      "color": "white",
+      "moves": "d4 d5 c4 e5 dxe5 d4 Nf3 Nc6 g3 Nge7 Bg2 Ng6 O-O",
+      "name": "Queen's Gambit Declined: Albin Countergambit, Fianchetto Variation",
+      "explanation": { "vi": "Nf3, g3, Bg2, nhập thành. Không đẩy e3.", "en": "Nf3, g3, Bg2 and castle. No e3." }
+    },
+    {
+      "id": "lasker-trap",
+      "type": "choice",
+      "prompt": { "vi": "Đen vừa ăn ở e3. Tượng b4 có ăn được không?", "en": "Black has just taken on e3. Can you take the b4-bishop?" },
+      "hint": { "vi": "Đếm xem tốt e3 đi được tới đâu.", "en": "How far can the e3-pawn run?" },
+      "fen": "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4p3/PP1B1PPP/RN1QKBNR w KQkq - 0 6",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Bxb4",
+          "text": { "vi": "Bxb4", "en": "Bxb4" }
+        },
+        {
+          "id": "b",
+          "move": "fxe3",
+          "text": { "vi": "fxe3", "en": "fxe3" }
+        },
+        {
+          "id": "c",
+          "move": "Nf3",
+          "text": { "vi": "Nf3", "en": "Nf3" }
+        },
+        {
+          "id": "d",
+          "move": "Qe2",
+          "text": { "vi": "Qe2", "en": "Qe2" }
+        }
+      ],
+      "answer": "b",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "5.Bxb4? exf2+ 6.Ke2 fxg1=N+! là Lasker Trap. Phải ăn lại 5.fxe3.", "en": "Bxb4? exf2+ Ke2 fxg1=N+! is the Lasker Trap. You must recapture with fxe3." }
+    },
+    {
+      "id": "marshall-defense",
+      "type": "choice",
+      "prompt": { "vi": "Đen đáp 2...Nf6 rồi ăn lại ở d5 bằng mã. Nước nào tận dụng ngay?", "en": "Black answers 2...Nf6 and recaptures on d5 with the knight. Which move profits at once?" },
+      "hint": { "vi": "Mã d5 đứng giữa bàn cờ mà không có tốt giữ.", "en": "The d5-knight stands in the middle without pawn support." },
+      "fen": "rnbqkb1r/ppp1pppp/8/3n4/3P4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+      "choices": [
+        {
+          "id": "a",
+          "move": "Qc2",
+          "text": { "vi": "Qc2", "en": "Qc2" }
+        },
+        {
+          "id": "b",
+          "move": "e3",
+          "text": { "vi": "e3", "en": "e3" }
+        },
+        {
+          "id": "c",
+          "move": "e4",
+          "text": { "vi": "e4", "en": "e4" }
+        },
+        {
+          "id": "d",
+          "move": "Bd2",
+          "text": { "vi": "Bd2", "en": "Bd2" }
+        }
+      ],
+      "answer": "c",
+      "claim": {
+        "kind": "best_move"
+      },
+      "explanation": { "vi": "4.e4 đuổi mã và chiếm cả trung tâm. Đi 4.Nf3 trước rồi mới e4 cũng hay, để Đen không có e5 phản công.", "en": "4.e4 kicks the knight and takes the whole centre. 4.Nf3 first and then e4 is also good, as it denies Black the ...e5 break." }
     }
   ]
 }
